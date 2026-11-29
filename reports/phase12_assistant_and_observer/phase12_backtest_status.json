@@ -1,0 +1,67 @@
+{
+  "ablation_rows": 288,
+  "blend_rows": 24,
+  "etf_coverage": {
+    "159915.SZ": {
+      "availability": "trade_date_close",
+      "first": "2015-01-05",
+      "last": "2026-11-20",
+      "rows": 2886
+    },
+    "510050.SH": {
+      "availability": "trade_date_close",
+      "first": "2015-01-05",
+      "last": "2026-11-20",
+      "rows": 2887
+    },
+    "510300.SH": {
+      "availability": "trade_date_close",
+      "first": "2015-01-05",
+      "last": "2026-11-20",
+      "rows": 2887
+    },
+    "510500.SH": {
+      "availability": "trade_date_close",
+      "first": "2015-01-05",
+      "last": "2026-11-20",
+      "rows": 2885
+    },
+    "510880.SH": {
+      "availability": "trade_date_close",
+      "first": "2015-01-05",
+      "last": "2026-11-20",
+      "rows": 2887
+    },
+    "511010.SH": {
+      "availability": "trade_date_close",
+      "first": "2015-01-05",
+      "last": "2026-11-20",
+      "rows": 2887
+    },
+    "518880.SH": {
+      "availability": "trade_date_close",
+      "first": "2015-01-05",
+      "last": "2026-11-20",
+      "rows": 2887
+    },
+    "588000.SH": {
+      "availability": "trade_date_close",
+      "first": "2020-11-16",
+      "last": "2026-11-20",
+      "rows": 1459
+    }
+  },
+  "etf_issues": 0,
+  "locked_indcap": "INDCAP2",
+  "market_http_requests": 0,
+  "placebo_draws_per_case_window": 200,
+  "production_replay": "not_executed_v2_research_only",
+  "stock_coverage": {
+    "first": "2015-01-05",
+    "last": "2026-11-20",
+    "membership_rows": 42600,
+    "sessions": 2887,
+    "stocks": 667
+  },
+  "stock_issues": 0
+}

@@ -171,10 +171,11 @@ class CloudNotification(unittest.TestCase):
                     ("C3", "OBSERVATION", "SIGNAL_DUE_NO_PROXY_FILL", "", "", "", "", ""),
                     ("DEF50", "main", "NO_ACTION_DUE", "", "", "", "", ""),
                 ])
-            env = {"TUSHARE_TOKEN": "market-secret", "TUSHARE_HTTP_URL": "https://market.invalid",
+            env = {key: f"fixture-{key}" for key in notify.SECRET_ENV}
+            env.update({"TUSHARE_TOKEN": "market-secret", "TUSHARE_HTTP_URL": "https://market.invalid",
                    "PHASE7A_BASIC_AUTH_PASS": "auth-secret", "SHADOW_SMTP_PASS": "smtp-secret",
                    "SHADOW_SMTP_HOST": "mail.invalid",
-                   "SHADOW_NOTIFY_WEBHOOK_URL": "https://hooks.invalid/webhook-secret"}
+                   "SHADOW_NOTIFY_WEBHOOK_URL": "https://hooks.invalid/webhook-secret"})
             args = SimpleNamespace(status_dir=work, action="DailyAll", date="2026-12-31",
                                    exit_code=0, notify_on_pending=False, always=False, dry_run=True)
             verdict = work/"v5_verdict.json"

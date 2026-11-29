@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from .phase12_schemas import IndcapAblation
 from .schemas import Account, Capital, Side, TrendState
 
 Code = Annotated[str, StringConstraints(pattern=r"^[0-9]{6}\.(SH|SZ)$")]
@@ -70,6 +71,8 @@ class MarketEvent(BaseModel):
     cash_per_share: float | None
     shares_per_share: float | None
     pay_date: date | None
+    ratio_numerator: int | None = None
+    ratio_denominator: int | None = None
 
 
 class InstrumentCard(BaseModel):
@@ -101,6 +104,9 @@ class ETFQuote(BaseModel):
     mom_240_ex20_pct: float | None
     mom_rank: int | None
     vol_20d_ann_pct: float | None
+    status: Literal["verified"] = "verified"
+    vol_60d_pct: float | None = None
+    sharpe_mom: float | None = None
 
 
 class QuarantinedETF(BaseModel):
@@ -277,6 +283,93 @@ class EngineCorrelation(BaseModel):
     correlation: float | None
 
 
+class BlendPlaceboCalmar(BaseModel):
+    actual_calmar: float
+    permutation_median: float
+
+
+class BlendPlaceboWindow(BaseModel):
+    window: Literal["IS", "OOS"]
+    first: date
+    last: date
+    sessions: int = Field(gt=0)
+    base: BlendPlaceboCalmar
+    indcap2: BlendPlaceboCalmar
+    paired_p_upper: float = Field(ge=0, le=1)
+
+
+class BlendPlaceboArchive(BaseModel):
+    capital_rmb: int
+    level: int
+    paired_paths_per_window: int = Field(gt=0)
+    windows: list[BlendPlaceboWindow]
+
+
+class Phase13VerdictRow(BaseModel):
+    track: Literal["A", "B"]
+    key: str
+    baseline: str
+    status: Literal["PASS_NEXT_GEN_CANDIDATE", "ARCHIVE_ONLY"]
+    stock_hit_rate_20d_pct: float | None
+    etf_hit_rate_pct: float | None
+    calmar: float | None
+    ann_oneway_turnover_pct_true: float
+    w1_turnover_delta_pct: float | None
+    p_upper_calmar: float | None = Field(ge=0, le=1)
+    p_upper_stock_20d: float | None = Field(ge=0, le=1)
+    p_upper_etf: float | None = Field(ge=0, le=1)
+
+
+class Phase13Archive(BaseModel):
+    track_a_status: Literal["pending", "verified"]
+    stage1_status: Literal["pending", "blocked", "verified"]
+    stage2_status: Literal["pending", "blocked", "verified"]
+    stage1_reason: str | None
+    paired_draws: int = Field(gt=0)
+    rows: list[Phase13VerdictRow]
+
+
+class Phase14Metrics(BaseModel):
+    key: str
+    cagr_pct: float
+    max_dd_pct: float
+    calmar: float | None
+    ann_oneway_turnover_pct_true: float
+    top_industry_max_pct: float
+    turnover_delta_vs_e4m_pct: float | None
+    stock_hit_rate_20d_pct: float | None
+
+
+class Phase14Comparison(Phase14Metrics):
+    window: Literal["W1", "OOS", "STRESS_2018", "STRESS_2026"]
+
+
+class Phase14Defense(Phase14Metrics):
+    status: Literal["PASS_DEFENSE_UPGRADE", "ARCHIVE_ONLY"] | None
+
+
+class Phase14Fold(Phase14Metrics):
+    fold: int = Field(ge=1, le=6)
+    train_end: date
+    first: date
+    last: date
+    won_e4m: bool
+    won_phase10: bool
+    macro: str
+    defense: str
+
+
+class Phase14Archive(BaseModel):
+    nasdaq_status: Literal["verified", "pending_offline_evidence"]
+    factor_difference_bp: float | None
+    macro: str
+    defense: str
+    promoted: list[str]
+    comparisons: list[Phase14Comparison]
+    soft: list[Phase14Defense]
+    folds: list[Phase14Fold]
+
+
 class Multialpha(BaseModel):
     phase9a: list[ResearchResult]
     phase9b: list[ResearchResult]
@@ -285,3 +378,7 @@ class Multialpha(BaseModel):
     vpb_results: list[ResearchResult]
     blends: list[ResearchResult]
     correlations: list[EngineCorrelation]
+    phase12_indcap_ablation: list[IndcapAblation] = Field(default_factory=list)
+    phase12_blend_placebo: BlendPlaceboArchive | None = None
+    phase13_winrate_and_abr: Phase13Archive | None = None
+    phase14_three_pillar: Phase14Archive | None = None

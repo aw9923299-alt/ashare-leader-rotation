@@ -9,23 +9,44 @@ import ssl
 from datetime import date
 from email.message import EmailMessage
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, quote, quote_plus, unquote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ACCOUNTS = {"DEF50", "E4M", "V5", "C3"}
 ACTION_STATES = {"PROXY_ORDER", "SIGNAL_DUE_NO_PROXY_FILL"}
 V5_VERDICT = Path(__file__).resolve().parents[1]/"reports/phase7c_hardening/phase7c_v5_placebo_verdict.json"
+WECOM_REQUIRED = ("SHADOW_WECOM_CORP_ID", "SHADOW_WECOM_CORP_SECRET", "SHADOW_WECOM_AGENT_ID")
 SECRET_ENV = (
     "TUSHARE_TOKEN", "TUSHARE_HTTP_URL", "PHASE7A_BASIC_AUTH_PASS",
     "SHADOW_SMTP_PASS", "SHADOW_NOTIFY_WEBHOOK_URL",
+    "SHADOW_WECOM_CORP_SECRET", "SHADOW_SERVERCHAN_SENDKEY", "SHADOW_PUSHPLUS_TOKEN",
 )
+CHANNELS = {
+    "webhook": ("SHADOW_NOTIFY_WEBHOOK_URL",),
+    "smtp": ("SHADOW_SMTP_HOST",),
+    "wecom_app": (*WECOM_REQUIRED, "SHADOW_WECOM_TO_USER"),
+    "serverchan": ("SHADOW_SERVERCHAN_SENDKEY",),
+    "pushplus": ("SHADOW_PUSHPLUS_TOKEN",),
+}
 
 
 def redactor(env):
-    secrets = sorted({env[name] for name in SECRET_ENV if env.get(name)}, key=len, reverse=True)
+    values = {env[name] for name in SECRET_ENV if env.get(name)}
+    try:
+        webhook = urlsplit(env.get("SHADOW_NOTIFY_WEBHOOK_URL") or "")
+        values.update(value for _, value in parse_qsl(webhook.query))
+        if webhook.password:
+            values.add(webhook.password)
+    except ValueError:
+        pass
+    secrets = sorted({form for value in values
+                      for form in (value, unquote(value), quote(value, safe=""), quote_plus(value))},
+                     key=len, reverse=True)
     pattern = re.compile("|".join(map(re.escape, secrets))) if secrets else None
 
     def redact(value):
+        value = re.sub(r"https?://(?:sctapi\.ftqq\.com/|qyapi\.weixin\.qq\.com/cgi-bin/)\S+",
+                       "[REDACTED]", value, flags=re.I)
         return pattern.sub("[REDACTED]", value) if pattern else value
 
     return redact
@@ -39,13 +60,62 @@ def read_object(path):
     return status if isinstance(status, dict) else {}
 
 
-def action_rows(directory):
+def action_rows(directory, day):
     try:
         with (directory/"next_open_order_ticket.csv").open(encoding="utf-8-sig", newline="") as stream:
             return [row for row in csv.DictReader(stream)
-                    if row.get("account") in ACCOUNTS and row.get("state") in ACTION_STATES]
+                    if row.get("account") in ACCOUNTS and row.get("state") in ACTION_STATES
+                    and (not row.get("as_of") or row["as_of"] == day)]
     except FileNotFoundError:
         return []
+
+
+def observer_target_changed(directory, day):
+    observer = read_object(directory/"observer_v15"/"status.json")
+    targets = observer.get("macro_allocations")
+    reference = observer.get("reference")
+    if not isinstance(targets, list) or not isinstance(reference, dict) or reference.get("as_of") != day:
+        return False
+    codes = {row["code"] for row in targets if isinstance(row, dict) and row.get("as_of") == day
+             and isinstance(row.get("code"), str)}
+    tickets = reference.get("items")
+    return isinstance(tickets, dict) and any(
+        isinstance(row, dict) and row.get("leg") == "MACRO_GNB_SHARPE_INVVOL"
+        and isinstance(row.get("code"), str) and row["code"] in codes
+        and isinstance(row.get("shares_delta"), int) and row["shares_delta"] != 0
+        for key, rows in tickets.items() if key.startswith("THREE_PILLAR_60_40/") and isinstance(rows, list)
+        for row in rows
+    )
+
+
+def action_details(orders):
+    primary = [row for row in orders if row["account"] == "E4M"]
+    details = []
+    if primary:
+        opening = primary[0].get("opening_day") or "下一交易日"
+        details.append(f"主力 E4M｜{opening} 9:25 开盘试算")
+        for row in primary:
+            if row["state"] == "SIGNAL_DUE_NO_PROXY_FILL":
+                details.append("有调仓信号，按当前代理价暂未生成买卖单")
+                continue
+            side = row.get("side") or ""
+            side = {"buy": "买入", "sell": "卖出"}.get(side.lower(), side)
+            details.append(f"{side} {row.get('code', '')} {row.get('name', '')}｜"
+                           f"{row.get('shares', '—')} 股｜代理价 ¥{row.get('proxy_price_rmb', '—')}")
+    others = [row for row in orders if row["account"] != "E4M"]
+    if others:
+        details.append("其他账户参考")
+    v5_observation = (any(row["account"] == "V5" for row in others)
+                      and read_object(V5_VERDICT).get("verdict") == "UNVERIFIED_OBSERVATION")
+    for row in others:
+        if v5_observation and row["account"] == "V5":
+            row = {**row, "risk": "OBSERVATION · 波动率待验"}
+        fields = ("account", "risk", "state", "side", "code", "name")
+        label = " ".join(row[key] for key in fields if row.get(key))
+        if row.get("proxy_price_rmb") and row.get("shares"):
+            label += f" | 代理价 ¥{row['proxy_price_rmb']} | {row['shares']} 股"
+        details.append(label)
+    return details
 
 
 def decide(args, env):
@@ -56,23 +126,37 @@ def decide(args, env):
     details = []
     if args.exit_code not in (0, 10) or state == "collection_error":
         kind = "ERROR"
+        details.append("操作结论｜采集或入账异常，请核对运行状态")
     elif args.exit_code == 10 or state == "pending_upstream_publication":
         if args.notify_on_pending:
             kind = "PENDING"
+            details.append("操作结论｜行情待补齐")
     else:
-        orders = action_rows(args.status_dir)
+        orders = action_rows(args.status_dir, args.date)
+        shadow = read_object(args.status_dir/"shadow_status.json")
+        fresh = shadow.get("latest_session", args.date) == args.date
+        m200 = shadow.get("m200")
+        m200 = m200 if fresh and isinstance(m200, dict) else {}
+        flip = args.exit_code == 0 and m200.get("flip") is True
         if orders:
             kind = "ACTION_DUE"
-        v5_observation = (any(row["account"] == "V5" for row in orders)
-                          and read_object(V5_VERDICT).get("verdict") == "UNVERIFIED_OBSERVATION")
-        for row in orders:
-            if v5_observation and row["account"] == "V5":
-                row = {**row, "risk": "OBSERVATION · 波动率待验"}
-            fields = ("account", "risk", "state", "side", "code", "name")
-            label = " ".join(row[key] for key in fields if row.get(key))
-            if row.get("proxy_price_rmb") and row.get("shares"):
-                label += f" | 代理价 ¥{row['proxy_price_rmb']} | {row['shares']} 股"
-            details.append(label)
+            details.append("操作结论｜下一交易日有调仓信号，请核对开盘试算")
+            details.extend(action_details(orders))
+        elif flip:
+            kind = "M200_FLIP"
+            details.append("操作结论｜大盘强弱状态切换，暂无买卖单")
+        elif args.always:
+            kind = "STATUS"
+            details.append("测试通知｜当前无调仓或大盘状态切换")
+        if kind and m200:
+            label = {"weak": "弱市", "strong": "强市"}.get(str(m200.get("state")), "待核对")
+            cap = m200.get("attack_cap_pct")
+            suffix = f"｜E4M 进攻仓位上限 {cap:g}%" if type(cap) in (int, float) else ""
+            details.append(f"大盘 M200｜{label}{suffix}")
+            if flip:
+                details.append("【状态切换】大盘强弱状态今日发生切换")
+        if kind and observer_target_changed(args.status_dir, args.date):
+            details.append("【观察盘参考】三柱 60/40 压舱目标更新")
     if kind in ("ERROR", "PENDING"):
         reason = status.get("reason")
         if isinstance(reason, str) and reason.strip():
@@ -84,10 +168,8 @@ def decide(args, env):
         kind = "STATUS"
         details.append("测试通知")
     title = redact(f"[{kind}] {args.date} {args.action}") if kind else None
-    message = redact("\n".join([title, f"exit_code={args.exit_code}", *details])) if title else None
-    channels = [channel for channel, key in (
-        ("webhook", "SHADOW_NOTIFY_WEBHOOK_URL"), ("smtp", "SHADOW_SMTP_HOST")
-    ) if env.get(key)]
+    message = redact("\n".join([title, *details, *([f"exit_code={args.exit_code}"] if args.exit_code else [])])) if title else None
+    channels = [channel for channel, keys in CHANNELS.items() if any(env.get(key) for key in keys)]
     return dict(notify=bool(kind), event=kind, title=title, message=message,
                 channels=channels, dry_run=args.dry_run)
 
@@ -97,21 +179,79 @@ class NoRedirects(HTTPRedirectHandler):
         return None
 
 
-def send_webhook(url, decision):
-    destination = urlsplit(url)
-    if destination.scheme not in ("http", "https") or not destination.hostname:
-        raise ValueError("Invalid notification webhook URL")
-    if destination.hostname == "open.feishu.cn":
-        payload = {"msg_type": "text", "content": {"text": decision["message"]}}
-    else:
-        payload = {key: decision[key] for key in ("event", "title", "message")}
-    request = Request(url, json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-                      headers={"Content-Type": "application/json"}, method="POST")
-    with build_opener(NoRedirects()).open(request, timeout=10) as response:
-        if destination.hostname == "open.feishu.cn":
+class NotificationError(ValueError):
+    """A delivery error whose message is safe to include in the CLI output."""
+
+
+def http_request(url, provider, *, payload=None, result_field=None, expected_code=0):
+    try:
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
+        headers = {"Content-Type": "application/json"} if data is not None else {}
+        request = Request(url, data, headers=headers, method="POST" if data is not None else "GET")
+        with build_opener(NoRedirects()).open(request, timeout=10) as response:
+            if not result_field:
+                return None
             result = json.loads(response.read())
-            if result.get("code", result.get("StatusCode")) != 0:
-                raise ValueError("Notification webhook rejected the message")
+    except Exception:
+        raise NotificationError(f"{provider} 请求失败 [REDACTED]") from None
+    code = result.get(result_field) if isinstance(result, dict) else None
+    if result_field == "feishu_code" and isinstance(result, dict):
+        code = result.get("code", result.get("StatusCode"))
+    if type(code) is not int or code != expected_code:
+        raise NotificationError(f"{provider} 拒绝消息或响应格式异常")
+    return result
+
+
+def send_webhook(url, decision):
+    try:
+        destination = urlsplit(url)
+        host = destination.hostname
+    except ValueError:
+        raise NotificationError("Invalid notification webhook URL [REDACTED]") from None
+    if destination.scheme not in ("http", "https") or not host:
+        raise NotificationError("Invalid notification webhook URL [REDACTED]")
+    if host == "open.feishu.cn":
+        payload = {"msg_type": "text", "content": {"text": decision["message"]}}
+        return http_request(url, "飞书 Webhook", payload=payload, result_field="feishu_code")
+    if host == "qyapi.weixin.qq.com" and "/cgi-bin/webhook/send" in destination.path:
+        if destination.scheme != "https":
+            raise NotificationError("企业微信机器人 Webhook 必须使用 HTTPS")
+        payload = {"msgtype": "markdown", "markdown": {"content": decision["message"]}}
+        return http_request(url, "企业微信机器人", payload=payload, result_field="errcode")
+    payload = {key: decision[key] for key in ("event", "title", "message")}
+    return http_request(url, "Webhook", payload=payload)
+
+
+def send_wecom_app(env, decision):
+    if not all(env.get(key) for key in WECOM_REQUIRED):
+        raise NotificationError("企业微信自建应用配置不完整，请设置 " + "、".join(WECOM_REQUIRED))
+    corp, secret, agent = (env[key] for key in WECOM_REQUIRED)
+    if not re.fullmatch(r"[0-9]+", agent) or len(agent) > 10:
+        raise NotificationError("SHADOW_WECOM_AGENT_ID 必须为数字")
+    base = "https://qyapi.weixin.qq.com/cgi-bin"
+    query = urlencode({"corpid": corp, "corpsecret": secret})
+    result = http_request(f"{base}/gettoken?{query}", "企业微信获取凭据", result_field="errcode")
+    token = result.get("access_token")
+    if not isinstance(token, str) or not token.strip():
+        raise NotificationError("企业微信获取凭据响应缺少 access_token")
+    payload = {"touser": env.get("SHADOW_WECOM_TO_USER") or "@all", "agentid": int(agent),
+               "msgtype": "text", "text": {"content": decision["message"]}}
+    http_request(f"{base}/message/send?{urlencode({'access_token': token})}", "企业微信自建应用",
+                 payload=payload, result_field="errcode")
+
+
+def send_serverchan(env, decision):
+    key = quote(env["SHADOW_SERVERCHAN_SENDKEY"], safe="")
+    payload = {"title": decision["title"], "desp": decision["message"]}
+    http_request(f"https://sctapi.ftqq.com/{key}.send", "Server酱", payload=payload, result_field="code")
+
+
+def send_pushplus(env, decision):
+    payload = {"token": env["SHADOW_PUSHPLUS_TOKEN"], "title": decision["title"],
+               "content": decision["message"], "template": "markdown"}
+    if env.get("SHADOW_PUSHPLUS_TOPIC"):
+        payload["topic"] = env["SHADOW_PUSHPLUS_TOPIC"]
+    http_request("https://www.pushplus.plus/send", "PushPlus", payload=payload, result_field="code", expected_code=200)
 
 
 def send_smtp(env, decision):
@@ -154,13 +294,14 @@ def main(argv=None):
     args = parser.parse_args(argv)
     decision = decide(args, os.environ)
     failures = []
+    senders = {"wecom_app": send_wecom_app, "serverchan": send_serverchan, "pushplus": send_pushplus,
+               "smtp": send_smtp, "webhook": lambda env, message: send_webhook(env["SHADOW_NOTIFY_WEBHOOK_URL"], message)}
     if decision["notify"] and not args.dry_run:
         for channel in decision["channels"]:
             try:
-                if channel == "webhook":
-                    send_webhook(os.environ["SHADOW_NOTIFY_WEBHOOK_URL"], decision)
-                else:
-                    send_smtp(os.environ, decision)
+                senders[channel](os.environ, decision)
+            except NotificationError as exc:
+                failures.append(dict(channel=channel, error_type=type(exc).__name__, error=str(exc)))
             except Exception as exc:
                 # Provider errors can include raw addresses and credentials.
                 failures.append(dict(channel=channel, error_type=type(exc).__name__))

@@ -5,6 +5,7 @@ import base64
 from contextlib import closing
 from http.client import HTTPConnection
 import json
+from ipaddress import IPv4Address, IPv4Network
 import os
 from pathlib import Path
 import re
@@ -28,7 +29,8 @@ from scripts.fetch_phase9b_macro_xasset import snapshot
 from tushare_client import local_settings
 
 ADDRESS = "http://127.0.0.1:8000/"
-ACCEPTANCE = ROOT / "reports/phase11_workbench/docker_acceptance.json"
+PHASE12 = ROOT / "reports/phase12_assistant_and_observer"
+ACCEPTANCE = PHASE12 / "docker_acceptance.json"
 PROJECT = "ashare-phase9b-local"
 HEALTH = "/api/v1/health"
 OVERVIEW = "/api/v1/shadow/overview"
@@ -36,6 +38,7 @@ DEFAULTS = dict(PHASE7A_ALLOWED_HOSTS="localhost,127.0.0.1,[::1]", PHASE7A_API_R
                 PHASE7A_HEALTH_PUBLIC="1", PHASE7A_SQLITE_WAL="1", PHASE7A_TRUST_PROXY_HEADERS="0",
                 PHASE7A_UVICORN_FORWARDED_ALLOW_IPS="")
 PROTECTED_KEYS = (*DEFAULTS, "TUSHARE_TOKEN", "TUSHARE_HTTP_URL", "PHASE11_MARKET_PORT", "PHASE11_AUTO_REFRESH", "SHADOW_NOTIFY_WEBHOOK_URL",
+                  "PHASE12_DOCKER_INTERACTIVE", "PHASE12_LIVE_QUOTES", "PHASE12_LIVE_QUOTES_INTERVAL", "PHASE12_LIVE_QUOTES_PROVIDER",
                   "SHADOW_SMTP_HOST", "SHADOW_SMTP_USER", "SHADOW_SMTP_PASS", "SHADOW_SMTP_FROM", "SHADOW_SMTP_TO")
 
 
@@ -192,11 +195,34 @@ def stage_build_inputs(root, runtime):
         files[source.relative_to(root).as_posix()] = digest(source)
     for name, expected in json.loads(cross.read_bytes())["compiled_sha256"].items():
         files[f"data/pit_phase9b/compiled/{name}"] = expected
+    xasset = json.loads(cross.read_bytes())
+    for name, expected in xasset["receipt_sha256"].items():
+        if name.startswith("raw/fund_adj/513100.SH/") and "_20261120/" in name:
+            receipt_path = root / "data/pit_phase9b" / name
+            files[receipt_path.relative_to(root).as_posix()] = expected
+            receipt = json.loads(receipt_path.read_bytes())
+            response = receipt_path.with_name(receipt_path.name.removesuffix(".receipt.json") + ".json.gz")
+            files[response.relative_to(root).as_posix()] = receipt["gzip_sha256"]
+    pillar = root / "data/pit_phase14/compiled/pit_phase14_manifest.json"
+    files[pillar.relative_to(root).as_posix()] = digest(pillar)
+    for name, expected in json.loads(pillar.read_bytes())["compiled_sha256"].items():
+        files[f"data/pit_phase14/compiled/{name}"] = expected
     phase10 = json.loads(study.read_bytes())
     files["reports/phase9b_xasset_and_docker/phase9b_summary.csv"] = phase10["phase9b_stage2_artifact_sha256"]["phase9b_summary.csv"]
     for name in ("phase10_factor_court.csv", "phase10_verdict.json", "phase10_vpb_summary.csv",
                  "phase10_blend_summary.csv", "phase10_corr_matrix.csv"):
         files[f"reports/phase10_multialpha/{name}"] = phase10["artifacts_sha256"][name]
+    for name in ("phase12_indcap_ablation.csv", "phase12_blend_summary.csv", "phase12_is_selection_lock.json"):
+        source = root / PHASE12.relative_to(ROOT) / name
+        if source.is_file():
+            files[source.relative_to(root).as_posix()] = digest(source)
+    manifest12 = root / PHASE12.relative_to(ROOT) / "phase12_manifest.json"
+    if manifest12.is_file():
+        files[manifest12.relative_to(root).as_posix()] = digest(manifest12)
+        archived = json.loads(manifest12.read_bytes()).get("report_sha256", {})
+        for name in ("phase12_blend_placebo_mc.csv", "phase12_blend_placebo_status.json", "phase12_accuracy_history.json"):
+            if name in archived:
+                files[(manifest12.parent / name).relative_to(root).as_posix()] = archived[name]
     for name, expected in files.items():
         origin = safe_path(root, name)
         check(digest(origin) == expected, f"构建证据哈希不符 {name}")
@@ -221,8 +247,16 @@ def mount_guard(config, target, mode="ReadOnly"):
             continue
         row = services[service]
         writable = [v for v in row["volumes"] if not v.get("read_only", False)]
-        check(len(writable) == 1, "每个服务只能挂载一处可写运行卷")
-        entry = writable[0]
+        sidecar = [v for v in writable if v["target"] == "/data/shadow/observer_v15"]
+        if sidecar:
+            check(len(sidecar) == 1 and sidecar[0]["type"] == "volume" and sidecar[0]["source"] == "observer_v15",
+                  "观察账本只允许挂载独立的 Docker 卷")
+            spec = config.get("volumes", {}).get("observer_v15", {})
+            check(bool(spec) and not spec.get("external") and not spec.get("driver_opts")
+                  and spec.get("driver", "local") == "local", "观察账本禁止外部映射")
+        main = [v for v in writable if v not in sidecar]
+        check(len(main) == 1, "每个服务只能挂载一处可写现役运行卷")
+        entry = main[0]
         check(entry["type"] == "bind" and entry["target"] == "/data/shadow"
               and Path(entry["source"]).resolve() == target, "拒绝挂载未核准的可写目录")
     check(str(cockpit["environment"]["PHASE7A_API_READ_ONLY"]) == ("1" if mode == "ReadOnly" else "0")
@@ -259,6 +293,7 @@ class Docker:
         self.mode = mode
         self.target = target
         self.market_port = None
+        self.live_quotes = False
         self.wsl = len(command) > 1
 
         def path_arg(path):
@@ -271,11 +306,19 @@ class Docker:
         self.env.update(DEFAULTS, SHADOW_RUNTIME_DIR=path_arg(target),
                         SHADOW_LOCAL_BUILD_INPUTS=path_arg(target.parent / "build_inputs"),
                         PHASE9B_OPERATOR_GID=str(os.getgid() if hasattr(os, "getgid") else 10001))
+        self.env.update(PHASE12_DOCKER_INTERACTIVE="0", PHASE12_LIVE_QUOTES="0")
         if mode == "Interactive":
             self.env["PHASE7A_API_READ_ONLY"] = "0"
             self.env["PHASE11_AUTO_REFRESH"] = "1"
-            settings = local_settings(root)
-            if all(settings.values()):
+            self.env["PHASE12_DOCKER_INTERACTIVE"] = "1"
+            provider = os.environ.get("PHASE12_LIVE_QUOTES_PROVIDER", "tencent_https")
+            self.live_quotes = (os.environ.get("PHASE12_OFFLINE_ACCEPTANCE") != "1"
+                                and os.environ.get("PHASE12_LIVE_QUOTES") == "1"
+                                and provider in ("tencent_https", "sina_https"))
+            self.env.update(PHASE12_LIVE_QUOTES="1" if self.live_quotes else "0", PHASE12_LIVE_QUOTES_PROVIDER=provider,
+                            PHASE12_LIVE_QUOTES_INTERVAL=os.environ.get("PHASE12_LIVE_QUOTES_INTERVAL", "20"))
+            settings = {} if os.environ.get("PHASE12_OFFLINE_ACCEPTANCE") == "1" else local_settings(root)
+            if settings and all(settings.values()):
                 try:
                     endpoint = urlsplit(settings["TUSHARE_HTTP_URL"])
                     valid = endpoint.scheme == "https" and endpoint.hostname and not endpoint.username
@@ -292,8 +335,8 @@ class Docker:
         self.evidence = {}
         config = json.loads(self.compose("--profile", "jobs", "config", "--format", "json", capture=True))
         for key in ("cockpit", "shadow-daily", "shadow-volume-init"):
-            volumes = config["services"][key]["volumes"]
-            check(len(volumes) == 1, "本机服务只允许隔离卷")
+            volumes = [v for v in config["services"][key]["volumes"] if v["target"] == "/data/shadow"]
+            check(len(volumes) == 1, "本机服务只允许一个现役运行卷")
             if self.wsl:
                 check(volumes[0]["source"] == self.env["SHADOW_RUNTIME_DIR"], "WSL 隔离卷路径不符")
                 volumes[0]["source"] = str(target)
@@ -345,12 +388,22 @@ class Docker:
                                                  "iptables", "-S", "OUTPUT", capture=True).splitlines()
                             expected = ["-P OUTPUT DROP", "-A OUTPUT -m conntrack --ctstate ESTABLISHED -j ACCEPT",
                                         "-A OUTPUT -d 127.0.0.1/32 -o lo -p tcp -m tcp --dport 8000 -j ACCEPT"]
-                            if self.market_port is not None:
+                            if self.market_port is not None or self.live_quotes:
                                 expected.extend([f"-A OUTPUT -d 127.0.0.11/32 -p {p} -m conntrack --ctorigdstport 53 -j ACCEPT"
                                                  for p in ("udp", "tcp")])
+                            if self.market_port is not None:
                                 expected.append(f"-A OUTPUT -p tcp -m tcp --dport {self.market_port} -j ACCEPT")
-                            check(rules == expected, "运行容器外连规则不符")
+                            suffix = rules[len(expected):]
+                            quote_rules = [re.fullmatch(r"-A OUTPUT -d ([0-9.]+)/32 -p tcp -m tcp --dport 443 -j ACCEPT", rule)
+                                           for rule in suffix]
+                            quote_addresses = [IPv4Address(match[1]) for match in quote_rules if match]
+                            synthetic = IPv4Network("198.18.0.0/15")
+                            check(rules[:len(expected)] == expected and len(quote_addresses) == len(suffix)
+                                  and (not suffix or self.live_quotes and all(address.is_global or address in synthetic
+                                                                             for address in quote_addresses)),
+                                  "运行容器外连规则不符")
                             check(json.loads(body)["api_read_only"] == (self.mode == "ReadOnly"), "API 运行模式不符")
+                            check(json.loads(body)["live_quotes_enabled"] == self.live_quotes, "盘中行情开关与运行模式不符")
                             disabled = self.compose("exec", "-T", "cockpit", "cat",
                                                     "/proc/sys/net/ipv6/conf/all/disable_ipv6", capture=True).strip()
                             process = self.compose("exec", "-T", "cockpit", "cat", "/proc/1/status", capture=True)
@@ -359,6 +412,7 @@ class Docker:
                                   "运行容器 IPv6 隔离、用户或进程权限不符")
                             self.evidence["compose_healthy"] = True
                             self.evidence["listener"] = "127.0.0.1:8000"
+                            self.evidence["live_quotes_enabled"] = self.live_quotes
                             self.evidence["egress_isolation"] = dict(ipv4_output_rules=rules, ipv6_disabled=True,
                                                                       cockpit_uid=10001, networkless_jobs=True)
                             return
@@ -381,7 +435,7 @@ class Docker:
         self.wait_healthy()
         credentials = self.auth if self.auth[0] else None
         asset = None
-        routes = ("/", "/tickets", "/portfolio", "/research", "/ops", "/universe", "/radar", "/wallet")
+        routes = ("/", "/tickets", "/portfolio", "/research", "/ops", "/universe", "/radar", "/wallet", "/accuracy")
         for route in routes:
             code, mime, body = request(route, credentials=credentials)
             check(code == 200 and mime == "text/html", f"SPA 深链失败 {route}")
@@ -443,12 +497,41 @@ class Docker:
         radar = get("market/radar")
         corr = get("market/correlation")
         archive = get("research/multialpha")
+        brief = get("shadow/daily-brief?capital_rmb=450000")
+        observer = get("observer/summary?capital_rmb=450000")
+        obs_nav = get("observer/nav?capital_rmb=450000")
+        accuracy = get("audit/accuracy?scope=historical&capital_rmb=450000")
+        check(accuracy["stock_hit_rate_20d_pct"] is not None and accuracy["rolling_ic_series"]
+              and accuracy["etf_top1_index_hit_rate_pct"] is not None, "离线预测档案缺失")
+        self.evidence["phase12_accuracy"] = dict(as_of=accuracy["as_of"], rank_ic_points=len(accuracy["rolling_ic_series"]),
+                                                 stock_hit_rate_20d_pct=accuracy["stock_hit_rate_20d_pct"])
+        if self.mode == "ReadOnly":
+            quotes = get("live/snapshot?capital_rmb=450000")
+            check(quotes["status"] == "disabled" and quotes["market_http_requests"] == 0, "只读模式发生盘中行情请求")
+            self.evidence["phase12_live_snapshot"] = dict(status=quotes["status"], market_http_requests=quotes["market_http_requests"])
         check(260 <= len(universe["items"]) <= 300 and len(kline["bars"]) == 240
-              and len(radar["items"]) == 8 and any(row["code"] == "513100.SH" for row in radar["quarantined"])
+              and len(radar["items"]) == 9 and not radar["quarantined"]
+              and any(row["code"] == "513100.SH" and row["status"] == "verified" for row in radar["items"])
               and len(corr["matrix"]) == len(corr["codes"]) > 0
               and all(len(row) == len(corr["codes"]) for row in corr["matrix"])
               and archive["phase9b"] and archive["factor_court"] and archive["blends"]
               and archive["vpb_verdict"]["status"] == "REJECT_ARCHIVE_ONLY", "工作台真实数据验收失配")
+        check(len(brief["bullets"]) == 4 and brief["as_of_session"] == observer["as_of_session"]
+              and len(archive["phase12_indcap_ablation"]) == 288 and len(observer["lines"]) == 3
+              and observer["three_pillar"]["primary_key"] == "THREE_PILLAR_60_40",
+              "Phase 12 观察盘或待办接口失配")
+        check(any(point["route"] == "E4M_INDCAP1" for point in obs_nav["points"])
+              and observer["lines"][0]["stock_industry_count"] == 3, "Phase 12 限仓观察盘缺截面")
+        placebo = archive["phase12_blend_placebo"]
+        check(placebo is not None and placebo["paired_paths_per_window"] == 200
+              and [row["window"] for row in placebo["windows"]] == ["IS", "OOS"],
+              "Phase 12 完整 60/40 置换归档缺失")
+        self.evidence["phase12_api"] = dict(as_of=brief["as_of_session"], action=brief["action_level"],
+                                           ablation_rows=len(archive["phase12_indcap_ablation"]),
+                                           observer_nav_points=len(obs_nav["points"]),
+                                           blend_placebo_windows=[row["window"] for row in placebo["windows"]],
+                                           xasset_quotes_status=observer["xasset_quotes_status"],
+                                           xasset_quotes_as_of=observer["xasset_quotes_as_of"])
         self.evidence["workbench_api"] = dict(universe=len(universe["items"]), as_of=universe["as_of"],
                                              kline_bars=len(kline["bars"]), radar_etfs=len(radar["items"]),
                                              correlation_dimension=len(corr["codes"]), phase9b=len(archive["phase9b"]),
@@ -549,6 +632,11 @@ def main(argv=None):
             dest = runtime_path(ROOT)
             if args.action in ("Up", "Start", "Rebuild"):
                 dest = copy_runtime(ROOT, db_sha)
+                from dataclasses import replace
+                from backend.app.config import Settings
+                from scripts.poll_local_shadow import refresh_accuracy, refresh_observer
+                refresh_observer(dest, allow_market_http=False)
+                refresh_accuracy(replace(Settings.from_env(), shadow_dir=dest, database=dest / SIGNED_LEDGER.name))
                 if args.action != "Start":
                     stage_build_inputs(ROOT, dest)
             docker = Docker(ROOT, command, dest, env, args.mode)

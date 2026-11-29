@@ -21,3 +21,7 @@ export const collectionQuery = queryOptions({
 export const walletQuery = (benchmark: "E4M" | "DEF50", capital: Schema["Capital"]) =>
   queryOptions({queryKey: ["wallet", benchmark, capital],
     queryFn: ({signal}) => api.wallet({benchmark_account: benchmark, capital_rmb: capital}, signal)});
+
+export const walletDiagnosisQuery = (benchmark: "E4M" | "DEF50", capital: Schema["Capital"]) =>
+  queryOptions({queryKey: ["wallet-diagnosis", benchmark, capital],
+    queryFn: ({signal}) => api.walletDiagnosis({benchmark_account: benchmark, capital_rmb: capital}, signal)});

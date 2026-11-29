@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import GlossaryTerm from "../components/GlossaryTerm";
 import { useState } from "react";
 import { api } from "../api/client";
 import type { QueryOf, Schema } from "../api/client";
@@ -14,7 +15,7 @@ import { changeClass, decimal, integer, pct, pp, rmb, text } from "../utils/form
 const tabs = [
   ["portfolios", "组合比较"], ["yearly", "逐年收益"], ["drawdowns", "回撤事件"],
   ["factors", "因子法庭"], ["placebos", "置换检验"], ["coverage", "数据覆盖"],
-  ["multialpha", "Phase 9–10 多引擎与跨资产"],
+  ["multialpha", "Phase 9–12 多引擎与行业限仓"],
 ] as const;
 const windows = [["W1", "W1 · 全期"], ["IS", "IS · 样本内"], ["OOS", "OOS · 样本外"], ["W_Bear", "W_Bear · 熊市"]] as const;
 const scenarios = [["2bp", "2 bp"], ["7bp", "7 bp"], ["T+2", "T+2"]] as const;
@@ -60,9 +61,9 @@ const portfolioColumns: Column<Schema["Portfolio"]>[] = [
   {title: "净收益", numeric: true, render: (row) => <Change value={row.net_return_pct} />},
   {title: "年化收益", numeric: true, render: (row) => <Change value={row.cagr_pct} />},
   {title: "最大回撤", numeric: true, render: (row) => <Change value={row.max_dd_pct} />},
-  {title: "Sharpe", numeric: true, render: (row) => decimal(row.sharpe)},
-  {title: "Calmar", numeric: true, render: (row) => decimal(row.calmar)},
-  {title: "年化单边换手", numeric: true, render: (row) => pct(row.ann_oneway_turnover_pct_true)},
+  {title: "Sharpe", heading: <GlossaryTerm term="sharpe" />, numeric: true, render: (row) => decimal(row.sharpe)},
+  {title: "Calmar", heading: <GlossaryTerm term="calmar" />, numeric: true, render: (row) => decimal(row.calmar)},
+  {title: "年化单边换手", heading: <GlossaryTerm term="turnover" />, numeric: true, render: (row) => pct(row.ann_oneway_turnover_pct_true)},
   {title: "缩放次数", numeric: true, render: (row) => integer(row.scaling_triggers)},
 ];
 

@@ -1,0 +1,523 @@
+{
+  "capital": 450000,
+  "clock": "ANN",
+  "folds": [
+    {
+      "candidates": {
+        "DEF_HYBRID_50_50": {
+          "cagr_pct": 10.15623632698832,
+          "calmar": 0.41778533307788357,
+          "eligible": true,
+          "sharpe": 0.749554835793344,
+          "turnover_change_pct": -30.477047759389908
+        },
+        "DEF_K4_CLEAN": {
+          "cagr_pct": 12.012401433706454,
+          "calmar": 0.4816584532107276,
+          "eligible": true,
+          "sharpe": 0.8333471626759242,
+          "turnover_change_pct": 3.353249325687324
+        },
+        "DEF_K5_CLEAN": {
+          "cagr_pct": 7.874053000363035,
+          "calmar": 0.2944329046977198,
+          "eligible": true,
+          "sharpe": 0.5845237329631758,
+          "turnover_change_pct": -12.622487743640265
+        },
+        "DEF_SOFT_DECAY_015": {
+          "cagr_pct": 7.799201775128406,
+          "calmar": 0.2506012661054648,
+          "eligible": false,
+          "sharpe": 0.5515263343532029,
+          "turnover_change_pct": 28.030878782428847
+        },
+        "MACRO_ALL_SHARPE_TOP2": {
+          "cagr_pct": 2.064171759675393,
+          "calmar": 0.0703126291316626,
+          "eligible": true,
+          "sharpe": 0.2141077310322548,
+          "turnover_change_pct": -9.918352206967995
+        },
+        "MACRO_GB_ABSMOM": {
+          "cagr_pct": 7.8743403629399245,
+          "calmar": 0.6271896897652379,
+          "eligible": true,
+          "sharpe": 0.8205223331661933,
+          "turnover_change_pct": -28.767145852560727
+        },
+        "MACRO_GB_STATIC50": {
+          "cagr_pct": 6.60844019463751,
+          "calmar": 0.8388941176722119,
+          "eligible": true,
+          "sharpe": 1.079741472851576,
+          "turnover_change_pct": -95.11253729717421
+        },
+        "MACRO_GNB_ABSMOM_EW": {
+          "cagr_pct": 13.8533877904065,
+          "calmar": 1.3731975757521353,
+          "eligible": true,
+          "sharpe": 1.5084840062791487,
+          "turnover_change_pct": -47.14958034294961
+        },
+        "MACRO_GNB_SHARPE_INVVOL": {
+          "cagr_pct": 14.67395565086722,
+          "calmar": 2.02098727816139,
+          "eligible": true,
+          "sharpe": 1.696719087852839,
+          "turnover_change_pct": -30.710032260976718
+        },
+        "MACRO_GNB_SHARPE_TOP1": {
+          "cagr_pct": 11.970754699048026,
+          "calmar": 0.51138012869662,
+          "eligible": true,
+          "sharpe": 0.7720814303702507,
+          "turnover_change_pct": -28.430490222098605
+        }
+      },
+      "defense": "DEF_K4_CLEAN",
+      "fold": 1,
+      "macro": "MACRO_GNB_SHARPE_INVVOL",
+      "ordering": "Calmar desc, Sharpe desc, case key asc",
+      "test": [
+        "2020-01-02",
+        "2020-12-31"
+      ],
+      "train": [
+        "2016-01-04",
+        "2019-12-31"
+      ]
+    },
+    {
+      "candidates": {
+        "DEF_HYBRID_50_50": {
+          "cagr_pct": 12.227928645940644,
+          "calmar": 0.5030061410270273,
+          "eligible": true,
+          "sharpe": 0.7965026989755768,
+          "turnover_change_pct": -31.262588809417725
+        },
+        "DEF_K4_CLEAN": {
+          "cagr_pct": 12.927514909735649,
+          "calmar": 0.5183515444139336,
+          "eligible": true,
+          "sharpe": 0.8112227334156695,
+          "turnover_change_pct": 0.6346411283215891
+        },
+        "DEF_K5_CLEAN": {
+          "cagr_pct": 10.13523440226849,
+          "calmar": 0.37898481312160137,
+          "eligible": true,
+          "sharpe": 0.6692326788876426,
+          "turnover_change_pct": -13.409593120436547
+        },
+        "DEF_SOFT_DECAY_015": {
+          "cagr_pct": 8.897507907139946,
+          "calmar": 0.28589166058291193,
+          "eligible": false,
+          "sharpe": 0.5760562906086509,
+          "turnover_change_pct": 21.560773252328215
+        },
+        "MACRO_ALL_SHARPE_TOP2": {
+          "cagr_pct": 11.438343270844186,
+          "calmar": 0.3896284233682143,
+          "eligible": true,
+          "sharpe": 0.7078784312770059,
+          "turnover_change_pct": 21.082282255401342
+        },
+        "MACRO_GB_ABSMOM": {
+          "cagr_pct": 9.026925422626885,
+          "calmar": 0.5269909160043731,
+          "eligible": true,
+          "sharpe": 0.7806550375285014,
+          "turnover_change_pct": -42.85033171362627
+        },
+        "MACRO_GB_STATIC50": {
+          "cagr_pct": 6.7790609302719185,
+          "calmar": 0.684963430413275,
+          "eligible": true,
+          "sharpe": 0.9632538719356325,
+          "turnover_change_pct": -95.58815706887086
+        },
+        "MACRO_GNB_ABSMOM_EW": {
+          "cagr_pct": 16.305800076277734,
+          "calmar": 0.9030828736551108,
+          "eligible": true,
+          "sharpe": 1.34048565594912,
+          "turnover_change_pct": -56.56489531484243
+        },
+        "MACRO_GNB_SHARPE_INVVOL": {
+          "cagr_pct": 16.599241171494896,
+          "calmar": 0.9262917318346051,
+          "eligible": true,
+          "sharpe": 1.4549767129926532,
+          "turnover_change_pct": -39.47444868959339
+        },
+        "MACRO_GNB_SHARPE_TOP1": {
+          "cagr_pct": 18.055946406207845,
+          "calmar": 0.7150734221616708,
+          "eligible": true,
+          "sharpe": 0.9354786974341909,
+          "turnover_change_pct": 24.202745444725025
+        }
+      },
+      "defense": "DEF_K4_CLEAN",
+      "fold": 2,
+      "macro": "MACRO_GNB_SHARPE_INVVOL",
+      "ordering": "Calmar desc, Sharpe desc, case key asc",
+      "test": [
+        "2021-01-04",
+        "2021-12-31"
+      ],
+      "train": [
+        "2016-01-04",
+        "2020-12-31"
+      ]
+    },
+    {
+      "candidates": {
+        "DEF_HYBRID_50_50": {
+          "cagr_pct": 11.460109775552475,
+          "calmar": 0.4714212652737738,
+          "eligible": true,
+          "sharpe": 0.7634569298170346,
+          "turnover_change_pct": -32.7111152872677
+        },
+        "DEF_K4_CLEAN": {
+          "cagr_pct": 10.591764598253217,
+          "calmar": 0.4246955099961785,
+          "eligible": true,
+          "sharpe": 0.6933631789068386,
+          "turnover_change_pct": -1.7613447280494077
+        },
+        "DEF_K5_CLEAN": {
+          "cagr_pct": 8.51325247228949,
+          "calmar": 0.3183343639832844,
+          "eligible": true,
+          "sharpe": 0.5857471235928186,
+          "turnover_change_pct": -17.352379241286584
+        },
+        "DEF_SOFT_DECAY_015": {
+          "cagr_pct": 4.885776017881316,
+          "calmar": 0.15698807279141275,
+          "eligible": false,
+          "sharpe": 0.36341423285325114,
+          "turnover_change_pct": 24.514490969180436
+        },
+        "MACRO_ALL_SHARPE_TOP2": {
+          "cagr_pct": 10.526399653229856,
+          "calmar": 0.35856455812844046,
+          "eligible": true,
+          "sharpe": 0.657842477451438,
+          "turnover_change_pct": 61.78233996316174
+        },
+        "MACRO_GB_ABSMOM": {
+          "cagr_pct": 6.5909232547668894,
+          "calmar": 0.3220792773307784,
+          "eligible": true,
+          "sharpe": 0.6207689681822209,
+          "turnover_change_pct": -47.75560077605762
+        },
+        "MACRO_GB_STATIC50": {
+          "cagr_pct": 5.51808658136228,
+          "calmar": 0.5018283867535244,
+          "eligible": true,
+          "sharpe": 0.8168487809885604,
+          "turnover_change_pct": -96.34060533162318
+        },
+        "MACRO_GNB_ABSMOM_EW": {
+          "cagr_pct": 14.92748288394312,
+          "calmar": 0.8267459478349133,
+          "eligible": true,
+          "sharpe": 1.2753612266077952,
+          "turnover_change_pct": -62.28958938646222
+        },
+        "MACRO_GNB_SHARPE_INVVOL": {
+          "cagr_pct": 15.088349553506664,
+          "calmar": 0.8419790575995896,
+          "eligible": true,
+          "sharpe": 1.3687906232125662,
+          "turnover_change_pct": -47.60975690017407
+        },
+        "MACRO_GNB_SHARPE_TOP1": {
+          "cagr_pct": 17.74297002784411,
+          "calmar": 0.7026785531862412,
+          "eligible": true,
+          "sharpe": 0.9426274394878883,
+          "turnover_change_pct": 19.135707253946286
+        }
+      },
+      "defense": "DEF_HYBRID_50_50",
+      "fold": 3,
+      "macro": "MACRO_GNB_SHARPE_INVVOL",
+      "ordering": "Calmar desc, Sharpe desc, case key asc",
+      "test": [
+        "2022-01-04",
+        "2022-12-30"
+      ],
+      "train": [
+        "2016-01-04",
+        "2021-12-31"
+      ]
+    },
+    {
+      "candidates": {
+        "DEF_HYBRID_50_50": {
+          "cagr_pct": 10.157442469270928,
+          "calmar": 0.417834948756276,
+          "eligible": true,
+          "sharpe": 0.7090801967395879,
+          "turnover_change_pct": -32.384652377787894
+        },
+        "DEF_K4_CLEAN": {
+          "cagr_pct": 9.122696053954659,
+          "calmar": 0.3657906118696554,
+          "eligible": true,
+          "sharpe": 0.6351720386383307,
+          "turnover_change_pct": -3.687961970868614
+        },
+        "DEF_K5_CLEAN": {
+          "cagr_pct": 7.582965875634384,
+          "calmar": 0.2835483414810368,
+          "eligible": true,
+          "sharpe": 0.5481090717737552,
+          "turnover_change_pct": -13.686840369858299
+        },
+        "DEF_SOFT_DECAY_015": {
+          "cagr_pct": 3.5473656348546934,
+          "calmar": 0.11398273119032953,
+          "eligible": false,
+          "sharpe": 0.29060898929578666,
+          "turnover_change_pct": 38.7958177239766
+        },
+        "MACRO_ALL_SHARPE_TOP2": {
+          "cagr_pct": 6.367071949573333,
+          "calmar": 0.21688387439006712,
+          "eligible": true,
+          "sharpe": 0.44412545431595035,
+          "turnover_change_pct": 56.14935050439356
+        },
+        "MACRO_GB_ABSMOM": {
+          "cagr_pct": 6.290112028047834,
+          "calmar": 0.2995428174230839,
+          "eligible": true,
+          "sharpe": 0.6030988837257503,
+          "turnover_change_pct": -48.35498938235639
+        },
+        "MACRO_GB_STATIC50": {
+          "cagr_pct": 5.553941769818871,
+          "calmar": 0.5050891459160731,
+          "eligible": true,
+          "sharpe": 0.8365274292122924,
+          "turnover_change_pct": -96.70183183461238
+        },
+        "MACRO_GNB_ABSMOM_EW": {
+          "cagr_pct": 11.572141113379498,
+          "calmar": 0.6409131966616667,
+          "eligible": true,
+          "sharpe": 1.0308131399255527,
+          "turnover_change_pct": -59.8839893448853
+        },
+        "MACRO_GNB_SHARPE_INVVOL": {
+          "cagr_pct": 11.858498852554122,
+          "calmar": 0.661742866773578,
+          "eligible": true,
+          "sharpe": 1.1213683837955082,
+          "turnover_change_pct": -45.87625256675217
+        },
+        "MACRO_GNB_SHARPE_TOP1": {
+          "cagr_pct": 13.870628655249018,
+          "calmar": 0.5493214078566685,
+          "eligible": true,
+          "sharpe": 0.7771977864482702,
+          "turnover_change_pct": 6.006826318711456
+        }
+      },
+      "defense": "DEF_HYBRID_50_50",
+      "fold": 4,
+      "macro": "MACRO_GNB_SHARPE_INVVOL",
+      "ordering": "Calmar desc, Sharpe desc, case key asc",
+      "test": [
+        "2023-01-03",
+        "2023-12-29"
+      ],
+      "train": [
+        "2016-01-04",
+        "2022-12-30"
+      ]
+    },
+    {
+      "candidates": {
+        "DEF_HYBRID_50_50": {
+          "cagr_pct": 8.662719102595284,
+          "calmar": 0.3563482444791753,
+          "eligible": true,
+          "sharpe": 0.6423923236828912,
+          "turnover_change_pct": -30.925057134016853
+        },
+        "DEF_K4_CLEAN": {
+          "cagr_pct": 8.777116724928113,
+          "calmar": 0.35193399826919164,
+          "eligible": true,
+          "sharpe": 0.635152832088915,
+          "turnover_change_pct": -7.05687390728722
+        },
+        "DEF_K5_CLEAN": {
+          "cagr_pct": 7.370296971393242,
+          "calmar": 0.2755960552554153,
+          "eligible": true,
+          "sharpe": 0.5518576880425357,
+          "turnover_change_pct": -14.859216909199379
+        },
+        "DEF_SOFT_DECAY_015": {
+          "cagr_pct": 3.7550131373928597,
+          "calmar": 0.12065478924704591,
+          "eligible": false,
+          "sharpe": 0.30747848151966717,
+          "turnover_change_pct": 34.19108587381792
+        },
+        "MACRO_ALL_SHARPE_TOP2": {
+          "cagr_pct": 7.067598581072354,
+          "calmar": 0.24074616637549248,
+          "eligible": true,
+          "sharpe": 0.496574763678067,
+          "turnover_change_pct": 33.76820423578637
+        },
+        "MACRO_GB_ABSMOM": {
+          "cagr_pct": 7.532523625527587,
+          "calmar": 0.35870797515775465,
+          "eligible": true,
+          "sharpe": 0.7181176553851183,
+          "turnover_change_pct": -60.9326770130983
+        },
+        "MACRO_GB_STATIC50": {
+          "cagr_pct": 6.0931974419166535,
+          "calmar": 0.5541303851185414,
+          "eligible": true,
+          "sharpe": 0.9375934821661682,
+          "turnover_change_pct": -97.37463225616938
+        },
+        "MACRO_GNB_ABSMOM_EW": {
+          "cagr_pct": 13.209937771598357,
+          "calmar": 0.7316211720844013,
+          "eligible": true,
+          "sharpe": 1.1904410499745206,
+          "turnover_change_pct": -66.24874994278196
+        },
+        "MACRO_GNB_SHARPE_INVVOL": {
+          "cagr_pct": 13.240596806090732,
+          "calmar": 0.7388684349679219,
+          "eligible": true,
+          "sharpe": 1.2745132698951922,
+          "turnover_change_pct": -54.16388002467494
+        },
+        "MACRO_GNB_SHARPE_TOP1": {
+          "cagr_pct": 13.828521644828108,
+          "calmar": 0.547653835115739,
+          "eligible": true,
+          "sharpe": 0.8013721617769218,
+          "turnover_change_pct": 13.833619258379448
+        }
+      },
+      "defense": "DEF_HYBRID_50_50",
+      "fold": 5,
+      "macro": "MACRO_GNB_SHARPE_INVVOL",
+      "ordering": "Calmar desc, Sharpe desc, case key asc",
+      "test": [
+        "2024-01-02",
+        "2024-12-31"
+      ],
+      "train": [
+        "2016-01-04",
+        "2023-12-29"
+      ]
+    },
+    {
+      "candidates": {
+        "DEF_HYBRID_50_50": {
+          "cagr_pct": 9.614792346876078,
+          "calmar": 0.39551257904860754,
+          "eligible": true,
+          "sharpe": 0.6970847502349942,
+          "turnover_change_pct": -31.86984199247569
+        },
+        "DEF_K4_CLEAN": {
+          "cagr_pct": 10.483681059637885,
+          "calmar": 0.42036170960544844,
+          "eligible": true,
+          "sharpe": 0.7324658174190711,
+          "turnover_change_pct": -7.212682262839454
+        },
+        "DEF_K5_CLEAN": {
+          "cagr_pct": 9.000812574491434,
+          "calmar": 0.3365656023429217,
+          "eligible": true,
+          "sharpe": 0.647801889994098,
+          "turnover_change_pct": -13.758706424142552
+        },
+        "DEF_SOFT_DECAY_015": {
+          "cagr_pct": 6.511931651206804,
+          "calmar": 0.20923914570190835,
+          "eligible": false,
+          "sharpe": 0.45913204874658337,
+          "turnover_change_pct": 49.4342428924172
+        },
+        "MACRO_ALL_SHARPE_TOP2": {
+          "cagr_pct": 9.531132880715788,
+          "calmar": 0.32466242613054247,
+          "eligible": true,
+          "sharpe": 0.6429015321138281,
+          "turnover_change_pct": 8.996042616060794
+        },
+        "MACRO_GB_ABSMOM": {
+          "cagr_pct": 9.584789282715489,
+          "calmar": 0.4564393723591951,
+          "eligible": true,
+          "sharpe": 0.8722526576047657,
+          "turnover_change_pct": -68.33505282583474
+        },
+        "MACRO_GB_STATIC50": {
+          "cagr_pct": 7.217963017188467,
+          "calmar": 0.656419337238464,
+          "eligible": true,
+          "sharpe": 1.0898661844799653,
+          "turnover_change_pct": -97.65996485029997
+        },
+        "MACRO_GNB_ABSMOM_EW": {
+          "cagr_pct": 15.093925548789544,
+          "calmar": 0.8359642333140171,
+          "eligible": true,
+          "sharpe": 1.3094285733403854,
+          "turnover_change_pct": -72.32786022157096
+        },
+        "MACRO_GNB_SHARPE_INVVOL": {
+          "cagr_pct": 15.14191701049974,
+          "calmar": 0.8449682962036591,
+          "eligible": true,
+          "sharpe": 1.3948321390245961,
+          "turnover_change_pct": -58.7720023160647
+        },
+        "MACRO_GNB_SHARPE_TOP1": {
+          "cagr_pct": 15.178472321263614,
+          "calmar": 0.6011162141144003,
+          "eligible": true,
+          "sharpe": 0.8616706060903935,
+          "turnover_change_pct": -3.0554326215960104
+        }
+      },
+      "defense": "DEF_K4_CLEAN",
+      "fold": 6,
+      "macro": "MACRO_GNB_SHARPE_INVVOL",
+      "ordering": "Calmar desc, Sharpe desc, case key asc",
+      "test": [
+        "2025-01-02",
+        "2026-11-20"
+      ],
+      "train": [
+        "2016-01-04",
+        "2024-12-31"
+      ]
+    }
+  ],
+  "level": 3
+}

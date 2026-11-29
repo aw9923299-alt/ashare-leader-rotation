@@ -75,7 +75,8 @@ export default function StockKlineDrawer({code, close}: {code: string; close: ()
         <h3>分红与公司行动</h3>
         <DataTable label="标的公司行动" rows={d.events} rowKey={(item, i) => `${item.day}-${i}`}
           columns={[{title: "日期", render: (r) => r.day},
-            {title: "类型", render: (r) => eventLabels[r.kind] ?? r.kind},
+            {title: "类型", render: (r) => r.kind === "split" && r.ratio_numerator && r.ratio_denominator
+              ? `份额拆分 ${r.ratio_denominator}:${r.ratio_numerator}` : eventLabels[r.kind] ?? r.kind},
             {title: "每股现金 / 份额", numeric: true, render: (r) => decimal(r.cash_per_share ?? r.shares_per_share, 3)}]} />
       </>}
     </div>

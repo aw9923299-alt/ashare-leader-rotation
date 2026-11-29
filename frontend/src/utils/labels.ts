@@ -1,10 +1,11 @@
 import type { Schema } from "../api/client";
+import { glossary } from "./glossary";
 
 export const accountOrder = ["DEF50", "E4M", "V5", "C3", "PIT300_ex688_EW_PROP", "CSI300_Index"] as const satisfies readonly Schema["Account"][];
 
 export const accountLabel: Record<Schema["Account"], string> = {
-  DEF50: "DEF50", E4M: "E4M", V5: "V5", C3: "C3",
-  PIT300_ex688_EW_PROP: "等权基准", CSI300_Index: "沪深 300",
+  DEF50: glossary.DEF50[0], E4M: glossary.E4M[0], V5: glossary.V5[0], C3: glossary.C3[0],
+  PIT300_ex688_EW_PROP: glossary.PIT300_ex688_EW_PROP[0], CSI300_Index: glossary.CSI300_Index[0],
 };
 
 export const accountColor: Record<Schema["Account"], string> = {
@@ -13,13 +14,13 @@ export const accountColor: Record<Schema["Account"], string> = {
 };
 
 export const provenanceLabel: Record<Schema["Provenance"], string> = {
-  live_timely_verified: "严格时点",
-  post_hoc_catchup: "历史补采",
+  live_timely_verified: glossary.live_timely_verified[0],
+  post_hoc_catchup: glossary.post_hoc_catchup[0],
   historical_validation: "历史验收",
 };
 
 export const collectionLabel: Record<string, string> = {
-  pending_upstream_publication: "等待上游发布", collected: "已采集",
+  pending_upstream_publication: glossary.pending_upstream_publication[0], collected: "已采集",
   already_collected: "已采集", no_trading_session: "休市",
 };
 

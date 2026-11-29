@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shadow/daily-brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 今日待办行动卡 */
+        get: operations["getDailyBrief"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/shadow/overview": {
         parameters: {
             query?: never;
@@ -464,6 +481,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/wallet/diagnosis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 个人持仓量化诊断 */
+        get: operations["getWalletDiagnosis"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/wallet/snapshot": {
         parameters: {
             query?: never;
@@ -498,6 +532,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/observer/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 下一代减震器观察盘与行业限仓对比 */
+        get: operations["getObserverSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observer/nav": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 已入账观察盘的逐日净值 */
+        get: operations["getObserverNav"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit/accuracy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 预测准确度复盘 */
+        get: operations["getForecastAccuracy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/snapshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 盘中报价与估算浮盈 */
+        get: operations["getLiveSnapshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -507,6 +609,73 @@ export interface components {
          * @enum {string}
          */
         Account: "DEF50" | "E4M" | "V5" | "C3" | "PIT300_ex688_EW_PROP" | "CSI300_Index";
+        /** AccuracyReport */
+        AccuracyReport: {
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "all" | "historical" | "live";
+            /** Capital Rmb */
+            capital_rmb: number;
+            /** As Of */
+            as_of: string | null;
+            /** Stock Hit Rate 5D Pct */
+            stock_hit_rate_5d_pct: number | null;
+            /** Stock Hit Rate 20D Pct */
+            stock_hit_rate_20d_pct: number | null;
+            /** Avg Excess 20D Pp */
+            avg_excess_20d_pp: number | null;
+            /** Rolling Ic 12W */
+            rolling_ic_12w: number | null;
+            /** Factor Decay Warning */
+            factor_decay_warning: boolean;
+            /** Swap Win Rate Pct */
+            swap_win_rate_pct: number | null;
+            /** Swap Avg Alpha 20D Pp */
+            swap_avg_alpha_20d_pp: number | null;
+            /** Swap Sum Alpha 20D Pp */
+            swap_sum_alpha_20d_pp: number | null;
+            /** Etf Top1 Hit Rate Pct */
+            etf_top1_hit_rate_pct: number | null;
+            /** Etf Top1 Avg Excess Pp */
+            etf_top1_avg_excess_pp: number | null;
+            /** Etf Top1 Index Hit Rate Pct */
+            etf_top1_index_hit_rate_pct?: number | null;
+            /** Etf Top1 Index Excess Pp */
+            etf_top1_index_excess_pp: number | null;
+            /** X3 Etf Hit Rate Pct */
+            x3_etf_hit_rate_pct: number | null;
+            /** X3 Etf Avg Excess Pp */
+            x3_etf_avg_excess_pp: number | null;
+            /** M200 Timing Hit Rate Pct */
+            m200_timing_hit_rate_pct: number | null;
+            /** M200 Avoided Decline Count */
+            m200_avoided_decline_count: number;
+            /** M200 Missed Up Count */
+            m200_missed_up_count: number;
+            /** M200 Weak Avg 20D Pct */
+            m200_weak_avg_20d_pct: number | null;
+            /** M200 Strong Avg 20D Pct */
+            m200_strong_avg_20d_pct: number | null;
+            /** Live Slippage Avg Bp */
+            live_slippage_avg_bp: number | null;
+            /** Rolling Ic Series */
+            rolling_ic_series: components["schemas"]["RankIcPoint"][];
+            /** Recent Signals */
+            recent_signals: components["schemas"]["ForecastResult"][];
+            /** Recent Swaps */
+            recent_swaps: components["schemas"]["ForecastResult"][];
+            /** Recent Slippage */
+            recent_slippage: components["schemas"]["SlippageMatch"][];
+            /** Monthly Slippage */
+            monthly_slippage: components["schemas"]["SlippageMonth"][];
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            macro_accuracy?: components["schemas"]["MacroAccuracy"] | null;
+        };
         /**
          * Action
          * @enum {string}
@@ -537,6 +706,63 @@ export interface components {
             ma60: number | null;
             /** Ma200 */
             ma200: number | null;
+        };
+        /** BlendPlaceboArchive */
+        BlendPlaceboArchive: {
+            /** Capital Rmb */
+            capital_rmb: number;
+            /** Level */
+            level: number;
+            /** Paired Paths Per Window */
+            paired_paths_per_window: number;
+            /** Windows */
+            windows: components["schemas"]["BlendPlaceboWindow"][];
+        };
+        /** BlendPlaceboCalmar */
+        BlendPlaceboCalmar: {
+            /** Actual Calmar */
+            actual_calmar: number;
+            /** Permutation Median */
+            permutation_median: number;
+        };
+        /** BlendPlaceboWindow */
+        BlendPlaceboWindow: {
+            /**
+             * Window
+             * @enum {string}
+             */
+            window: "IS" | "OOS";
+            /**
+             * First
+             * Format: date
+             */
+            first: string;
+            /**
+             * Last
+             * Format: date
+             */
+            last: string;
+            /** Sessions */
+            sessions: number;
+            base: components["schemas"]["BlendPlaceboCalmar"];
+            indcap2: components["schemas"]["BlendPlaceboCalmar"];
+            /** Paired P Upper */
+            paired_p_upper: number;
+        };
+        /** BriefBullet */
+        BriefBullet: {
+            /**
+             * Tag
+             * @enum {string}
+             */
+            tag: "信号节奏" | "主力持仓" | "大盘强弱" | "闲置现金";
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "neutral" | "warning";
+            /** Text */
+            text: string;
         };
         /**
          * Capital
@@ -641,6 +867,30 @@ export interface components {
             /** Common Days */
             common_days: number;
         };
+        /** DailyBrief */
+        DailyBrief: {
+            /** As Of Session */
+            as_of_session: string | null;
+            /**
+             * Today Cn
+             * Format: date
+             */
+            today_cn: string;
+            /**
+             * Action Level
+             * @enum {string}
+             */
+            action_level: "ACTION_REQUIRED" | "SIGNAL_TONIGHT" | "HOLD_STEADY" | "DATA_PENDING";
+            /** Headline */
+            headline: string;
+            /** Bullets */
+            bullets: components["schemas"]["BriefBullet"][];
+            e4m_summary: components["schemas"]["E4MSummary"] | null;
+            /** Pending Orders Count */
+            pending_orders_count: number;
+            /** Observer Tip */
+            observer_tip: string;
+        };
         /** Drawdown */
         Drawdown: {
             /** Source */
@@ -680,6 +930,23 @@ export interface components {
             /** Underwater Sessions */
             underwater_sessions: number;
         };
+        /** E4MSummary */
+        E4MSummary: {
+            /** Nav Cents */
+            nav_cents: number;
+            /** Return Pct */
+            return_pct: number;
+            /** Drawdown Pct */
+            drawdown_pct: number;
+            /** Cash Cents */
+            cash_cents: number;
+            /** Cash Pct */
+            cash_pct: number;
+            /** Holdings Count */
+            holdings_count: number;
+            /** Concentrated Industries */
+            concentrated_industries: components["schemas"]["IndustryConcentration"][];
+        };
         /** ETFQuote */
         ETFQuote: {
             /** Code */
@@ -698,6 +965,16 @@ export interface components {
             mom_rank: number | null;
             /** Vol 20D Ann Pct */
             vol_20d_ann_pct: number | null;
+            /**
+             * Status
+             * @default verified
+             * @constant
+             */
+            status: "verified";
+            /** Vol 60D Pct */
+            vol_60d_pct?: number | null;
+            /** Sharpe Mom */
+            sharpe_mom?: number | null;
         };
         /** EngineCorrelation */
         EngineCorrelation: {
@@ -872,6 +1149,56 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** ForecastResult */
+        ForecastResult: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "stock" | "rank" | "swap" | "etf5" | "x3" | "m200";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending_maturity" | "matured" | "data_unavailable";
+            /** Assessment */
+            assessment: string;
+            /** Due Day */
+            due_day: string | null;
+            /** Code */
+            code: string | null;
+            /** Old Code */
+            old_code: string | null;
+            /** Action */
+            action: string | null;
+            /** Weak */
+            weak: boolean | null;
+            /** Return 1D Pct */
+            return_1d_pct: number | null;
+            /** Return 5D Pct */
+            return_5d_pct: number | null;
+            /** Return 20D Pct */
+            return_20d_pct: number | null;
+            /** Excess 1D Pp */
+            excess_1d_pp: number | null;
+            /** Excess 5D Pp */
+            excess_5d_pp: number | null;
+            /** Excess 20D Pp */
+            excess_20d_pp: number | null;
+            /** Swap Alpha 20D Pp */
+            swap_alpha_20d_pp?: number | null;
+            /** Month Return Pct */
+            month_return_pct?: number | null;
+            /** Month Excess Pp */
+            month_excess_pp?: number | null;
+            /** Month Index Excess Pp */
+            month_index_excess_pp?: number | null;
+        };
         /** Health */
         Health: {
             /**
@@ -892,6 +1219,11 @@ export interface components {
              * @default false
              */
             api_read_only: boolean;
+            /**
+             * Live Quotes Enabled
+             * @default false
+             */
+            live_quotes_enabled: boolean;
             /** Dependency Versions */
             dependency_versions: {
                 [key: string]: string;
@@ -937,6 +1269,55 @@ export interface components {
             /** Market Weight Pct */
             market_weight_pct: number;
         };
+        /** IndcapAblation */
+        IndcapAblation: {
+            /** Key */
+            key: string;
+            /** Window */
+            window: string;
+            /** Capital */
+            capital: number;
+            /** Level */
+            level: number;
+            /**
+             * Cap Mode
+             * @enum {string}
+             */
+            cap_mode: "UNCAP" | "INDCAP2" | "INDCAP1";
+            /**
+             * First
+             * Format: date
+             */
+            first: string;
+            /**
+             * Last
+             * Format: date
+             */
+            last: string;
+            /** Sessions */
+            sessions: number;
+            /** Cagr Pct */
+            cagr_pct: number;
+            /** Max Dd Pct */
+            max_dd_pct: number;
+            /** Sharpe */
+            sharpe: number | null;
+            /** Calmar */
+            calmar: number | null;
+            /** Ann Oneway Turnover Pct True */
+            ann_oneway_turnover_pct_true: number;
+            /** Top Industry Max Pct */
+            top_industry_max_pct: number | null;
+        };
+        /** IndustryConcentration */
+        IndustryConcentration: {
+            /** Industry */
+            industry: string;
+            /** Count */
+            count: number;
+            /** Codes */
+            codes: string[];
+        };
         /** InstrumentCard */
         InstrumentCard: {
             /** Code */
@@ -973,6 +1354,27 @@ export interface components {
             frozen_sha256: {
                 [key: string]: string;
             };
+        };
+        /** IntradayEstimate */
+        IntradayEstimate: {
+            /**
+             * Is Intraday Estimate
+             * @default true
+             * @constant
+             */
+            is_intraday_estimate: true;
+            /** Nav Rmb */
+            nav_rmb: number;
+            /** Previous Nav Rmb */
+            previous_nav_rmb: number;
+            /** Pnl Rmb */
+            pnl_rmb: number;
+            /** Pnl Pct */
+            pnl_pct: number | null;
+            /** Quoted Holdings */
+            quoted_holdings: number;
+            /** Total Holdings */
+            total_holdings: number;
         };
         /** Job */
         Job: {
@@ -1039,6 +1441,58 @@ export interface components {
             events: components["schemas"]["MarketEvent"][];
             instrument: components["schemas"]["InstrumentCard"];
         };
+        /** LiveQuote */
+        LiveQuote: {
+            /** Code */
+            code: string;
+            /** Last Rmb */
+            last_rmb: number;
+            /** Previous Close Rmb */
+            previous_close_rmb: number;
+            /** Change Pct */
+            change_pct: number;
+            /** Best Bid Rmb */
+            best_bid_rmb: number | null;
+            /** Best Ask Rmb */
+            best_ask_rmb: number | null;
+            /**
+             * Quoted At Cn
+             * Format: date-time
+             */
+            quoted_at_cn: string;
+        };
+        /** LiveSnapshot */
+        LiveSnapshot: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "live" | "market_closed" | "disabled" | "degraded";
+            /** Updated At Cn */
+            updated_at_cn: string | null;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "tencent_https" | "sina_https" | "disabled";
+            /**
+             * Is Intraday Estimate
+             * @default true
+             * @constant
+             */
+            is_intraday_estimate: true;
+            /** As Of Session */
+            as_of_session: string | null;
+            /** Quotes */
+            quotes: components["schemas"]["LiveQuote"][];
+            e4m_intraday: components["schemas"]["IntradayEstimate"] | null;
+            def50_intraday: components["schemas"]["IntradayEstimate"] | null;
+            wallet_intraday: components["schemas"]["IntradayEstimate"] | null;
+            /** Reason */
+            reason: string | null;
+            /** Market Http Requests */
+            market_http_requests: number;
+        };
         /** M200 */
         M200: {
             /**
@@ -1066,6 +1520,69 @@ export interface components {
             deviation_pct: number;
             /** Attack Cap Pct */
             attack_cap_pct: number;
+        };
+        /** MacroAccuracy */
+        MacroAccuracy: {
+            /**
+             * Route
+             * @constant
+             */
+            route: "MACRO_GNB_SHARPE_INVVOL";
+            /** W1 Hit Rate Pct */
+            w1_hit_rate_pct: number;
+            /** Oos Hit Rate Pct */
+            oos_hit_rate_pct: number;
+            /** Live Hit Rate Pct */
+            live_hit_rate_pct: number | null;
+            /** Matured Count */
+            matured_count: number;
+            /** Records */
+            records: components["schemas"]["MacroForecastResult"][];
+        };
+        /** MacroAllocation */
+        MacroAllocation: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Weight Pct */
+            weight_pct: number;
+            /** Mom 240 Ex20 Pct */
+            mom_240_ex20_pct: number | null;
+            /** Vol 60D Pct */
+            vol_60d_pct: number | null;
+            /** Sharpe Mom */
+            sharpe_mom: number | null;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+        };
+        /** MacroForecastResult */
+        MacroForecastResult: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Due Day */
+            due_day: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending_maturity" | "matured" | "data_unavailable";
+            /** Target Weights Pct */
+            target_weights_pct: {
+                [key: string]: number;
+            };
+            /** Month Return Pct */
+            month_return_pct: number | null;
+            /** Month Excess Pp */
+            month_excess_pp: number | null;
+            /** Won */
+            won: boolean | null;
         };
         /** MainboardFactor */
         MainboardFactor: {
@@ -1113,6 +1630,10 @@ export interface components {
             shares_per_share: number | null;
             /** Pay Date */
             pay_date: string | null;
+            /** Ratio Numerator */
+            ratio_numerator?: number | null;
+            /** Ratio Denominator */
+            ratio_denominator?: number | null;
         };
         /** Multialpha */
         Multialpha: {
@@ -1129,6 +1650,11 @@ export interface components {
             blends: components["schemas"]["ResearchResult"][];
             /** Correlations */
             correlations: components["schemas"]["EngineCorrelation"][];
+            /** Phase12 Indcap Ablation */
+            phase12_indcap_ablation?: components["schemas"]["IndcapAblation"][];
+            phase12_blend_placebo?: components["schemas"]["BlendPlaceboArchive"] | null;
+            phase13_winrate_and_abr?: components["schemas"]["Phase13Archive"] | null;
+            phase14_three_pillar?: components["schemas"]["Phase14Archive"] | null;
         };
         /** NavPoint */
         NavPoint: {
@@ -1175,6 +1701,122 @@ export interface components {
             excess_csi300_pp: number;
             /** Lot Idle Mean Pct */
             lot_idle_mean_pct: number | null;
+        };
+        /** ObserverHolding */
+        ObserverHolding: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /**
+             * Asset
+             * @enum {string}
+             */
+            asset: "stock" | "etf";
+            /** Industry */
+            industry: string | null;
+            /** Shares */
+            shares: number;
+            /** Market Value Cents */
+            market_value_cents: number;
+        };
+        /** ObserverLine */
+        ObserverLine: {
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "E4M_INDCAP1" | "X3_XASSET" | "BLEND_60_40";
+            /** Risk Label */
+            risk_label: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "observing" | "pending_sidecar_sync" | "awaiting_local_replay";
+            /** As Of */
+            as_of: string | null;
+            /** Nav Cents */
+            nav_cents: number | null;
+            /** Cash Cents */
+            cash_cents: number | null;
+            /** Holdings */
+            holdings: components["schemas"]["ObserverHolding"][];
+            /** Targets */
+            targets: components["schemas"]["ObserverTarget"][];
+            /** Stock Industry Count */
+            stock_industry_count: number;
+            /** History */
+            history: components["schemas"]["IndcapAblation"][];
+            /**
+             * Legacy Archived
+             * @default true
+             */
+            legacy_archived: boolean;
+        };
+        /** ObserverNav */
+        ObserverNav: {
+            /** Capital Rmb */
+            capital_rmb: number;
+            /** Status */
+            status: string;
+            /** Points */
+            points: components["schemas"]["ObserverPoint"][];
+            three_pillar?: components["schemas"]["ThreePillar"] | null;
+        };
+        /** ObserverPoint */
+        ObserverPoint: {
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "E4M_INDCAP1" | "X3_XASSET" | "BLEND_60_40";
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Nav Cents */
+            nav_cents: number;
+            /** Cash Cents */
+            cash_cents: number;
+        };
+        /** ObserverSummary */
+        ObserverSummary: {
+            /** As Of Session */
+            as_of_session: string | null;
+            /** Capital Rmb */
+            capital_rmb: number;
+            /**
+             * Xasset Quotes Status
+             * @enum {string}
+             */
+            xasset_quotes_status: "pending_sidecar_sync" | "synced";
+            /**
+             * Xasset Quotes As Of
+             * Format: date
+             */
+            xasset_quotes_as_of: string;
+            /** Lines */
+            lines: components["schemas"]["ObserverLine"][];
+            /** Flagship Holdings */
+            flagship_holdings: components["schemas"]["ObserverHolding"][];
+            /** Flagship Stock Industry Count */
+            flagship_stock_industry_count: number;
+            /** Phase10 Oos Anchor */
+            phase10_oos_anchor: {
+                [key: string]: number;
+            };
+            three_pillar?: components["schemas"]["ThreePillar"] | null;
+        };
+        /** ObserverTarget */
+        ObserverTarget: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Weight Pct */
+            weight_pct: number;
         };
         /** Overview */
         Overview: {
@@ -1225,6 +1867,265 @@ export interface components {
             limit: number;
             /** Has More */
             has_more: boolean;
+        };
+        /** Phase13Archive */
+        Phase13Archive: {
+            /**
+             * Track A Status
+             * @enum {string}
+             */
+            track_a_status: "pending" | "verified";
+            /**
+             * Stage1 Status
+             * @enum {string}
+             */
+            stage1_status: "pending" | "blocked" | "verified";
+            /**
+             * Stage2 Status
+             * @enum {string}
+             */
+            stage2_status: "pending" | "blocked" | "verified";
+            /** Stage1 Reason */
+            stage1_reason: string | null;
+            /** Paired Draws */
+            paired_draws: number;
+            /** Rows */
+            rows: components["schemas"]["Phase13VerdictRow"][];
+        };
+        /** Phase13VerdictRow */
+        Phase13VerdictRow: {
+            /**
+             * Track
+             * @enum {string}
+             */
+            track: "A" | "B";
+            /** Key */
+            key: string;
+            /** Baseline */
+            baseline: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "PASS_NEXT_GEN_CANDIDATE" | "ARCHIVE_ONLY";
+            /** Stock Hit Rate 20D Pct */
+            stock_hit_rate_20d_pct: number | null;
+            /** Etf Hit Rate Pct */
+            etf_hit_rate_pct: number | null;
+            /** Calmar */
+            calmar: number | null;
+            /** Ann Oneway Turnover Pct True */
+            ann_oneway_turnover_pct_true: number;
+            /** W1 Turnover Delta Pct */
+            w1_turnover_delta_pct: number | null;
+            /** P Upper Calmar */
+            p_upper_calmar: number | null;
+            /** P Upper Stock 20D */
+            p_upper_stock_20d: number | null;
+            /** P Upper Etf */
+            p_upper_etf: number | null;
+        };
+        /** Phase14Archive */
+        Phase14Archive: {
+            /**
+             * Nasdaq Status
+             * @enum {string}
+             */
+            nasdaq_status: "verified" | "pending_offline_evidence";
+            /** Factor Difference Bp */
+            factor_difference_bp: number | null;
+            /** Macro */
+            macro: string;
+            /** Defense */
+            defense: string;
+            /** Promoted */
+            promoted: string[];
+            /** Comparisons */
+            comparisons: components["schemas"]["Phase14Comparison"][];
+            /** Soft */
+            soft: components["schemas"]["Phase14Defense"][];
+            /** Folds */
+            folds: components["schemas"]["Phase14Fold"][];
+        };
+        /** Phase14Comparison */
+        Phase14Comparison: {
+            /** Key */
+            key: string;
+            /** Cagr Pct */
+            cagr_pct: number;
+            /** Max Dd Pct */
+            max_dd_pct: number;
+            /** Calmar */
+            calmar: number | null;
+            /** Ann Oneway Turnover Pct True */
+            ann_oneway_turnover_pct_true: number;
+            /** Top Industry Max Pct */
+            top_industry_max_pct: number;
+            /** Turnover Delta Vs E4M Pct */
+            turnover_delta_vs_e4m_pct: number | null;
+            /** Stock Hit Rate 20D Pct */
+            stock_hit_rate_20d_pct: number | null;
+            /**
+             * Window
+             * @enum {string}
+             */
+            window: "W1" | "OOS" | "STRESS_2018" | "STRESS_2026";
+        };
+        /** Phase14Defense */
+        Phase14Defense: {
+            /** Key */
+            key: string;
+            /** Cagr Pct */
+            cagr_pct: number;
+            /** Max Dd Pct */
+            max_dd_pct: number;
+            /** Calmar */
+            calmar: number | null;
+            /** Ann Oneway Turnover Pct True */
+            ann_oneway_turnover_pct_true: number;
+            /** Top Industry Max Pct */
+            top_industry_max_pct: number;
+            /** Turnover Delta Vs E4M Pct */
+            turnover_delta_vs_e4m_pct: number | null;
+            /** Stock Hit Rate 20D Pct */
+            stock_hit_rate_20d_pct: number | null;
+            /** Status */
+            status: ("PASS_DEFENSE_UPGRADE" | "ARCHIVE_ONLY") | null;
+        };
+        /** Phase14Fold */
+        Phase14Fold: {
+            /** Key */
+            key: string;
+            /** Cagr Pct */
+            cagr_pct: number;
+            /** Max Dd Pct */
+            max_dd_pct: number;
+            /** Calmar */
+            calmar: number | null;
+            /** Ann Oneway Turnover Pct True */
+            ann_oneway_turnover_pct_true: number;
+            /** Top Industry Max Pct */
+            top_industry_max_pct: number;
+            /** Turnover Delta Vs E4M Pct */
+            turnover_delta_vs_e4m_pct: number | null;
+            /** Stock Hit Rate 20D Pct */
+            stock_hit_rate_20d_pct: number | null;
+            /** Fold */
+            fold: number;
+            /**
+             * Train End
+             * Format: date
+             */
+            train_end: string;
+            /**
+             * First
+             * Format: date
+             */
+            first: string;
+            /**
+             * Last
+             * Format: date
+             */
+            last: string;
+            /** Won E4M */
+            won_e4m: boolean;
+            /** Won Phase10 */
+            won_phase10: boolean;
+            /** Macro */
+            macro: string;
+            /** Defense */
+            defense: string;
+        };
+        /** PillarAnchor */
+        PillarAnchor: {
+            /**
+             * First
+             * Format: date
+             */
+            first: string;
+            /**
+             * Last
+             * Format: date
+             */
+            last: string;
+            /** Sessions */
+            sessions: number;
+            /** Cagr Pct */
+            cagr_pct: number;
+            /** Max Dd Pct */
+            max_dd_pct: number;
+            /** Calmar */
+            calmar: number;
+            /** Top Industry Max Pct */
+            top_industry_max_pct: number | null;
+            /** Etf Hit Rate Pct */
+            etf_hit_rate_pct: number | null;
+        };
+        /** PillarFriction */
+        PillarFriction: {
+            /**
+             * Level
+             * @constant
+             */
+            level: "L3";
+            /** Etf Min Slippage Rmb */
+            etf_min_slippage_rmb: number;
+            /** Adv Cap Pct */
+            adv_cap_pct: number;
+            /** Etf Stamp Tax Pct */
+            etf_stamp_tax_pct: number;
+            /** Etf Transfer Fee Pct */
+            etf_transfer_fee_pct: number;
+            /** Etf Dividend Tax Pct */
+            etf_dividend_tax_pct: number;
+            /** Annual Transfer Fee Bp Per Side */
+            annual_transfer_fee_bp_per_side: number;
+        };
+        /** PillarLine */
+        PillarLine: {
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "THREE_PILLAR_60_40" | "THREE_PILLAR_50_50" | "MACRO_GNB_SHARPE_INVVOL";
+            /** Risk Label */
+            risk_label: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "observing" | "pending_sidecar_sync" | "awaiting_local_replay";
+            /** As Of */
+            as_of: string | null;
+            /** Nav Cents */
+            nav_cents: number | null;
+            /** Cumulative Return Pct */
+            cumulative_return_pct: number | null;
+            /** Max Drawdown Pct */
+            max_drawdown_pct: number | null;
+            /** Forward Sessions */
+            forward_sessions: number | null;
+            /** Anchors */
+            anchors: {
+                [key: string]: components["schemas"]["PillarAnchor"];
+            };
+        };
+        /** PillarPoint */
+        PillarPoint: {
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "THREE_PILLAR_60_40" | "THREE_PILLAR_50_50" | "MACRO_GNB_SHARPE_INVVOL";
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Nav Cents */
+            nav_cents: number;
+            /** Cash Cents */
+            cash_cents: number;
         };
         /** Placebo */
         Placebo: {
@@ -1381,6 +2282,74 @@ export interface components {
              */
             state: "strong" | "weak";
         };
+        /** RankIcPoint */
+        RankIcPoint: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Maturity Day
+             * Format: date
+             */
+            maturity_day: string;
+            /** Rank Ic */
+            rank_ic: number;
+            /** Rolling Ic 12W */
+            rolling_ic_12w: number | null;
+        };
+        /** ReferenceOrder */
+        ReferenceOrder: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /**
+             * Leg
+             * @enum {string}
+             */
+            leg: "E4M" | "MACRO_GNB_SHARPE_INVVOL";
+            /**
+             * Asset
+             * @enum {string}
+             */
+            asset: "stock" | "etf";
+            /** Reference Price Rmb */
+            reference_price_rmb: number;
+            /** Current Shares */
+            current_shares: number;
+            /** Target Shares */
+            target_shares: number;
+            /** Shares Delta */
+            shares_delta: number;
+        };
+        /** ReferenceTicket */
+        ReferenceTicket: {
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "THREE_PILLAR_60_40" | "THREE_PILLAR_50_50" | "MACRO_GNB_SHARPE_INVVOL";
+            /** Label */
+            label: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending_sidecar_sync" | "no_orders_due" | "ready";
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Opening Day */
+            opening_day: string | null;
+            /** Items */
+            items: components["schemas"]["ReferenceOrder"][];
+            /** Qdii Premium Notice */
+            qdii_premium_notice: string | null;
+        };
         /** ResearchCoverage */
         ResearchCoverage: {
             /** Stock Issues */
@@ -1450,6 +2419,16 @@ export interface components {
          * @enum {string}
          */
         Role: "is_locked_conservative" | "is_locked_flagship" | "is_locked_volcap" | "exploratory_observer_only" | "benchmark_ew_prop" | "benchmark_index";
+        /** SidecarCoverage */
+        SidecarCoverage: {
+            /** Code */
+            code: string;
+            /**
+             * Latest Verified Day
+             * Format: date
+             */
+            latest_verified_day: string;
+        };
         /** SignalDates */
         SignalDates: {
             /** Weekly Defense */
@@ -1458,6 +2437,35 @@ export interface components {
             month_end_etf?: string | null;
             /** Month Start Core */
             month_start_core?: string | null;
+        };
+        /** SlippageMatch */
+        SlippageMatch: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Code */
+            code: string;
+            /** Shares */
+            shares: number;
+            /** Wallet Cost Rmb */
+            wallet_cost_rmb: number;
+            /** Shadow Price Rmb */
+            shadow_price_rmb: number;
+            /** Slippage Bp */
+            slippage_bp: number;
+            /** Within One Tick */
+            within_one_tick: boolean;
+        };
+        /** SlippageMonth */
+        SlippageMonth: {
+            /** Month */
+            month: string;
+            /** Average Bp */
+            average_bp: number;
+            /** Matches */
+            matches: number;
         };
         /** StockCoverage */
         StockCoverage: {
@@ -1517,6 +2525,52 @@ export interface components {
             held_in: components["schemas"]["Account"][];
             /** In Buffer */
             in_buffer: boolean;
+        };
+        /** ThreePillar */
+        ThreePillar: {
+            /**
+             * Primary Key
+             * @constant
+             */
+            primary_key: "THREE_PILLAR_60_40";
+            /**
+             * Low Vol Key
+             * @constant
+             */
+            low_vol_key: "THREE_PILLAR_50_50";
+            /**
+             * Macro Key
+             * @constant
+             */
+            macro_key: "MACRO_GNB_SHARPE_INVVOL";
+            /**
+             * Xasset Quotes Status
+             * @enum {string}
+             */
+            xasset_quotes_status: "pending_sidecar_sync" | "synced";
+            /**
+             * Xasset Quotes As Of
+             * Format: date
+             */
+            xasset_quotes_as_of: string;
+            /** Etf Coverage */
+            etf_coverage: components["schemas"]["SidecarCoverage"][];
+            /** Lines */
+            lines: components["schemas"]["PillarLine"][];
+            /** Macro Allocations */
+            macro_allocations: components["schemas"]["MacroAllocation"][];
+            /** Next Monthly Rebalance Day */
+            next_monthly_rebalance_day: string | null;
+            /** Qdii Premium Notice */
+            qdii_premium_notice: string | null;
+            /** Reference Tickets */
+            reference_tickets: components["schemas"]["ReferenceTicket"][];
+            friction: components["schemas"]["PillarFriction"];
+            /**
+             * Points
+             * @default []
+             */
+            points: components["schemas"]["PillarPoint"][];
         };
         /** Ticket */
         Ticket: {
@@ -1643,6 +2697,56 @@ export interface components {
                 [key: string]: components["schemas"]["VpbTrial"];
             };
         };
+        /** WalletAlert */
+        WalletAlert: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "danger" | "warning" | "info";
+            /** Code */
+            code: string;
+            /** Title */
+            title: string;
+            /** Detail */
+            detail: string;
+        };
+        /** WalletCorrelation */
+        WalletCorrelation: {
+            /** Lookback */
+            lookback: number;
+            /** Common Days */
+            common_days: number;
+            /** Codes */
+            codes: string[];
+            /** Names */
+            names: string[];
+            /** Matrix */
+            matrix: (number | null)[][];
+            /** High Pairs */
+            high_pairs: components["schemas"]["CorrelationPair"][];
+        };
+        /** WalletDiagnosis */
+        WalletDiagnosis: {
+            /** Has Snapshot */
+            has_snapshot: boolean;
+            /** Snapshot Day */
+            snapshot_day: string | null;
+            /** As Of */
+            as_of: string | null;
+            /**
+             * Benchmark Account
+             * @enum {string}
+             */
+            benchmark_account: "E4M" | "DEF50";
+            /** Benchmark As Of */
+            benchmark_as_of: string | null;
+            capital_rmb: components["schemas"]["Capital"];
+            risk_summary: components["schemas"]["WalletRiskSummary"] | null;
+            /** Items */
+            items: components["schemas"]["WalletPositionDiagnosis"][];
+            correlation: components["schemas"]["WalletCorrelation"];
+        };
         /** WalletDiff */
         WalletDiff: {
             /** Code */
@@ -1664,6 +2768,19 @@ export interface components {
              * @enum {string}
              */
             kind: "extra" | "missing" | "quantity" | "matched";
+        };
+        /** WalletIndustryWeight */
+        WalletIndustryWeight: {
+            /** Industry */
+            industry: string;
+            /** Weight Pct */
+            weight_pct: number;
+            /** Market Value Rmb */
+            market_value_rmb: number;
+            /** Count */
+            count: number;
+            /** Codes */
+            codes: string[];
         };
         /** WalletMutation */
         WalletMutation: {
@@ -1715,6 +2832,78 @@ export interface components {
             /** Unrealized Pnl Rmb */
             unrealized_pnl_rmb: number | null;
         };
+        /** WalletPositionDiagnosis */
+        WalletPositionDiagnosis: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /**
+             * Asset
+             * @enum {string}
+             */
+            asset: "stock" | "etf" | "unknown";
+            /** Industry */
+            industry: string;
+            /** Shares */
+            shares: number;
+            /** Avg Cost */
+            avg_cost: number;
+            /** Close */
+            close: number | null;
+            /** Price As Of */
+            price_as_of: string | null;
+            /** Market Value Rmb */
+            market_value_rmb: number | null;
+            /** Weight Of Nav Pct */
+            weight_of_nav_pct: number | null;
+            /** Weight Of Equity Pct */
+            weight_of_equity_pct: number | null;
+            /** Unrealized Pnl Rmb */
+            unrealized_pnl_rmb: number | null;
+            /** Unrealized Pnl Pct */
+            unrealized_pnl_pct: number | null;
+            /** In Pit Pool */
+            in_pit_pool: boolean;
+            /** Pe Ttm */
+            pe_ttm: number | null;
+            /** Dv Ttm */
+            dv_ttm: number | null;
+            /** Valuediv Rank */
+            valuediv_rank: number | null;
+            /** Valuediv Total */
+            valuediv_total: number | null;
+            /** In Valuediv Buffer */
+            in_valuediv_buffer: boolean;
+            /** Ivol 60D Pct */
+            ivol_60d_pct: number | null;
+            /** Ch4 Rank */
+            ch4_rank: number | null;
+            /** Ret 20D Pct */
+            ret_20d_pct: number | null;
+            /** Ret 60D Pct */
+            ret_60d_pct: number | null;
+            /** Ma20 Bias Pct */
+            ma20_bias_pct: number | null;
+            /** Ma60 Bias Pct */
+            ma60_bias_pct: number | null;
+            /** Ma200 Bias Pct */
+            ma200_bias_pct: number | null;
+            /**
+             * Trend Label
+             * @enum {string}
+             */
+            trend_label: "多头排列" | "均线震荡" | "弱势空头" | "数据不足";
+            /**
+             * Model Status
+             * @enum {string}
+             */
+            model_status: "IN_MODEL_HOLDING" | "IN_MODEL_BUFFER" | "IN_POOL_NOT_SELECTED" | "OUTSIDE_POOL";
+            /** Model Target Shares */
+            model_target_shares: number | null;
+            /** Plain Comment */
+            plain_comment: string;
+        };
         /** WalletPositionInput */
         WalletPositionInput: {
             /** Code */
@@ -1723,6 +2912,43 @@ export interface components {
             shares: number;
             /** Avg Cost */
             avg_cost: number;
+        };
+        /** WalletRiskSummary */
+        WalletRiskSummary: {
+            /** Total Nav Rmb */
+            total_nav_rmb: number | null;
+            /** Equity Mv Rmb */
+            equity_mv_rmb: number;
+            /** Cash Rmb */
+            cash_rmb: number;
+            /** Cash Pct */
+            cash_pct: number | null;
+            /** Unpriced Codes */
+            unpriced_codes: string[];
+            /** Max Single Position Code */
+            max_single_position_code: string | null;
+            /** Max Single Position Name */
+            max_single_position_name: string | null;
+            /** Max Single Position Weight Pct */
+            max_single_position_weight_pct: number | null;
+            /** Max Single Position Weight Of Equity Pct */
+            max_single_position_weight_of_equity_pct: number | null;
+            /** Max Industry */
+            max_industry: string | null;
+            /** Max Industry Weight Pct */
+            max_industry_weight_pct: number | null;
+            /** Industry Breakdown */
+            industry_breakdown: components["schemas"]["WalletIndustryWeight"][];
+            /** Hhi Index */
+            hhi_index: number | null;
+            /** Model Overlap Pct */
+            model_overlap_pct: number | null;
+            /** Avg Ivol 60D Pct */
+            avg_ivol_60d_pct: number | null;
+            /** Ivol Coverage Pct */
+            ivol_coverage_pct: number | null;
+            /** Alerts */
+            alerts: components["schemas"]["WalletAlert"][];
         };
         /** WalletSnapshotInput */
         WalletSnapshotInput: {
@@ -1879,6 +3105,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IntegritySummary"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getDailyBrief: {
+        parameters: {
+            query?: {
+                capital_rmb?: components["schemas"]["Capital"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyBrief"];
                 };
             };
             /** @description Unprocessable Entity */
@@ -3253,6 +4528,57 @@ export interface operations {
             };
         };
     };
+    getWalletDiagnosis: {
+        parameters: {
+            query?: {
+                benchmark_account?: "E4M" | "DEF50";
+                capital_rmb?: components["schemas"]["Capital"];
+                lookback?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletDiagnosis"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     saveWalletSnapshot: {
         parameters: {
             query?: never;
@@ -3353,6 +4679,203 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getObserverSummary: {
+        parameters: {
+            query?: {
+                capital_rmb?: components["schemas"]["Capital"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObserverSummary"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getObserverNav: {
+        parameters: {
+            query?: {
+                capital_rmb?: components["schemas"]["Capital"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObserverNav"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getForecastAccuracy: {
+        parameters: {
+            query?: {
+                scope?: "all" | "historical" | "live";
+                capital_rmb?: components["schemas"]["Capital"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccuracyReport"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getLiveSnapshot: {
+        parameters: {
+            query?: {
+                capital_rmb?: components["schemas"]["Capital"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveSnapshot"];
                 };
             };
             /** @description Unprocessable Entity */

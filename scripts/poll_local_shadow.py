@@ -227,6 +227,53 @@ def refresh(out, stamp):
         raise RuntimeError(f"{day} 更新失败，{str(exc) or type(exc).__name__}") from exc
 
 
+def refresh_observer(out, *, allow_market_http):
+    try:
+        from research.v2.phase12_observer import refresh as refresh_sidecar
+        refresh_sidecar(out, allow_market_http=allow_market_http)
+    except Exception as exc:
+        # A missing or invalid observation input must never delay or change the six live lines.
+        try:
+            folder = out / "observer_v12"
+            no_link(folder)
+            folder.mkdir(exist_ok=True)
+            status = folder / "status.json"
+            no_link(status)
+            fs.write(status, dict(state="failed", error_type=type(exc).__name__))
+        except Exception:
+            pass
+
+
+def refresh_accuracy(settings):
+    try:
+        from research.v2.phase12_accuracy import live_refresh
+        result = live_refresh(settings)
+    except Exception as exc:
+        result = dict(state="failed", error_type=type(exc).__name__, market_http_requests=0)
+    try:
+        folder = settings.shadow_dir / "audit"
+        no_link(folder)
+        folder.mkdir(exist_ok=True)
+        status = folder / "status.json"
+        no_link(status)
+        fs.write(status, result)
+    except Exception:
+        pass
+
+
+def refresh_phase15(settings, *, allow_market_http):
+    try:
+        from research.v2.phase15_three_pillar_observer import refresh as write_observer
+        write_observer(settings, allow_market_http=allow_market_http)
+    except Exception as exc:
+        print(json.dumps(dict(sidecar="observer_v15", state="failed", error_type=type(exc).__name__)), flush=True)
+    try:
+        from research.v2.phase15_forecast import refresh as write_forecast
+        write_forecast(settings)
+    except Exception as exc:
+        print(json.dumps(dict(sidecar="macro_forecast", state="failed", error_type=type(exc).__name__)), flush=True)
+
+
 def main():
     require_runtime_guard()
     settings = Settings.from_env()
@@ -256,6 +303,11 @@ def main():
     no_link(status)
     fs.write(status, checked)
     print(json.dumps({k: v for k, v in checked.items() if k != "analysis"}, ensure_ascii=False), flush=True)
+    if result["state"] in ("updated", "up_to_date"):
+        refresh_phase15(settings, allow_market_http=bool(os.environ.get("TUSHARE_TOKEN")
+                                                        and os.environ.get("TUSHARE_HTTP_URL")))
+        refresh_observer(out, allow_market_http=False)
+        refresh_accuracy(settings)
     return int(result["state"] == "failed")
 
 

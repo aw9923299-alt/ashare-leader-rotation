@@ -1,0 +1,734 @@
+{
+  "accepted_pages": 92,
+  "cleaning": {
+    "after_freeze": 0,
+    "conflicting_actual_dates": 0,
+    "duplicate_records": 0,
+    "missing_or_invalid": 16
+  },
+  "compiled_rows": 28695,
+  "compiled_sha256": "ee44b3fb5431f1d4a02b25ef66b70eddbacd933a8d3e4d30212ab14a7a5d5f6b",
+  "completed_at_utc": "2026-11-27T07:37:55.751921+00:00",
+  "completed_periods": [
+    "20141231",
+    "20150331",
+    "20150630",
+    "20150930",
+    "20151231",
+    "20160331",
+    "20160630",
+    "20160930",
+    "20161231",
+    "20170331",
+    "20170630",
+    "20170930",
+    "20171231",
+    "20180331",
+    "20180630",
+    "20180930",
+    "20181231",
+    "20190331",
+    "20190630",
+    "20190930",
+    "20191231",
+    "20200331",
+    "20200630",
+    "20200930",
+    "20201231",
+    "20210331",
+    "20210630",
+    "20210930",
+    "20211231",
+    "20220331",
+    "20220630",
+    "20220930",
+    "20221231",
+    "20230331",
+    "20230630",
+    "20230930",
+    "20231231",
+    "20240331",
+    "20240630",
+    "20240930",
+    "20241231",
+    "20250331",
+    "20250630",
+    "20250930",
+    "20251231",
+    "20260331",
+    "20260630",
+    "20260930"
+  ],
+  "coverage": {
+    "basis": "at least one in-market PIT constituent session during the reporting quarter",
+    "by_quarter": {
+      "2015-03-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2015-06-30": {
+        "expected": 302,
+        "matched": 300
+      },
+      "2015-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2015-12-31": {
+        "expected": 300,
+        "matched": 299
+      },
+      "2016-03-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2016-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2016-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2016-12-31": {
+        "expected": 300,
+        "matched": 299
+      },
+      "2017-03-31": {
+        "expected": 301,
+        "matched": 300
+      },
+      "2017-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2017-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2017-12-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2018-03-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2018-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2018-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2018-12-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2019-03-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2019-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2019-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2019-12-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2020-03-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2020-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2020-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2020-12-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2021-03-31": {
+        "expected": 296,
+        "matched": 296
+      },
+      "2021-06-30": {
+        "expected": 296,
+        "matched": 296
+      },
+      "2021-09-30": {
+        "expected": 291,
+        "matched": 291
+      },
+      "2021-12-31": {
+        "expected": 291,
+        "matched": 291
+      },
+      "2022-03-31": {
+        "expected": 288,
+        "matched": 288
+      },
+      "2022-06-30": {
+        "expected": 288,
+        "matched": 288
+      },
+      "2022-09-30": {
+        "expected": 287,
+        "matched": 287
+      },
+      "2022-12-31": {
+        "expected": 287,
+        "matched": 287
+      },
+      "2023-03-31": {
+        "expected": 285,
+        "matched": 285
+      },
+      "2023-06-30": {
+        "expected": 285,
+        "matched": 285
+      },
+      "2023-09-30": {
+        "expected": 285,
+        "matched": 285
+      },
+      "2023-12-31": {
+        "expected": 285,
+        "matched": 285
+      },
+      "2024-03-31": {
+        "expected": 283,
+        "matched": 283
+      },
+      "2024-06-30": {
+        "expected": 283,
+        "matched": 283
+      },
+      "2024-09-30": {
+        "expected": 283,
+        "matched": 283
+      },
+      "2024-12-31": {
+        "expected": 283,
+        "matched": 282
+      },
+      "2025-03-31": {
+        "expected": 281,
+        "matched": 280
+      },
+      "2025-06-30": {
+        "expected": 281,
+        "matched": 281
+      },
+      "2025-09-30": {
+        "expected": 280,
+        "matched": 279
+      },
+      "2025-12-31": {
+        "expected": 280,
+        "matched": 280
+      },
+      "2026-03-31": {
+        "expected": 281,
+        "matched": 281
+      },
+      "2026-06-30": {
+        "expected": 281,
+        "matched": 281
+      },
+      "2026-09-30": {
+        "expected": 280,
+        "matched": 280
+      }
+    },
+    "coverage_pct": 99.94187313812395,
+    "expected": 13763,
+    "matched": 13755,
+    "pit_stock_count": 640
+  },
+  "coverage_full_signed_667": {
+    "basis": "at least one in-market PIT constituent session during the reporting quarter",
+    "by_quarter": {
+      "2015-03-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2015-06-30": {
+        "expected": 302,
+        "matched": 300
+      },
+      "2015-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2015-12-31": {
+        "expected": 300,
+        "matched": 299
+      },
+      "2016-03-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2016-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2016-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2016-12-31": {
+        "expected": 300,
+        "matched": 299
+      },
+      "2017-03-31": {
+        "expected": 301,
+        "matched": 300
+      },
+      "2017-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2017-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2017-12-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2018-03-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2018-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2018-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2018-12-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2019-03-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2019-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2019-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2019-12-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2020-03-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2020-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2020-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2020-12-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2021-03-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2021-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2021-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2021-12-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2022-03-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2022-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2022-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2022-12-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2023-03-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2023-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2023-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2023-12-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2024-03-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2024-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2024-09-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2024-12-31": {
+        "expected": 300,
+        "matched": 299
+      },
+      "2025-03-31": {
+        "expected": 300,
+        "matched": 299
+      },
+      "2025-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2025-09-30": {
+        "expected": 300,
+        "matched": 299
+      },
+      "2025-12-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2026-03-31": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2026-06-30": {
+        "expected": 300,
+        "matched": 300
+      },
+      "2026-09-30": {
+        "expected": 300,
+        "matched": 300
+      }
+    },
+    "coverage_pct": 99.94327448060696,
+    "expected": 14103,
+    "matched": 14095,
+    "pit_stock_count": 667
+  },
+  "excluded_star_stocks": 27,
+  "freeze_date": "2026-11-20",
+  "official_600428": {
+    "after_close_following_calendar_day": 12,
+    "matched_periods": 12,
+    "official_periods": 12,
+    "official_report_day_exact_pct": 100.0,
+    "offset_to_official_report_days": {
+      "0": 12
+    },
+    "offset_to_publication_days": {
+      "1": 12
+    },
+    "publication_day_exact_pct": 0.0,
+    "rows": [
+      {
+        "actual_date": "2015-03-31",
+        "after_close": true,
+        "end_date": "2014-12-31",
+        "official_published_at": "2015-03-30T18:31:57+08:00",
+        "official_report_date": "2015-03-31",
+        "offset_to_official_report_days": 0,
+        "offset_to_publication_days": 1
+      },
+      {
+        "actual_date": "2016-04-09",
+        "after_close": true,
+        "end_date": "2015-12-31",
+        "official_published_at": "2016-04-08T19:33:13+08:00",
+        "official_report_date": "2016-04-09",
+        "offset_to_official_report_days": 0,
+        "offset_to_publication_days": 1
+      },
+      {
+        "actual_date": "2017-04-01",
+        "after_close": true,
+        "end_date": "2016-12-31",
+        "official_published_at": "2017-03-31T17:44:10+08:00",
+        "official_report_date": "2017-04-01",
+        "offset_to_official_report_days": 0,
+        "offset_to_publication_days": 1
+      },
+      {
+        "actual_date": "2018-03-31",
+        "after_close": true,
+        "end_date": "2017-12-31",
+        "official_published_at": "2018-03-30T21:14:32+08:00",
+        "official_report_date": "2018-03-31",
+        "offset_to_official_report_days": 0,
+        "offset_to_publication_days": 1
+      },
+      {
+        "actual_date": "2019-03-29",
+        "after_close": true,
+        "end_date": "2018-12-31",
+        "official_published_at": "2019-03-28T19:40:55+08:00",
+        "official_report_date": "2019-03-29",
+        "offset_to_official_report_days": 0,
+        "offset_to_publication_days": 1
+      },
+      {
+        "actual_date": "2020-04-29",
+        "after_close": true,
+        "end_date": "2019-12-31",
+        "official_published_at": "2020-04-28T17:58:41+08:00",
+        "official_report_date": "2020-04-29",
+        "offset_to_official_report_days": 0,
+        "offset_to_publication_days": 1
+      },
+      {
+        "actual_date": "2021-03-31",
+        "after_close": true,
+        "end_date": "2020-12-31",
+        "official_published_at": "2021-03-30T17:37:10+08:00",
+        "official_report_date": "2021-03-31",
+        "offset_to_official_report_days": 0,
+        "offset_to_publication_days": 1
+      },
+      {
+        "actual_date": "2022-03-31",
+        "after_close": true,
+        "end_date": "2021-12-31",
+        "official_published_at": "2022-03-30T17:37:35+08:00",
+        "official_report_date": "2022-03-31",
+        "offset_to_official_report_days": 0,
+        "offset_to_publication_days": 1
+      },
+      {
+        "actual_date": "2023-03-30",
+        "after_close": true,
+        "end_date": "2022-12-31",
+        "official_published_at": "2023-03-29T18:06:15+08:00",
+        "official_report_date": "2023-03-30",
+        "offset_to_official_report_days": 0,
+        "offset_to_publication_days": 1
+      },
+      {
+        "actual_date": "2024-03-28",
+        "after_close": true,
+        "end_date": "2023-12-31",
+        "official_published_at": "2024-03-27T22:00:45+08:00",
+        "official_report_date": "2024-03-28",
+        "offset_to_official_report_days": 0,
+        "offset_to_publication_days": 1
+      },
+      {
+        "actual_date": "2025-03-28",
+        "after_close": true,
+        "end_date": "2024-12-31",
+        "official_published_at": "2025-03-27T21:00:27+08:00",
+        "official_report_date": "2025-03-28",
+        "offset_to_official_report_days": 0,
+        "offset_to_publication_days": 1
+      },
+      {
+        "actual_date": "2026-03-26",
+        "after_close": true,
+        "end_date": "2025-12-31",
+        "official_published_at": "2026-03-25T21:12:45+08:00",
+        "official_report_date": "2026-03-26",
+        "offset_to_official_report_days": 0,
+        "offset_to_publication_days": 1
+      }
+    ],
+    "source_sha256": "982afdf35390cdd25a36d9fd91f37f481588a0b9b1400fdec8fd3d194e15397f"
+  },
+  "raw_receipts": 96,
+  "raw_rows": 214581,
+  "reason": null,
+  "receipt_sha256": {
+    "20141231_offset00000.attempt001.receipt.json": "0740cc20ea1b3344b3767f12fcc7ed748520e9855632e5b1b53f053914db1c61",
+    "20141231_offset03000.attempt002.receipt.json": "820387b6d405030fa0fe7084a6f5e02f10887e6d1ee0325b32509f4a82d258ae",
+    "20150331_offset00000.attempt003.receipt.json": "1371fa39f834b5a88ca0c329b1ff80e4159ab37ab5d0fe105f03912b6428443f",
+    "20150630_offset00000.attempt004.receipt.json": "9c920d7fc9b66838e622e873b3502c2845a96f28a49f8e630a24f4e4200f8aad",
+    "20150630_offset03000.attempt005.receipt.json": "ea67c34e9a4f9275d134ed3aa3c99dd8d50ed56c7e365f37c7ab73dc9eb6dc72",
+    "20150930_offset00000.attempt006.receipt.json": "f055ba17f5245a0b9d4864f6692af49c793ee7bf369751e07dcc04f0b5db3306",
+    "20151231_offset00000.attempt007.receipt.json": "cc98cdea47d7aec1f50fd566c4062a71a2efc1406231cafe736fb7e6a67f4fe1",
+    "20151231_offset03000.attempt008.receipt.json": "d0d5ef847159c5f209359286bb633f439ecffef61ecdaca40ac1b5790c9a5097",
+    "20160331_offset00000.attempt009.receipt.json": "9c8c6d045cd852de9445a11618b6e4dd3416fe914bb6ac23659cba1968f258b8",
+    "20160630_offset00000.attempt010.receipt.json": "662f0d34298b1db6cd6aa824f27c94b539b5a4259e8835e1f44339654af23bcb",
+    "20160630_offset03000.attempt011.receipt.json": "ebe8ebbf4f591c5120d75e1ddc6a19a5cff3048a37536eb2df8f834769c99bd6",
+    "20160930_offset00000.attempt012.receipt.json": "672bc5bb885d9ccb8171ae4f4930655fcf1c52a8dcaa916af0a408ea6bceb045",
+    "20161231_offset00000.attempt013.receipt.json": "7216fea129bc917d9fff3a5f86e43ddf13eef4edc4f98940c9f25f3f80c5bfb6",
+    "20161231_offset03000.attempt014.receipt.json": "4375cad47bbae73679aebc3beee51e709a7a66474a9f70dc84942b3076d4c41c",
+    "20170331_offset00000.attempt015.receipt.json": "3be3dab5d5080be0c7a9f805e2305d9a57d9658bf3d22f0dc90b4872ae1d9d86",
+    "20170331_offset03000.attempt016.receipt.json": "6b285c539aa309e3fb3f856c32035d852ecbdc4cf28fdbdfbe12ea64018fd163",
+    "20170630_offset00000.attempt017.receipt.json": "e1f43a9c677160737d1bdadbcffed37bff0bfab6bb9bee5e94eedb089ee1f02d",
+    "20170630_offset03000.attempt018.receipt.json": "e74831e2b800b4c311d58621a26c9fdc9f0a1ec7d73140f0ee2e627c07cad7d9",
+    "20170930_offset00000.attempt019.receipt.json": "3b077213bf687ffaab5e5d580ecf9c59b42aca9b091a6fad78c410076433c364",
+    "20170930_offset03000.attempt020.receipt.json": "20c1f00670bfe5d4b5b6ec2076bc1b5fcc3cf32d6b192ecb7fc6e9ae56e5e3e5",
+    "20171231_offset00000.attempt021.receipt.json": "9bfdd69e9d840fd84c2f479690dd988061a90d3c0cdf11a79c8963c12479ed05",
+    "20171231_offset03000.attempt022.receipt.json": "a9c40b90bff6a90b3f56c3566dbc40a3b36eb6fb7aa4b5913959172f63678132",
+    "20180331_offset00000.attempt023.receipt.json": "d2c5a06386bae45a9bfe7769901ab0ad3af75027381b8f18372e93eb6ea1cccd",
+    "20180331_offset03000.attempt024.receipt.json": "1365037cd90ca0095893f8eabf813c0dbf897d8f367c564023f662fa793de3bb",
+    "20180630_offset00000.attempt025.receipt.json": "c54a877f2c6e0c2bf9bc4428e78ea8a60b3c03a9eb954585249f2f74029f7ae0",
+    "20180630_offset03000.attempt026.receipt.json": "e410ca8fd9d5bdfd436e5764fe2658bf14d6f17947d58d272ba2b4d0f6e31952",
+    "20180930_offset00000.attempt027.receipt.json": "419ef330a7df737b44f11df3273f36b5482cb0357706aa94f783f8f2b7e21be7",
+    "20180930_offset03000.attempt028.receipt.json": "df0ae24ff6b7b935d19e42f6d50c5554dad4bd6aa6adf07e930944dfe572e260",
+    "20181231_offset00000.attempt029.receipt.json": "50714b05bc1049eb72733d6239223e6689e20a29ff823f91ec23c8c9995e7bce",
+    "20181231_offset03000.attempt030.receipt.json": "006bd5fe2edc3e9ded04107a4bbba45afd7c28dda11ad65f697571dd7ceebbdc",
+    "20190331_offset00000.attempt031.receipt.json": "c083a11787077b47e25712f3ba8a4797c8bf398114ee731275d06826320f1a83",
+    "20190331_offset03000.attempt032.receipt.json": "b52f7d5d3a4686076e12b8515f3e7b7cbe9def1e69db1e45fda9b77795e6c913",
+    "20190630_offset00000.attempt033.receipt.json": "56920b778cdf8d331f940e00496a732b6cca156b4ca43bf18abda289a176e67e",
+    "20190630_offset03000.attempt034.receipt.json": "e0772c76117f9cb315d9d8d3711c6ff01c41455e24caf56048ff1ec816eefad2",
+    "20190930_offset00000.attempt035.receipt.json": "3b942071848905f9e44c5238f5ab5551f28a5d9a4b7554b670b90c04875162e0",
+    "20190930_offset03000.attempt036.receipt.json": "eb17b540dceb5329d3e2fb1f6258a2e6dfa7a8f76c2d35d7250fe9c4bd9ec44f",
+    "20191231_offset00000.attempt037.receipt.json": "402ec1b5e14b87fefe10338fec75d5ce24c0ef5d63794ebdd961ceed213c037e",
+    "20191231_offset03000.attempt038.receipt.json": "68f7032305783ddc59304bad8d2d0f0e4bdea668f2428b9cfd30efbaa2e419bf",
+    "20200331_offset00000.attempt040.receipt.json": "ee873a83031862b1bdba3eaa270198cc334f7cf4d19af6a26ce9b235c595bf7f",
+    "20200331_offset03000.attempt041.receipt.json": "d39b6f187fa1453ecdd717ce09e64306f0d620af4c4f07898476546c55f2de38",
+    "20200630_offset00000.attempt042.receipt.json": "7b7fff90b8409bfec670f9551117bcea414d49dfed4c89dee2cb81b5831b0fff",
+    "20200630_offset03000.attempt043.receipt.json": "511e83f5b13cda56cbc39ca58042bf4c1871587c8688a811bcf440011c830205",
+    "20200930_offset00000.attempt044.receipt.json": "fcdad1543da15f3ce3acbed4e3bda3924fb6a1dbee70a81cfb74a6baaa51e59d",
+    "20200930_offset03000.attempt045.receipt.json": "1e14d78022b2fa738309b36e6e40261797fc94d4894d5472bf603139301bb0e5",
+    "20201231_offset00000.attempt046.receipt.json": "c54d808b438930cd0d3ce50654334f08e528a179ac7ee6cc1875c2a4bb7f5843",
+    "20201231_offset03000.attempt047.receipt.json": "e6729a0c8893da50149c24ece2b8dc0f7634b920b6aada13559e28766412d1b9",
+    "20210331_offset00000.attempt048.receipt.json": "543846fc9caf1be233b815b0bfb476360d673e396735632fce19196d9a79f02e",
+    "20210331_offset03000.attempt050.receipt.json": "6423764271f54293b35c797754d4935d46b56c17eda3db0cf4c6614737fcde89",
+    "20210630_offset00000.attempt051.receipt.json": "fbaba9c2eec72ec71a44f275b406a30a48e1458cc1c1a35a48fc326280a613e4",
+    "20210630_offset03000.attempt052.receipt.json": "ec767e1b44676df170bac2d5efa6f7e1b5c3e7d577f7a0ba3989004b7bc1f4dc",
+    "20210930_offset00000.attempt053.receipt.json": "20f8427c40be636f6ddf605ad2024c087f8db5f9312c7f7c9fade152c098e9c4",
+    "20210930_offset03000.attempt054.receipt.json": "6cb9d00c28b41aee93a1ce9dbbf53feedf6756d58871efa693561d771502623a",
+    "20211231_offset00000.attempt055.receipt.json": "bb481721553ebccba3ad4dff179a5ba451f74ef2adf6d276823962dc6f3eace7",
+    "20211231_offset03000.attempt056.receipt.json": "61a8069fb54f90504baebd7527adcbe83267743d1a33aa96fff2869550cf5f9c",
+    "20220331_offset00000.attempt058.receipt.json": "b15d45e52431a69f2df545a0ab820cc9daed68bef6ef04b78b5d9acb3e5a5cb2",
+    "20220331_offset03000.attempt059.receipt.json": "87b33997709df5a87c6d70e913211aa68500f34c2b4b9fd0ee5adef1b2616597",
+    "20220630_offset00000.attempt060.receipt.json": "aa03db53f89ae9d6e584080b83c0e63554c771bc51d4e2df36ee43e9b5200dcd",
+    "20220630_offset03000.attempt061.receipt.json": "c4b4a750c814c91b04a81d6fe15349ce0b68c374eb4ac39f09be164d9c6188e2",
+    "20220930_offset00000.attempt062.receipt.json": "f4eb950ae4d627b790819a7d6ae2ab43c8e915d41035d86d9b8451438e9296e8",
+    "20220930_offset03000.attempt063.receipt.json": "68c856a373d00b064b088c0f850ac3d6090841f7d0b50cc42198e2f8b5522646",
+    "20221231_offset00000.attempt064.receipt.json": "1f2cd93968031a83c64d00811a77b1efec1308a31b8dc05b7b2f40bebe84c149",
+    "20221231_offset03000.attempt065.receipt.json": "1ae8a8002027b168152c31896c52224755fca6a9b00a870374032d4c7f0e8cc4",
+    "20230331_offset00000.attempt066.receipt.json": "28d4ce74c120240cdf166aaa7ff8dfeb4d83237433fc61b4e8b929f231144646",
+    "20230331_offset03000.attempt067.receipt.json": "1ee874c3612a318c1e87e9e19670efc678e7a4246077bd60632a6356d335254f",
+    "20230630_offset00000.attempt068.receipt.json": "bfe1d8ad12f5ef32b438d283b2b5d1c09d324d36efc5df790042ed36ad1c22aa",
+    "20230630_offset03000.attempt069.receipt.json": "e25c85a84743684dc00eaf63c39606ec9931a3f47cdb3f47f028e6f1999f6f1e",
+    "20230930_offset00000.attempt070.receipt.json": "9d9830c74273e8fc1608e2a8ac0087480faa4a4a2b7a8729dc57f6aed7144d57",
+    "20230930_offset03000.attempt071.receipt.json": "cb0de93c12916e654c0c446acc6099a1d3524eeeb6be79644f80f8c8ea2613b4",
+    "20231231_offset00000.attempt072.receipt.json": "d3e132f569938c626d9c8eef5b8320384ae703976173e48f515534bb26373243",
+    "20231231_offset03000.attempt073.receipt.json": "80abdfa86058419dc0f07cfd142b56bc6a3e1bf2aaec183bdaf411c5a68305db",
+    "20240331_offset00000.attempt075.receipt.json": "bba5ab88e26b5a737ce1890d2b5a3e4313f2ff78d18989de832ff11cfadedcb6",
+    "20240331_offset03000.attempt076.receipt.json": "126368cd64125fd91a109733207671f460f558e7b230e7dd602c83fff7ad8c49",
+    "20240630_offset00000.attempt077.receipt.json": "26215f4302c587982b369b540293f8fd4eb8d1ebf68c57c42424da05d7d83ec7",
+    "20240630_offset03000.attempt078.receipt.json": "1c75ecb0aaf6c34a1b7ad67865cc1e9ff13633455f1d05c3f866916b0cc54d53",
+    "20240930_offset00000.attempt079.receipt.json": "d9294924e56a0e7c4f19ac1482c157100568dfac023fdfdd1a3ec55b47ac1d9e",
+    "20240930_offset03000.attempt080.receipt.json": "c94579897a3679f4524e7f98b9455324dfaa671758a8f8df3fa32d82025106de",
+    "20241231_offset00000.attempt081.receipt.json": "adf0f8ee0c8e44977d5581169ea88d1f7f36313431282e9f1f7894771916c346",
+    "20241231_offset03000.attempt082.receipt.json": "8b36249b13d1202b24cf94cfca5b344727fdbb3ac3b2216d0541d4eb71042ada",
+    "20250331_offset00000.attempt083.receipt.json": "6901fcd9f1ed877db8c727ba8f6fac13ffbf5c7b9c9cb9aa4a53e77c9eb29788",
+    "20250331_offset03000.attempt084.receipt.json": "4e655fc37dfaeab0dcd3c3450cff8bfdd30a0b70775862193d9c300f3ff0f6a8",
+    "20250630_offset00000.attempt085.receipt.json": "7807d52c707d909e6b3d940776a6da6b0159edf1c13c8ee46438add98756bb3b",
+    "20250630_offset03000.attempt086.receipt.json": "e22ffbb6a150d8ea1c90380e259f7f862d4c212cfcf9651526a177fd36a0ed1c",
+    "20250930_offset00000.attempt087.receipt.json": "d8dd7225c4f955d7340ea4b6d8301ae4f79dbc93a2889c79005d6b26c3ac79bc",
+    "20250930_offset03000.attempt088.receipt.json": "a49584b28c21dcc6db80487970bf86a1b51ab0a32837c48d1ba068536bf5e0b8",
+    "20251231_offset00000.attempt089.receipt.json": "b308367b6d6477885bfad4a31964b5a7c3eddd0252aa8ba962a09c04a63551cb",
+    "20251231_offset03000.attempt090.receipt.json": "76b1e151b6b87900a54863e19f33f722aabd43d77da1b4c1d8b6f5e87ec830e8",
+    "20260331_offset00000.attempt091.receipt.json": "72b3d1c2097aefc91de9cacdc065cfeaf13be416324cc7fc787a417a9454739c",
+    "20260331_offset03000.attempt092.receipt.json": "4bdfd0a7581745acc5b836334969c7bd182c1da4b64bbd958911413d09159323",
+    "20260630_offset00000.attempt093.receipt.json": "bf2b4d3cf4576527fa295a0b5c66486aa16fcd23755cf94c141ad186f9189743",
+    "20260630_offset03000.attempt094.receipt.json": "af2f607668e54394721e05ea04b8a8988bfb5af0c4cc161a972709305c960fc6",
+    "20260930_offset00000.attempt095.receipt.json": "c379c7f092bd6b460c9fe28126fb81771fd2cd8dc98a0d34bdc467ff7d0a0987",
+    "20260930_offset03000.attempt096.receipt.json": "917a73a1c5decc78c7f54ee258333bb2bdb6bfee9428918e9e6727421f4f00ca"
+  },
+  "requested_periods": [
+    "20141231",
+    "20150331",
+    "20150630",
+    "20150930",
+    "20151231",
+    "20160331",
+    "20160630",
+    "20160930",
+    "20161231",
+    "20170331",
+    "20170630",
+    "20170930",
+    "20171231",
+    "20180331",
+    "20180630",
+    "20180930",
+    "20181231",
+    "20190331",
+    "20190630",
+    "20190930",
+    "20191231",
+    "20200331",
+    "20200630",
+    "20200930",
+    "20201231",
+    "20210331",
+    "20210630",
+    "20210930",
+    "20211231",
+    "20220331",
+    "20220630",
+    "20220930",
+    "20221231",
+    "20230331",
+    "20230630",
+    "20230930",
+    "20231231",
+    "20240331",
+    "20240630",
+    "20240930",
+    "20241231",
+    "20250331",
+    "20250630",
+    "20250930",
+    "20251231",
+    "20260331",
+    "20260630",
+    "20260930"
+  ],
+  "stage1_http_budget": 120,
+  "stage1_http_requests": 0,
+  "stage1_min_dispatch_interval_seconds": 1.1559999999990396,
+  "stage1_status": "verified",
+  "stage1_total_http_requests": 96
+}

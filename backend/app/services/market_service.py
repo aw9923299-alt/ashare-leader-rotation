@@ -20,8 +20,10 @@ from research.pit import etf_ledger
 from research.pit.pit_backtest_engine import read_rows
 from research.pit.pit_dataset import load_pit_snapshot
 from research.v2.audit import digest
-from research.v2.factors import OpenSessionMomentum
 from research.v2.phase10_factors import CORE, Features, sample_mean
+from research.v2 import phase15_three_pillar_observer as phase15
+from research.v2.phase13_track_a import ETFMomentum
+from research.v2.phase14_artifacts import COMPILED as PILLAR
 
 from ..config import ROOT
 from ..db import read_snapshot
@@ -67,13 +69,14 @@ def panels(_identity):
         x = dict(archive.items())
     if [iso(d) for d in x["dates"]] != days or [r["date"] for r in index] != days:
         raise IntegrityError("Market calendar axes differ")
-    eligible = tuple(map(str, etfs["codes"])) + tuple(manifest["eligible_etfs"])
-    columns = [list(x["codes"]).index(code) for code in eligible]
-    fund_fields = {k: x[k][:, columns] for k in (*PRICE, "is_open")}
+    pillar, panel, all_actions, _ = phase15.signed_funds()
+    eligible = tuple(map(str, panel["codes"]))
+    if [iso(d) for d in panel["dates"]] != days or eligible[:len(etfs["codes"])] != tuple(etfs["codes"]):
+        raise IntegrityError("Phase 14 ETF calendar or ETF5 columns differ")
+    fund_fields = {k: panel[k] for k in (*PRICE, "is_open")}
     for key, array in fund_fields.items():
         if not np.array_equal(array[:, :len(etfs["codes"])], etfs[key], equal_nan=True):
             raise IntegrityError("ETF5 history differs across signed snapshots")
-    all_actions = read_json(XASSET / "pit_xasset_actions_compiled.json")
     if any(actions[code] != all_actions[code] for code in etfs["codes"]):
         raise IntegrityError("ETF5 action identity changed")
     names = {r["ts_code"]: (r["name"], r["industry_clean"])
@@ -81,7 +84,8 @@ def panels(_identity):
     fund_names = {code: (r["name"], "A 股宽基") for code, r in old_manifest["reconciliation"].items()}
     fund_names.update(ETF_NAMES)
     tr = read_rows(XASSET / "pit_tr_index.csv")
-    return days, stock, names, eligible, fund_fields, fund_names, all_actions, manifest, index, tr
+    cross = dict(manifest, verified_sidecar_codes=[c for c in pillar["eligible_etfs"] if c not in etfs["codes"]])
+    return days, stock, names, eligible, fund_fields, fund_names, all_actions, cross, index, tr
 
 
 def extend(panel, fields, rows, width):
@@ -96,15 +100,16 @@ def extend(panel, fields, rows, width):
 
 
 def record_event(day, e):
+    ratio = (e.get("ratio_numerator", e.get("numerator")), e.get("ratio_denominator", e.get("denominator")))
     return dict(day=iso(day), kind=e.get("type", "ex"),
                 announced=iso(e.get("announced") or e.get("imp_ann_date") or e.get("ann_date")),
                 cash_per_share=next((float(e[k]) for k in ("holder_cash", "cash", "div_cash") if e.get(k) is not None), None),
                 shares_per_share=float(e["bonus"]) if "bonus" in e else None,
-                pay_date=iso(e.get("pay_date")))
+                pay_date=iso(e.get("pay_date")), ratio_numerator=ratio[0], ratio_denominator=ratio[1])
 
 
 class MarketView:
-    def __init__(self, base, entries):
+    def __init__(self, base, entries, sidecar=None):
         days, stock, names, funds, etf, fund_names, fund_actions, self.xmanifest, index, self.tr = base
         self.dates = [*days, *(day for day, _ in entries)]
         self.codes = (*map(str, stock["codes"]),
@@ -122,7 +127,9 @@ class MarketView:
             self.events[code].extend(record_event(e["ex_date"], e) for e in pack)
         n, width = len(days), len(self.codes)
         self.stock, self.opened = extend(stock, (*PRICE, *BASIC, "up_limit", "down_limit"), len(entries), width)
-        self.etf, self.fund_opened = extend(etf, PRICE, len(entries), len(funds))
+        sidecar = sidecar or {}
+        self.fund_dates = [*self.dates, *(day for day in sidecar if day > self.dates[-1])]
+        self.etf, self.fund_opened = extend(etf, PRICE, len(self.fund_dates) - n, len(funds))
         self.member = np.zeros_like(self.opened)
         self.member[:n, :len(stock["codes"])] = stock["is_csi300_pit"]
         self.index = [float(r["close"]) for r in index]
@@ -168,6 +175,16 @@ class MarketView:
             for j in np.flatnonzero(self.opened[i] & ~np.isfinite(self.stock["adj_factor"][i])):
                 self.stock["adj_factor"][i, j] = 1.
             for event in p["etf_actions"]["events"]:
+                self.events[event["code"]].append(record_event(day, event))
+        date_cols = {day: i for i, day in enumerate(self.fund_dates)}
+        for day, packet in sidecar.items():
+            i = date_cols[day]
+            for code, row in packet["quotes"].items():
+                j = self.fund_cols[code]
+                self.fund_opened[i, j] = row["status"] == "open"
+                for k in PRICE:
+                    self.etf[k][i, j] = row[k]
+            for event in packet["events"]:
                 self.events[event["code"]].append(record_event(day, event))
         self.member[:, [c.startswith(("688", "689")) for c in self.codes]] = False
         self.as_of = self.dates[-1]
@@ -216,14 +233,17 @@ class MarketView:
 
 
 @lru_cache(maxsize=1)
-def cached_view(db_path, last_day, _db_identity, _source_identity):
-    files = [*sorted(PIT.glob("*")), *sorted(ETF.glob("*.json")), ETF / "pit_etf_panel.npz",
-             *sorted(XASSET.glob("*")), ROOT / "data/index.csv"]
-    base = panels(stamps(files))
+def cached_view(db_path, shadow_dir, last_day, _db_identity, source_identity, _quote_identity):
+    base = panels(source_identity)
     with read_snapshot(Path(db_path)) as db:
         entries = [(r["day"], json.loads(r["parts"])) for r in db.execute(
             "SELECT day,parts FROM sessions WHERE day>? AND day<=? ORDER BY day", (base[0][-1], last_day))]
-    return MarketView(base, entries)
+    calendar = phase15.combined_calendar(p["calendar"]["sessions"] for _, p in entries)
+    try:
+        sidecar = phase15.quote_prefix(shadow_dir, calendar)
+    except (OSError, ValueError, KeyError, RuntimeError):
+        sidecar = {}
+    return MarketView(base, entries, sidecar)
 
 
 def market_view(settings):
@@ -232,8 +252,11 @@ def market_view(settings):
         with read_snapshot(path) as db:
             latest = db.execute("SELECT MAX(day) FROM sessions").fetchone()[0]
         files = [*sorted(PIT.glob("*")), *sorted(ETF.glob("*.json")), ETF / "pit_etf_panel.npz",
-                 *sorted(XASSET.glob("*")), ROOT / "data/index.csv"]
-        return cached_view(path, latest or "", stamps((path, Path(str(path) + "-wal"))), stamps(files))
+                 *sorted(XASSET.glob("*")), *sorted(PILLAR.glob("*")), ROOT / "data/index.csv"]
+        folder = settings.shadow_dir / phase15.FOLDER / "xasset_quotes" / "sessions"
+        quotes = tuple((p.name, *stamps((p,))) for p in sorted(folder.glob("*.json")))
+        return cached_view(path, settings.shadow_dir, latest or "", stamps((path, Path(str(path) + "-wal"))),
+                           stamps(files), quotes)
 
 
 def holdings(settings, day, capital):
@@ -293,10 +316,11 @@ def universe(settings, preset, industry, q, capital):
 
 def kline(settings, code, limit, capital, as_of=None):
     view = market_view(settings)
-    i = bisect_right(view.dates, as_of or view.as_of) - 1
+    dates = view.fund_dates if code in view.fund_cols else view.dates
+    i = bisect_right(dates, as_of or dates[-1]) - 1
     if i < 0:
         raise HTTPException(404, "requested vintage precedes market coverage")
-    end = view.dates[i]
+    end = dates[i]
     raw, opened, j = view.series(code)
     rows = np.flatnonzero(opened[:i + 1] & np.isfinite(raw["adj_factor"][:i + 1, j]))
     factors = raw["adj_factor"][rows, j]
@@ -307,11 +331,11 @@ def kline(settings, code, limit, capital, as_of=None):
     bars = []
     for k in range(max(0, len(rows) - limit), len(rows)):
         r = rows[k]
-        bars.append(dict(day=view.dates[r], **{key: float(raw[key][r, j] * scale[k]) for key in OHLC},
+        bars.append(dict(day=dates[r], **{key: float(raw[key][r, j] * scale[k]) for key in OHLC},
                          vol=number(raw["vol"][r, j] * 100), amount=number(raw["amount"][r, j] * 1000),
                          **{f"ma{size}": float((sums[k+1]-sums[k+1-size])/size) if k+1 >= size else None
                             for size in (20, 60, 200)}))
-    multipliers = {view.dates[r]: scale[k] for k, r in enumerate(rows)}
+    multipliers = {dates[r]: scale[k] for k, r in enumerate(rows)}
     first = bars[0]["day"] if bars else end
     with read_snapshot(settings.database) as db:
         fills = [dict(r, price_rmb=r["price_units"] / r["units_per_yuan"],
@@ -323,12 +347,12 @@ def kline(settings, code, limit, capital, as_of=None):
     for fill in fills:
         fill.pop("price_units")
         fill.pop("units_per_yuan")
-    value, ch4, _ = view.ranks(i)
     name, industry = view.names[code]
     asset = "stock" if code in view.cols else "etf"
+    value, ch4, _ = view.ranks(i) if asset == "stock" else ({}, {}, {})
     pool = ("PIT300_ex688" if view.member[i, j] else "PIT 历史股票") if asset == "stock" else (
-        "XASSET_POOL" if code in view.xmanifest["eligible_etfs"] else "ETF5")
-    return dict(as_of=end, price_as_of=view.dates[rows[-1]] if len(rows) else None, bars=bars, fills=fills,
+        "XASSET_POOL" if code in view.xmanifest["verified_sidecar_codes"] else "ETF5")
+    return dict(as_of=end, price_as_of=dates[rows[-1]] if len(rows) else None, bars=bars, fills=fills,
                 events=sorted((e for e in view.events[code] if e["day"] <= end), key=lambda e: e["day"], reverse=True),
                 instrument=dict(code=code, name=name, asset=asset, pool=pool, industry=industry,
                                 valuediv_rank=value.get(code, (None, None))[0], ch4_rank=ch4.get(code),
@@ -346,7 +370,7 @@ def timing(code, dates, prices):
 def radar(settings):
     view = market_view(settings)
     adjusted = view.etf["close"] * view.etf["adj_factor"]
-    momentum = OpenSessionMomentum(adjusted, view.fund_opened)
+    momentum = ETFMomentum(adjusted, view.fund_opened)
     items = []
     for j, code in enumerate(view.funds):
         ids = np.flatnonzero(view.fund_opened[:, j])
@@ -354,13 +378,14 @@ def radar(settings):
             i = int(ids[-1])
             sample = adjusted[ids[-21:], j]
             vol = number(100 * np.std(sample[1:] / sample[:-1] - 1, ddof=1) * sqrt(252)) if len(sample) == 21 else None
-            score = number(100 * momentum.score(i, j))
         else:
-            i, vol, score = None, None, None
+            i, vol = None, None
+        metrics = (phase15.momentum_metrics(momentum, i, j) if i is not None else
+                   dict(mom_240_ex20_pct=None, vol_60d_pct=None, sharpe_mom=None))
         name, asset_class = view.names[code]
-        items.append(dict(code=code, name=name, asset_class=asset_class, as_of=view.dates[i] if i is not None else None,
+        items.append(dict(code=code, name=name, asset_class=asset_class, as_of=view.fund_dates[i] if i is not None else None,
                           close=number(view.etf["close"][i,j]) if i is not None else None,
-                          mom_240_ex20_pct=score, mom_rank=None, vol_20d_ann_pct=vol))
+                          mom_rank=None, vol_20d_ann_pct=vol, status="verified", **metrics))
     items.sort(key=lambda r: (r["mom_240_ex20_pct"] is None, -(r["mom_240_ex20_pct"] or 0), r["code"]))
     for rank, row in enumerate(items, 1):
         if row["mom_240_ex20_pct"] is not None:
@@ -371,7 +396,7 @@ def radar(settings):
     xassets = view.xmanifest["eligible_etfs"]
     # X3's month-end sleeve is only evaluated on sessions with the full verified pool available.
     common = np.flatnonzero(view.fund_opened[:, [view.fund_cols[c] for c in xassets]].all(axis=1))
-    ends = [i for i in common if i + 1 < len(view.dates) and view.dates[i][:7] != view.dates[i+1][:7]]
+    ends = [i for i in common if i + 1 < len(view.fund_dates) and view.fund_dates[i][:7] != view.fund_dates[i+1][:7]]
     j = int(ends[-1]) if ends else None
     slots = []
     if j is not None and BOND in xassets:
@@ -383,7 +408,7 @@ def radar(settings):
                 timing=[timing("000300.SH", view.dates, view.index),
                         timing("H00300.CSI", [r["date"] for r in view.tr], [float(r["tr_close"]) for r in view.tr])],
                 x3_state=("BOND_HEDGE" if BOND in slots else "RISK_ON") if slots else None,
-                x3_as_of=view.dates[j] if slots else None, x3_slots=slots)
+                x3_as_of=view.fund_dates[j] if slots else None, x3_slots=slots)
 
 
 def correlation(settings, lookback, capital):

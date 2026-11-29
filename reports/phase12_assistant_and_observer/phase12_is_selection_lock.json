@@ -1,0 +1,34 @@
+{
+  "LOCKED_INDCAP": "INDCAP2",
+  "candidates": [
+    {
+      "cagr_pct": 5.601123095709659,
+      "calmar": 0.2100004585340937,
+      "cap_mode": "INDCAP1",
+      "max_dd_pct": -26.671956503372652,
+      "sharpe": 0.4558967755512018
+    },
+    {
+      "cagr_pct": 7.93397278706145,
+      "calmar": 0.32322086183791127,
+      "cap_mode": "INDCAP2",
+      "max_dd_pct": -24.546598700179743,
+      "sharpe": 0.6236082033921605
+    }
+  ],
+  "capital_rmb": 450000,
+  "dates": [
+    "2016-01-04",
+    "2023-01-20"
+  ],
+  "level": 3,
+  "locked_at_utc": "2026-11-27T05:13:00.036199+00:00",
+  "model": "BLEND_60_40",
+  "rank_by": [
+    "calmar_desc",
+    "sharpe_desc",
+    "cap_mode_asc"
+  ],
+  "window": "IS",
+  "xasset": "X3_TOP2_ABSMOM_BOND_ANN"
+}

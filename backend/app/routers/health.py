@@ -9,6 +9,7 @@ from core.integrity import APPROVED_V4, inspect_protected_manifest, verify_froze
 from ..config import ROOT
 from ..db import read_snapshot
 from ..schemas import Health, IntegritySummary
+from ..services.live_quote_service import enabled
 
 router = APIRouter(tags=["Health"])
 DEPENDENCIES = ("fastapi","uvicorn","pydantic","httpx")
@@ -22,7 +23,7 @@ def health(request: Request):
         day = db.execute("SELECT MAX(day) FROM sessions").fetchone()[0]
     return dict(status="ok",api_version=request.app.version,python_version=platform.python_version(),
                 sqlite_version=sqlite3.sqlite_version,sqlite_readonly=True,api_read_only=settings.api_read_only,latest_session=day,
-                dependency_versions={name:version(name) for name in DEPENDENCIES},
+                live_quotes_enabled=enabled(settings), dependency_versions={name:version(name) for name in DEPENDENCIES},
                 frozen_sha256={name:hashes[name] for name in APPROVED_V4})
 
 

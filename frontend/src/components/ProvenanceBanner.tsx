@@ -1,7 +1,8 @@
 import { CircleCheck, Clock3, Database, TriangleAlert } from "lucide-react";
 import type { Schema } from "../api/client";
-import { collectionLabel, provenanceLabel } from "../utils/labels";
+import { collectionLabel } from "../utils/labels";
 import { integer, text } from "../utils/format";
+import GlossaryTerm from "./GlossaryTerm";
 
 export default function ProvenanceBanner({overview, latest}: {
   overview?: Schema["Overview"]; latest?: Schema["CollectionStatus"];
@@ -15,15 +16,15 @@ export default function ProvenanceBanner({overview, latest}: {
     <div className="provenance-main">
       <Icon size={17} aria-hidden="true" />
       <div>
-        <strong>{mode ? provenanceLabel[mode] : "等待入账"}</strong>
+        <strong>{mode ? <GlossaryTerm term={mode} /> : "等待入账"}</strong>
         {overview && <span>最新入账 <b className="mono">{text(overview.latest_session)}</b><i />
-          严格时点 <b className="mono">{integer(overview.strict_live_sessions)}</b> 日 · 补采 <b className="mono">{integer(overview.catchup_sessions)}</b> 日
+          当晚核验 <b className="mono">{integer(overview.strict_live_sessions)}</b> 日 · 盘后补录 <b className="mono">{integer(overview.catchup_sessions)}</b> 日
         </span>}
       </div>
     </div>
     {latest && <div className="provenance-feed" title={latest.reason ?? undefined}>
       <Clock3 size={15} aria-hidden="true" /><span className="mono">{latest.day}</span>
-      <strong>{collectionLabel[latest.state] ?? latest.state}</strong>
+      <strong>{pending ? <GlossaryTerm term="pending_upstream_publication" /> : collectionLabel[latest.state] ?? latest.state}</strong>
     </div>}
   </div>;
 }

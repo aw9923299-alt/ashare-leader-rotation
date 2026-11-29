@@ -76,7 +76,9 @@ case "$action" in
         fi
         code=0
         "$python_bin" -B -X utf8 -m backend.app.services.ops_service --action "$action" --date "$day" || code=$?
-        if [[ -n ${SHADOW_NOTIFY_WEBHOOK_URL:-} || -n ${SHADOW_SMTP_HOST:-} ]]; then
+        if [[ -n ${SHADOW_NOTIFY_WEBHOOK_URL:-} || -n ${SHADOW_SMTP_HOST:-} ||
+              -n ${SHADOW_WECOM_CORP_ID:-} || -n ${SHADOW_SERVERCHAN_SENDKEY:-} ||
+              -n ${SHADOW_PUSHPLUS_TOKEN:-} ]]; then
             dry_run=()
             if [[ ${SHADOW_NOTIFY_DRY_RUN:-0} == 1 ]]; then dry_run=(--dry-run); fi
             "$python_bin" -B -X utf8 scripts/notify_shadow_event.py \

@@ -17,9 +17,10 @@ from starlette.exceptions import HTTPException
 from core.integrity import IntegrityError, require_runtime_guard
 
 from .config import Settings
-from .routers import health, market, ops, research, shadow, tickets, wallet
+from .routers import audit, health, live, market, observer, ops, research, shadow, tickets, wallet
 from .schemas import Error
 from .services.auto_refresh import lifespan
+from .services.live_quote_service import LiveQuoteService
 from .services.ops_service import Busy
 
 VERSION = "1.0.0"
@@ -107,6 +108,7 @@ def create_app(settings=None):
                   description="Phase 7A 六线影子账本、签发研究归档与本地运维接口")
     app.state.settings = settings or Settings.from_env()
     settings = app.state.settings
+    app.state.live_quotes = LiveQuoteService(settings)
     if bool(settings.basic_auth_user) != bool(settings.basic_auth_password):
         raise ValueError("PHASE7A_BASIC_AUTH_USER and PHASE7A_BASIC_AUTH_PASS must be configured together")
     if settings.basic_auth_user and ":" in settings.basic_auth_user:
@@ -146,7 +148,7 @@ def create_app(settings=None):
         log.error("Failed %s (%s)",request.url.path,type(exc).__name__,exc_info=exc)
         return _error(500,"internal_error","unexpected backend error")
 
-    for module in (health,shadow,tickets,research,ops,market,wallet):
+    for module in (health,shadow,tickets,research,ops,market,wallet,observer,audit,live):
         app.include_router(module.router,prefix="/api/v1",
                            responses={422:{"model":Error},503:{"model":Error},500:{"model":Error}})
     dist = app.state.settings.frontend_dist

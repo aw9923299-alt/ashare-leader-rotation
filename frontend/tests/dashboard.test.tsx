@@ -36,6 +36,22 @@ const risk: Schema["RiskSnapshot"] = {
   next_signals: {weekly_defense: "2026-11-27", month_end_etf: "2026-11-30"},
 };
 const overview: Schema["Overview"] = {...risk, strict_live_sessions: 0, catchup_sessions: 2, total_fills: 578, accounts: [point,large,v5]};
+const brief: Schema["DailyBrief"] = {
+  as_of_session: "2026-11-26", today_cn: "2026-11-27", action_level: "SIGNAL_TONIGHT",
+  headline: "今天收盘后生成周度信号，预计 18:30 更新。",
+  bullets: [
+    {tag: "信号节奏", tone: "neutral", text: "周度信号 11-27，月末 ETF 信号 11-30。"},
+    {tag: "主力持仓", tone: "warning", text: "铝占 2 只，持仓偏集中。"},
+    {tag: "大盘强弱", tone: "neutral", text: "大盘弱市，ETF 进攻仓位上限为 25%。"},
+    {tag: "闲置现金", tone: "neutral", text: "闲置现金 ¥227,577。"},
+  ],
+  e4m_summary: null, pending_orders_count: 0, observer_tip: "下一代三柱 60/40 观察盘，纳指 50% / 国债 50%。",
+};
+const observer: Schema["ObserverSummary"] = {
+  as_of_session: "2026-11-26", capital_rmb: 450000, xasset_quotes_status: "pending_sidecar_sync",
+  xasset_quotes_as_of: "2026-11-20", lines: [], flagship_stock_industry_count: 2, flagship_holdings: [],
+  phase10_oos_anchor: {cagr_pct: 13.87, max_dd_pct: -10.93, calmar: 1.27},
+};
 
 function mount(path: string) {
   return render(<QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false, staleTime: 60_000}}})}>
@@ -51,6 +67,8 @@ function appFetch(override?: (request: Request) => Response | undefined) {
     switch (url.pathname) {
       case "/api/v1/health": return Response.json({status: "ok", api_version: "1.0.0"});
       case "/api/v1/shadow/overview": return Response.json(overview);
+      case "/api/v1/shadow/daily-brief": return Response.json(brief);
+      case "/api/v1/observer/summary": return Response.json(observer);
       case "/api/v1/shadow/risk": return Response.json(risk);
       case "/api/v1/shadow/nav": return Response.json([url.searchParams.get("capital_rmb") === "450000" ? point : large]);
       case "/api/v1/ops/collection-status": return Response.json([{day: "2026-11-25", state: "pending_upstream_publication"}]);
@@ -61,22 +79,42 @@ function appFetch(override?: (request: Request) => Response | undefined) {
   return transport;
 }
 
+it("shows the disabled heat strip and does not request prices", async () => {
+  const transport = appFetch();
+  mount("/");
+  expect(await screen.findByText("盘中行情已停用 · 显示正式收盘账本")).toBeVisible();
+  expect(transport.mock.calls.some(([request]) => request.url.includes("/live/snapshot"))).toBe(false);
+});
+
+it("shows the market-closed snapshot and allows users to pause refresh", async () => {
+  appFetch((request) => {
+    const path = new URL(request.url).pathname;
+    if (path.endsWith("/health")) return Response.json({status: "ok", live_quotes_enabled: true});
+    if (path.endsWith("/live/snapshot")) return Response.json({status: "market_closed", quotes: []});
+  });
+  mount("/");
+  expect(await screen.findByText("休市 · 已停在最新收盘价")).toBeVisible();
+  await userEvent.click(screen.getByRole("button", {name: "暂停自动刷新"}));
+  expect(screen.getByRole("button", {name: "开启自动刷新"})).toBeVisible();
+  expect(screen.getByRole("button", {name: "立即刷新行情"})).toBeEnabled();
+});
+
 it("shows unchanged financial fields and moves the capital-specific request with the toggle", async () => {
   const fetch = appFetch();
   mount("/");
   await screen.findByRole("heading",{name: "实盘影子驾驶舱"});
-  expect(screen.getByRole("button",{name: /^E4M$/})).toHaveAttribute("aria-pressed","true");
+  expect(screen.getByRole("button",{name: /^主力实盘策略$/ , pressed: true})).toHaveAttribute("aria-pressed","true");
   const summary = screen.getByRole("main");
   const kpi = within(summary).getByText("累计收益",{selector: ".kpi-label span"}).closest(".kpi-card");
   if (!(kpi instanceof HTMLElement)) throw new Error("KPI card missing");
   expect(await within(kpi).findByText("-7.12%")).toBeVisible();
   expect(await screen.findByText("13.43%")).toBeVisible();
   expect(await screen.findByText("-9.01%")).toBeVisible();
-  expect(screen.getByText("等待上游发布")).toBeVisible();
+  expect(screen.getByText("行情尚未发布完")).toBeVisible();
   expect(await screen.findByRole("img",{name: "六线净值曲线"})).toBeVisible();
   const cards = within(screen.getByRole("list",{name:"六线账户对照"}));
-  expect(cards.getByText(v5.risk_label)).toHaveClass("risk-observer");
-  expect(cards.getByText(point.risk_label)).toHaveClass("risk-candidate");
+  expect(cards.getAllByText("波动率观察盘（暂勿重仓）").some((element) => element.closest(".risk-observer"))).toBe(true);
+  expect(cards.getAllByText("主力实盘策略").some((element) => element.closest(".risk-candidate"))).toBe(true);
   for (const label of ["最新净值","累计收益","最大回撤","超额 · 等权"]) {
     expect(cards.getAllByText(label)).toHaveLength(2);
   }
@@ -86,7 +124,7 @@ it("shows unchanged financial fields and moves the capital-specific request with
   await userEvent.click(screen.getByRole("button",{name:/^超额$/}));
   expect(await screen.findByRole("img",{name:"六线超额曲线"})).toBeVisible();
   const option = chart.mock.lastCall?.[0];
-  expect(option.series).toContainEqual(expect.objectContaining({name:"E4M", data:[large.excess_ew_pp]}));
+  expect(option.series).toContainEqual(expect.objectContaining({name:"主力实盘策略", data:[large.excess_ew_pp]}));
   expect(option.yAxis.axisLabel.formatter(large.excess_ew_pp)).toBe("0.87 pp");
   expect(option.tooltip.valueFormatter(large.excess_ew_pp)).toBe("+0.87 pp");
   await userEvent.click(screen.getByRole("button",{name:"回撤"}));
@@ -118,9 +156,48 @@ it("preserves the main-fund ticket and the C3 warning under the larger global ca
     ? Response.json([ticket]) : undefined);
   mount("/tickets");
   await userEvent.click(screen.getByRole("button",{name:"¥200 万"}));
-  expect(await screen.findByText("OBSERVATION ONLY · 探索盘勿实盘重仓")).toHaveClass("risk-observer");
+  expect((await screen.findByRole("button",{name:"实验观察盘（严禁重仓）"})).closest(".badge")).toHaveClass("risk-observer");
   expect(screen.getByText(/统一使用 ¥45 万主档/)).toBeVisible();
   expect(fetch.mock.calls.some(([request]) => request.url.includes("/next-open?capital_rmb"))).toBe(false);
+});
+
+it("uses the backend action card and renders the next generation observation", async () => {
+  appFetch();
+  mount("/");
+  const card = await screen.findByRole("region", {name: "今日待办"});
+  expect(within(card).getByText("今晚出信号")).toBeVisible();
+  expect(within(card).getByText(/铝占 2 只/).closest("li")).toHaveClass("brief-warning");
+  expect(within(card).getByRole("link", {name: "去核对开盘指令单"})).toHaveAttribute("href", "/tickets");
+  expect(within(card).getByRole("link", {name: "去记一笔实盘账"})).toHaveAttribute("href", "/wallet");
+  expect(await screen.findByRole("heading", {name: /下一代全天候三柱并行观察/})).toBeVisible();
+  expect(within(card).getByText(/下一代三柱 60\/40 观察盘/)).toBeVisible();
+  const glossary = screen.getByRole("button", {name: "大盘 200 日线强弱 (M200)"});
+  await userEvent.hover(glossary);
+  expect(screen.getByRole("tooltip", {name: /比较沪深 300/})).toBeVisible();
+  glossary.focus();
+  await userEvent.keyboard("{Escape}");
+  expect(glossary.closest(".glossary-term")).toHaveAttribute("data-dismissed", "true");
+});
+
+it("keeps daily links visible, remembers the research disclosure, and expands it on a deep link", async () => {
+  localStorage.removeItem("navigation-research-open");
+  appFetch();
+  const initial = mount("/");
+  const nav = screen.getByRole("navigation", {name: "主要导航"});
+  expect(within(nav).getByRole("group", {name: "日常交易"})).toBeVisible();
+  expect(within(nav).getAllByRole("link")).toHaveLength(4);
+  const toggle = within(nav).getByRole("button", {name: /研究与后台/});
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await userEvent.click(toggle);
+  expect(within(nav).getByRole("link", {name: "研究档案"})).toBeVisible();
+  initial.unmount();
+  const remembered = mount("/");
+  expect(screen.getByRole("button", {name: /研究与后台/})).toHaveAttribute("aria-expanded", "true");
+  await userEvent.click(screen.getByRole("button", {name: /研究与后台/}));
+  remembered.unmount();
+  mount("/research");
+  expect(screen.getByRole("button", {name: /研究与后台/})).toHaveAttribute("aria-expanded", "true");
+  expect(screen.getByRole("link", {name: "研究档案"})).toHaveAttribute("aria-current", "page");
 });
 
 it("requires an explicit online opt-in and submits an offline request with the protected path untouched", async () => {
