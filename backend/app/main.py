@@ -17,7 +17,7 @@ from starlette.exceptions import HTTPException
 from core.integrity import IntegrityError, require_runtime_guard
 
 from .config import Settings
-from .routers import audit, health, live, market, observer, ops, research, shadow, tickets, wallet
+from .routers import audit, health, live, market, observer, ops, research, shadow, tickets, wallet, workbench
 from .schemas import Error
 from .services.auto_refresh import lifespan
 from .services.live_quote_service import LiveQuoteService
@@ -116,7 +116,7 @@ def create_app(settings=None):
     if not settings.basic_auth_user:
         app.add_middleware(IPv6TrustedHostMiddleware, allowed_hosts=list(settings.allowed_hosts))
     app.add_middleware(CORSMiddleware,allow_origins=settings.cors_origins,
-                       allow_methods=["GET","POST","DELETE"],allow_headers=["Content-Type","X-Shadow-Ops"],
+                       allow_methods=["GET","POST","PATCH","DELETE"],allow_headers=["Content-Type","X-Shadow-Ops"],
                        expose_headers=["Content-Disposition"])
     if settings.basic_auth_user:
         app.add_middleware(BasicAuthMiddleware, settings=settings)
@@ -148,7 +148,7 @@ def create_app(settings=None):
         log.error("Failed %s (%s)",request.url.path,type(exc).__name__,exc_info=exc)
         return _error(500,"internal_error","unexpected backend error")
 
-    for module in (health,shadow,tickets,research,ops,market,wallet,observer,audit,live):
+    for module in (health,shadow,tickets,research,ops,market,wallet,observer,audit,live,workbench):
         app.include_router(module.router,prefix="/api/v1",
                            responses={422:{"model":Error},503:{"model":Error},500:{"model":Error}})
     dist = app.state.settings.frontend_dist
