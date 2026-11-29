@@ -1,0 +1,32 @@
+{
+  "actual_nav_anchors_matched": true,
+  "capital_rmb": 450000,
+  "etf_coverage_source": "phase12_backtest_status.json",
+  "etf_issues": 0,
+  "level": 3,
+  "locked_indcap": "INDCAP2",
+  "market_http_requests": 0,
+  "paired_delta_draws": 400,
+  "paired_paths_per_window": 200,
+  "portfolio_draws": 800,
+  "production_replay": "not_executed_v2_research_only",
+  "repartition": "signed_phase10_annual_rebalance",
+  "rows": 1236,
+  "single_leg_metrics_and_seeds_matched": true,
+  "sources_sha256": {
+    "phase12_blend_summary.csv": "1b3c0a8229a847520d6b0ded909fe709a080ee52c3e641722e25f2d2e72c383f",
+    "phase12_indcap_placebo_mc.csv": "b481ace32d2a6a9887a4e46c35c6cbf973ae6300c3fbd2b44badfd7e1b40f413",
+    "phase12_is_selection_lock.json": "7b05442c64a8d148fcadbffb1b0908b12ed51fe36beebe57ef18b725913fde8d"
+  },
+  "stock_issues": 0,
+  "weights": {
+    "e4m": 0.6,
+    "xasset": 0.4
+  },
+  "windows": [
+    "IS",
+    "OOS"
+  ],
+  "xasset": "X3_TOP2_ABSMOM_BOND_ANN",
+  "xasset_paths_per_window": 1
+}

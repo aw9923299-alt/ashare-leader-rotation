@@ -346,6 +346,7 @@ class Health(BaseModel):
     sqlite_version: str
     sqlite_readonly: bool
     api_read_only: bool = False
+    live_quotes_enabled: bool = False
     dependency_versions: dict[str, str]
     latest_session: date | None
     frozen_sha256: dict[str, str]

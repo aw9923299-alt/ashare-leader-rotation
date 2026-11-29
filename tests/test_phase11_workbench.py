@@ -76,8 +76,9 @@ class Phase11Workbench(unittest.TestCase):
         bank = self.get("market/universe?q=600015")["items"]
         self.assertEqual([r["code"] for r in bank], ["600015.SH"])
         radar = self.get("market/radar")
-        self.assertEqual(len(radar["items"]), 8)
-        self.assertEqual(radar["quarantined"][0]["code"], "513100.SH")
+        self.assertEqual(len(radar["items"]), 9)
+        self.assertEqual(radar["quarantined"], [])
+        self.assertEqual(next(row["status"] for row in radar["items"] if row["code"] == "513100.SH"), "verified")
         self.assertIn(radar["x3_state"], ("RISK_ON", "BOND_HEDGE"))
         archive = self.get("research/multialpha")
         self.assertEqual(archive["vpb_verdict"]["status"], "REJECT_ARCHIVE_ONLY")

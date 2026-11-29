@@ -84,9 +84,11 @@ def decode(task, raw):
 
 
 class Collector:
-    def __init__(self, directory, budget, client):
+    def __init__(self, directory, budget, client, *, interval=INTERVAL, clock=None, pause=None):
         require(0 <= budget <= HTTP_LIMIT, "请求预算超出上限")
         self.directory, self.client, self.budget = directory, client, budget
+        self.interval = interval
+        self.clock, self.pause = clock or monotonic, pause or sleep
         self.journal = directory / "requests.jsonl"
         history = self.journal.read_text(encoding="utf-8").splitlines() if self.journal.exists() else []
         self.prior = len(history)
@@ -94,8 +96,8 @@ class Collector:
         if history:
             latest = datetime.fromisoformat(json.loads(history[-1])["timestamp"])
             elapsed = max(0., (datetime.now(timezone.utc) - latest).total_seconds())
-            if elapsed < 2 * INTERVAL:
-                self.last = monotonic()
+            if elapsed < 2 * self.interval:
+                self.last = self.clock()
         self.receipts = {}
 
     def sanitized(self, raw):
@@ -129,10 +131,10 @@ class Collector:
                           params=task.params, fields=",".join(task.fields))).encode(), method="POST",
                           headers={"Content-Type": "application/json", "Accept": "application/json"})
         if self.last is not None:
-            remaining = self.last + INTERVAL - monotonic()
+            remaining = self.last + self.interval - self.clock()
             while remaining > 0:
-                sleep(remaining)
-                remaining = self.last + INTERVAL - monotonic()
+                self.pause(remaining)
+                remaining = self.last + self.interval - self.clock()
         sent = now()
         self.calls += 1
         sequence = self.prior + self.calls
@@ -142,7 +144,7 @@ class Collector:
             os.fsync(log.fileno())
         raw, status, failure, rows = None, None, None, None
         dispatch_started = now()
-        dispatched = monotonic()
+        dispatched = self.clock()
         since_previous = None if self.last is None or self.calls == 1 else dispatched - self.last
         self.last = dispatched
         try:

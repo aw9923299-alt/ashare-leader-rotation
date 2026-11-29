@@ -1,0 +1,52 @@
+{
+  "abr": {
+    "baseline": "E4M_ANN",
+    "candidates": [
+      {
+        "calmar": 0.3958781522131198,
+        "calmar_delta": -0.05160161105288702,
+        "eligible": false,
+        "hit_rate": 51.36150234741784,
+        "key": "ABR_VETO_NEW_5PCT",
+        "turnover_delta_pct": -4.562635697860706
+      },
+      {
+        "calmar": 0.3780128841982906,
+        "calmar_delta": -0.0694668790677162,
+        "eligible": false,
+        "hit_rate": 51.36150234741784,
+        "key": "ABR_VETO_NEW_Q1",
+        "turnover_delta_pct": -4.010929891765402
+      },
+      {
+        "calmar": 0.42407073108704657,
+        "calmar_delta": -0.023409032178960232,
+        "eligible": false,
+        "hit_rate": 52.112676056338024,
+        "key": "ABR_VETO_ALL_5PCT",
+        "turnover_delta_pct": 12.158355099075525
+      }
+    ],
+    "winner": "E4M_ANN"
+  },
+  "capital": 450000,
+  "clock": "ANN",
+  "components": [
+    "E4M_ANN",
+    "E4M_ANN",
+    "X3_RAW_MOM"
+  ],
+  "dates": [
+    "2016-01-04",
+    "2023-01-20"
+  ],
+  "level": 3,
+  "selected": {
+    "COMBO_FINAL": "BLEND_60_40_RAW",
+    "E4M_ANN": "E4M_ANN"
+  },
+  "stage1_audit_sha256": "a64e9314939bbd15d02a065d03a45b3188214a0ec78992a95b55cd6a59443925",
+  "status": "locked",
+  "track_a_lock_sha256": "1993b9fe96cc8cd69c8429d1ab73e1930ea904c7f0d366e377ddaf15c9a2c1ac",
+  "window": "IS"
+}

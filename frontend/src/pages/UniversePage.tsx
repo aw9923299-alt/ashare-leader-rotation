@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Search } from "lucide-react";
 import { useState } from "react";
 import { api, type Schema } from "../api/client";
+import GlossaryTerm from "../components/GlossaryTerm";
 import SecurityCode from "../components/SecurityCode";
 import { Empty, PageHeading, QueryNotice, Segmented, Select } from "../components/ui";
 import { useCapital, useKline } from "../state";
@@ -10,7 +11,7 @@ import { changeClass, decimal, pct, text } from "../utils/format";
 type SortKey = "code" | "industry" | "close" | "change_pct" | "pe_ttm" | "dv_ttm" | "valuediv_rank" | "ivol_60d" | "ch4_rank";
 const fields: readonly [SortKey, string][] = [
   ["code", "代码 / 简称"], ["industry", "行业"], ["close", "最新价"], ["change_pct", "涨跌幅"],
-  ["pe_ttm", "PE_TTM"], ["dv_ttm", "股息率"], ["valuediv_rank", "ValueDiv 排名"], ["ivol_60d", "IVOL_60D"], ["ch4_rank", "CH-4 排名"],
+  ["pe_ttm", "滚动市盈率"], ["dv_ttm", "股息率"], ["valuediv_rank", "低估高息排名"], ["ivol_60d", "60日独立波动"], ["ch4_rank", "CH-4 排名"],
 ];
 const statusName = {open: "正常", suspended: "停牌", up_limit: "涨停", down_limit: "跌停"};
 type Preset = "all" | "valuediv50" | "ch4_50" | "held";
@@ -43,10 +44,10 @@ export default function UniversePage({selected}: {selected: string | null}) {
     return sort.direction * (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "zh-CN"));
   }) : data?.items ?? [];
   return <>
-    <PageHeading title="股票池与因子矩阵" description="在 PIT 成分、因子候选和影子持仓之间切换，打开日线查看成交与分红。" />
+    <PageHeading title="股票池与因子矩阵" description="查看当时纳入股票池的标的、选股排名和影子持仓。点击代码查看成交与分红。" />
     <div className="workbench-filters">
       <Segmented<Preset> label="股票池筛选" value={preset} onChange={(choice) => { setPreset(choice); setSort(null); }}
-        options={[["all", data ? `全部 PIT300（${data.pool_size}）` : "全部 PIT300"], ["valuediv50", "ValueDiv 前 50"],
+        options={[["all", data ? `全部成分（${data.pool_size}）` : "全部成分"], ["valuediv50", "低估高息前 50"],
           ["ch4_50", "CH-4 前 50"], ["held", "当前持仓"]]} />
       <Select label="行业" value={industry} onChange={setIndustry}
         options={[["", "全部行业"], ...(data?.industries ?? []).map((item) => [item, item] as const)]} />
@@ -56,7 +57,8 @@ export default function UniversePage({selected}: {selected: string | null}) {
       </label>
     </div>
     <QueryNotice query={query} />
-    {data && <p className="workbench-asof">收盘 {text(data.as_of)} · 估值观察日 {text(data.basic_as_of)} · {items.length} 只</p>}
+    {data && <p className="workbench-asof">收盘 {text(data.as_of)} · 估值观察日 {text(data.basic_as_of)} · {items.length} 只
+      {" · "}<GlossaryTerm term="valuediv" />{" · "}<GlossaryTerm term="ivol" /></p>}
     {data && (items.length ? <div className="table-scroll workbench-table" role="region" aria-label="个股因子矩阵">
       <table className="data-table"><thead><tr>
         {fields.map(([key, label]) => <th key={key} scope="col" className={key !== "code" && key !== "industry" ? "numeric" : ""}

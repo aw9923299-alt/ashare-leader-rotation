@@ -1,12 +1,21 @@
+from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 
 from ..db import read_snapshot
-from ..schemas import AccountFilter, CorporateAction, Fill, Holding, NavPoint, Overview, Page, PagedAccountFilter, RiskSnapshot
+from ..phase12_schemas import DailyBrief
+from ..schemas import AccountFilter, Capital, CorporateAction, Fill, Holding, NavPoint, Overview, Page, PagedAccountFilter, RiskSnapshot
+from ..services import brief_service
 from ..services import shadow_service as service
 
 router = APIRouter(prefix="/shadow",tags=["Shadow"])
+
+
+@router.get("/daily-brief", response_model=DailyBrief, operation_id="getDailyBrief", summary="今日待办行动卡")
+def daily_brief(request: Request, clock: Annotated[datetime, Depends(brief_service.china_now)],
+                capital_rmb: Capital = Capital.MAIN):
+    return brief_service.daily_brief(request.app.state.settings, int(capital_rmb), clock)
 
 
 @router.get("/overview",response_model=Overview,operation_id="getShadowOverview",summary="六条路径的最新影子账本")

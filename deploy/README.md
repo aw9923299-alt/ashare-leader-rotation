@@ -1,6 +1,6 @@
 # Phase 8 云端部署
 
-驾驶舱常驻服务只监听宿主机回环地址，写入任务由独立 worker 执行。签发原库保留在 `reports/`，运行账本放在独立目录。云端上线需要同一份 Phase 7C 源码和签发档案。
+驾驶舱默认监听宿主机回环地址，盘后入账任务由独立 worker 执行。签发原库保留在 `reports/`，运行账本放在独立目录。Phase 16 云端部署从同一签发工作区准备代码及资料。除下述历史签发归档外，构建镜像前请备齐 `data/pit_phase9b/compiled`、`data/pit_etf/compiled` 和 `data/pit_phase14/compiled` 的签发快照，供钱包诊断读取。
 
 ## 恢复签发数据和运行账本
 
@@ -53,7 +53,7 @@ docker compose run --rm --no-deps worker DailyAll --notify-on-pending
 
 `DailyAll` 先采集再入账，`Collect` 只采集，`Ingest` 从现有日包入账。计划任务按上海时区运行，日期参数用于明确指定补采日。采集退出码 `10` 表示上游未发布。通知脚本用最终业务退出码判断告警，通知送达错误写入标准错误，原业务退出码仍传回计划任务。
 
-配置 `SHADOW_NOTIFY_WEBHOOK_URL` 可使用飞书或通用 JSON Webhook。SMTP 需要主机、发件人和收件人，465 使用 TLS，其他端口使用 STARTTLS。填写 `SHADOW_NOTIFY_DRY_RUN=1` 可只打印决策，或用以下命令独立预览。预览命令只读运行状态和票单。
+配置 `SHADOW_NOTIFY_WEBHOOK_URL` 可使用飞书、企业微信群机器人或通用 JSON Webhook。SMTP 需要主机、发件人和收件人，465 使用 TLS，其他端口使用 STARTTLS。填写 `SHADOW_NOTIFY_DRY_RUN=1` 可只打印决策，或用以下命令独立预览。预览命令只读运行状态和票单。
 
 ```bash
 python3.11 scripts/notify_shadow_event.py --status-dir deploy-runtime/shadow \
@@ -63,3 +63,79 @@ python3.11 scripts/notify_shadow_event.py --status-dir deploy-runtime/shadow \
 [systemd 模板](systemd/)采用工作日 19:00、20:30 和 22:00 三个时槽，只有 22:00 报告持续待发布。将模板复制到 `/etc/systemd/system/`，修改其中的工作目录和 Docker 路径，执行 `systemctl daemon-reload`，再启用 `ashare-shadow-retry.timer` 和 `ashare-shadow-final.timer`。用 `systemctl list-timers` 核对上海时区下的触发时间，通过 `journalctl -u 'ashare-shadow*.service'` 查看执行情况。
 
 不用容器时，导入运行包后，从环境或进程管理器设置部署变量及仓库外的 `PHASE7A_DIR`。使用已有依赖运行 `bash deploy/run_daily_shadow.sh BuildFrontend`，再用 `bash deploy/run_daily_shadow.sh ServeApi` 启动。其余运维命令同名。独立安装 Python 依赖使用 `deploy/requirements-cloud.txt`。
+
+## 阿里云 2C4G + Tailscale 异地组网 + 微信调仓推送配置指南
+
+### 从手机或异地电脑访问
+
+在阿里云主机安装 Tailscale，执行 `sudo tailscale up` 加入 tailnet，再用 `tailscale ip -4` 查询虚拟地址。手机与电脑登录同一 tailnet。阿里云安全组无需公网放行 TCP 8000。使用 tailnet 访问规则把驾驶舱端口限定给自己的账户或设备。 [Linux 安装](https://tailscale.com/docs/install/linux) · [MagicDNS](https://tailscale.com/docs/features/magicdns)
+
+在部署目录的 `.env` 中，把示例 IP 和 MagicDNS 名替换成实际值。启用钱包录入时设 `PHASE7A_API_READ_ONLY=0`，并同时配置应用账号密码或限制访问设备。
+
+```dotenv
+SHADOW_COCKPIT_BIND_IP=100.70.80.90
+PHASE7A_ALLOWED_HOSTS=localhost,127.0.0.1,[::1],100.70.80.90,ashare-cockpit,ashare-cockpit.example-tailnet.ts.net
+```
+
+运行 `docker compose up -d cockpit`，从同一 tailnet 打开 `http://100.70.80.90:8000/wallet`。也可以保留 `SHADOW_COCKPIT_BIND_IP=127.0.0.1`，启用 MagicDNS 与 HTTPS 证书后，用 `sudo tailscale serve --bg http://127.0.0.1:8000` 在 tailnet 内提供 HTTPS。已有 Caddy 时可按上文配置回环反代，并将 Caddy 监听地址和访问范围限制在 tailnet 内。 [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve) · [Caddy 模板](Caddyfile.example)
+
+### 在手机上验证微信消息
+
+在权限为 `0600` 的 `.env` 中填写一组配置。企业微信应用需设置成员可见范围，并在手机微信中配置企业微信插件接收应用消息。Server酱 Turbo 与 PushPlus 按服务商页面扫码绑定微信。
+
+```dotenv
+# 企业微信自建应用
+SHADOW_WECOM_CORP_ID=
+SHADOW_WECOM_CORP_SECRET=
+SHADOW_WECOM_AGENT_ID=
+SHADOW_WECOM_TO_USER=
+
+# Server酱 Turbo
+SHADOW_SERVERCHAN_SENDKEY=
+
+# PushPlus
+SHADOW_PUSHPLUS_TOKEN=
+SHADOW_PUSHPLUS_TOPIC=
+```
+
+`SHADOW_WECOM_TO_USER` 留空时向应用可见范围内的 `@all` 发送。PushPlus 单人发送时留空 `SHADOW_PUSHPLUS_TOPIC`。使用企业微信群机器人时，将其 URL 填入 `SHADOW_NOTIFY_WEBHOOK_URL`。
+
+先预览消息，再由操作者明确执行发送命令并核对手机收件。两条命令都只读取已有状态和票单。
+
+```bash
+day=$(TZ=Asia/Shanghai date +%F)
+docker compose run --rm --no-deps --entrypoint python worker -B -X utf8 \
+  scripts/notify_shadow_event.py --status-dir /data/shadow --exit-code 0 --action DailyAll \
+  --date "$day" --always --dry-run
+docker compose run --rm --no-deps --entrypoint python worker -B -X utf8 \
+  scripts/notify_shadow_event.py --status-dir /data/shadow --exit-code 0 --action DailyAll \
+  --date "$day" --always
+```
+
+### 每日 SQLite 热备
+
+启用 `PHASE7A_SQLITE_WAL=1`。在阿里云宿主机安装 `sqlite3`，以有权读取运行库及 WAL 的用户执行下列脚本。将它保存为 `/opt/ashare/backup-sqlite.sh`，按实际位置替换运行和备份目录。每次生成一个目录，里含同一批次的影子库和已初始化的钱包库。两份库各自通过 SQLite 在线备份生成一致性快照。 [SQLite CLI](https://www.sqlite.org/cli.html)
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+runtime=/opt/ashare/deploy-runtime/shadow
+backups=/var/backups/ashare
+stamp=$(TZ=Asia/Shanghai date +%Y%m%d-%H%M%S)
+mkdir -p "$backups"
+stage=$(mktemp -d "$backups/.sqlite-$stamp.XXXXXX")
+sqlite3 -readonly -cmd '.timeout 30000' "$runtime/shadow_v7a.sqlite3" \
+  ".backup \"$stage/shadow_v7a.sqlite3\""
+if [[ -f "$runtime/wallet/wallet_user.sqlite3" ]]; then
+  sqlite3 -readonly -cmd '.timeout 30000' "$runtime/wallet/wallet_user.sqlite3" \
+    ".backup \"$stage/wallet_user.sqlite3\""
+fi
+mv -T "$stage" "$backups/$stamp"
+```
+
+在使用 UTC 的主机 crontab 中加入以下命令，每天北京时间 01:20 执行。将失败批次保留在临时目录中以便排查，定期验证可从备份恢复。
+
+```cron
+20 17 * * * /bin/bash /opt/ashare/backup-sqlite.sh
+```

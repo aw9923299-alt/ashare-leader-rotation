@@ -1,0 +1,235 @@
+{
+  "capital": 450000,
+  "level": 3,
+  "paired_draws": 200,
+  "promoted": [],
+  "rows": {
+    "DEF_HYBRID_50_50": {
+      "gates": {
+        "cagr": false,
+        "industry_reduction": true,
+        "locked_in_is": true,
+        "oos_and_wf_calmar": false,
+        "stock_hit_rate": true,
+        "turnover": true
+      },
+      "indicators": {
+        "cagr_delta_pp": -1.8373700527891437,
+        "industry_reduction_pp": 27.760720879270938,
+        "oos_calmar_delta": -0.11309493060167886,
+        "turnover_change_pct": -31.23059939138839,
+        "wf_calmar_delta": -0.169899016055791
+      },
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_ALL_SHARPE_TOP2__50_50": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_ALL_SHARPE_TOP2__60_40": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_ALL_SHARPE_TOP2__70_30": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_GB_ABSMOM__50_50": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_GB_ABSMOM__60_40": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_GB_ABSMOM__70_30": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_GB_STATIC50__50_50": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_GB_STATIC50__60_40": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_GB_STATIC50__70_30": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_GNB_ABSMOM_EW__50_50": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_GNB_ABSMOM_EW__60_40": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_GNB_ABSMOM_EW__70_30": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_GNB_SHARPE_INVVOL__50_50": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_GNB_SHARPE_INVVOL__60_40": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_GNB_SHARPE_INVVOL__70_30": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_GNB_SHARPE_TOP1__50_50": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_GNB_SHARPE_TOP1__60_40": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_HYBRID_50_50__MACRO_GNB_SHARPE_TOP1__70_30": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_K4_CLEAN": {
+      "gates": {
+        "cagr": false,
+        "industry_reduction": false,
+        "locked_in_is": false,
+        "oos_and_wf_calmar": false,
+        "stock_hit_rate": false,
+        "turnover": true
+      },
+      "indicators": {
+        "cagr_delta_pp": -1.0421057400450415,
+        "industry_reduction_pp": 0.1696576594158543,
+        "oos_calmar_delta": 0.10349445359669396,
+        "turnover_change_pct": -5.705239606561651,
+        "wf_calmar_delta": null
+      },
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_K5_CLEAN": {
+      "gates": {
+        "cagr": false,
+        "industry_reduction": false,
+        "locked_in_is": false,
+        "oos_and_wf_calmar": false,
+        "stock_hit_rate": false,
+        "turnover": true
+      },
+      "indicators": {
+        "cagr_delta_pp": -2.092539959016083,
+        "industry_reduction_pp": 0.9906659034823662,
+        "oos_calmar_delta": 0.17084250312137172,
+        "turnover_change_pct": -14.542720979000789,
+        "wf_calmar_delta": null
+      },
+      "status": "ARCHIVE_ONLY"
+    },
+    "DEF_SOFT_DECAY_015": {
+      "gates": {
+        "cagr": false,
+        "industry_reduction": true,
+        "locked_in_is": false,
+        "oos_and_wf_calmar": false,
+        "stock_hit_rate": false,
+        "turnover": false
+      },
+      "indicators": {
+        "cagr_delta_pp": -5.2894883090028655,
+        "industry_reduction_pp": 34.12121194228898,
+        "oos_calmar_delta": -0.0338548795439465,
+        "turnover_change_pct": 46.55067863016888,
+        "wf_calmar_delta": null
+      },
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_ALL_SHARPE_TOP2__50_50": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_ALL_SHARPE_TOP2__60_40": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_ALL_SHARPE_TOP2__70_30": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_GB_ABSMOM__50_50": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_GB_ABSMOM__60_40": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_GB_ABSMOM__70_30": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_GB_STATIC50__50_50": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_GB_STATIC50__60_40": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_GB_STATIC50__70_30": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_GNB_ABSMOM_EW__50_50": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_GNB_ABSMOM_EW__60_40": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_GNB_ABSMOM_EW__70_30": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_GNB_SHARPE_INVVOL__50_50": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_GNB_SHARPE_INVVOL__60_40": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_GNB_SHARPE_INVVOL__70_30": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_GNB_SHARPE_TOP1__50_50": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_GNB_SHARPE_TOP1__60_40": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "E4M__MACRO_GNB_SHARPE_TOP1__70_30": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "MACRO_ALL_SHARPE_TOP2": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "MACRO_GB_ABSMOM": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "MACRO_GB_STATIC50": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "MACRO_GNB_ABSMOM_EW": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "MACRO_GNB_SHARPE_INVVOL": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "MACRO_GNB_SHARPE_TOP1": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "STATIC_THREE_PILLAR": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "WF_DEFENSE_SELECTOR": {
+      "status": "ARCHIVE_ONLY"
+    },
+    "WF_FULL_THREE_PILLAR": {
+      "gates": {
+        "paired": true,
+        "turnover": true,
+        "wf_and_oos_calmar": true,
+        "wf_and_w1_drawdown": false,
+        "win_folds": true
+      },
+      "indicators": {
+        "oos_calmar_delta": 0.57586423588908,
+        "w1_drawdown_delta_pp": 12.582396841120868,
+        "w1_max_dd_pct": -13.986958383531,
+        "w1_turnover_change_pct": -42.324200312001246,
+        "wf_calmar_delta": 0.19112049834711742,
+        "wf_drawdown_delta_pp": 2.812627249757325,
+        "win_folds": 5
+      },
+      "statically_locked": "STATIC_THREE_PILLAR",
+      "status": "ARCHIVE_ONLY"
+    },
+    "WF_MACRO_SELECTOR": {
+      "status": "ARCHIVE_ONLY"
+    }
+  }
+}

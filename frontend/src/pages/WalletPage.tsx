@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import GlossaryTerm from "../components/GlossaryTerm";
 import { Plus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { api, errorMessage } from "../api/client";
-import { healthQuery, walletQuery } from "../api/queries";
+import { healthQuery, walletDiagnosisQuery, walletQuery } from "../api/queries";
 import EChartBox, { type ChartOption } from "../components/EChartBox";
 import ReadOnlyNotice from "../components/ReadOnlyNotice";
 import SecurityCode from "../components/SecurityCode";
+import WalletDiagnosisPanel from "../components/WalletDiagnosisPanel";
 import { DataTable, Empty, PageHeading, Panel, QueryNotice, Select } from "../components/ui";
 import { useCapital } from "../state";
 import { changeClass, pct, pp, quantity, rmb, text } from "../utils/format";
@@ -20,6 +22,7 @@ export default function WalletPage() {
   const [benchmark, setBenchmark] = useState<"E4M" | "DEF50">("E4M");
   const health = useQuery(healthQuery);
   const query = useQuery(walletQuery(benchmark, capital));
+  const diagnosis = useQuery(walletDiagnosisQuery(benchmark, capital));
   const client = useQueryClient();
   const writable = health.data?.api_read_only === false;
   const data = query.data;
@@ -29,13 +32,19 @@ export default function WalletPage() {
   const [positions, setPositions] = useState<Draft[]>([]);
   const [deleteDay, setDeleteDay] = useState("");
   const [feedback, setFeedback] = useState("");
+  function refreshWallet() {
+    return Promise.all([
+      client.invalidateQueries({queryKey: ["wallet"]}),
+      client.invalidateQueries({queryKey: ["wallet-diagnosis"]}),
+    ]);
+  }
   const save = useMutation({mutationFn: api.saveWallet, onSuccess: () => {
     setFeedback("快照已保存");
-    void client.invalidateQueries({queryKey: ["wallet"]});
+    return refreshWallet();
   }});
   const remove = useMutation({mutationFn: api.deleteWallet, onSuccess: () => {
     setDeleteDay(""); setFeedback("快照已删除");
-    void client.invalidateQueries({queryKey: ["wallet"]});
+    return refreshWallet();
   }});
   const formDay = day || health.data?.latest_session || "";
   const busy = !writable || save.isPending || remove.isPending;
@@ -70,9 +79,12 @@ export default function WalletPage() {
     <QueryNotice query={query} />
     {data && <div className="wallet-kpis">
       {[["实盘净值", rmb(data.nav_rmb)], [`${benchmark} 净值`, rmb(data.benchmark_nav_rmb)],
-        ["跟踪误差", pp(data.tracking_error_pp)], ["现金比重差", pp(data.cash_gap_pp,true)]].map(([name, val]) =>
-        <div className="panel wallet-kpi" key={name}><span>{name}</span><strong className="mono">{val}</strong></div>)}
+        ["实盘偏离度", pp(data.tracking_error_pp)], ["现金比重差", pp(data.cash_gap_pp,true)]].map(([name, val]) =>
+        <div className="panel wallet-kpi" key={name}><span>{name === "实盘偏离度" ? <GlossaryTerm term="tracking" /> : name}</span>
+          <strong className="mono">{val}</strong></div>)}
     </div>}
+    <QueryNotice query={diagnosis} />
+    {diagnosis.data && <WalletDiagnosisPanel data={diagnosis.data} />}
     <Panel title="净值与持仓偏离" description={data?.snapshot_day ?
       `快照 ${data.snapshot_day} · 估值 ${text(data.as_of)} · 已配对日收益 ${data.tracked_interval_count} 组` : undefined}>
       {data?.points.length ? <EChartBox label="实盘与影子净值对比" option={chart} /> : <Empty label="暂无可对账的实盘快照" />}
@@ -92,7 +104,7 @@ export default function WalletPage() {
           {title: "市值", numeric: true, render: (r) => rmb(r.market_value_rmb)},
           {title: "浮动盈亏", numeric: true, render: (r) => rmb(r.unrealized_pnl_rmb)}]} />}
     </Panel>
-    <Panel title="录入实盘快照" description="同一天提交会更新该日的现金和完整持仓列表。">
+    <Panel title="录入实盘快照" description="同一天提交会更新该日的现金和完整持仓列表。填入可用现金与成本价后可解锁完整仓位占比与浮盈亏诊断。">
       <form onSubmit={submit} className="wallet-form">
         <fieldset disabled={busy}>
           <div className="wallet-fields">
@@ -108,7 +120,8 @@ export default function WalletPage() {
           </div>
           {positions.map((r) => <div className="wallet-fields wallet-position" key={r.id}>
             <label className="field"><span>证券代码</span><input required inputMode="text" pattern="[0-9]{6}\.(SH|SZ|sh|sz)"
-              placeholder="600015.SH" value={r.code} onChange={(e) => field(r.id,"code",e.currentTarget.value)} /></label>
+              placeholder="如 002714.SZ" title="格式示例 002714.SZ、601398.SH、601919.SH"
+              value={r.code} onChange={(e) => field(r.id,"code",e.currentTarget.value)} /></label>
             <label className="field"><span>股数</span><input required type="number" min="1" step="1" value={r.shares}
               onChange={(e) => field(r.id,"shares",e.currentTarget.value)} /></label>
             <label className="field"><span>每股成本</span><input required type="number" min="0" step="any" value={r.avg_cost}

@@ -1,0 +1,88 @@
+{
+  "candidates": {
+    "DEF_HYBRID_50_50": {
+      "cagr_pct": 10.47588342383412,
+      "calmar": 0.4309342855562965,
+      "eligible": true,
+      "sharpe": 0.7300359795673536,
+      "turnover_change_pct": -32.32545677371855
+    },
+    "DEF_K4_CLEAN": {
+      "cagr_pct": 9.361723670890786,
+      "calmar": 0.375374846369599,
+      "eligible": true,
+      "sharpe": 0.6509386637015375,
+      "turnover_change_pct": -3.798348190987888
+    },
+    "DEF_K5_CLEAN": {
+      "cagr_pct": 7.8309389826879405,
+      "calmar": 0.29282075077182146,
+      "eligible": true,
+      "sharpe": 0.5643650811082302,
+      "turnover_change_pct": -13.703357014804196
+    },
+    "DEF_SOFT_DECAY_015": {
+      "cagr_pct": 4.045507959391359,
+      "calmar": 0.12998886884760952,
+      "eligible": false,
+      "sharpe": 0.3186839588223278,
+      "turnover_change_pct": 39.70761093941832
+    },
+    "MACRO_ALL_SHARPE_TOP2": {
+      "cagr_pct": 6.766845583553915,
+      "calmar": 0.2305015082574707,
+      "eligible": true,
+      "sharpe": 0.46657855872891507,
+      "turnover_change_pct": 55.61813785435867
+    },
+    "MACRO_GB_ABSMOM": {
+      "cagr_pct": 6.666781195197347,
+      "calmar": 0.31748026322075257,
+      "eligible": true,
+      "sharpe": 0.6359570605736781,
+      "turnover_change_pct": -48.541499366522636
+    },
+    "MACRO_GB_STATIC50": {
+      "cagr_pct": 5.707220422656856,
+      "calmar": 0.5190286841859583,
+      "eligible": true,
+      "sharpe": 0.8601978062280662,
+      "turnover_change_pct": -96.57515923993502
+    },
+    "MACRO_GNB_ABSMOM_EW": {
+      "cagr_pct": 11.684256252548607,
+      "calmar": 0.6471225983216554,
+      "eligible": true,
+      "sharpe": 1.043093082166206,
+      "turnover_change_pct": -60.06194840361976
+    },
+    "MACRO_GNB_SHARPE_INVVOL": {
+      "cagr_pct": 11.968443722070688,
+      "calmar": 0.6678781486541567,
+      "eligible": true,
+      "sharpe": 1.1343679619457179,
+      "turnover_change_pct": -46.120042250732475
+    },
+    "MACRO_GNB_SHARPE_TOP1": {
+      "cagr_pct": 14.210038119819203,
+      "calmar": 0.5627631118739566,
+      "eligible": true,
+      "sharpe": 0.794845091354864,
+      "turnover_change_pct": 5.391154167934564
+    }
+  },
+  "capital": 450000,
+  "defense": "DEF_HYBRID_50_50",
+  "level": 3,
+  "macro": "MACRO_GNB_SHARPE_INVVOL",
+  "ordering": "Calmar desc, Sharpe desc, case key asc",
+  "selected": [
+    "MACRO_GNB_SHARPE_INVVOL",
+    "DEF_HYBRID_50_50",
+    "STATIC_THREE_PILLAR"
+  ],
+  "train": [
+    "2016-01-04",
+    "2023-01-20"
+  ]
+}

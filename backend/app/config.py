@@ -27,6 +27,9 @@ class Settings:
     basic_auth_password: str = ""
     health_public: bool = False
     trust_proxy_headers: bool = False
+    live_quotes_enabled: bool = False
+    live_quotes_interval_sec: int = 20
+    live_quotes_provider: str = "tencent_https"
 
     @classmethod
     def from_env(cls):
@@ -34,6 +37,14 @@ class Settings:
             return Path(os.environ.get(key, default)).resolve()
 
         shadow = path("PHASE7A_DIR", ROOT/"reports/phase7a_service_shadow")
+        readonly = env_flag("PHASE7A_API_READ_ONLY") or env_flag("API_READ_ONLY")
+        provider = os.getenv("PHASE12_LIVE_QUOTES_PROVIDER", "tencent_https")
+        if provider not in ("tencent_https", "sina_https", "disabled"):
+            provider = "disabled"
+        try:
+            interval = int(os.getenv("PHASE12_LIVE_QUOTES_INTERVAL", "20"))
+        except ValueError:
+            interval = 20
         return cls(
             shadow_dir=shadow,
             database=path("PHASE7A_DB", shadow/"shadow_v7a.sqlite3"),
@@ -45,7 +56,7 @@ class Settings:
             cors_origins=tuple(
                 x.strip() for x in os.environ.get("PHASE7A_CORS_ORIGINS",",".join(ORIGINS)).split(",") if x.strip()
             ),
-            api_read_only=env_flag("PHASE7A_API_READ_ONLY") or env_flag("API_READ_ONLY"),
+            api_read_only=readonly,
             allowed_hosts=tuple(
                 host.strip().lower()
                 for host in os.environ.get("PHASE7A_ALLOWED_HOSTS", ",".join(LOCAL_HOSTS)).split(",")
@@ -55,4 +66,9 @@ class Settings:
             basic_auth_password=os.environ.get("PHASE7A_BASIC_AUTH_PASS", ""),
             health_public=env_flag("PHASE7A_HEALTH_PUBLIC"),
             trust_proxy_headers=env_flag("PHASE7A_TRUST_PROXY_HEADERS"),
+            live_quotes_enabled=not readonly and shadow == Path("/data/shadow") and Path("/.dockerenv").is_file()
+                                and env_flag("PHASE12_DOCKER_INTERACTIVE")
+                                and env_flag("PHASE12_LIVE_QUOTES") and provider != "disabled",
+            live_quotes_interval_sec=max(10, min(120, interval)),
+            live_quotes_provider=provider,
         )

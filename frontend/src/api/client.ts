@@ -48,6 +48,10 @@ export const api = {
   integrity: (signal?: AbortSignal) => read(http.GET("/api/v1/health/integrity", {signal})),
   overview: (signal?: AbortSignal) => read(http.GET("/api/v1/shadow/overview", {signal})),
   risk: (signal?: AbortSignal) => read(http.GET("/api/v1/shadow/risk", {signal})),
+  dailyBrief: (query: QueryOf<"getDailyBrief">, signal?: AbortSignal) =>
+    read(http.GET("/api/v1/shadow/daily-brief", {params: {query}, signal})),
+  observerSummary: (query: QueryOf<"getObserverSummary">, signal?: AbortSignal) =>
+    read(http.GET("/api/v1/observer/summary", {params: {query}, signal})),
   nav: (query: QueryOf<"getShadowNav">, signal?: AbortSignal) =>
     read(http.GET("/api/v1/shadow/nav", {params: {query}, signal})),
   holdings: (query: QueryOf<"getShadowHoldings">, signal?: AbortSignal) =>
@@ -92,6 +96,8 @@ export const api = {
     read(http.GET("/api/v1/market/correlation", {params: {query}, signal})),
   wallet: (query: QueryOf<"getWalletSummary">, signal?: AbortSignal) =>
     read(http.GET("/api/v1/wallet/summary", {params: {query}, signal})),
+  walletDiagnosis: (query: QueryOf<"getWalletDiagnosis">, signal?: AbortSignal) =>
+    read(http.GET("/api/v1/wallet/diagnosis", {params: {query}, signal})),
   saveWallet: (body: Schema["WalletSnapshotInput"]) => read(http.POST("/api/v1/wallet/snapshot", {
     params: {header: {"x-shadow-ops": "1"}}, body,
   })),
@@ -99,4 +105,8 @@ export const api = {
     params: {path: {day}, header: {"x-shadow-ops": "1"}},
   })),
   multialpha: (signal?: AbortSignal) => read(http.GET("/api/v1/research/multialpha", {signal})),
+  accuracy: (query: QueryOf<"getForecastAccuracy">, signal?: AbortSignal) =>
+    read(http.GET("/api/v1/audit/accuracy", {params: {query}, signal})),
+  liveSnapshot: (query: QueryOf<"getLiveSnapshot">, signal?: AbortSignal) =>
+    read(http.GET("/api/v1/live/snapshot", {params: {query}, signal})),
 };

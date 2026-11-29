@@ -7,7 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import IsolatedAsyncioTestCase, TestCase
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from backend.app.services import auto_refresh as scheduler
 from scripts import poll_local_shadow as refresh
@@ -76,14 +76,15 @@ os._exit(7)
 class RefreshLifecycleTests(IsolatedAsyncioTestCase):
     async def test_interactive_worker_checks_immediately_and_then_waits_ten_minutes(self):
         process = SimpleNamespace(wait=AsyncMock(return_value=0))
-        with patch.object(scheduler.asyncio, "create_subprocess_exec", return_value=process) as start, \
-             patch.object(scheduler.asyncio, "sleep", side_effect=CancelledError) as wait:
+        clock = SimpleNamespace(time=Mock(side_effect=(100.0, 100.25)))
+        with (patch.object(scheduler.asyncio, "get_running_loop", return_value=clock),
+              patch.object(scheduler.asyncio, "create_subprocess_exec", return_value=process) as start,
+              patch.object(scheduler.asyncio, "sleep", side_effect=CancelledError) as wait):
             with self.assertRaises(CancelledError):
                 await scheduler.run_refresh_loop()
             self.assertEqual(start.await_args.args[-1], "scripts.poll_local_shadow")
             process.wait.assert_awaited_once()
-            self.assertGreater(wait.await_args.args[0], 599)
-            self.assertLessEqual(wait.await_args.args[0], 600)
+            wait.assert_awaited_once_with(599.75)
 
     async def test_default_and_read_only_modes_never_start_a_worker(self):
         with patch.object(scheduler, "run_refresh_loop") as runner:

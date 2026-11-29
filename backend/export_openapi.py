@@ -1,4 +1,4 @@
-"""Export the live Phase 11 contract without overwriting the signed Phase 7B version."""
+"""Export the additive live contract and preserve signed earlier contracts."""
 import argparse
 import json
 import sys
@@ -10,9 +10,9 @@ if not __package__:
 from backend.app.config import ROOT
 from backend.app.main import app
 
-INTRO = """# Phase 11 量化工作台 API v1 接口契约
+INTRO = """# Phase 16 个人持仓量化诊断 API v1 增量契约
 
-服务默认监听 `http://127.0.0.1:8000`，前缀为 `/api/v1`。Swagger UI 位于 `/docs`，同一份规范在线地址为 `/openapi.json`。本文件和 `backend/openapi_phase11.json` 由 `python -m backend.export_openapi` 生成。添加 `--check` 可检查签入文件是否与当前服务一致。签发版 `backend/openapi.json` 与 `docs/api_contract_v1.md` 保留原始字节。
+服务默认监听 `http://127.0.0.1:8000`，前缀为 `/api/v1`。Swagger UI 位于 `/docs`，同一份规范在线地址为 `/openapi.json`。运行 `python -m backend.export_openapi` 生成本文件和 `backend/openapi_phase16.json`。使用 `--check` 校验产物。
 
 ## 运行与 TypeScript 接入
 
@@ -22,7 +22,7 @@ $Py = 'data/fetch_cache/runtimes/batch1-py311/Scripts/python.exe'
 powershell.exe -NoProfile -File scripts/run_daily_shadow.ps1 -Action ServeApi
 ```
 
-在前端目录运行 `npm run gen:types` 同步 Phase 11 TypeScript 类型。以 `paths` 的响应及参数类型绑定请求，以 `components.schemas` 复用实体类型。默认 CORS 允许 `http://localhost:5173` 和 `http://127.0.0.1:5173`。
+在前端目录运行 `npm run gen:types` 同步 TypeScript 类型。以 `paths` 的响应及参数类型绑定请求，以 `components.schemas` 复用实体类型。默认 CORS 允许 `http://localhost:5173` 和 `http://127.0.0.1:5173`。
 
 ## 接口
 
@@ -31,6 +31,32 @@ powershell.exe -NoProfile -File scripts/run_daily_shadow.ps1 -Action ServeApi
 """
 
 DETAILS = """
+## Phase 16 个人持仓量化诊断
+
+- `GET /wallet/diagnosis` 读取最近录入的快照，默认以 E4M、¥450,000 和最多 120 个共同有效交易日为基准。没有快照时 `has_snapshot=false`，持仓、矩阵和高相关组合均为空。
+- 现金来自快照，持仓按最新已入账行情估值。估值日同时作为股票和 ETF 历史行情的截止日。`equity_mv_rmb` 含已定价股票和 ETF。出现待定价证券时，完整净值、净值权重和模型重合度为空，权益权重、行业权重及 HHI 按已定价持仓计算。
+- 模型使用估值日或此前最近的基准日账。重合度为共同持仓中双方净值权重的较小值之和。ValueDiv 缓冲为有效截面前五名。PE 和股息率使用上一交易日观察值。IVOL 沿用 PIT 因子百分数口径，组合 IVOL 按有因子的持仓市值重新加权，并返回该部分市值的覆盖比例。
+- 收益和均线使用截至估值日的前复权有效收盘。相关性按全部已定价持仓在相邻市场交易日都有有效价格的最近共同收益估算。样本不足或收益无变化时对应格为空。
+
+## Phase 15 三柱观察盘
+
+- `/observer/summary` 和 `/observer/nav` 新增 `three_pillar`。三柱组合使用独立 WAL 数据库 `PHASE7A_DIR/observer_v15/observer_v15.sqlite3`。当前目标以最近一个已核验的完整月末信号为准，并在次月首个交易日开盘撮合。
+- `pending_sidecar_sync` 表示盘后报价尚未同步至所需会话。各 ETF 最新核验日在 `etf_coverage`，前瞻净值、收益、回撤及天数为空。净值端点仍可返回先前已完成核验的日账。
+- 试算单使用最近已核验收盘代理下一开盘价，并沿用最近已计算的 ADV 上限。E4M 和压舱腿均通过签发的撮合内核试算，实际前瞻日账待开盘行情核验后生成。若压舱目标含纳指，响应包含 IOPV 溢价提示。
+- 雷达的 `vol_60d_pct` 为使用 ETF 自身开市序列的年化波动率。 `sharpe_mom` 为 240–20 动量除以该波动率。纳指 K 线返回核销后的前复权价格及 1:5 拆分事件。
+- `/audit/accuracy` 的 `macro_accuracy` 包含签发 W1/OOS 胜率及前瞻月度成绩。评分比较信号日到下个完整月末的目标篮子收益与同期旧五只宽基 ETF 等权收益。
+
+## Phase 12 交易助手与观察盘
+
+- 今日待办按北京时间、交易日历和最新入账生成。持仓、现金与调仓判断由后端提供，默认资金档 ¥450,000。
+- 观察盘只读访问 `PHASE7A_DIR/observer_v12/observer_v12.sqlite3`。增量跨资产报价待齐时，响应标明最后可用报价日。无可用前瞻净值时 `points` 为空。
+- `phase12_indcap_ablation` 提供静态行业标签口径的防御限仓消融。旧字段及签发快照保留。
+- `phase12_blend_placebo` 提供签发的完整 60/40 组合 IS/OOS 安慰剂摘要。每窗的 `base` 和 `indcap2` 包含实际 Calmar 与置换中位数，`paired_p_upper` 为同一批置换路径下两组合 Calmar 差的单尾 p 值。未签发该归档时此字段为空。
+- `phase13_winrate_and_abr` 提供年度再平衡、L3、¥450,000 的样本外胜率、换手、配对 p 值及晋级裁决。缺少签发归档时字段为空。
+- `phase14_three_pillar` 提供纳指公告核销状态、两个压力窗口的回撤、防御软分散及六折样本外逐年对照。缺少签发归档时字段为空。
+- `/audit/accuracy` 支持历史、前瞻和合并范围。未达到评分交易日的信号保留 `pending_maturity`，到期缺少可核验价格的记录标为 `data_unavailable`。复盘账本独立保存于 `PHASE7A_DIR/audit/forecast_audit.sqlite3`。
+- `/live/snapshot` 提供只读盘中估值。报价以北京时间标记，估值有 `is_intraday_estimate` 字段。热轨默认停用，仅本地 Interactive 显式启用，`PHASE12_LIVE_QUOTES_INTERVAL` 设定 10–120 秒的服务端缓存刷新间隔。
+
 ## Phase 11 工作台
 
 - 股票池使用最近入账日的 PIT 成分和先前交易日的可见估值，涨跌幅及诊断因子均由后端返回。
@@ -85,8 +111,8 @@ def contents():
         for method, metadata in methods.items():
             table.append(f"| `{method.upper()}` | `{path}` | `{metadata['operationId']}` | {metadata['summary']} |")
     return {
-        ROOT/"backend/openapi_phase11.json":json.dumps(spec,ensure_ascii=False,indent=2)+"\n",
-        ROOT/"docs/api_contract_phase11.md":INTRO+"\n".join(table)+"\n"+DETAILS,
+        ROOT/"backend/openapi_phase16.json":json.dumps(spec,ensure_ascii=False,indent=2)+"\n",
+        ROOT/"docs/api_contract_phase16.md":INTRO+"\n".join(table)+"\n"+DETAILS,
     }
 
 

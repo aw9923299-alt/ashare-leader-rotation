@@ -1,0 +1,20 @@
+{
+  "events": [
+    {
+      "ann_date": "2022-01-04",
+      "announcement_file": "evidence/513100_split_announcement.pdf",
+      "announcement_sha256": "7dd4e55669fcd2ec0645a61e2dba648e000a2947e6bd160b43ea6cf3898abef1",
+      "confirmation_file": "evidence/513100_split_confirmation.pdf",
+      "confirmation_sha256": "ea9df70b8f216708994f07e141bc22c162e77ed693b2b4c7902a53e67d7ebaf2",
+      "ex_date": "2022-01-14",
+      "ratio_denominator": 1,
+      "ratio_numerator": 5,
+      "record_date": "2022-01-12",
+      "suspend_dates": [
+        "2022-01-13"
+      ],
+      "ts_code": "513100.SH",
+      "type": "split"
+    }
+  ]
+}

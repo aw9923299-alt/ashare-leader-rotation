@@ -1,0 +1,6095 @@
+{
+  "court_rows": 16,
+  "coverage": {
+    "etf_coverage": {
+      "159915.SZ": {
+        "availability": "trade_date_close",
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "rows": 2886
+      },
+      "510050.SH": {
+        "availability": "trade_date_close",
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "rows": 2887
+      },
+      "510300.SH": {
+        "availability": "trade_date_close",
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "rows": 2887
+      },
+      "510500.SH": {
+        "availability": "trade_date_close",
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "rows": 2885
+      },
+      "510880.SH": {
+        "availability": "trade_date_close",
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "rows": 2887
+      },
+      "511010.SH": {
+        "availability": "trade_date_close",
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "rows": 2887
+      },
+      "518880.SH": {
+        "availability": "trade_date_close",
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "rows": 2887
+      },
+      "588000.SH": {
+        "availability": "trade_date_close",
+        "first": "2020-11-16",
+        "last": "2026-11-20",
+        "rows": 1459
+      }
+    },
+    "etf_issues": 0,
+    "production_replay": "not_executed_v2_research_only",
+    "stock_coverage": {
+      "first": "2015-01-05",
+      "last": "2026-11-20",
+      "membership_rows": 42600,
+      "sessions": 2887,
+      "stocks": 667
+    },
+    "stock_issues": 0
+  },
+  "events": {
+    "eligible": 27370,
+    "incomplete_return_window": 1314,
+    "out_of_window_or_delisted": 11,
+    "shifted_incomplete_return_window": 724,
+    "shifts": [
+      {
+        "actual_date": "2016-03-14",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-14",
+        "resumed_session": "2016-07-04",
+        "shifted_sessions": 76,
+        "ts_code": "000002.SZ"
+      },
+      {
+        "actual_date": "2016-04-28",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-28",
+        "resumed_session": "2016-07-04",
+        "shifted_sessions": 44,
+        "ts_code": "000002.SZ"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-07-02",
+        "shifted_sessions": 44,
+        "ts_code": "000008.SZ"
+      },
+      {
+        "actual_date": "2018-04-26",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-26",
+        "resumed_session": "2018-05-02",
+        "shifted_sessions": 2,
+        "ts_code": "000008.SZ"
+      },
+      {
+        "actual_date": "2015-04-30",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-30",
+        "resumed_session": "2015-09-24",
+        "shifted_sessions": 101,
+        "ts_code": "000024.SZ"
+      },
+      {
+        "actual_date": "2015-08-25",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-25",
+        "resumed_session": "2015-09-24",
+        "shifted_sessions": 20,
+        "ts_code": "000024.SZ"
+      },
+      {
+        "actual_date": "2023-04-29",
+        "end_date": "2022-12-31",
+        "initial_session": "2023-05-04",
+        "resumed_session": "2023-05-05",
+        "shifted_sessions": 1,
+        "ts_code": "000046.SZ"
+      },
+      {
+        "actual_date": "2023-04-29",
+        "end_date": "2023-03-31",
+        "initial_session": "2023-05-04",
+        "resumed_session": "2023-05-05",
+        "shifted_sessions": 1,
+        "ts_code": "000046.SZ"
+      },
+      {
+        "actual_date": "2017-08-28",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-28",
+        "resumed_session": "2017-09-27",
+        "shifted_sessions": 22,
+        "ts_code": "000061.SZ"
+      },
+      {
+        "actual_date": "2018-10-30",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-30",
+        "resumed_session": "2018-11-13",
+        "shifted_sessions": 10,
+        "ts_code": "000061.SZ"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-06-13",
+        "shifted_sessions": 30,
+        "ts_code": "000063.SZ"
+      },
+      {
+        "actual_date": "2015-08-29",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-31",
+        "resumed_session": "2016-03-10",
+        "shifted_sessions": 125,
+        "ts_code": "000066.SZ"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2016-03-10",
+        "shifted_sessions": 87,
+        "ts_code": "000066.SZ"
+      },
+      {
+        "actual_date": "2016-08-24",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-24",
+        "resumed_session": "2016-12-19",
+        "shifted_sessions": 76,
+        "ts_code": "000100.SZ"
+      },
+      {
+        "actual_date": "2016-10-26",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-26",
+        "resumed_session": "2016-12-19",
+        "shifted_sessions": 38,
+        "ts_code": "000100.SZ"
+      },
+      {
+        "actual_date": "2017-04-28",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-28",
+        "resumed_session": "2017-07-26",
+        "shifted_sessions": 60,
+        "ts_code": "000100.SZ"
+      },
+      {
+        "actual_date": "2017-04-28",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-28",
+        "resumed_session": "2017-07-26",
+        "shifted_sessions": 60,
+        "ts_code": "000100.SZ"
+      },
+      {
+        "actual_date": "2018-04-26",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-26",
+        "resumed_session": "2018-06-26",
+        "shifted_sessions": 40,
+        "ts_code": "000156.SZ"
+      },
+      {
+        "actual_date": "2018-04-26",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-26",
+        "resumed_session": "2018-06-26",
+        "shifted_sessions": 40,
+        "ts_code": "000156.SZ"
+      },
+      {
+        "actual_date": "2017-04-21",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-21",
+        "resumed_session": "2017-10-09",
+        "shifted_sessions": 113,
+        "ts_code": "000301.SZ"
+      },
+      {
+        "actual_date": "2017-04-29",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-05-02",
+        "resumed_session": "2017-10-09",
+        "shifted_sessions": 107,
+        "ts_code": "000301.SZ"
+      },
+      {
+        "actual_date": "2017-08-10",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-10",
+        "resumed_session": "2017-10-09",
+        "shifted_sessions": 37,
+        "ts_code": "000301.SZ"
+      },
+      {
+        "actual_date": "2021-04-30",
+        "end_date": "2021-03-31",
+        "initial_session": "2021-04-30",
+        "resumed_session": "2021-05-13",
+        "shifted_sessions": 6,
+        "ts_code": "000301.SZ"
+      },
+      {
+        "actual_date": "2016-04-12",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-12",
+        "resumed_session": "2016-07-14",
+        "shifted_sessions": 64,
+        "ts_code": "000401.SZ"
+      },
+      {
+        "actual_date": "2016-04-26",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-26",
+        "resumed_session": "2016-07-14",
+        "shifted_sessions": 54,
+        "ts_code": "000401.SZ"
+      },
+      {
+        "actual_date": "2018-04-20",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-20",
+        "resumed_session": "2018-05-02",
+        "shifted_sessions": 6,
+        "ts_code": "000401.SZ"
+      },
+      {
+        "actual_date": "2016-04-27",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-27",
+        "resumed_session": "2016-04-28",
+        "shifted_sessions": 1,
+        "ts_code": "000408.SZ"
+      },
+      {
+        "actual_date": "2016-04-27",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-27",
+        "resumed_session": "2016-04-28",
+        "shifted_sessions": 1,
+        "ts_code": "000408.SZ"
+      },
+      {
+        "actual_date": "2017-08-29",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-29",
+        "resumed_session": "2017-09-01",
+        "shifted_sessions": 3,
+        "ts_code": "000408.SZ"
+      },
+      {
+        "actual_date": "2020-04-30",
+        "end_date": "2019-12-31",
+        "initial_session": "2020-04-30",
+        "resumed_session": "2020-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "000408.SZ"
+      },
+      {
+        "actual_date": "2020-04-30",
+        "end_date": "2020-03-31",
+        "initial_session": "2020-04-30",
+        "resumed_session": "2020-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "000408.SZ"
+      },
+      {
+        "actual_date": "2024-07-05",
+        "end_date": "2023-12-31",
+        "initial_session": "2024-07-05",
+        "resumed_session": "2024-07-09",
+        "shifted_sessions": 2,
+        "ts_code": "000413.SZ"
+      },
+      {
+        "actual_date": "2024-07-05",
+        "end_date": "2024-03-31",
+        "initial_session": "2024-07-05",
+        "resumed_session": "2024-07-09",
+        "shifted_sessions": 2,
+        "ts_code": "000413.SZ"
+      },
+      {
+        "actual_date": "2024-08-31",
+        "end_date": "2024-06-30",
+        "initial_session": "2024-09-02",
+        "resumed_session": null,
+        "shifted_sessions": 22,
+        "ts_code": "000413.SZ"
+      },
+      {
+        "actual_date": "2016-04-19",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-19",
+        "resumed_session": "2016-08-11",
+        "shifted_sessions": 79,
+        "ts_code": "000415.SZ"
+      },
+      {
+        "actual_date": "2016-04-30",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-05-03",
+        "resumed_session": "2016-08-11",
+        "shifted_sessions": 70,
+        "ts_code": "000415.SZ"
+      },
+      {
+        "actual_date": "2016-10-31",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-31",
+        "resumed_session": "2016-12-22",
+        "shifted_sessions": 38,
+        "ts_code": "000415.SZ"
+      },
+      {
+        "actual_date": "2018-04-24",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-24",
+        "resumed_session": "2018-07-17",
+        "shifted_sessions": 57,
+        "ts_code": "000415.SZ"
+      },
+      {
+        "actual_date": "2018-04-26",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-26",
+        "resumed_session": "2018-07-17",
+        "shifted_sessions": 55,
+        "ts_code": "000415.SZ"
+      },
+      {
+        "actual_date": "2015-04-18",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-20",
+        "resumed_session": "2015-04-30",
+        "shifted_sessions": 8,
+        "ts_code": "000503.SZ"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-04-30",
+        "shifted_sessions": 1,
+        "ts_code": "000503.SZ"
+      },
+      {
+        "actual_date": "2017-08-26",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-28",
+        "resumed_session": "2017-12-04",
+        "shifted_sessions": 65,
+        "ts_code": "000503.SZ"
+      },
+      {
+        "actual_date": "2017-10-28",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-30",
+        "resumed_session": "2017-12-04",
+        "shifted_sessions": 25,
+        "ts_code": "000503.SZ"
+      },
+      {
+        "actual_date": "2020-04-28",
+        "end_date": "2019-12-31",
+        "initial_session": "2020-04-28",
+        "resumed_session": "2020-04-29",
+        "shifted_sessions": 1,
+        "ts_code": "000536.SZ"
+      },
+      {
+        "actual_date": "2016-08-27",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-29",
+        "resumed_session": "2016-12-30",
+        "shifted_sessions": 82,
+        "ts_code": "000538.SZ"
+      },
+      {
+        "actual_date": "2016-10-28",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-28",
+        "resumed_session": "2016-12-30",
+        "shifted_sessions": 45,
+        "ts_code": "000538.SZ"
+      },
+      {
+        "actual_date": "2018-10-27",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-29",
+        "resumed_session": "2018-11-23",
+        "shifted_sessions": 19,
+        "ts_code": "000538.SZ"
+      },
+      {
+        "actual_date": "2015-08-28",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-28",
+        "resumed_session": "2015-10-19",
+        "shifted_sessions": 29,
+        "ts_code": "000540.SZ"
+      },
+      {
+        "actual_date": "2017-08-29",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-29",
+        "resumed_session": "2019-01-02",
+        "shifted_sessions": 327,
+        "ts_code": "000540.SZ"
+      },
+      {
+        "actual_date": "2017-10-31",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-31",
+        "resumed_session": "2019-01-02",
+        "shifted_sessions": 287,
+        "ts_code": "000540.SZ"
+      },
+      {
+        "actual_date": "2018-04-04",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-04",
+        "resumed_session": "2019-01-02",
+        "shifted_sessions": 182,
+        "ts_code": "000540.SZ"
+      },
+      {
+        "actual_date": "2018-04-27",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-27",
+        "resumed_session": "2019-01-02",
+        "shifted_sessions": 167,
+        "ts_code": "000540.SZ"
+      },
+      {
+        "actual_date": "2018-08-31",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-31",
+        "resumed_session": "2019-01-02",
+        "shifted_sessions": 80,
+        "ts_code": "000540.SZ"
+      },
+      {
+        "actual_date": "2018-10-30",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-30",
+        "resumed_session": "2019-01-02",
+        "shifted_sessions": 44,
+        "ts_code": "000540.SZ"
+      },
+      {
+        "actual_date": "2023-04-29",
+        "end_date": "2022-12-31",
+        "initial_session": "2023-05-04",
+        "resumed_session": "2023-05-05",
+        "shifted_sessions": 1,
+        "ts_code": "000540.SZ"
+      },
+      {
+        "actual_date": "2023-04-29",
+        "end_date": "2023-03-31",
+        "initial_session": "2023-05-04",
+        "resumed_session": "2023-05-05",
+        "shifted_sessions": 1,
+        "ts_code": "000540.SZ"
+      },
+      {
+        "actual_date": "2015-08-05",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-05",
+        "resumed_session": "2016-10-17",
+        "shifted_sessions": 289,
+        "ts_code": "000553.SZ"
+      },
+      {
+        "actual_date": "2015-10-27",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-27",
+        "resumed_session": "2016-10-17",
+        "shifted_sessions": 237,
+        "ts_code": "000553.SZ"
+      },
+      {
+        "actual_date": "2016-03-18",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-18",
+        "resumed_session": "2016-10-17",
+        "shifted_sessions": 140,
+        "ts_code": "000553.SZ"
+      },
+      {
+        "actual_date": "2016-04-26",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-26",
+        "resumed_session": "2016-10-17",
+        "shifted_sessions": 114,
+        "ts_code": "000553.SZ"
+      },
+      {
+        "actual_date": "2016-08-18",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-18",
+        "resumed_session": "2016-10-17",
+        "shifted_sessions": 35,
+        "ts_code": "000553.SZ"
+      },
+      {
+        "actual_date": "2015-04-28",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-28",
+        "resumed_session": "2015-05-11",
+        "shifted_sessions": 8,
+        "ts_code": "000555.SZ"
+      },
+      {
+        "actual_date": "2016-03-30",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-30",
+        "resumed_session": "2016-06-07",
+        "shifted_sessions": 47,
+        "ts_code": "000555.SZ"
+      },
+      {
+        "actual_date": "2016-04-28",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-28",
+        "resumed_session": "2016-06-07",
+        "shifted_sessions": 27,
+        "ts_code": "000555.SZ"
+      },
+      {
+        "actual_date": "2016-08-31",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-31",
+        "resumed_session": "2016-09-02",
+        "shifted_sessions": 2,
+        "ts_code": "000555.SZ"
+      },
+      {
+        "actual_date": "2017-08-30",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-30",
+        "resumed_session": "2017-12-15",
+        "shifted_sessions": 72,
+        "ts_code": "000555.SZ"
+      },
+      {
+        "actual_date": "2017-10-27",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-27",
+        "resumed_session": "2017-12-15",
+        "shifted_sessions": 35,
+        "ts_code": "000555.SZ"
+      },
+      {
+        "actual_date": "2024-04-30",
+        "end_date": "2023-12-31",
+        "initial_session": "2024-04-30",
+        "resumed_session": "2024-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "000559.SZ"
+      },
+      {
+        "actual_date": "2024-04-30",
+        "end_date": "2024-03-31",
+        "initial_session": "2024-04-30",
+        "resumed_session": "2024-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "000559.SZ"
+      },
+      {
+        "actual_date": "2016-04-28",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-28",
+        "resumed_session": "2016-05-17",
+        "shifted_sessions": 12,
+        "ts_code": "000568.SZ"
+      },
+      {
+        "actual_date": "2016-04-28",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-28",
+        "resumed_session": "2016-05-17",
+        "shifted_sessions": 12,
+        "ts_code": "000568.SZ"
+      },
+      {
+        "actual_date": "2016-03-31",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-31",
+        "resumed_session": "2016-04-01",
+        "shifted_sessions": 1,
+        "ts_code": "000617.SZ"
+      },
+      {
+        "actual_date": "2016-04-30",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-05-03",
+        "resumed_session": "2016-09-14",
+        "shifted_sessions": 94,
+        "ts_code": "000617.SZ"
+      },
+      {
+        "actual_date": "2016-08-31",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-31",
+        "resumed_session": "2016-09-14",
+        "shifted_sessions": 10,
+        "ts_code": "000617.SZ"
+      },
+      {
+        "actual_date": "2015-04-17",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-17",
+        "resumed_session": "2015-04-23",
+        "shifted_sessions": 4,
+        "ts_code": "000625.SZ"
+      },
+      {
+        "actual_date": "2016-04-29",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-29",
+        "resumed_session": "2016-05-03",
+        "shifted_sessions": 1,
+        "ts_code": "000629.SZ"
+      },
+      {
+        "actual_date": "2016-04-29",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-29",
+        "resumed_session": "2016-05-03",
+        "shifted_sessions": 1,
+        "ts_code": "000629.SZ"
+      },
+      {
+        "actual_date": "2016-08-02",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-02",
+        "resumed_session": "2016-09-14",
+        "shifted_sessions": 31,
+        "ts_code": "000629.SZ"
+      },
+      {
+        "actual_date": "2017-04-20",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-20",
+        "resumed_session": "2018-08-24",
+        "shifted_sessions": 332,
+        "ts_code": "000629.SZ"
+      },
+      {
+        "actual_date": "2017-04-20",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-20",
+        "resumed_session": "2018-08-24",
+        "shifted_sessions": 332,
+        "ts_code": "000629.SZ"
+      },
+      {
+        "actual_date": "2017-08-15",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-15",
+        "resumed_session": "2018-08-24",
+        "shifted_sessions": 252,
+        "ts_code": "000629.SZ"
+      },
+      {
+        "actual_date": "2017-10-26",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-26",
+        "resumed_session": "2018-08-24",
+        "shifted_sessions": 205,
+        "ts_code": "000629.SZ"
+      },
+      {
+        "actual_date": "2018-03-20",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-03-20",
+        "resumed_session": "2018-08-24",
+        "shifted_sessions": 108,
+        "ts_code": "000629.SZ"
+      },
+      {
+        "actual_date": "2018-04-25",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-25",
+        "resumed_session": "2018-08-24",
+        "shifted_sessions": 84,
+        "ts_code": "000629.SZ"
+      },
+      {
+        "actual_date": "2018-08-23",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-23",
+        "resumed_session": "2018-08-24",
+        "shifted_sessions": 1,
+        "ts_code": "000629.SZ"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-10-23",
+        "shifted_sessions": 118,
+        "ts_code": "000630.SZ"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-10-23",
+        "shifted_sessions": 118,
+        "ts_code": "000630.SZ"
+      },
+      {
+        "actual_date": "2015-08-29",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-31",
+        "resumed_session": "2015-10-23",
+        "shifted_sessions": 32,
+        "ts_code": "000630.SZ"
+      },
+      {
+        "actual_date": "2016-04-29",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-29",
+        "resumed_session": "2016-09-02",
+        "shifted_sessions": 87,
+        "ts_code": "000651.SZ"
+      },
+      {
+        "actual_date": "2016-04-30",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-05-03",
+        "resumed_session": "2016-09-02",
+        "shifted_sessions": 86,
+        "ts_code": "000651.SZ"
+      },
+      {
+        "actual_date": "2016-08-19",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-19",
+        "resumed_session": "2016-09-02",
+        "shifted_sessions": 10,
+        "ts_code": "000651.SZ"
+      },
+      {
+        "actual_date": "2016-10-31",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-31",
+        "resumed_session": "2016-11-17",
+        "shifted_sessions": 13,
+        "ts_code": "000651.SZ"
+      },
+      {
+        "actual_date": "2015-08-31",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-31",
+        "resumed_session": "2016-02-25",
+        "shifted_sessions": 115,
+        "ts_code": "000657.SZ"
+      },
+      {
+        "actual_date": "2015-10-27",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-27",
+        "resumed_session": "2016-02-25",
+        "shifted_sessions": 81,
+        "ts_code": "000657.SZ"
+      },
+      {
+        "actual_date": "2016-04-20",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-20",
+        "resumed_session": "2016-04-27",
+        "shifted_sessions": 5,
+        "ts_code": "000661.SZ"
+      },
+      {
+        "actual_date": "2015-04-03",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-03",
+        "resumed_session": "2015-04-24",
+        "shifted_sessions": 14,
+        "ts_code": "000671.SZ"
+      },
+      {
+        "actual_date": "2015-04-21",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-21",
+        "resumed_session": "2015-04-24",
+        "shifted_sessions": 3,
+        "ts_code": "000671.SZ"
+      },
+      {
+        "actual_date": "2016-08-27",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-29",
+        "resumed_session": "2016-09-01",
+        "shifted_sessions": 3,
+        "ts_code": "000671.SZ"
+      },
+      {
+        "actual_date": "2023-04-29",
+        "end_date": "2022-12-31",
+        "initial_session": "2023-05-04",
+        "resumed_session": "2023-05-05",
+        "shifted_sessions": 1,
+        "ts_code": "000671.SZ"
+      },
+      {
+        "actual_date": "2023-04-29",
+        "end_date": "2023-03-31",
+        "initial_session": "2023-05-04",
+        "resumed_session": "2023-05-05",
+        "shifted_sessions": 1,
+        "ts_code": "000671.SZ"
+      },
+      {
+        "actual_date": "2015-08-18",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-18",
+        "resumed_session": "2015-10-20",
+        "shifted_sessions": 38,
+        "ts_code": "000708.SZ"
+      },
+      {
+        "actual_date": "2015-07-30",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-07-30",
+        "resumed_session": "2015-10-16",
+        "shifted_sessions": 49,
+        "ts_code": "000712.SZ"
+      },
+      {
+        "actual_date": "2016-03-18",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-18",
+        "resumed_session": "2016-07-18",
+        "shifted_sessions": 82,
+        "ts_code": "000718.SZ"
+      },
+      {
+        "actual_date": "2016-04-29",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-29",
+        "resumed_session": "2016-07-18",
+        "shifted_sessions": 53,
+        "ts_code": "000718.SZ"
+      },
+      {
+        "actual_date": "2017-04-21",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-21",
+        "resumed_session": "2017-05-18",
+        "shifted_sessions": 18,
+        "ts_code": "000723.SZ"
+      },
+      {
+        "actual_date": "2017-04-21",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-21",
+        "resumed_session": "2017-05-18",
+        "shifted_sessions": 18,
+        "ts_code": "000723.SZ"
+      },
+      {
+        "actual_date": "2018-04-03",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-03",
+        "resumed_session": "2018-07-31",
+        "shifted_sessions": 80,
+        "ts_code": "000723.SZ"
+      },
+      {
+        "actual_date": "2018-04-26",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-26",
+        "resumed_session": "2018-07-31",
+        "shifted_sessions": 65,
+        "ts_code": "000723.SZ"
+      },
+      {
+        "actual_date": "2015-08-25",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-25",
+        "resumed_session": "2015-09-15",
+        "shifted_sessions": 13,
+        "ts_code": "000778.SZ"
+      },
+      {
+        "actual_date": "2015-04-25",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-27",
+        "resumed_session": "2015-04-29",
+        "shifted_sessions": 2,
+        "ts_code": "000783.SZ"
+      },
+      {
+        "actual_date": "2015-04-24",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-24",
+        "resumed_session": "2015-10-26",
+        "shifted_sessions": 122,
+        "ts_code": "000786.SZ"
+      },
+      {
+        "actual_date": "2015-08-21",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-21",
+        "resumed_session": "2015-10-26",
+        "shifted_sessions": 39,
+        "ts_code": "000786.SZ"
+      },
+      {
+        "actual_date": "2019-04-27",
+        "end_date": "2018-12-31",
+        "initial_session": "2019-04-29",
+        "resumed_session": "2019-04-30",
+        "shifted_sessions": 1,
+        "ts_code": "000792.SZ"
+      },
+      {
+        "actual_date": "2019-04-27",
+        "end_date": "2019-03-31",
+        "initial_session": "2019-04-29",
+        "resumed_session": "2019-04-30",
+        "shifted_sessions": 1,
+        "ts_code": "000792.SZ"
+      },
+      {
+        "actual_date": "2020-04-30",
+        "end_date": "2019-12-31",
+        "initial_session": "2020-04-30",
+        "resumed_session": "2021-08-10",
+        "shifted_sessions": 311,
+        "ts_code": "000792.SZ"
+      },
+      {
+        "actual_date": "2020-04-30",
+        "end_date": "2020-03-31",
+        "initial_session": "2020-04-30",
+        "resumed_session": "2021-08-10",
+        "shifted_sessions": 311,
+        "ts_code": "000792.SZ"
+      },
+      {
+        "actual_date": "2020-08-31",
+        "end_date": "2020-06-30",
+        "initial_session": "2020-08-31",
+        "resumed_session": "2021-08-10",
+        "shifted_sessions": 229,
+        "ts_code": "000792.SZ"
+      },
+      {
+        "actual_date": "2020-10-31",
+        "end_date": "2020-09-30",
+        "initial_session": "2020-11-02",
+        "resumed_session": "2021-08-10",
+        "shifted_sessions": 190,
+        "ts_code": "000792.SZ"
+      },
+      {
+        "actual_date": "2021-03-31",
+        "end_date": "2020-12-31",
+        "initial_session": "2021-03-31",
+        "resumed_session": "2021-08-10",
+        "shifted_sessions": 89,
+        "ts_code": "000792.SZ"
+      },
+      {
+        "actual_date": "2021-04-29",
+        "end_date": "2021-03-31",
+        "initial_session": "2021-04-29",
+        "resumed_session": "2021-08-10",
+        "shifted_sessions": 69,
+        "ts_code": "000792.SZ"
+      },
+      {
+        "actual_date": "2015-07-24",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-07-24",
+        "resumed_session": "2015-08-31",
+        "shifted_sessions": 26,
+        "ts_code": "000793.SZ"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-07-16",
+        "shifted_sessions": 52,
+        "ts_code": "000793.SZ"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-07-16",
+        "shifted_sessions": 52,
+        "ts_code": "000793.SZ"
+      },
+      {
+        "actual_date": "2019-03-30",
+        "end_date": "2018-12-31",
+        "initial_session": "2019-04-01",
+        "resumed_session": "2019-04-12",
+        "shifted_sessions": 8,
+        "ts_code": "000800.SZ"
+      },
+      {
+        "actual_date": "2018-04-20",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-20",
+        "resumed_session": "2018-09-17",
+        "shifted_sessions": 103,
+        "ts_code": "000825.SZ"
+      },
+      {
+        "actual_date": "2018-04-20",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-20",
+        "resumed_session": "2018-09-17",
+        "shifted_sessions": 103,
+        "ts_code": "000825.SZ"
+      },
+      {
+        "actual_date": "2018-08-31",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-31",
+        "resumed_session": "2018-09-17",
+        "shifted_sessions": 11,
+        "ts_code": "000825.SZ"
+      },
+      {
+        "actual_date": "2016-04-05",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-05",
+        "resumed_session": "2016-04-28",
+        "shifted_sessions": 17,
+        "ts_code": "000826.SZ"
+      },
+      {
+        "actual_date": "2018-04-26",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-26",
+        "resumed_session": "2018-05-08",
+        "shifted_sessions": 6,
+        "ts_code": "000826.SZ"
+      },
+      {
+        "actual_date": "2026-04-29",
+        "end_date": "2025-12-31",
+        "initial_session": "2026-04-29",
+        "resumed_session": "2026-04-30",
+        "shifted_sessions": 1,
+        "ts_code": "000826.SZ"
+      },
+      {
+        "actual_date": "2026-04-29",
+        "end_date": "2026-03-31",
+        "initial_session": "2026-04-29",
+        "resumed_session": "2026-04-30",
+        "shifted_sessions": 1,
+        "ts_code": "000826.SZ"
+      },
+      {
+        "actual_date": "2016-04-08",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-08",
+        "resumed_session": "2016-04-11",
+        "shifted_sessions": 1,
+        "ts_code": "000831.SZ"
+      },
+      {
+        "actual_date": "2017-04-29",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-05-02",
+        "resumed_session": "2017-05-03",
+        "shifted_sessions": 1,
+        "ts_code": "000831.SZ"
+      },
+      {
+        "actual_date": "2015-08-20",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-20",
+        "resumed_session": "2015-12-28",
+        "shifted_sessions": 85,
+        "ts_code": "000839.SZ"
+      },
+      {
+        "actual_date": "2015-10-30",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-30",
+        "resumed_session": "2015-12-28",
+        "shifted_sessions": 41,
+        "ts_code": "000839.SZ"
+      },
+      {
+        "actual_date": "2022-04-30",
+        "end_date": "2021-12-31",
+        "initial_session": "2022-05-05",
+        "resumed_session": "2022-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "000839.SZ"
+      },
+      {
+        "actual_date": "2022-04-30",
+        "end_date": "2022-03-31",
+        "initial_session": "2022-05-05",
+        "resumed_session": "2022-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "000839.SZ"
+      },
+      {
+        "actual_date": "2015-08-28",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-28",
+        "resumed_session": "2015-11-02",
+        "shifted_sessions": 39,
+        "ts_code": "000858.SZ"
+      },
+      {
+        "actual_date": "2015-10-29",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-29",
+        "resumed_session": "2015-11-02",
+        "shifted_sessions": 2,
+        "ts_code": "000858.SZ"
+      },
+      {
+        "actual_date": "2015-03-25",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-25",
+        "resumed_session": "2015-04-22",
+        "shifted_sessions": 19,
+        "ts_code": "000860.SZ"
+      },
+      {
+        "actual_date": "2015-04-21",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-21",
+        "resumed_session": "2015-04-22",
+        "shifted_sessions": 1,
+        "ts_code": "000860.SZ"
+      },
+      {
+        "actual_date": "2015-08-29",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-31",
+        "resumed_session": "2016-03-02",
+        "shifted_sessions": 119,
+        "ts_code": "000876.SZ"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2016-03-02",
+        "shifted_sessions": 81,
+        "ts_code": "000876.SZ"
+      },
+      {
+        "actual_date": "2015-08-26",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-26",
+        "resumed_session": "2015-09-08",
+        "shifted_sessions": 7,
+        "ts_code": "000878.SZ"
+      },
+      {
+        "actual_date": "2016-10-28",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-28",
+        "resumed_session": "2016-10-31",
+        "shifted_sessions": 1,
+        "ts_code": "000878.SZ"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-05-11",
+        "shifted_sessions": 7,
+        "ts_code": "000883.SZ"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-05-11",
+        "shifted_sessions": 7,
+        "ts_code": "000883.SZ"
+      },
+      {
+        "actual_date": "2019-08-14",
+        "end_date": "2019-06-30",
+        "initial_session": "2019-08-14",
+        "resumed_session": "2019-08-26",
+        "shifted_sessions": 8,
+        "ts_code": "000895.SZ"
+      },
+      {
+        "actual_date": "2015-08-29",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-31",
+        "resumed_session": "2015-11-13",
+        "shifted_sessions": 47,
+        "ts_code": "000917.SZ"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2015-11-13",
+        "shifted_sessions": 9,
+        "ts_code": "000917.SZ"
+      },
+      {
+        "actual_date": "2016-04-22",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-22",
+        "resumed_session": "2016-06-08",
+        "shifted_sessions": 32,
+        "ts_code": "000917.SZ"
+      },
+      {
+        "actual_date": "2016-04-22",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-22",
+        "resumed_session": "2016-06-08",
+        "shifted_sessions": 32,
+        "ts_code": "000917.SZ"
+      },
+      {
+        "actual_date": "2015-04-10",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-10",
+        "resumed_session": "2015-05-26",
+        "shifted_sessions": 31,
+        "ts_code": "000938.SZ"
+      },
+      {
+        "actual_date": "2015-04-28",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-28",
+        "resumed_session": "2015-05-26",
+        "shifted_sessions": 19,
+        "ts_code": "000938.SZ"
+      },
+      {
+        "actual_date": "2015-04-30",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-30",
+        "resumed_session": "2015-09-08",
+        "shifted_sessions": 89,
+        "ts_code": "000959.SZ"
+      },
+      {
+        "actual_date": "2015-08-28",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-28",
+        "resumed_session": "2015-09-08",
+        "shifted_sessions": 5,
+        "ts_code": "000959.SZ"
+      },
+      {
+        "actual_date": "2024-04-23",
+        "end_date": "2023-12-31",
+        "initial_session": "2024-04-23",
+        "resumed_session": "2024-04-24",
+        "shifted_sessions": 1,
+        "ts_code": "000961.SZ"
+      },
+      {
+        "actual_date": "2016-04-27",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-27",
+        "resumed_session": "2016-11-24",
+        "shifted_sessions": 141,
+        "ts_code": "000975.SZ"
+      },
+      {
+        "actual_date": "2016-08-31",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-31",
+        "resumed_session": "2016-11-24",
+        "shifted_sessions": 54,
+        "ts_code": "000975.SZ"
+      },
+      {
+        "actual_date": "2016-10-27",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-27",
+        "resumed_session": "2016-11-24",
+        "shifted_sessions": 20,
+        "ts_code": "000975.SZ"
+      },
+      {
+        "actual_date": "2015-03-31",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-31",
+        "resumed_session": "2015-06-23",
+        "shifted_sessions": 57,
+        "ts_code": "002010.SZ"
+      },
+      {
+        "actual_date": "2015-04-21",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-21",
+        "resumed_session": "2015-06-23",
+        "shifted_sessions": 43,
+        "ts_code": "002010.SZ"
+      },
+      {
+        "actual_date": "2022-04-30",
+        "end_date": "2021-12-31",
+        "initial_session": "2022-05-05",
+        "resumed_session": "2022-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "002024.SZ"
+      },
+      {
+        "actual_date": "2022-04-30",
+        "end_date": "2022-03-31",
+        "initial_session": "2022-05-05",
+        "resumed_session": "2022-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "002024.SZ"
+      },
+      {
+        "actual_date": "2015-08-20",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-20",
+        "resumed_session": "2015-09-02",
+        "shifted_sessions": 9,
+        "ts_code": "002027.SZ"
+      },
+      {
+        "actual_date": "2015-02-27",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-02-27",
+        "resumed_session": "2015-03-26",
+        "shifted_sessions": 19,
+        "ts_code": "002044.SZ"
+      },
+      {
+        "actual_date": "2015-08-29",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-31",
+        "resumed_session": "2016-05-23",
+        "shifted_sessions": 175,
+        "ts_code": "002044.SZ"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2016-05-23",
+        "shifted_sessions": 137,
+        "ts_code": "002044.SZ"
+      },
+      {
+        "actual_date": "2016-04-22",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-22",
+        "resumed_session": "2016-05-23",
+        "shifted_sessions": 20,
+        "ts_code": "002044.SZ"
+      },
+      {
+        "actual_date": "2016-04-28",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-28",
+        "resumed_session": "2016-05-23",
+        "shifted_sessions": 16,
+        "ts_code": "002044.SZ"
+      },
+      {
+        "actual_date": "2015-10-24",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-26",
+        "resumed_session": "2015-11-06",
+        "shifted_sessions": 9,
+        "ts_code": "002049.SZ"
+      },
+      {
+        "actual_date": "2017-03-25",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-03-27",
+        "resumed_session": "2017-07-17",
+        "shifted_sessions": 75,
+        "ts_code": "002049.SZ"
+      },
+      {
+        "actual_date": "2017-04-22",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-24",
+        "resumed_session": "2017-07-17",
+        "shifted_sessions": 57,
+        "ts_code": "002049.SZ"
+      },
+      {
+        "actual_date": "2017-03-20",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-03-20",
+        "resumed_session": "2017-04-21",
+        "shifted_sessions": 22,
+        "ts_code": "002050.SZ"
+      },
+      {
+        "actual_date": "2017-04-01",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-05",
+        "resumed_session": "2017-04-06",
+        "shifted_sessions": 1,
+        "ts_code": "002051.SZ"
+      },
+      {
+        "actual_date": "2018-04-25",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-25",
+        "resumed_session": "2018-09-25",
+        "shifted_sessions": 105,
+        "ts_code": "002051.SZ"
+      },
+      {
+        "actual_date": "2018-08-23",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-23",
+        "resumed_session": "2018-09-25",
+        "shifted_sessions": 22,
+        "ts_code": "002051.SZ"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-05-04",
+        "shifted_sessions": 2,
+        "ts_code": "002065.SZ"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-05-04",
+        "shifted_sessions": 2,
+        "ts_code": "002065.SZ"
+      },
+      {
+        "actual_date": "2016-04-26",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-26",
+        "resumed_session": "2016-07-04",
+        "shifted_sessions": 46,
+        "ts_code": "002065.SZ"
+      },
+      {
+        "actual_date": "2016-04-26",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-26",
+        "resumed_session": "2016-07-04",
+        "shifted_sessions": 46,
+        "ts_code": "002065.SZ"
+      },
+      {
+        "actual_date": "2018-04-12",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-12",
+        "resumed_session": "2018-04-23",
+        "shifted_sessions": 7,
+        "ts_code": "002085.SZ"
+      },
+      {
+        "actual_date": "2018-04-18",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-18",
+        "resumed_session": "2018-04-23",
+        "shifted_sessions": 3,
+        "ts_code": "002085.SZ"
+      },
+      {
+        "actual_date": "2015-04-18",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-20",
+        "resumed_session": "2015-04-23",
+        "shifted_sessions": 3,
+        "ts_code": "002129.SZ"
+      },
+      {
+        "actual_date": "2016-04-26",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-26",
+        "resumed_session": "2017-11-29",
+        "shifted_sessions": 390,
+        "ts_code": "002129.SZ"
+      },
+      {
+        "actual_date": "2016-04-26",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-26",
+        "resumed_session": "2017-11-29",
+        "shifted_sessions": 390,
+        "ts_code": "002129.SZ"
+      },
+      {
+        "actual_date": "2016-08-18",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-18",
+        "resumed_session": "2017-11-29",
+        "shifted_sessions": 311,
+        "ts_code": "002129.SZ"
+      },
+      {
+        "actual_date": "2016-10-26",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-26",
+        "resumed_session": "2017-11-29",
+        "shifted_sessions": 269,
+        "ts_code": "002129.SZ"
+      },
+      {
+        "actual_date": "2017-04-08",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-10",
+        "resumed_session": "2017-11-29",
+        "shifted_sessions": 159,
+        "ts_code": "002129.SZ"
+      },
+      {
+        "actual_date": "2017-04-22",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-24",
+        "resumed_session": "2017-11-29",
+        "shifted_sessions": 149,
+        "ts_code": "002129.SZ"
+      },
+      {
+        "actual_date": "2017-08-25",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-25",
+        "resumed_session": "2017-11-29",
+        "shifted_sessions": 63,
+        "ts_code": "002129.SZ"
+      },
+      {
+        "actual_date": "2017-10-23",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-23",
+        "resumed_session": "2017-11-29",
+        "shifted_sessions": 27,
+        "ts_code": "002129.SZ"
+      },
+      {
+        "actual_date": "2015-03-10",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-10",
+        "resumed_session": "2015-05-07",
+        "shifted_sessions": 40,
+        "ts_code": "002131.SZ"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-05-07",
+        "shifted_sessions": 5,
+        "ts_code": "002131.SZ"
+      },
+      {
+        "actual_date": "2015-10-30",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-30",
+        "resumed_session": "2015-12-23",
+        "shifted_sessions": 38,
+        "ts_code": "002131.SZ"
+      },
+      {
+        "actual_date": "2017-10-27",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-27",
+        "resumed_session": "2017-11-02",
+        "shifted_sessions": 4,
+        "ts_code": "002153.SZ"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-05-15",
+        "shifted_sessions": 11,
+        "ts_code": "002157.SZ"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-05-15",
+        "shifted_sessions": 11,
+        "ts_code": "002157.SZ"
+      },
+      {
+        "actual_date": "2023-04-29",
+        "end_date": "2022-12-31",
+        "initial_session": "2023-05-04",
+        "resumed_session": "2023-05-05",
+        "shifted_sessions": 1,
+        "ts_code": "002157.SZ"
+      },
+      {
+        "actual_date": "2023-04-29",
+        "end_date": "2023-03-31",
+        "initial_session": "2023-05-04",
+        "resumed_session": "2023-05-05",
+        "shifted_sessions": 1,
+        "ts_code": "002157.SZ"
+      },
+      {
+        "actual_date": "2015-03-31",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-31",
+        "resumed_session": "2015-04-07",
+        "shifted_sessions": 4,
+        "ts_code": "002174.SZ"
+      },
+      {
+        "actual_date": "2015-08-04",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-04",
+        "resumed_session": "2016-02-15",
+        "shifted_sessions": 126,
+        "ts_code": "002174.SZ"
+      },
+      {
+        "actual_date": "2015-10-27",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-27",
+        "resumed_session": "2016-02-15",
+        "shifted_sessions": 73,
+        "ts_code": "002174.SZ"
+      },
+      {
+        "actual_date": "2015-04-01",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-01",
+        "resumed_session": "2015-05-18",
+        "shifted_sessions": 31,
+        "ts_code": "002180.SZ"
+      },
+      {
+        "actual_date": "2015-04-22",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-22",
+        "resumed_session": "2015-05-18",
+        "shifted_sessions": 17,
+        "ts_code": "002180.SZ"
+      },
+      {
+        "actual_date": "2016-03-15",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-15",
+        "resumed_session": "2016-05-10",
+        "shifted_sessions": 38,
+        "ts_code": "002180.SZ"
+      },
+      {
+        "actual_date": "2016-04-27",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-27",
+        "resumed_session": "2016-05-10",
+        "shifted_sessions": 8,
+        "ts_code": "002180.SZ"
+      },
+      {
+        "actual_date": "2016-10-31",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-31",
+        "resumed_session": "2016-11-08",
+        "shifted_sessions": 6,
+        "ts_code": "002180.SZ"
+      },
+      {
+        "actual_date": "2015-08-26",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-26",
+        "resumed_session": "2015-10-20",
+        "shifted_sessions": 32,
+        "ts_code": "002183.SZ"
+      },
+      {
+        "actual_date": "2017-08-25",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-25",
+        "resumed_session": "2017-09-05",
+        "shifted_sessions": 7,
+        "ts_code": "002183.SZ"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-05-16",
+        "shifted_sessions": 10,
+        "ts_code": "002183.SZ"
+      },
+      {
+        "actual_date": "2015-04-21",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-21",
+        "resumed_session": "2015-04-28",
+        "shifted_sessions": 5,
+        "ts_code": "002230.SZ"
+      },
+      {
+        "actual_date": "2016-04-26",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-26",
+        "resumed_session": "2016-05-18",
+        "shifted_sessions": 15,
+        "ts_code": "002230.SZ"
+      },
+      {
+        "actual_date": "2017-04-29",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-05-02",
+        "resumed_session": "2017-09-21",
+        "shifted_sessions": 100,
+        "ts_code": "002252.SZ"
+      },
+      {
+        "actual_date": "2017-08-24",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-24",
+        "resumed_session": "2017-09-21",
+        "shifted_sessions": 20,
+        "ts_code": "002252.SZ"
+      },
+      {
+        "actual_date": "2018-04-26",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-26",
+        "resumed_session": "2018-12-07",
+        "shifted_sessions": 152,
+        "ts_code": "002252.SZ"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-12-07",
+        "shifted_sessions": 150,
+        "ts_code": "002252.SZ"
+      },
+      {
+        "actual_date": "2018-08-22",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-22",
+        "resumed_session": "2018-12-07",
+        "shifted_sessions": 71,
+        "ts_code": "002252.SZ"
+      },
+      {
+        "actual_date": "2018-10-29",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-29",
+        "resumed_session": "2018-12-07",
+        "shifted_sessions": 29,
+        "ts_code": "002252.SZ"
+      },
+      {
+        "actual_date": "2015-08-20",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-20",
+        "resumed_session": "2015-08-28",
+        "shifted_sessions": 6,
+        "ts_code": "002292.SZ"
+      },
+      {
+        "actual_date": "2017-03-31",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-03-31",
+        "resumed_session": "2017-04-28",
+        "shifted_sessions": 18,
+        "ts_code": "002299.SZ"
+      },
+      {
+        "actual_date": "2017-04-26",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-26",
+        "resumed_session": "2017-04-28",
+        "shifted_sessions": 2,
+        "ts_code": "002299.SZ"
+      },
+      {
+        "actual_date": "2015-08-08",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-10",
+        "resumed_session": "2015-12-07",
+        "shifted_sessions": 78,
+        "ts_code": "002310.SZ"
+      },
+      {
+        "actual_date": "2015-10-21",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-21",
+        "resumed_session": "2015-12-07",
+        "shifted_sessions": 33,
+        "ts_code": "002310.SZ"
+      },
+      {
+        "actual_date": "2018-08-07",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-07",
+        "resumed_session": "2018-08-27",
+        "shifted_sessions": 14,
+        "ts_code": "002310.SZ"
+      },
+      {
+        "actual_date": "2024-04-27",
+        "end_date": "2023-12-31",
+        "initial_session": "2024-04-29",
+        "resumed_session": "2024-04-30",
+        "shifted_sessions": 1,
+        "ts_code": "002310.SZ"
+      },
+      {
+        "actual_date": "2015-04-24",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-24",
+        "resumed_session": "2015-05-06",
+        "shifted_sessions": 7,
+        "ts_code": "002344.SZ"
+      },
+      {
+        "actual_date": "2016-04-22",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-22",
+        "resumed_session": "2016-05-31",
+        "shifted_sessions": 26,
+        "ts_code": "002352.SZ"
+      },
+      {
+        "actual_date": "2016-04-28",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-28",
+        "resumed_session": "2016-05-31",
+        "shifted_sessions": 22,
+        "ts_code": "002352.SZ"
+      },
+      {
+        "actual_date": "2015-07-31",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-07-31",
+        "resumed_session": "2015-09-30",
+        "shifted_sessions": 41,
+        "ts_code": "002353.SZ"
+      },
+      {
+        "actual_date": "2016-04-09",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-11",
+        "resumed_session": "2016-04-19",
+        "shifted_sessions": 6,
+        "ts_code": "002353.SZ"
+      },
+      {
+        "actual_date": "2015-10-21",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-21",
+        "resumed_session": "2016-01-11",
+        "shifted_sessions": 57,
+        "ts_code": "002371.SZ"
+      },
+      {
+        "actual_date": "2015-08-20",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-20",
+        "resumed_session": "2015-12-31",
+        "shifted_sessions": 88,
+        "ts_code": "002384.SZ"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2015-12-31",
+        "shifted_sessions": 43,
+        "ts_code": "002384.SZ"
+      },
+      {
+        "actual_date": "2018-04-27",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-27",
+        "resumed_session": "2018-05-14",
+        "shifted_sessions": 9,
+        "ts_code": "002384.SZ"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-05-14",
+        "shifted_sessions": 8,
+        "ts_code": "002384.SZ"
+      },
+      {
+        "actual_date": "2015-08-29",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-31",
+        "resumed_session": "2015-09-29",
+        "shifted_sessions": 19,
+        "ts_code": "002399.SZ"
+      },
+      {
+        "actual_date": "2017-04-28",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-28",
+        "resumed_session": "2017-09-26",
+        "shifted_sessions": 104,
+        "ts_code": "002399.SZ"
+      },
+      {
+        "actual_date": "2017-04-29",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-05-02",
+        "resumed_session": "2017-09-26",
+        "shifted_sessions": 103,
+        "ts_code": "002399.SZ"
+      },
+      {
+        "actual_date": "2017-08-19",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-21",
+        "resumed_session": "2017-09-26",
+        "shifted_sessions": 26,
+        "ts_code": "002399.SZ"
+      },
+      {
+        "actual_date": "2015-08-10",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-10",
+        "resumed_session": "2015-09-16",
+        "shifted_sessions": 25,
+        "ts_code": "002400.SZ"
+      },
+      {
+        "actual_date": "2017-04-01",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-05",
+        "resumed_session": "2017-05-25",
+        "shifted_sessions": 35,
+        "ts_code": "002400.SZ"
+      },
+      {
+        "actual_date": "2017-04-26",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-26",
+        "resumed_session": "2017-05-25",
+        "shifted_sessions": 20,
+        "ts_code": "002400.SZ"
+      },
+      {
+        "actual_date": "2015-08-27",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-27",
+        "resumed_session": "2015-09-07",
+        "shifted_sessions": 5,
+        "ts_code": "002410.SZ"
+      },
+      {
+        "actual_date": "2015-03-17",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-17",
+        "resumed_session": "2015-04-21",
+        "shifted_sessions": 24,
+        "ts_code": "002411.SZ"
+      },
+      {
+        "actual_date": "2018-08-27",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-27",
+        "resumed_session": "2018-09-19",
+        "shifted_sessions": 17,
+        "ts_code": "002411.SZ"
+      },
+      {
+        "actual_date": "2018-10-30",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-30",
+        "resumed_session": "2018-11-28",
+        "shifted_sessions": 21,
+        "ts_code": "002411.SZ"
+      },
+      {
+        "actual_date": "2022-06-30",
+        "end_date": "2021-12-31",
+        "initial_session": "2022-06-30",
+        "resumed_session": "2022-07-01",
+        "shifted_sessions": 1,
+        "ts_code": "002411.SZ"
+      },
+      {
+        "actual_date": "2022-06-30",
+        "end_date": "2022-03-31",
+        "initial_session": "2022-06-30",
+        "resumed_session": "2022-07-01",
+        "shifted_sessions": 1,
+        "ts_code": "002411.SZ"
+      },
+      {
+        "actual_date": "2023-04-29",
+        "end_date": "2022-12-31",
+        "initial_session": "2023-05-04",
+        "resumed_session": "2023-06-19",
+        "shifted_sessions": 32,
+        "ts_code": "002411.SZ"
+      },
+      {
+        "actual_date": "2023-04-29",
+        "end_date": "2023-03-31",
+        "initial_session": "2023-05-04",
+        "resumed_session": "2023-06-19",
+        "shifted_sessions": 32,
+        "ts_code": "002411.SZ"
+      },
+      {
+        "actual_date": "2015-08-26",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-26",
+        "resumed_session": "2015-09-14",
+        "shifted_sessions": 11,
+        "ts_code": "002414.SZ"
+      },
+      {
+        "actual_date": "2015-07-23",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-07-23",
+        "resumed_session": "2015-09-09",
+        "shifted_sessions": 32,
+        "ts_code": "002415.SZ"
+      },
+      {
+        "actual_date": "2024-04-30",
+        "end_date": "2023-12-31",
+        "initial_session": "2024-04-30",
+        "resumed_session": "2024-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "002424.SZ"
+      },
+      {
+        "actual_date": "2024-04-30",
+        "end_date": "2024-03-31",
+        "initial_session": "2024-04-30",
+        "resumed_session": "2024-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "002424.SZ"
+      },
+      {
+        "actual_date": "2015-10-29",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-29",
+        "resumed_session": "2015-10-30",
+        "shifted_sessions": 1,
+        "ts_code": "002426.SZ"
+      },
+      {
+        "actual_date": "2017-04-20",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-20",
+        "resumed_session": "2017-10-27",
+        "shifted_sessions": 128,
+        "ts_code": "002426.SZ"
+      },
+      {
+        "actual_date": "2017-04-20",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-20",
+        "resumed_session": "2017-10-27",
+        "shifted_sessions": 128,
+        "ts_code": "002426.SZ"
+      },
+      {
+        "actual_date": "2017-08-18",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-18",
+        "resumed_session": "2017-10-27",
+        "shifted_sessions": 45,
+        "ts_code": "002426.SZ"
+      },
+      {
+        "actual_date": "2020-04-29",
+        "end_date": "2019-12-31",
+        "initial_session": "2020-04-29",
+        "resumed_session": "2020-04-30",
+        "shifted_sessions": 1,
+        "ts_code": "002426.SZ"
+      },
+      {
+        "actual_date": "2020-04-29",
+        "end_date": "2020-03-31",
+        "initial_session": "2020-04-29",
+        "resumed_session": "2020-04-30",
+        "shifted_sessions": 1,
+        "ts_code": "002426.SZ"
+      },
+      {
+        "actual_date": "2016-04-15",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-15",
+        "resumed_session": "2016-05-23",
+        "shifted_sessions": 25,
+        "ts_code": "002429.SZ"
+      },
+      {
+        "actual_date": "2016-04-29",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-29",
+        "resumed_session": "2016-05-23",
+        "shifted_sessions": 15,
+        "ts_code": "002429.SZ"
+      },
+      {
+        "actual_date": "2017-08-15",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-15",
+        "resumed_session": "2017-09-07",
+        "shifted_sessions": 17,
+        "ts_code": "002450.SZ"
+      },
+      {
+        "actual_date": "2018-04-20",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-20",
+        "resumed_session": "2018-04-27",
+        "shifted_sessions": 5,
+        "ts_code": "002450.SZ"
+      },
+      {
+        "actual_date": "2018-04-20",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-20",
+        "resumed_session": "2018-04-27",
+        "shifted_sessions": 5,
+        "ts_code": "002450.SZ"
+      },
+      {
+        "actual_date": "2018-08-17",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-17",
+        "resumed_session": "2018-11-06",
+        "shifted_sessions": 51,
+        "ts_code": "002450.SZ"
+      },
+      {
+        "actual_date": "2018-10-23",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-23",
+        "resumed_session": "2018-11-06",
+        "shifted_sessions": 10,
+        "ts_code": "002450.SZ"
+      },
+      {
+        "actual_date": "2019-04-30",
+        "end_date": "2018-12-31",
+        "initial_session": "2019-04-30",
+        "resumed_session": "2019-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "002450.SZ"
+      },
+      {
+        "actual_date": "2019-04-30",
+        "end_date": "2019-03-31",
+        "initial_session": "2019-04-30",
+        "resumed_session": "2019-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "002450.SZ"
+      },
+      {
+        "actual_date": "2019-08-31",
+        "end_date": "2019-06-30",
+        "initial_session": "2019-09-02",
+        "resumed_session": "2021-04-14",
+        "shifted_sessions": 390,
+        "ts_code": "002450.SZ"
+      },
+      {
+        "actual_date": "2019-10-24",
+        "end_date": "2019-09-30",
+        "initial_session": "2019-10-24",
+        "resumed_session": "2021-04-14",
+        "shifted_sessions": 358,
+        "ts_code": "002450.SZ"
+      },
+      {
+        "actual_date": "2020-06-30",
+        "end_date": "2019-12-31",
+        "initial_session": "2020-06-30",
+        "resumed_session": "2021-04-14",
+        "shifted_sessions": 193,
+        "ts_code": "002450.SZ"
+      },
+      {
+        "actual_date": "2020-04-28",
+        "end_date": "2020-03-31",
+        "initial_session": "2020-04-28",
+        "resumed_session": "2021-04-14",
+        "shifted_sessions": 233,
+        "ts_code": "002450.SZ"
+      },
+      {
+        "actual_date": "2020-08-28",
+        "end_date": "2020-06-30",
+        "initial_session": "2020-08-28",
+        "resumed_session": "2021-04-14",
+        "shifted_sessions": 150,
+        "ts_code": "002450.SZ"
+      },
+      {
+        "actual_date": "2020-10-26",
+        "end_date": "2020-09-30",
+        "initial_session": "2020-10-26",
+        "resumed_session": "2021-04-14",
+        "shifted_sessions": 115,
+        "ts_code": "002450.SZ"
+      },
+      {
+        "actual_date": "2021-03-16",
+        "end_date": "2020-12-31",
+        "initial_session": "2021-03-16",
+        "resumed_session": "2021-04-14",
+        "shifted_sessions": 20,
+        "ts_code": "002450.SZ"
+      },
+      {
+        "actual_date": "2025-04-02",
+        "end_date": "2024-12-31",
+        "initial_session": "2025-04-02",
+        "resumed_session": "2025-04-16",
+        "shifted_sessions": 9,
+        "ts_code": "002456.SZ"
+      },
+      {
+        "actual_date": "2018-08-24",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-24",
+        "resumed_session": "2018-11-05",
+        "shifted_sessions": 45,
+        "ts_code": "002459.SZ"
+      },
+      {
+        "actual_date": "2018-10-31",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-31",
+        "resumed_session": "2018-11-05",
+        "shifted_sessions": 3,
+        "ts_code": "002459.SZ"
+      },
+      {
+        "actual_date": "2016-08-22",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-22",
+        "resumed_session": "2016-10-12",
+        "shifted_sessions": 30,
+        "ts_code": "002465.SZ"
+      },
+      {
+        "actual_date": "2015-10-28",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-28",
+        "resumed_session": "2015-12-14",
+        "shifted_sessions": 33,
+        "ts_code": "002468.SZ"
+      },
+      {
+        "actual_date": "2016-10-21",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-21",
+        "resumed_session": "2016-10-25",
+        "shifted_sessions": 2,
+        "ts_code": "002468.SZ"
+      },
+      {
+        "actual_date": "2016-03-29",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-29",
+        "resumed_session": "2016-04-08",
+        "shifted_sessions": 7,
+        "ts_code": "002470.SZ"
+      },
+      {
+        "actual_date": "2017-10-30",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-30",
+        "resumed_session": "2018-02-09",
+        "shifted_sessions": 73,
+        "ts_code": "002470.SZ"
+      },
+      {
+        "actual_date": "2020-06-30",
+        "end_date": "2019-12-31",
+        "initial_session": "2020-06-30",
+        "resumed_session": "2020-07-01",
+        "shifted_sessions": 1,
+        "ts_code": "002470.SZ"
+      },
+      {
+        "actual_date": "2018-03-31",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-02",
+        "resumed_session": "2018-06-15",
+        "shifted_sessions": 50,
+        "ts_code": "002532.SZ"
+      },
+      {
+        "actual_date": "2018-04-25",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-25",
+        "resumed_session": "2018-06-15",
+        "shifted_sessions": 35,
+        "ts_code": "002532.SZ"
+      },
+      {
+        "actual_date": "2019-03-25",
+        "end_date": "2018-12-31",
+        "initial_session": "2019-03-25",
+        "resumed_session": "2019-03-27",
+        "shifted_sessions": 2,
+        "ts_code": "002532.SZ"
+      },
+      {
+        "actual_date": "2015-03-31",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-31",
+        "resumed_session": "2015-05-05",
+        "shifted_sessions": 23,
+        "ts_code": "002555.SZ"
+      },
+      {
+        "actual_date": "2015-04-30",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-30",
+        "resumed_session": "2015-05-05",
+        "shifted_sessions": 2,
+        "ts_code": "002555.SZ"
+      },
+      {
+        "actual_date": "2016-03-12",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-14",
+        "resumed_session": "2016-08-16",
+        "shifted_sessions": 107,
+        "ts_code": "002555.SZ"
+      },
+      {
+        "actual_date": "2016-04-27",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-27",
+        "resumed_session": "2016-08-16",
+        "shifted_sessions": 76,
+        "ts_code": "002555.SZ"
+      },
+      {
+        "actual_date": "2017-08-31",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-31",
+        "resumed_session": "2017-09-05",
+        "shifted_sessions": 3,
+        "ts_code": "002555.SZ"
+      },
+      {
+        "actual_date": "2015-04-14",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-14",
+        "resumed_session": "2015-11-11",
+        "shifted_sessions": 142,
+        "ts_code": "002558.SZ"
+      },
+      {
+        "actual_date": "2015-04-27",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-27",
+        "resumed_session": "2015-11-11",
+        "shifted_sessions": 133,
+        "ts_code": "002558.SZ"
+      },
+      {
+        "actual_date": "2015-08-29",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-31",
+        "resumed_session": "2015-11-11",
+        "shifted_sessions": 45,
+        "ts_code": "002558.SZ"
+      },
+      {
+        "actual_date": "2015-10-24",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-26",
+        "resumed_session": "2015-11-11",
+        "shifted_sessions": 12,
+        "ts_code": "002558.SZ"
+      },
+      {
+        "actual_date": "2016-08-18",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-18",
+        "resumed_session": "2016-11-01",
+        "shifted_sessions": 46,
+        "ts_code": "002558.SZ"
+      },
+      {
+        "actual_date": "2016-10-25",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-25",
+        "resumed_session": "2016-11-01",
+        "shifted_sessions": 5,
+        "ts_code": "002558.SZ"
+      },
+      {
+        "actual_date": "2018-10-30",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-30",
+        "resumed_session": "2018-11-06",
+        "shifted_sessions": 5,
+        "ts_code": "002558.SZ"
+      },
+      {
+        "actual_date": "2015-04-25",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-27",
+        "resumed_session": "2015-04-30",
+        "shifted_sessions": 3,
+        "ts_code": "002568.SZ"
+      },
+      {
+        "actual_date": "2017-08-30",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-30",
+        "resumed_session": "2017-09-05",
+        "shifted_sessions": 4,
+        "ts_code": "002570.SZ"
+      },
+      {
+        "actual_date": "2018-04-26",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-26",
+        "resumed_session": "2018-04-27",
+        "shifted_sessions": 1,
+        "ts_code": "002570.SZ"
+      },
+      {
+        "actual_date": "2017-04-28",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-28",
+        "resumed_session": "2017-08-09",
+        "shifted_sessions": 70,
+        "ts_code": "002600.SZ"
+      },
+      {
+        "actual_date": "2017-04-28",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-28",
+        "resumed_session": "2017-08-09",
+        "shifted_sessions": 70,
+        "ts_code": "002600.SZ"
+      },
+      {
+        "actual_date": "2015-04-21",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-21",
+        "resumed_session": "2015-06-08",
+        "shifted_sessions": 33,
+        "ts_code": "002601.SZ"
+      },
+      {
+        "actual_date": "2018-04-03",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-03",
+        "resumed_session": "2018-05-18",
+        "shifted_sessions": 29,
+        "ts_code": "002601.SZ"
+      },
+      {
+        "actual_date": "2018-04-24",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-24",
+        "resumed_session": "2018-05-18",
+        "shifted_sessions": 16,
+        "ts_code": "002601.SZ"
+      },
+      {
+        "actual_date": "2015-04-22",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-22",
+        "resumed_session": "2015-12-08",
+        "shifted_sessions": 155,
+        "ts_code": "002602.SZ"
+      },
+      {
+        "actual_date": "2015-04-27",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-27",
+        "resumed_session": "2015-12-08",
+        "shifted_sessions": 152,
+        "ts_code": "002602.SZ"
+      },
+      {
+        "actual_date": "2015-08-12",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-12",
+        "resumed_session": "2015-12-08",
+        "shifted_sessions": 77,
+        "ts_code": "002602.SZ"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2015-12-08",
+        "shifted_sessions": 26,
+        "ts_code": "002602.SZ"
+      },
+      {
+        "actual_date": "2018-08-30",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-30",
+        "resumed_session": "2018-11-07",
+        "shifted_sessions": 43,
+        "ts_code": "002602.SZ"
+      },
+      {
+        "actual_date": "2018-10-29",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-29",
+        "resumed_session": "2018-11-07",
+        "shifted_sessions": 7,
+        "ts_code": "002602.SZ"
+      },
+      {
+        "actual_date": "2015-04-21",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-21",
+        "resumed_session": "2015-06-24",
+        "shifted_sessions": 44,
+        "ts_code": "002607.SZ"
+      },
+      {
+        "actual_date": "2015-04-27",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-27",
+        "resumed_session": "2015-06-24",
+        "shifted_sessions": 40,
+        "ts_code": "002607.SZ"
+      },
+      {
+        "actual_date": "2018-04-17",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-17",
+        "resumed_session": "2018-05-23",
+        "shifted_sessions": 24,
+        "ts_code": "002607.SZ"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-05-23",
+        "shifted_sessions": 15,
+        "ts_code": "002607.SZ"
+      },
+      {
+        "actual_date": "2018-10-31",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-31",
+        "resumed_session": "2018-11-05",
+        "shifted_sessions": 3,
+        "ts_code": "002607.SZ"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-04-30",
+        "shifted_sessions": 1,
+        "ts_code": "002608.SZ"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-04-30",
+        "shifted_sessions": 1,
+        "ts_code": "002608.SZ"
+      },
+      {
+        "actual_date": "2015-08-29",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-31",
+        "resumed_session": "2016-07-11",
+        "shifted_sessions": 208,
+        "ts_code": "002608.SZ"
+      },
+      {
+        "actual_date": "2015-10-30",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-30",
+        "resumed_session": "2016-07-11",
+        "shifted_sessions": 171,
+        "ts_code": "002608.SZ"
+      },
+      {
+        "actual_date": "2016-04-29",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-29",
+        "resumed_session": "2016-07-11",
+        "shifted_sessions": 48,
+        "ts_code": "002608.SZ"
+      },
+      {
+        "actual_date": "2016-04-30",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-05-03",
+        "resumed_session": "2016-07-11",
+        "shifted_sessions": 47,
+        "ts_code": "002608.SZ"
+      },
+      {
+        "actual_date": "2016-08-26",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-26",
+        "resumed_session": "2016-12-28",
+        "shifted_sessions": 81,
+        "ts_code": "002608.SZ"
+      },
+      {
+        "actual_date": "2016-10-22",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-24",
+        "resumed_session": "2016-12-28",
+        "shifted_sessions": 47,
+        "ts_code": "002608.SZ"
+      },
+      {
+        "actual_date": "2015-03-31",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-31",
+        "resumed_session": "2015-07-01",
+        "shifted_sessions": 63,
+        "ts_code": "002624.SZ"
+      },
+      {
+        "actual_date": "2015-04-21",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-21",
+        "resumed_session": "2015-07-01",
+        "shifted_sessions": 49,
+        "ts_code": "002624.SZ"
+      },
+      {
+        "actual_date": "2015-08-03",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-03",
+        "resumed_session": "2016-01-20",
+        "shifted_sessions": 114,
+        "ts_code": "002624.SZ"
+      },
+      {
+        "actual_date": "2015-10-26",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-26",
+        "resumed_session": "2016-01-20",
+        "shifted_sessions": 61,
+        "ts_code": "002624.SZ"
+      },
+      {
+        "actual_date": "2016-08-19",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-19",
+        "resumed_session": "2016-10-10",
+        "shifted_sessions": 29,
+        "ts_code": "002624.SZ"
+      },
+      {
+        "actual_date": "2015-02-14",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-02-16",
+        "resumed_session": "2015-03-26",
+        "shifted_sessions": 23,
+        "ts_code": "002625.SZ"
+      },
+      {
+        "actual_date": "2017-04-21",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-21",
+        "resumed_session": "2017-11-24",
+        "shifted_sessions": 147,
+        "ts_code": "002625.SZ"
+      },
+      {
+        "actual_date": "2017-08-30",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-30",
+        "resumed_session": "2017-11-24",
+        "shifted_sessions": 57,
+        "ts_code": "002625.SZ"
+      },
+      {
+        "actual_date": "2017-10-30",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-30",
+        "resumed_session": "2017-11-24",
+        "shifted_sessions": 19,
+        "ts_code": "002625.SZ"
+      },
+      {
+        "actual_date": "2015-04-27",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-27",
+        "resumed_session": "2015-04-28",
+        "shifted_sessions": 1,
+        "ts_code": "002714.SZ"
+      },
+      {
+        "actual_date": "2015-04-27",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-27",
+        "resumed_session": "2015-04-28",
+        "shifted_sessions": 1,
+        "ts_code": "002714.SZ"
+      },
+      {
+        "actual_date": "2024-08-24",
+        "end_date": "2024-06-30",
+        "initial_session": "2024-08-26",
+        "resumed_session": "2024-09-05",
+        "shifted_sessions": 8,
+        "ts_code": "002736.SZ"
+      },
+      {
+        "actual_date": "2016-03-31",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-31",
+        "resumed_session": "2016-06-06",
+        "shifted_sessions": 45,
+        "ts_code": "002739.SZ"
+      },
+      {
+        "actual_date": "2016-04-29",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-29",
+        "resumed_session": "2016-06-06",
+        "shifted_sessions": 25,
+        "ts_code": "002739.SZ"
+      },
+      {
+        "actual_date": "2017-08-29",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-29",
+        "resumed_session": "2018-11-05",
+        "shifted_sessions": 287,
+        "ts_code": "002739.SZ"
+      },
+      {
+        "actual_date": "2017-10-30",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-30",
+        "resumed_session": "2018-11-05",
+        "shifted_sessions": 248,
+        "ts_code": "002739.SZ"
+      },
+      {
+        "actual_date": "2018-04-26",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-26",
+        "resumed_session": "2018-11-05",
+        "shifted_sessions": 128,
+        "ts_code": "002739.SZ"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-11-05",
+        "shifted_sessions": 126,
+        "ts_code": "002739.SZ"
+      },
+      {
+        "actual_date": "2018-08-29",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-29",
+        "resumed_session": "2018-11-05",
+        "shifted_sessions": 42,
+        "ts_code": "002739.SZ"
+      },
+      {
+        "actual_date": "2018-10-30",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-30",
+        "resumed_session": "2018-11-05",
+        "shifted_sessions": 4,
+        "ts_code": "002739.SZ"
+      },
+      {
+        "actual_date": "2017-08-15",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-15",
+        "resumed_session": "2017-12-26",
+        "shifted_sessions": 90,
+        "ts_code": "002756.SZ"
+      },
+      {
+        "actual_date": "2017-10-24",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-24",
+        "resumed_session": "2017-12-26",
+        "shifted_sessions": 45,
+        "ts_code": "002756.SZ"
+      },
+      {
+        "actual_date": "2017-03-31",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-03-31",
+        "resumed_session": "2017-05-26",
+        "shifted_sessions": 37,
+        "ts_code": "002812.SZ"
+      },
+      {
+        "actual_date": "2017-04-22",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-24",
+        "resumed_session": "2017-05-26",
+        "shifted_sessions": 23,
+        "ts_code": "002812.SZ"
+      },
+      {
+        "actual_date": "2017-08-11",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-11",
+        "resumed_session": "2017-11-08",
+        "shifted_sessions": 58,
+        "ts_code": "002837.SZ"
+      },
+      {
+        "actual_date": "2017-10-28",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-30",
+        "resumed_session": "2017-11-08",
+        "shifted_sessions": 7,
+        "ts_code": "002837.SZ"
+      },
+      {
+        "actual_date": "2015-08-25",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-25",
+        "resumed_session": "2015-08-27",
+        "shifted_sessions": 2,
+        "ts_code": "300014.SZ"
+      },
+      {
+        "actual_date": "2019-10-26",
+        "end_date": "2019-09-30",
+        "initial_session": "2019-10-28",
+        "resumed_session": "2019-10-30",
+        "shifted_sessions": 2,
+        "ts_code": "300015.SZ"
+      },
+      {
+        "actual_date": "2020-04-23",
+        "end_date": "2019-12-31",
+        "initial_session": "2020-04-23",
+        "resumed_session": "2020-04-24",
+        "shifted_sessions": 1,
+        "ts_code": "300015.SZ"
+      },
+      {
+        "actual_date": "2015-08-26",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-26",
+        "resumed_session": "2015-10-23",
+        "shifted_sessions": 35,
+        "ts_code": "300027.SZ"
+      },
+      {
+        "actual_date": "2016-10-21",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-21",
+        "resumed_session": "2016-12-07",
+        "shifted_sessions": 33,
+        "ts_code": "300027.SZ"
+      },
+      {
+        "actual_date": "2026-04-29",
+        "end_date": "2025-12-31",
+        "initial_session": "2026-04-29",
+        "resumed_session": "2026-04-30",
+        "shifted_sessions": 1,
+        "ts_code": "300027.SZ"
+      },
+      {
+        "actual_date": "2026-04-29",
+        "end_date": "2026-03-31",
+        "initial_session": "2026-04-29",
+        "resumed_session": "2026-04-30",
+        "shifted_sessions": 1,
+        "ts_code": "300027.SZ"
+      },
+      {
+        "actual_date": "2015-08-20",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-20",
+        "resumed_session": "2015-11-13",
+        "shifted_sessions": 54,
+        "ts_code": "300058.SZ"
+      },
+      {
+        "actual_date": "2015-10-27",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-27",
+        "resumed_session": "2015-11-13",
+        "shifted_sessions": 13,
+        "ts_code": "300058.SZ"
+      },
+      {
+        "actual_date": "2015-02-14",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-02-16",
+        "resumed_session": "2015-04-16",
+        "shifted_sessions": 37,
+        "ts_code": "300059.SZ"
+      },
+      {
+        "actual_date": "2015-04-10",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-10",
+        "resumed_session": "2015-04-16",
+        "shifted_sessions": 4,
+        "ts_code": "300059.SZ"
+      },
+      {
+        "actual_date": "2016-04-27",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-27",
+        "resumed_session": "2016-05-03",
+        "shifted_sessions": 3,
+        "ts_code": "300059.SZ"
+      },
+      {
+        "actual_date": "2015-10-23",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-23",
+        "resumed_session": "2015-11-09",
+        "shifted_sessions": 11,
+        "ts_code": "300070.SZ"
+      },
+      {
+        "actual_date": "2015-04-10",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-10",
+        "resumed_session": "2015-05-22",
+        "shifted_sessions": 29,
+        "ts_code": "300085.SZ"
+      },
+      {
+        "actual_date": "2015-04-27",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-27",
+        "resumed_session": "2015-05-22",
+        "shifted_sessions": 18,
+        "ts_code": "300085.SZ"
+      },
+      {
+        "actual_date": "2015-10-24",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-26",
+        "resumed_session": "2015-11-02",
+        "shifted_sessions": 5,
+        "ts_code": "300085.SZ"
+      },
+      {
+        "actual_date": "2017-10-28",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-30",
+        "resumed_session": "2017-12-21",
+        "shifted_sessions": 38,
+        "ts_code": "300085.SZ"
+      },
+      {
+        "actual_date": "2016-03-18",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-18",
+        "resumed_session": "2016-06-03",
+        "shifted_sessions": 53,
+        "ts_code": "300104.SZ"
+      },
+      {
+        "actual_date": "2016-04-20",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-20",
+        "resumed_session": "2016-06-03",
+        "shifted_sessions": 31,
+        "ts_code": "300104.SZ"
+      },
+      {
+        "actual_date": "2017-04-20",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-20",
+        "resumed_session": "2018-01-24",
+        "shifted_sessions": 190,
+        "ts_code": "300104.SZ"
+      },
+      {
+        "actual_date": "2017-04-27",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-27",
+        "resumed_session": "2018-01-24",
+        "shifted_sessions": 185,
+        "ts_code": "300104.SZ"
+      },
+      {
+        "actual_date": "2017-08-29",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-29",
+        "resumed_session": "2018-01-24",
+        "shifted_sessions": 100,
+        "ts_code": "300104.SZ"
+      },
+      {
+        "actual_date": "2017-10-28",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-30",
+        "resumed_session": "2018-01-24",
+        "shifted_sessions": 61,
+        "ts_code": "300104.SZ"
+      },
+      {
+        "actual_date": "2019-04-26",
+        "end_date": "2018-12-31",
+        "initial_session": "2019-04-26",
+        "resumed_session": "2020-06-05",
+        "shifted_sessions": 269,
+        "ts_code": "300104.SZ"
+      },
+      {
+        "actual_date": "2019-04-29",
+        "end_date": "2019-03-31",
+        "initial_session": "2019-04-29",
+        "resumed_session": "2020-06-05",
+        "shifted_sessions": 268,
+        "ts_code": "300104.SZ"
+      },
+      {
+        "actual_date": "2019-08-30",
+        "end_date": "2019-06-30",
+        "initial_session": "2019-08-30",
+        "resumed_session": "2020-06-05",
+        "shifted_sessions": 183,
+        "ts_code": "300104.SZ"
+      },
+      {
+        "actual_date": "2019-10-29",
+        "end_date": "2019-09-30",
+        "initial_session": "2019-10-29",
+        "resumed_session": "2020-06-05",
+        "shifted_sessions": 147,
+        "ts_code": "300104.SZ"
+      },
+      {
+        "actual_date": "2020-04-27",
+        "end_date": "2019-12-31",
+        "initial_session": "2020-04-27",
+        "resumed_session": "2020-06-05",
+        "shifted_sessions": 26,
+        "ts_code": "300104.SZ"
+      },
+      {
+        "actual_date": "2020-04-27",
+        "end_date": "2020-03-31",
+        "initial_session": "2020-04-27",
+        "resumed_session": "2020-06-05",
+        "shifted_sessions": 26,
+        "ts_code": "300104.SZ"
+      },
+      {
+        "actual_date": "2015-08-26",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-26",
+        "resumed_session": "2015-11-10",
+        "shifted_sessions": 47,
+        "ts_code": "300142.SZ"
+      },
+      {
+        "actual_date": "2015-10-27",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-27",
+        "resumed_session": "2015-11-10",
+        "shifted_sessions": 10,
+        "ts_code": "300142.SZ"
+      },
+      {
+        "actual_date": "2016-04-30",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-05-03",
+        "resumed_session": "2016-10-12",
+        "shifted_sessions": 107,
+        "ts_code": "300142.SZ"
+      },
+      {
+        "actual_date": "2016-04-30",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-05-03",
+        "resumed_session": "2016-10-12",
+        "shifted_sessions": 107,
+        "ts_code": "300142.SZ"
+      },
+      {
+        "actual_date": "2016-08-27",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-29",
+        "resumed_session": "2016-10-12",
+        "shifted_sessions": 25,
+        "ts_code": "300142.SZ"
+      },
+      {
+        "actual_date": "2015-02-27",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-02-27",
+        "resumed_session": "2015-03-18",
+        "shifted_sessions": 13,
+        "ts_code": "300144.SZ"
+      },
+      {
+        "actual_date": "2016-04-26",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-26",
+        "resumed_session": "2016-04-27",
+        "shifted_sessions": 1,
+        "ts_code": "300144.SZ"
+      },
+      {
+        "actual_date": "2018-02-28",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-02-28",
+        "resumed_session": "2018-07-31",
+        "shifted_sessions": 104,
+        "ts_code": "300146.SZ"
+      },
+      {
+        "actual_date": "2018-04-25",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-25",
+        "resumed_session": "2018-07-31",
+        "shifted_sessions": 66,
+        "ts_code": "300146.SZ"
+      },
+      {
+        "actual_date": "2015-10-24",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-26",
+        "resumed_session": "2015-12-25",
+        "shifted_sessions": 44,
+        "ts_code": "300168.SZ"
+      },
+      {
+        "actual_date": "2017-04-26",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-26",
+        "resumed_session": "2017-06-29",
+        "shifted_sessions": 43,
+        "ts_code": "300168.SZ"
+      },
+      {
+        "actual_date": "2017-04-26",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-26",
+        "resumed_session": "2017-06-29",
+        "shifted_sessions": 43,
+        "ts_code": "300168.SZ"
+      },
+      {
+        "actual_date": "2015-04-25",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-27",
+        "resumed_session": "2015-04-30",
+        "shifted_sessions": 3,
+        "ts_code": "300182.SZ"
+      },
+      {
+        "actual_date": "2015-04-27",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-27",
+        "resumed_session": "2015-04-30",
+        "shifted_sessions": 3,
+        "ts_code": "300182.SZ"
+      },
+      {
+        "actual_date": "2016-08-13",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-15",
+        "resumed_session": "2016-12-16",
+        "shifted_sessions": 82,
+        "ts_code": "300223.SZ"
+      },
+      {
+        "actual_date": "2016-10-26",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-26",
+        "resumed_session": "2016-12-16",
+        "shifted_sessions": 37,
+        "ts_code": "300223.SZ"
+      },
+      {
+        "actual_date": "2017-03-25",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-03-27",
+        "resumed_session": "2017-04-06",
+        "shifted_sessions": 6,
+        "ts_code": "300223.SZ"
+      },
+      {
+        "actual_date": "2016-04-12",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-12",
+        "resumed_session": "2016-05-30",
+        "shifted_sessions": 33,
+        "ts_code": "300251.SZ"
+      },
+      {
+        "actual_date": "2016-04-27",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-27",
+        "resumed_session": "2016-05-30",
+        "shifted_sessions": 22,
+        "ts_code": "300251.SZ"
+      },
+      {
+        "actual_date": "2015-08-25",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-25",
+        "resumed_session": "2015-10-26",
+        "shifted_sessions": 37,
+        "ts_code": "300296.SZ"
+      },
+      {
+        "actual_date": "2015-10-21",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-21",
+        "resumed_session": "2015-10-26",
+        "shifted_sessions": 3,
+        "ts_code": "300296.SZ"
+      },
+      {
+        "actual_date": "2016-04-23",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-25",
+        "resumed_session": "2016-09-30",
+        "shifted_sessions": 109,
+        "ts_code": "300308.SZ"
+      },
+      {
+        "actual_date": "2016-04-23",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-25",
+        "resumed_session": "2016-09-30",
+        "shifted_sessions": 109,
+        "ts_code": "300308.SZ"
+      },
+      {
+        "actual_date": "2016-08-26",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-26",
+        "resumed_session": "2016-09-30",
+        "shifted_sessions": 23,
+        "ts_code": "300308.SZ"
+      },
+      {
+        "actual_date": "2015-08-25",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-25",
+        "resumed_session": "2015-08-26",
+        "shifted_sessions": 1,
+        "ts_code": "300315.SZ"
+      },
+      {
+        "actual_date": "2017-04-25",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-25",
+        "resumed_session": "2017-06-21",
+        "shifted_sessions": 38,
+        "ts_code": "300315.SZ"
+      },
+      {
+        "actual_date": "2017-04-27",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-27",
+        "resumed_session": "2017-06-21",
+        "shifted_sessions": 36,
+        "ts_code": "300315.SZ"
+      },
+      {
+        "actual_date": "2015-03-12",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-12",
+        "resumed_session": "2015-04-10",
+        "shifted_sessions": 20,
+        "ts_code": "300316.SZ"
+      },
+      {
+        "actual_date": "2015-07-25",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-07-27",
+        "resumed_session": "2015-10-08",
+        "shifted_sessions": 46,
+        "ts_code": "300316.SZ"
+      },
+      {
+        "actual_date": "2016-08-20",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-22",
+        "resumed_session": "2016-11-07",
+        "shifted_sessions": 48,
+        "ts_code": "300413.SZ"
+      },
+      {
+        "actual_date": "2016-10-27",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-27",
+        "resumed_session": "2016-11-07",
+        "shifted_sessions": 7,
+        "ts_code": "300413.SZ"
+      },
+      {
+        "actual_date": "2017-04-21",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-21",
+        "resumed_session": "2017-11-21",
+        "shifted_sessions": 144,
+        "ts_code": "300413.SZ"
+      },
+      {
+        "actual_date": "2017-04-25",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-25",
+        "resumed_session": "2017-11-21",
+        "shifted_sessions": 142,
+        "ts_code": "300413.SZ"
+      },
+      {
+        "actual_date": "2017-08-28",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-28",
+        "resumed_session": "2017-11-21",
+        "shifted_sessions": 56,
+        "ts_code": "300413.SZ"
+      },
+      {
+        "actual_date": "2017-10-27",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-27",
+        "resumed_session": "2017-11-21",
+        "shifted_sessions": 17,
+        "ts_code": "300413.SZ"
+      },
+      {
+        "actual_date": "2018-04-26",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-26",
+        "resumed_session": "2018-04-27",
+        "shifted_sessions": 1,
+        "ts_code": "300413.SZ"
+      },
+      {
+        "actual_date": "2020-10-29",
+        "end_date": "2020-09-30",
+        "initial_session": "2020-10-29",
+        "resumed_session": "2020-11-12",
+        "shifted_sessions": 10,
+        "ts_code": "300442.SZ"
+      },
+      {
+        "actual_date": "2016-04-26",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-26",
+        "resumed_session": "2016-07-20",
+        "shifted_sessions": 58,
+        "ts_code": "300450.SZ"
+      },
+      {
+        "actual_date": "2016-10-28",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-28",
+        "resumed_session": "2017-01-06",
+        "shifted_sessions": 49,
+        "ts_code": "300496.SZ"
+      },
+      {
+        "actual_date": "2016-08-30",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-30",
+        "resumed_session": "2016-10-10",
+        "shifted_sessions": 22,
+        "ts_code": "600005.SH"
+      },
+      {
+        "actual_date": "2016-08-31",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-31",
+        "resumed_session": "2016-10-10",
+        "shifted_sessions": 21,
+        "ts_code": "600019.SH"
+      },
+      {
+        "actual_date": "2016-08-26",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-26",
+        "resumed_session": "2016-12-12",
+        "shifted_sessions": 69,
+        "ts_code": "600021.SH"
+      },
+      {
+        "actual_date": "2016-10-26",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-26",
+        "resumed_session": "2016-12-12",
+        "shifted_sessions": 33,
+        "ts_code": "600021.SH"
+      },
+      {
+        "actual_date": "2018-03-30",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-03-30",
+        "resumed_session": "2018-08-16",
+        "shifted_sessions": 94,
+        "ts_code": "600022.SH"
+      },
+      {
+        "actual_date": "2018-04-27",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-27",
+        "resumed_session": "2018-08-16",
+        "shifted_sessions": 76,
+        "ts_code": "600022.SH"
+      },
+      {
+        "actual_date": "2015-08-29",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-31",
+        "resumed_session": "2015-12-25",
+        "shifted_sessions": 77,
+        "ts_code": "600026.SH"
+      },
+      {
+        "actual_date": "2015-10-29",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-29",
+        "resumed_session": "2015-12-25",
+        "shifted_sessions": 41,
+        "ts_code": "600026.SH"
+      },
+      {
+        "actual_date": "2017-10-31",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-31",
+        "resumed_session": "2017-11-01",
+        "shifted_sessions": 1,
+        "ts_code": "600026.SH"
+      },
+      {
+        "actual_date": "2017-04-22",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-24",
+        "resumed_session": "2017-08-21",
+        "shifted_sessions": 82,
+        "ts_code": "600050.SH"
+      },
+      {
+        "actual_date": "2017-08-17",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-17",
+        "resumed_session": "2017-08-21",
+        "shifted_sessions": 2,
+        "ts_code": "600050.SH"
+      },
+      {
+        "actual_date": "2015-08-28",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-28",
+        "resumed_session": "2015-11-30",
+        "shifted_sessions": 59,
+        "ts_code": "600058.SH"
+      },
+      {
+        "actual_date": "2015-10-30",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-30",
+        "resumed_session": "2015-11-30",
+        "shifted_sessions": 21,
+        "ts_code": "600058.SH"
+      },
+      {
+        "actual_date": "2015-01-26",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-01-26",
+        "resumed_session": "2015-01-27",
+        "shifted_sessions": 1,
+        "ts_code": "600074.SH"
+      },
+      {
+        "actual_date": "2015-08-11",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-11",
+        "resumed_session": "2015-09-25",
+        "shifted_sessions": 31,
+        "ts_code": "600074.SH"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2015-11-09",
+        "shifted_sessions": 5,
+        "ts_code": "600074.SH"
+      },
+      {
+        "actual_date": "2017-08-11",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-11",
+        "resumed_session": "2017-12-29",
+        "shifted_sessions": 95,
+        "ts_code": "600074.SH"
+      },
+      {
+        "actual_date": "2017-10-30",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-30",
+        "resumed_session": "2017-12-29",
+        "shifted_sessions": 44,
+        "ts_code": "600074.SH"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-05-03",
+        "shifted_sessions": 1,
+        "ts_code": "600074.SH"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-05-03",
+        "shifted_sessions": 1,
+        "ts_code": "600074.SH"
+      },
+      {
+        "actual_date": "2019-04-26",
+        "end_date": "2018-12-31",
+        "initial_session": "2019-04-26",
+        "resumed_session": "2020-04-10",
+        "shifted_sessions": 232,
+        "ts_code": "600074.SH"
+      },
+      {
+        "actual_date": "2019-04-26",
+        "end_date": "2019-03-31",
+        "initial_session": "2019-04-26",
+        "resumed_session": "2020-04-10",
+        "shifted_sessions": 232,
+        "ts_code": "600074.SH"
+      },
+      {
+        "actual_date": "2019-08-30",
+        "end_date": "2019-06-30",
+        "initial_session": "2019-08-30",
+        "resumed_session": "2020-04-10",
+        "shifted_sessions": 146,
+        "ts_code": "600074.SH"
+      },
+      {
+        "actual_date": "2019-10-30",
+        "end_date": "2019-09-30",
+        "initial_session": "2019-10-30",
+        "resumed_session": "2020-04-10",
+        "shifted_sessions": 109,
+        "ts_code": "600074.SH"
+      },
+      {
+        "actual_date": "2020-03-13",
+        "end_date": "2019-12-31",
+        "initial_session": "2020-03-13",
+        "resumed_session": "2020-04-10",
+        "shifted_sessions": 19,
+        "ts_code": "600074.SH"
+      },
+      {
+        "actual_date": "2016-08-27",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-29",
+        "resumed_session": "2016-09-01",
+        "shifted_sessions": 3,
+        "ts_code": "600079.SH"
+      },
+      {
+        "actual_date": "2017-04-29",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-05-02",
+        "resumed_session": "2017-09-21",
+        "shifted_sessions": 100,
+        "ts_code": "600100.SH"
+      },
+      {
+        "actual_date": "2017-08-29",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-29",
+        "resumed_session": "2017-09-21",
+        "shifted_sessions": 17,
+        "ts_code": "600100.SH"
+      },
+      {
+        "actual_date": "2015-10-30",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-30",
+        "resumed_session": "2015-11-06",
+        "shifted_sessions": 5,
+        "ts_code": "600104.SH"
+      },
+      {
+        "actual_date": "2017-04-25",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-25",
+        "resumed_session": "2017-05-12",
+        "shifted_sessions": 12,
+        "ts_code": "600143.SH"
+      },
+      {
+        "actual_date": "2017-04-25",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-25",
+        "resumed_session": "2017-05-12",
+        "shifted_sessions": 12,
+        "ts_code": "600143.SH"
+      },
+      {
+        "actual_date": "2017-10-31",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-31",
+        "resumed_session": "2018-03-21",
+        "shifted_sessions": 95,
+        "ts_code": "600150.SH"
+      },
+      {
+        "actual_date": "2018-04-21",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-23",
+        "resumed_session": "2018-04-24",
+        "shifted_sessions": 1,
+        "ts_code": "600150.SH"
+      },
+      {
+        "actual_date": "2015-08-29",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-31",
+        "resumed_session": "2016-06-14",
+        "shifted_sessions": 189,
+        "ts_code": "600153.SH"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2016-06-14",
+        "shifted_sessions": 151,
+        "ts_code": "600153.SH"
+      },
+      {
+        "actual_date": "2016-04-08",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-08",
+        "resumed_session": "2016-06-14",
+        "shifted_sessions": 44,
+        "ts_code": "600153.SH"
+      },
+      {
+        "actual_date": "2016-04-30",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-05-03",
+        "resumed_session": "2016-06-14",
+        "shifted_sessions": 28,
+        "ts_code": "600153.SH"
+      },
+      {
+        "actual_date": "2018-08-31",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-31",
+        "resumed_session": "2018-12-10",
+        "shifted_sessions": 65,
+        "ts_code": "600157.SH"
+      },
+      {
+        "actual_date": "2018-10-31",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-31",
+        "resumed_session": "2018-12-10",
+        "shifted_sessions": 28,
+        "ts_code": "600157.SH"
+      },
+      {
+        "actual_date": "2015-08-21",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-21",
+        "resumed_session": "2015-08-25",
+        "shifted_sessions": 2,
+        "ts_code": "600160.SH"
+      },
+      {
+        "actual_date": "2017-10-31",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-31",
+        "resumed_session": "2017-12-14",
+        "shifted_sessions": 32,
+        "ts_code": "600161.SH"
+      },
+      {
+        "actual_date": "2015-04-22",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-22",
+        "resumed_session": "2015-05-07",
+        "shifted_sessions": 10,
+        "ts_code": "600176.SH"
+      },
+      {
+        "actual_date": "2015-10-29",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-29",
+        "resumed_session": "2016-01-25",
+        "shifted_sessions": 61,
+        "ts_code": "600219.SH"
+      },
+      {
+        "actual_date": "2016-04-27",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-27",
+        "resumed_session": "2016-05-06",
+        "shifted_sessions": 6,
+        "ts_code": "600219.SH"
+      },
+      {
+        "actual_date": "2018-10-31",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-31",
+        "resumed_session": "2018-11-01",
+        "shifted_sessions": 1,
+        "ts_code": "600219.SH"
+      },
+      {
+        "actual_date": "2018-03-23",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-03-23",
+        "resumed_session": "2018-07-20",
+        "shifted_sessions": 80,
+        "ts_code": "600221.SH"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-07-20",
+        "shifted_sessions": 56,
+        "ts_code": "600221.SH"
+      },
+      {
+        "actual_date": "2016-03-08",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-08",
+        "resumed_session": "2016-04-11",
+        "shifted_sessions": 23,
+        "ts_code": "600233.SH"
+      },
+      {
+        "actual_date": "2015-10-30",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-30",
+        "resumed_session": "2016-04-15",
+        "shifted_sessions": 113,
+        "ts_code": "600271.SH"
+      },
+      {
+        "actual_date": "2016-03-19",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-21",
+        "resumed_session": "2016-04-15",
+        "shifted_sessions": 18,
+        "ts_code": "600271.SH"
+      },
+      {
+        "actual_date": "2015-08-18",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-18",
+        "resumed_session": "2015-10-12",
+        "shifted_sessions": 32,
+        "ts_code": "600277.SH"
+      },
+      {
+        "actual_date": "2017-04-18",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-18",
+        "resumed_session": "2017-09-07",
+        "shifted_sessions": 99,
+        "ts_code": "600277.SH"
+      },
+      {
+        "actual_date": "2017-04-28",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-28",
+        "resumed_session": "2017-09-07",
+        "shifted_sessions": 91,
+        "ts_code": "600277.SH"
+      },
+      {
+        "actual_date": "2017-08-19",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-21",
+        "resumed_session": "2017-09-07",
+        "shifted_sessions": 13,
+        "ts_code": "600277.SH"
+      },
+      {
+        "actual_date": "2024-04-30",
+        "end_date": "2023-12-31",
+        "initial_session": "2024-04-30",
+        "resumed_session": "2024-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "600277.SH"
+      },
+      {
+        "actual_date": "2024-04-30",
+        "end_date": "2024-03-31",
+        "initial_session": "2024-04-30",
+        "resumed_session": "2024-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "600277.SH"
+      },
+      {
+        "actual_date": "2015-04-30",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-30",
+        "resumed_session": "2015-05-12",
+        "shifted_sessions": 7,
+        "ts_code": "600297.SH"
+      },
+      {
+        "actual_date": "2015-10-30",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-30",
+        "resumed_session": "2015-12-23",
+        "shifted_sessions": 38,
+        "ts_code": "600297.SH"
+      },
+      {
+        "actual_date": "2018-03-13",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-03-13",
+        "resumed_session": "2018-06-04",
+        "shifted_sessions": 55,
+        "ts_code": "600309.SH"
+      },
+      {
+        "actual_date": "2018-04-27",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-27",
+        "resumed_session": "2018-06-04",
+        "shifted_sessions": 24,
+        "ts_code": "600309.SH"
+      },
+      {
+        "actual_date": "2015-10-28",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-28",
+        "resumed_session": "2015-11-02",
+        "shifted_sessions": 3,
+        "ts_code": "600315.SH"
+      },
+      {
+        "actual_date": "2016-04-16",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-18",
+        "resumed_session": "2016-09-22",
+        "shifted_sessions": 108,
+        "ts_code": "600339.SH"
+      },
+      {
+        "actual_date": "2016-04-30",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-05-03",
+        "resumed_session": "2016-09-22",
+        "shifted_sessions": 98,
+        "ts_code": "600339.SH"
+      },
+      {
+        "actual_date": "2016-08-31",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-31",
+        "resumed_session": "2016-09-22",
+        "shifted_sessions": 14,
+        "ts_code": "600339.SH"
+      },
+      {
+        "actual_date": "2026-04-30",
+        "end_date": "2025-12-31",
+        "initial_session": "2026-04-30",
+        "resumed_session": "2026-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "600340.SH"
+      },
+      {
+        "actual_date": "2026-04-30",
+        "end_date": "2026-03-31",
+        "initial_session": "2026-04-30",
+        "resumed_session": "2026-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "600340.SH"
+      },
+      {
+        "actual_date": "2015-07-22",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-07-22",
+        "resumed_session": "2015-09-22",
+        "shifted_sessions": 42,
+        "ts_code": "600346.SH"
+      },
+      {
+        "actual_date": "2016-04-28",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-28",
+        "resumed_session": "2016-04-29",
+        "shifted_sessions": 1,
+        "ts_code": "600346.SH"
+      },
+      {
+        "actual_date": "2016-04-28",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-28",
+        "resumed_session": "2016-04-29",
+        "shifted_sessions": 1,
+        "ts_code": "600346.SH"
+      },
+      {
+        "actual_date": "2017-02-28",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-02-28",
+        "resumed_session": "2017-03-14",
+        "shifted_sessions": 10,
+        "ts_code": "600346.SH"
+      },
+      {
+        "actual_date": "2016-04-21",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-21",
+        "resumed_session": "2016-04-22",
+        "shifted_sessions": 1,
+        "ts_code": "600352.SH"
+      },
+      {
+        "actual_date": "2016-04-28",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-28",
+        "resumed_session": "2016-06-08",
+        "shifted_sessions": 28,
+        "ts_code": "600390.SH"
+      },
+      {
+        "actual_date": "2016-04-28",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-28",
+        "resumed_session": "2016-06-08",
+        "shifted_sessions": 28,
+        "ts_code": "600390.SH"
+      },
+      {
+        "actual_date": "2016-10-29",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-31",
+        "resumed_session": "2016-11-14",
+        "shifted_sessions": 10,
+        "ts_code": "600390.SH"
+      },
+      {
+        "actual_date": "2015-07-25",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-07-27",
+        "resumed_session": "2015-08-19",
+        "shifted_sessions": 17,
+        "ts_code": "600395.SH"
+      },
+      {
+        "actual_date": "2017-03-30",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-03-30",
+        "resumed_session": "2017-06-08",
+        "shifted_sessions": 45,
+        "ts_code": "600406.SH"
+      },
+      {
+        "actual_date": "2017-04-29",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-05-02",
+        "resumed_session": "2017-06-08",
+        "shifted_sessions": 25,
+        "ts_code": "600406.SH"
+      },
+      {
+        "actual_date": "2015-03-31",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-31",
+        "resumed_session": "2015-05-11",
+        "shifted_sessions": 27,
+        "ts_code": "600438.SH"
+      },
+      {
+        "actual_date": "2015-04-28",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-28",
+        "resumed_session": "2015-05-11",
+        "shifted_sessions": 8,
+        "ts_code": "600438.SH"
+      },
+      {
+        "actual_date": "2016-04-12",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-12",
+        "resumed_session": "2016-05-05",
+        "shifted_sessions": 16,
+        "ts_code": "600438.SH"
+      },
+      {
+        "actual_date": "2016-04-30",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-05-03",
+        "resumed_session": "2016-05-05",
+        "shifted_sessions": 2,
+        "ts_code": "600438.SH"
+      },
+      {
+        "actual_date": "2015-08-14",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-14",
+        "resumed_session": "2015-10-28",
+        "shifted_sessions": 46,
+        "ts_code": "600446.SH"
+      },
+      {
+        "actual_date": "2015-10-10",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-12",
+        "resumed_session": "2015-10-28",
+        "shifted_sessions": 12,
+        "ts_code": "600446.SH"
+      },
+      {
+        "actual_date": "2015-08-06",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-06",
+        "resumed_session": "2015-10-22",
+        "shifted_sessions": 48,
+        "ts_code": "600482.SH"
+      },
+      {
+        "actual_date": "2024-10-31",
+        "end_date": "2024-09-30",
+        "initial_session": "2024-10-31",
+        "resumed_session": "2024-11-11",
+        "shifted_sessions": 7,
+        "ts_code": "600482.SH"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2015-11-12",
+        "shifted_sessions": 8,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2016-04-27",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-27",
+        "resumed_session": "2016-05-19",
+        "shifted_sessions": 15,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2016-04-30",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-05-03",
+        "resumed_session": "2016-05-19",
+        "shifted_sessions": 12,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2017-04-29",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-05-02",
+        "resumed_session": "2019-07-12",
+        "shifted_sessions": 537,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2017-04-29",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-05-02",
+        "resumed_session": "2019-07-12",
+        "shifted_sessions": 537,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2017-08-31",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-31",
+        "resumed_session": "2019-07-12",
+        "shifted_sessions": 452,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2017-10-31",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-31",
+        "resumed_session": "2019-07-12",
+        "shifted_sessions": 414,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2019-07-12",
+        "shifted_sessions": 293,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2019-07-12",
+        "shifted_sessions": 293,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2018-08-31",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-31",
+        "resumed_session": "2019-07-12",
+        "shifted_sessions": 207,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2018-10-31",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-31",
+        "resumed_session": "2019-07-12",
+        "shifted_sessions": 170,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2019-04-29",
+        "end_date": "2018-12-31",
+        "initial_session": "2019-04-29",
+        "resumed_session": "2019-07-12",
+        "shifted_sessions": 50,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2019-04-30",
+        "end_date": "2019-03-31",
+        "initial_session": "2019-04-30",
+        "resumed_session": "2019-07-12",
+        "shifted_sessions": 49,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2020-04-21",
+        "end_date": "2019-12-31",
+        "initial_session": "2020-04-21",
+        "resumed_session": null,
+        "shifted_sessions": 269,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2020-04-30",
+        "end_date": "2020-03-31",
+        "initial_session": "2020-04-30",
+        "resumed_session": null,
+        "shifted_sessions": 262,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2020-08-29",
+        "end_date": "2020-06-30",
+        "initial_session": "2020-08-31",
+        "resumed_session": null,
+        "shifted_sessions": 180,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2020-10-31",
+        "end_date": "2020-09-30",
+        "initial_session": "2020-11-02",
+        "resumed_session": null,
+        "shifted_sessions": 141,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2021-04-30",
+        "end_date": "2020-12-31",
+        "initial_session": "2021-04-30",
+        "resumed_session": null,
+        "shifted_sessions": 19,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2021-04-30",
+        "end_date": "2021-03-31",
+        "initial_session": "2021-04-30",
+        "resumed_session": null,
+        "shifted_sessions": 19,
+        "ts_code": "600485.SH"
+      },
+      {
+        "actual_date": "2015-04-30",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-30",
+        "resumed_session": "2015-05-25",
+        "shifted_sessions": 16,
+        "ts_code": "600487.SH"
+      },
+      {
+        "actual_date": "2015-08-28",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-28",
+        "resumed_session": "2015-12-21",
+        "shifted_sessions": 74,
+        "ts_code": "600515.SH"
+      },
+      {
+        "actual_date": "2015-10-27",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-27",
+        "resumed_session": "2015-12-21",
+        "shifted_sessions": 39,
+        "ts_code": "600515.SH"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-08-13",
+        "shifted_sessions": 72,
+        "ts_code": "600515.SH"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-08-13",
+        "shifted_sessions": 72,
+        "ts_code": "600515.SH"
+      },
+      {
+        "actual_date": "2015-04-25",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-27",
+        "resumed_session": "2015-06-03",
+        "shifted_sessions": 26,
+        "ts_code": "600516.SH"
+      },
+      {
+        "actual_date": "2015-04-25",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-27",
+        "resumed_session": "2015-06-03",
+        "shifted_sessions": 26,
+        "ts_code": "600516.SH"
+      },
+      {
+        "actual_date": "2020-08-28",
+        "end_date": "2020-06-30",
+        "initial_session": "2020-08-28",
+        "resumed_session": "2020-09-03",
+        "shifted_sessions": 4,
+        "ts_code": "600518.SH"
+      },
+      {
+        "actual_date": "2021-04-28",
+        "end_date": "2020-12-31",
+        "initial_session": "2021-04-28",
+        "resumed_session": "2021-04-29",
+        "shifted_sessions": 1,
+        "ts_code": "600518.SH"
+      },
+      {
+        "actual_date": "2021-04-28",
+        "end_date": "2021-03-31",
+        "initial_session": "2021-04-28",
+        "resumed_session": "2021-04-29",
+        "shifted_sessions": 1,
+        "ts_code": "600518.SH"
+      },
+      {
+        "actual_date": "2015-04-22",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-22",
+        "resumed_session": "2015-05-25",
+        "shifted_sessions": 22,
+        "ts_code": "600522.SH"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-05-25",
+        "shifted_sessions": 17,
+        "ts_code": "600522.SH"
+      },
+      {
+        "actual_date": "2016-04-22",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-22",
+        "resumed_session": "2016-04-25",
+        "shifted_sessions": 1,
+        "ts_code": "600522.SH"
+      },
+      {
+        "actual_date": "2017-04-27",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-27",
+        "resumed_session": "2017-05-18",
+        "shifted_sessions": 14,
+        "ts_code": "600547.SH"
+      },
+      {
+        "actual_date": "2015-04-30",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-30",
+        "resumed_session": "2015-05-21",
+        "shifted_sessions": 14,
+        "ts_code": "600584.SH"
+      },
+      {
+        "actual_date": "2016-04-29",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-29",
+        "resumed_session": "2016-05-10",
+        "shifted_sessions": 6,
+        "ts_code": "600584.SH"
+      },
+      {
+        "actual_date": "2016-04-29",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-29",
+        "resumed_session": "2016-05-10",
+        "shifted_sessions": 6,
+        "ts_code": "600584.SH"
+      },
+      {
+        "actual_date": "2015-03-28",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-30",
+        "resumed_session": "2015-06-09",
+        "shifted_sessions": 49,
+        "ts_code": "600597.SH"
+      },
+      {
+        "actual_date": "2015-04-30",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-30",
+        "resumed_session": "2015-06-09",
+        "shifted_sessions": 27,
+        "ts_code": "600597.SH"
+      },
+      {
+        "actual_date": "2015-04-30",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-30",
+        "resumed_session": "2015-05-04",
+        "shifted_sessions": 1,
+        "ts_code": "600606.SH"
+      },
+      {
+        "actual_date": "2015-08-29",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-31",
+        "resumed_session": "2015-12-16",
+        "shifted_sessions": 70,
+        "ts_code": "600633.SH"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2015-12-16",
+        "shifted_sessions": 32,
+        "ts_code": "600633.SH"
+      },
+      {
+        "actual_date": "2017-10-31",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-31",
+        "resumed_session": "2017-11-06",
+        "shifted_sessions": 4,
+        "ts_code": "600637.SH"
+      },
+      {
+        "actual_date": "2015-03-31",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-31",
+        "resumed_session": "2015-06-26",
+        "shifted_sessions": 60,
+        "ts_code": "600649.SH"
+      },
+      {
+        "actual_date": "2015-04-30",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-30",
+        "resumed_session": "2015-06-26",
+        "shifted_sessions": 39,
+        "ts_code": "600649.SH"
+      },
+      {
+        "actual_date": "2016-08-30",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-30",
+        "resumed_session": "2016-10-24",
+        "shifted_sessions": 32,
+        "ts_code": "600649.SH"
+      },
+      {
+        "actual_date": "2017-03-02",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-03-02",
+        "resumed_session": "2017-03-31",
+        "shifted_sessions": 21,
+        "ts_code": "600649.SH"
+      },
+      {
+        "actual_date": "2015-03-31",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-31",
+        "resumed_session": "2015-04-03",
+        "shifted_sessions": 3,
+        "ts_code": "600654.SH"
+      },
+      {
+        "actual_date": "2015-08-26",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-26",
+        "resumed_session": "2015-11-05",
+        "shifted_sessions": 44,
+        "ts_code": "600654.SH"
+      },
+      {
+        "actual_date": "2015-10-27",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-27",
+        "resumed_session": "2015-11-05",
+        "shifted_sessions": 7,
+        "ts_code": "600654.SH"
+      },
+      {
+        "actual_date": "2016-03-31",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-31",
+        "resumed_session": "2016-04-06",
+        "shifted_sessions": 3,
+        "ts_code": "600654.SH"
+      },
+      {
+        "actual_date": "2017-04-29",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-05-02",
+        "resumed_session": "2017-05-31",
+        "shifted_sessions": 19,
+        "ts_code": "600654.SH"
+      },
+      {
+        "actual_date": "2017-04-29",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-05-02",
+        "resumed_session": "2017-05-31",
+        "shifted_sessions": 19,
+        "ts_code": "600654.SH"
+      },
+      {
+        "actual_date": "2017-08-25",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-25",
+        "resumed_session": "2017-09-13",
+        "shifted_sessions": 13,
+        "ts_code": "600654.SH"
+      },
+      {
+        "actual_date": "2019-04-30",
+        "end_date": "2018-12-31",
+        "initial_session": "2019-04-30",
+        "resumed_session": "2019-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "600654.SH"
+      },
+      {
+        "actual_date": "2019-04-30",
+        "end_date": "2019-03-31",
+        "initial_session": "2019-04-30",
+        "resumed_session": "2019-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "600654.SH"
+      },
+      {
+        "actual_date": "2022-04-30",
+        "end_date": "2021-12-31",
+        "initial_session": "2022-05-05",
+        "resumed_session": "2022-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "600654.SH"
+      },
+      {
+        "actual_date": "2022-04-30",
+        "end_date": "2022-03-31",
+        "initial_session": "2022-05-05",
+        "resumed_session": "2022-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "600654.SH"
+      },
+      {
+        "actual_date": "2017-03-28",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-03-28",
+        "resumed_session": "2017-11-09",
+        "shifted_sessions": 152,
+        "ts_code": "600655.SH"
+      },
+      {
+        "actual_date": "2017-04-29",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-05-02",
+        "resumed_session": "2017-11-09",
+        "shifted_sessions": 130,
+        "ts_code": "600655.SH"
+      },
+      {
+        "actual_date": "2017-08-30",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-30",
+        "resumed_session": "2017-11-09",
+        "shifted_sessions": 46,
+        "ts_code": "600655.SH"
+      },
+      {
+        "actual_date": "2017-10-31",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-31",
+        "resumed_session": "2017-11-09",
+        "shifted_sessions": 7,
+        "ts_code": "600655.SH"
+      },
+      {
+        "actual_date": "2016-03-22",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-22",
+        "resumed_session": "2016-05-18",
+        "shifted_sessions": 39,
+        "ts_code": "600663.SH"
+      },
+      {
+        "actual_date": "2016-04-28",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-28",
+        "resumed_session": "2016-05-18",
+        "shifted_sessions": 13,
+        "ts_code": "600663.SH"
+      },
+      {
+        "actual_date": "2016-10-27",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-27",
+        "resumed_session": "2016-12-19",
+        "shifted_sessions": 37,
+        "ts_code": "600663.SH"
+      },
+      {
+        "actual_date": "2015-02-07",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-02-09",
+        "resumed_session": "2015-02-17",
+        "shifted_sessions": 6,
+        "ts_code": "600664.SH"
+      },
+      {
+        "actual_date": "2017-10-27",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-27",
+        "resumed_session": "2018-02-27",
+        "shifted_sessions": 81,
+        "ts_code": "600664.SH"
+      },
+      {
+        "actual_date": "2018-02-10",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-02-12",
+        "resumed_session": "2018-02-27",
+        "shifted_sessions": 6,
+        "ts_code": "600664.SH"
+      },
+      {
+        "actual_date": "2015-08-26",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-26",
+        "resumed_session": "2015-12-04",
+        "shifted_sessions": 65,
+        "ts_code": "600666.SH"
+      },
+      {
+        "actual_date": "2015-10-29",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-29",
+        "resumed_session": "2015-12-04",
+        "shifted_sessions": 26,
+        "ts_code": "600666.SH"
+      },
+      {
+        "actual_date": "2016-08-26",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-26",
+        "resumed_session": "2016-08-29",
+        "shifted_sessions": 1,
+        "ts_code": "600666.SH"
+      },
+      {
+        "actual_date": "2017-04-29",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-05-02",
+        "resumed_session": "2018-05-04",
+        "shifted_sessions": 246,
+        "ts_code": "600666.SH"
+      },
+      {
+        "actual_date": "2017-08-25",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-25",
+        "resumed_session": "2018-05-04",
+        "shifted_sessions": 165,
+        "ts_code": "600666.SH"
+      },
+      {
+        "actual_date": "2017-10-25",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-25",
+        "resumed_session": "2018-05-04",
+        "shifted_sessions": 127,
+        "ts_code": "600666.SH"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-05-04",
+        "shifted_sessions": 2,
+        "ts_code": "600666.SH"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-05-04",
+        "shifted_sessions": 2,
+        "ts_code": "600666.SH"
+      },
+      {
+        "actual_date": "2019-04-26",
+        "end_date": "2018-12-31",
+        "initial_session": "2019-04-26",
+        "resumed_session": "2019-04-29",
+        "shifted_sessions": 1,
+        "ts_code": "600666.SH"
+      },
+      {
+        "actual_date": "2022-04-23",
+        "end_date": "2021-12-31",
+        "initial_session": "2022-04-25",
+        "resumed_session": "2022-04-26",
+        "shifted_sessions": 1,
+        "ts_code": "600666.SH"
+      },
+      {
+        "actual_date": "2022-04-23",
+        "end_date": "2022-03-31",
+        "initial_session": "2022-04-25",
+        "resumed_session": "2022-04-26",
+        "shifted_sessions": 1,
+        "ts_code": "600666.SH"
+      },
+      {
+        "actual_date": "2015-08-28",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-28",
+        "resumed_session": "2016-01-27",
+        "shifted_sessions": 100,
+        "ts_code": "600682.SH"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2016-01-27",
+        "shifted_sessions": 61,
+        "ts_code": "600682.SH"
+      },
+      {
+        "actual_date": "2016-08-31",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-31",
+        "resumed_session": "2016-09-12",
+        "shifted_sessions": 8,
+        "ts_code": "600682.SH"
+      },
+      {
+        "actual_date": "2017-10-31",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-31",
+        "resumed_session": "2017-12-26",
+        "shifted_sessions": 40,
+        "ts_code": "600682.SH"
+      },
+      {
+        "actual_date": "2018-03-31",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-02",
+        "resumed_session": "2018-06-07",
+        "shifted_sessions": 44,
+        "ts_code": "600682.SH"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-06-07",
+        "shifted_sessions": 26,
+        "ts_code": "600682.SH"
+      },
+      {
+        "actual_date": "2017-10-28",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-30",
+        "resumed_session": "2018-03-21",
+        "shifted_sessions": 96,
+        "ts_code": "600685.SH"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2016-02-01",
+        "shifted_sessions": 64,
+        "ts_code": "600690.SH"
+      },
+      {
+        "actual_date": "2015-04-28",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-28",
+        "resumed_session": "2015-04-29",
+        "shifted_sessions": 1,
+        "ts_code": "600732.SH"
+      },
+      {
+        "actual_date": "2015-04-28",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-28",
+        "resumed_session": "2015-04-29",
+        "shifted_sessions": 1,
+        "ts_code": "600732.SH"
+      },
+      {
+        "actual_date": "2015-08-25",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-25",
+        "resumed_session": "2016-01-05",
+        "shifted_sessions": 87,
+        "ts_code": "600732.SH"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2016-01-05",
+        "shifted_sessions": 45,
+        "ts_code": "600732.SH"
+      },
+      {
+        "actual_date": "2016-03-18",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-18",
+        "resumed_session": "2017-06-06",
+        "shifted_sessions": 295,
+        "ts_code": "600732.SH"
+      },
+      {
+        "actual_date": "2016-04-26",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-26",
+        "resumed_session": "2017-06-06",
+        "shifted_sessions": 269,
+        "ts_code": "600732.SH"
+      },
+      {
+        "actual_date": "2016-08-30",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-30",
+        "resumed_session": "2017-06-06",
+        "shifted_sessions": 182,
+        "ts_code": "600732.SH"
+      },
+      {
+        "actual_date": "2016-10-31",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-31",
+        "resumed_session": "2017-06-06",
+        "shifted_sessions": 145,
+        "ts_code": "600732.SH"
+      },
+      {
+        "actual_date": "2017-02-22",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-02-22",
+        "resumed_session": "2017-06-06",
+        "shifted_sessions": 69,
+        "ts_code": "600732.SH"
+      },
+      {
+        "actual_date": "2017-04-25",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-25",
+        "resumed_session": "2017-06-06",
+        "shifted_sessions": 27,
+        "ts_code": "600732.SH"
+      },
+      {
+        "actual_date": "2016-10-25",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-25",
+        "resumed_session": "2018-02-01",
+        "shifted_sessions": 315,
+        "ts_code": "600733.SH"
+      },
+      {
+        "actual_date": "2017-03-21",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-03-21",
+        "resumed_session": "2018-02-01",
+        "shifted_sessions": 216,
+        "ts_code": "600733.SH"
+      },
+      {
+        "actual_date": "2017-04-26",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-26",
+        "resumed_session": "2018-02-01",
+        "shifted_sessions": 192,
+        "ts_code": "600733.SH"
+      },
+      {
+        "actual_date": "2017-08-29",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-29",
+        "resumed_session": "2018-02-01",
+        "shifted_sessions": 106,
+        "ts_code": "600733.SH"
+      },
+      {
+        "actual_date": "2017-10-20",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-20",
+        "resumed_session": "2018-02-01",
+        "shifted_sessions": 73,
+        "ts_code": "600733.SH"
+      },
+      {
+        "actual_date": "2018-02-08",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-02-08",
+        "resumed_session": "2018-09-27",
+        "shifted_sessions": 154,
+        "ts_code": "600733.SH"
+      },
+      {
+        "actual_date": "2018-04-20",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-20",
+        "resumed_session": "2018-09-27",
+        "shifted_sessions": 110,
+        "ts_code": "600733.SH"
+      },
+      {
+        "actual_date": "2018-08-04",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-06",
+        "resumed_session": "2018-09-27",
+        "shifted_sessions": 37,
+        "ts_code": "600733.SH"
+      },
+      {
+        "actual_date": "2015-08-22",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-24",
+        "resumed_session": "2015-12-15",
+        "shifted_sessions": 74,
+        "ts_code": "600739.SH"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2015-12-15",
+        "shifted_sessions": 31,
+        "ts_code": "600739.SH"
+      },
+      {
+        "actual_date": "2015-03-27",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-27",
+        "resumed_session": "2015-04-23",
+        "shifted_sessions": 18,
+        "ts_code": "600741.SH"
+      },
+      {
+        "actual_date": "2015-08-15",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-17",
+        "resumed_session": "2015-12-07",
+        "shifted_sessions": 73,
+        "ts_code": "600745.SH"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2015-12-07",
+        "shifted_sessions": 25,
+        "ts_code": "600745.SH"
+      },
+      {
+        "actual_date": "2016-04-29",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-29",
+        "resumed_session": "2016-05-04",
+        "shifted_sessions": 2,
+        "ts_code": "600745.SH"
+      },
+      {
+        "actual_date": "2016-04-29",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-29",
+        "resumed_session": "2016-05-04",
+        "shifted_sessions": 2,
+        "ts_code": "600745.SH"
+      },
+      {
+        "actual_date": "2018-04-27",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-27",
+        "resumed_session": "2018-12-03",
+        "shifted_sessions": 147,
+        "ts_code": "600745.SH"
+      },
+      {
+        "actual_date": "2018-04-27",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-27",
+        "resumed_session": "2018-12-03",
+        "shifted_sessions": 147,
+        "ts_code": "600745.SH"
+      },
+      {
+        "actual_date": "2018-08-31",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-31",
+        "resumed_session": "2018-12-03",
+        "shifted_sessions": 60,
+        "ts_code": "600745.SH"
+      },
+      {
+        "actual_date": "2018-10-31",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-31",
+        "resumed_session": "2018-12-03",
+        "shifted_sessions": 23,
+        "ts_code": "600745.SH"
+      },
+      {
+        "actual_date": "2026-04-30",
+        "end_date": "2025-12-31",
+        "initial_session": "2026-04-30",
+        "resumed_session": "2026-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "600745.SH"
+      },
+      {
+        "actual_date": "2026-04-30",
+        "end_date": "2026-03-31",
+        "initial_session": "2026-04-30",
+        "resumed_session": "2026-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "600745.SH"
+      },
+      {
+        "actual_date": "2015-08-29",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-31",
+        "resumed_session": "2015-10-19",
+        "shifted_sessions": 28,
+        "ts_code": "600754.SH"
+      },
+      {
+        "actual_date": "2016-04-26",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-26",
+        "resumed_session": "2016-04-27",
+        "shifted_sessions": 1,
+        "ts_code": "600760.SH"
+      },
+      {
+        "actual_date": "2016-04-26",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-26",
+        "resumed_session": "2016-04-27",
+        "shifted_sessions": 1,
+        "ts_code": "600760.SH"
+      },
+      {
+        "actual_date": "2016-08-27",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-29",
+        "resumed_session": "2016-12-13",
+        "shifted_sessions": 69,
+        "ts_code": "600760.SH"
+      },
+      {
+        "actual_date": "2016-10-29",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-31",
+        "resumed_session": "2016-12-13",
+        "shifted_sessions": 31,
+        "ts_code": "600760.SH"
+      },
+      {
+        "actual_date": "2015-07-24",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-07-24",
+        "resumed_session": "2015-12-15",
+        "shifted_sessions": 95,
+        "ts_code": "600763.SH"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2015-12-15",
+        "shifted_sessions": 31,
+        "ts_code": "600763.SH"
+      },
+      {
+        "actual_date": "2017-08-24",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-24",
+        "resumed_session": "2017-09-01",
+        "shifted_sessions": 6,
+        "ts_code": "600795.SH"
+      },
+      {
+        "actual_date": "2022-04-28",
+        "end_date": "2021-12-31",
+        "initial_session": "2022-04-28",
+        "resumed_session": "2022-04-29",
+        "shifted_sessions": 1,
+        "ts_code": "600804.SH"
+      },
+      {
+        "actual_date": "2024-04-30",
+        "end_date": "2023-12-31",
+        "initial_session": "2024-04-30",
+        "resumed_session": "2024-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "600804.SH"
+      },
+      {
+        "actual_date": "2024-04-30",
+        "end_date": "2024-03-31",
+        "initial_session": "2024-04-30",
+        "resumed_session": "2024-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "600804.SH"
+      },
+      {
+        "actual_date": "2025-04-30",
+        "end_date": "2024-12-31",
+        "initial_session": "2025-04-30",
+        "resumed_session": "2025-06-10",
+        "shifted_sessions": 25,
+        "ts_code": "600804.SH"
+      },
+      {
+        "actual_date": "2025-04-30",
+        "end_date": "2025-03-31",
+        "initial_session": "2025-04-30",
+        "resumed_session": "2025-06-10",
+        "shifted_sessions": 25,
+        "ts_code": "600804.SH"
+      },
+      {
+        "actual_date": "2015-10-28",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-28",
+        "resumed_session": "2015-11-02",
+        "shifted_sessions": 3,
+        "ts_code": "600816.SH"
+      },
+      {
+        "actual_date": "2019-04-30",
+        "end_date": "2018-12-31",
+        "initial_session": "2019-04-30",
+        "resumed_session": "2019-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "600816.SH"
+      },
+      {
+        "actual_date": "2019-04-30",
+        "end_date": "2019-03-31",
+        "initial_session": "2019-04-30",
+        "resumed_session": "2019-05-06",
+        "shifted_sessions": 1,
+        "ts_code": "600816.SH"
+      },
+      {
+        "actual_date": "2020-04-30",
+        "end_date": "2019-12-31",
+        "initial_session": "2020-04-30",
+        "resumed_session": "2020-06-01",
+        "shifted_sessions": 19,
+        "ts_code": "600816.SH"
+      },
+      {
+        "actual_date": "2020-04-30",
+        "end_date": "2020-03-31",
+        "initial_session": "2020-04-30",
+        "resumed_session": "2020-06-01",
+        "shifted_sessions": 19,
+        "ts_code": "600816.SH"
+      },
+      {
+        "actual_date": "2015-04-17",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-17",
+        "resumed_session": "2015-04-24",
+        "shifted_sessions": 5,
+        "ts_code": "600827.SH"
+      },
+      {
+        "actual_date": "2015-08-18",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-18",
+        "resumed_session": "2015-08-24",
+        "shifted_sessions": 4,
+        "ts_code": "600839.SH"
+      },
+      {
+        "actual_date": "2016-04-19",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-19",
+        "resumed_session": "2016-07-06",
+        "shifted_sessions": 53,
+        "ts_code": "600848.SH"
+      },
+      {
+        "actual_date": "2016-04-28",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-28",
+        "resumed_session": "2016-07-06",
+        "shifted_sessions": 46,
+        "ts_code": "600848.SH"
+      },
+      {
+        "actual_date": "2018-08-30",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-30",
+        "resumed_session": "2018-10-10",
+        "shifted_sessions": 23,
+        "ts_code": "600848.SH"
+      },
+      {
+        "actual_date": "2015-07-21",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-07-21",
+        "resumed_session": "2015-08-14",
+        "shifted_sessions": 18,
+        "ts_code": "600867.SH"
+      },
+      {
+        "actual_date": "2017-08-30",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-30",
+        "resumed_session": "2017-09-21",
+        "shifted_sessions": 16,
+        "ts_code": "600871.SH"
+      },
+      {
+        "actual_date": "2018-03-28",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-03-28",
+        "resumed_session": "2018-03-29",
+        "shifted_sessions": 1,
+        "ts_code": "600871.SH"
+      },
+      {
+        "actual_date": "2015-08-25",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-25",
+        "resumed_session": "2015-09-08",
+        "shifted_sessions": 8,
+        "ts_code": "600872.SH"
+      },
+      {
+        "actual_date": "2016-03-01",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-03-01",
+        "resumed_session": "2016-05-26",
+        "shifted_sessions": 60,
+        "ts_code": "600873.SH"
+      },
+      {
+        "actual_date": "2016-04-21",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-21",
+        "resumed_session": "2016-05-26",
+        "shifted_sessions": 24,
+        "ts_code": "600873.SH"
+      },
+      {
+        "actual_date": "2017-03-25",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-03-27",
+        "resumed_session": "2017-03-28",
+        "shifted_sessions": 1,
+        "ts_code": "600875.SH"
+      },
+      {
+        "actual_date": "2015-10-24",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-26",
+        "resumed_session": "2016-01-18",
+        "shifted_sessions": 59,
+        "ts_code": "600880.SH"
+      },
+      {
+        "actual_date": "2018-04-21",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-23",
+        "resumed_session": "2018-06-29",
+        "shifted_sessions": 46,
+        "ts_code": "600880.SH"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-06-29",
+        "shifted_sessions": 41,
+        "ts_code": "600880.SH"
+      },
+      {
+        "actual_date": "2018-10-27",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-29",
+        "resumed_session": "2018-11-01",
+        "shifted_sessions": 3,
+        "ts_code": "600880.SH"
+      },
+      {
+        "actual_date": "2015-04-27",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-27",
+        "resumed_session": "2015-05-06",
+        "shifted_sessions": 6,
+        "ts_code": "600884.SH"
+      },
+      {
+        "actual_date": "2015-08-28",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-28",
+        "resumed_session": "2015-09-18",
+        "shifted_sessions": 13,
+        "ts_code": "600886.SH"
+      },
+      {
+        "actual_date": "2016-10-29",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-31",
+        "resumed_session": "2016-11-08",
+        "shifted_sessions": 6,
+        "ts_code": "600893.SH"
+      },
+      {
+        "actual_date": "2015-08-31",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-31",
+        "resumed_session": "2015-11-16",
+        "shifted_sessions": 48,
+        "ts_code": "600900.SH"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2015-11-16",
+        "shifted_sessions": 10,
+        "ts_code": "600900.SH"
+      },
+      {
+        "actual_date": "2026-04-30",
+        "end_date": "2026-03-31",
+        "initial_session": "2026-04-30",
+        "resumed_session": "2026-05-07",
+        "shifted_sessions": 2,
+        "ts_code": "600958.SH"
+      },
+      {
+        "actual_date": "2017-08-29",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-29",
+        "resumed_session": "2017-10-11",
+        "shifted_sessions": 26,
+        "ts_code": "600959.SH"
+      },
+      {
+        "actual_date": "2018-04-24",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-24",
+        "resumed_session": "2018-04-27",
+        "shifted_sessions": 3,
+        "ts_code": "600959.SH"
+      },
+      {
+        "actual_date": "2015-08-29",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-31",
+        "resumed_session": "2016-02-22",
+        "shifted_sessions": 112,
+        "ts_code": "601018.SH"
+      },
+      {
+        "actual_date": "2015-10-30",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-30",
+        "resumed_session": "2016-02-22",
+        "shifted_sessions": 75,
+        "ts_code": "601018.SH"
+      },
+      {
+        "actual_date": "2017-08-26",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-28",
+        "resumed_session": "2017-09-01",
+        "shifted_sessions": 4,
+        "ts_code": "601088.SH"
+      },
+      {
+        "actual_date": "2016-08-30",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-30",
+        "resumed_session": "2016-09-06",
+        "shifted_sessions": 5,
+        "ts_code": "601106.SH"
+      },
+      {
+        "actual_date": "2017-04-20",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-20",
+        "resumed_session": "2017-04-21",
+        "shifted_sessions": 1,
+        "ts_code": "601106.SH"
+      },
+      {
+        "actual_date": "2017-04-20",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-20",
+        "resumed_session": "2017-04-21",
+        "shifted_sessions": 1,
+        "ts_code": "601106.SH"
+      },
+      {
+        "actual_date": "2016-04-20",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-20",
+        "resumed_session": "2016-04-25",
+        "shifted_sessions": 3,
+        "ts_code": "601117.SH"
+      },
+      {
+        "actual_date": "2016-04-20",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-20",
+        "resumed_session": "2016-04-25",
+        "shifted_sessions": 3,
+        "ts_code": "601117.SH"
+      },
+      {
+        "actual_date": "2018-08-31",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-08-31",
+        "resumed_session": "2018-11-08",
+        "shifted_sessions": 43,
+        "ts_code": "601118.SH"
+      },
+      {
+        "actual_date": "2018-10-30",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-30",
+        "resumed_session": "2018-11-08",
+        "shifted_sessions": 7,
+        "ts_code": "601118.SH"
+      },
+      {
+        "actual_date": "2016-04-22",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-22",
+        "resumed_session": "2016-07-22",
+        "shifted_sessions": 62,
+        "ts_code": "601168.SH"
+      },
+      {
+        "actual_date": "2016-04-29",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-29",
+        "resumed_session": "2016-07-22",
+        "shifted_sessions": 57,
+        "ts_code": "601168.SH"
+      },
+      {
+        "actual_date": "2017-03-18",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-03-20",
+        "resumed_session": "2017-04-12",
+        "shifted_sessions": 15,
+        "ts_code": "601168.SH"
+      },
+      {
+        "actual_date": "2015-04-28",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-28",
+        "resumed_session": "2015-04-30",
+        "shifted_sessions": 2,
+        "ts_code": "601169.SH"
+      },
+      {
+        "actual_date": "2015-04-28",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-28",
+        "resumed_session": "2015-04-30",
+        "shifted_sessions": 2,
+        "ts_code": "601169.SH"
+      },
+      {
+        "actual_date": "2015-10-30",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-30",
+        "resumed_session": "2015-11-19",
+        "shifted_sessions": 14,
+        "ts_code": "601169.SH"
+      },
+      {
+        "actual_date": "2017-10-31",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-31",
+        "resumed_session": "2017-11-20",
+        "shifted_sessions": 14,
+        "ts_code": "601212.SH"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-05-04",
+        "shifted_sessions": 2,
+        "ts_code": "601216.SH"
+      },
+      {
+        "actual_date": "2015-04-29",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-29",
+        "resumed_session": "2015-05-04",
+        "shifted_sessions": 2,
+        "ts_code": "601216.SH"
+      },
+      {
+        "actual_date": "2016-08-25",
+        "end_date": "2016-06-30",
+        "initial_session": "2016-08-25",
+        "resumed_session": "2016-08-26",
+        "shifted_sessions": 1,
+        "ts_code": "601216.SH"
+      },
+      {
+        "actual_date": "2016-10-31",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-31",
+        "resumed_session": "2016-11-01",
+        "shifted_sessions": 1,
+        "ts_code": "601238.SH"
+      },
+      {
+        "actual_date": "2023-04-29",
+        "end_date": "2022-12-31",
+        "initial_session": "2023-05-04",
+        "resumed_session": "2023-05-05",
+        "shifted_sessions": 1,
+        "ts_code": "601258.SH"
+      },
+      {
+        "actual_date": "2023-04-29",
+        "end_date": "2023-03-31",
+        "initial_session": "2023-05-04",
+        "resumed_session": "2023-05-05",
+        "shifted_sessions": 1,
+        "ts_code": "601258.SH"
+      },
+      {
+        "actual_date": "2015-03-31",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-31",
+        "resumed_session": "2015-04-07",
+        "shifted_sessions": 4,
+        "ts_code": "601299.SH"
+      },
+      {
+        "actual_date": "2017-08-18",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-18",
+        "resumed_session": "2017-11-07",
+        "shifted_sessions": 52,
+        "ts_code": "601360.SH"
+      },
+      {
+        "actual_date": "2017-10-28",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-30",
+        "resumed_session": "2017-11-07",
+        "shifted_sessions": 6,
+        "ts_code": "601360.SH"
+      },
+      {
+        "actual_date": "2024-04-30",
+        "end_date": "2024-03-31",
+        "initial_session": "2024-04-30",
+        "resumed_session": "2024-05-15",
+        "shifted_sessions": 8,
+        "ts_code": "601456.SH"
+      },
+      {
+        "actual_date": "2017-10-27",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-27",
+        "resumed_session": "2018-02-26",
+        "shifted_sessions": 80,
+        "ts_code": "601600.SH"
+      },
+      {
+        "actual_date": "2015-03-24",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-24",
+        "resumed_session": "2015-05-07",
+        "shifted_sessions": 30,
+        "ts_code": "601608.SH"
+      },
+      {
+        "actual_date": "2015-04-28",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-28",
+        "resumed_session": "2015-05-07",
+        "shifted_sessions": 6,
+        "ts_code": "601608.SH"
+      },
+      {
+        "actual_date": "2017-04-28",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-28",
+        "resumed_session": "2017-07-26",
+        "shifted_sessions": 60,
+        "ts_code": "601608.SH"
+      },
+      {
+        "actual_date": "2015-08-26",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-26",
+        "resumed_session": "2015-12-09",
+        "shifted_sessions": 68,
+        "ts_code": "601618.SH"
+      },
+      {
+        "actual_date": "2015-10-29",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-29",
+        "resumed_session": "2015-12-09",
+        "shifted_sessions": 29,
+        "ts_code": "601618.SH"
+      },
+      {
+        "actual_date": "2016-04-28",
+        "end_date": "2015-12-31",
+        "initial_session": "2016-04-28",
+        "resumed_session": "2016-05-11",
+        "shifted_sessions": 8,
+        "ts_code": "601669.SH"
+      },
+      {
+        "actual_date": "2016-04-30",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-05-03",
+        "resumed_session": "2016-05-11",
+        "shifted_sessions": 6,
+        "ts_code": "601669.SH"
+      },
+      {
+        "actual_date": "2015-10-31",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-11-02",
+        "resumed_session": "2015-12-07",
+        "shifted_sessions": 25,
+        "ts_code": "601727.SH"
+      },
+      {
+        "actual_date": "2016-10-31",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-31",
+        "resumed_session": "2017-05-08",
+        "shifted_sessions": 126,
+        "ts_code": "601727.SH"
+      },
+      {
+        "actual_date": "2017-03-18",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-03-20",
+        "resumed_session": "2017-05-08",
+        "shifted_sessions": 32,
+        "ts_code": "601727.SH"
+      },
+      {
+        "actual_date": "2017-04-22",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-04-24",
+        "resumed_session": "2017-05-08",
+        "shifted_sessions": 9,
+        "ts_code": "601727.SH"
+      },
+      {
+        "actual_date": "2015-03-31",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-03-31",
+        "resumed_session": "2015-04-07",
+        "shifted_sessions": 4,
+        "ts_code": "601766.SH"
+      },
+      {
+        "actual_date": "2015-08-28",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-28",
+        "resumed_session": "2015-12-25",
+        "shifted_sessions": 78,
+        "ts_code": "601866.SH"
+      },
+      {
+        "actual_date": "2015-10-30",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-30",
+        "resumed_session": "2015-12-25",
+        "shifted_sessions": 40,
+        "ts_code": "601866.SH"
+      },
+      {
+        "actual_date": "2017-08-30",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-30",
+        "resumed_session": "2017-09-12",
+        "shifted_sessions": 9,
+        "ts_code": "601872.SH"
+      },
+      {
+        "actual_date": "2015-08-18",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-18",
+        "resumed_session": "2015-11-27",
+        "shifted_sessions": 66,
+        "ts_code": "601877.SH"
+      },
+      {
+        "actual_date": "2015-10-30",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-30",
+        "resumed_session": "2015-11-27",
+        "shifted_sessions": 20,
+        "ts_code": "601877.SH"
+      },
+      {
+        "actual_date": "2015-04-18",
+        "end_date": "2014-12-31",
+        "initial_session": "2015-04-20",
+        "resumed_session": "2015-06-04",
+        "shifted_sessions": 32,
+        "ts_code": "601888.SH"
+      },
+      {
+        "actual_date": "2015-04-30",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-30",
+        "resumed_session": "2015-06-04",
+        "shifted_sessions": 24,
+        "ts_code": "601888.SH"
+      },
+      {
+        "actual_date": "2015-08-28",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-08-28",
+        "resumed_session": "2015-12-25",
+        "shifted_sessions": 78,
+        "ts_code": "601919.SH"
+      },
+      {
+        "actual_date": "2015-10-29",
+        "end_date": "2015-09-30",
+        "initial_session": "2015-10-29",
+        "resumed_session": "2015-12-25",
+        "shifted_sessions": 41,
+        "ts_code": "601919.SH"
+      },
+      {
+        "actual_date": "2015-07-31",
+        "end_date": "2015-06-30",
+        "initial_session": "2015-07-31",
+        "resumed_session": "2015-08-10",
+        "shifted_sessions": 6,
+        "ts_code": "601933.SH"
+      },
+      {
+        "actual_date": "2017-08-29",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-29",
+        "resumed_session": "2017-09-01",
+        "shifted_sessions": 3,
+        "ts_code": "601966.SH"
+      },
+      {
+        "actual_date": "2015-04-28",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-28",
+        "resumed_session": "2015-05-22",
+        "shifted_sessions": 17,
+        "ts_code": "601969.SH"
+      },
+      {
+        "actual_date": "2017-08-30",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-30",
+        "resumed_session": "2017-11-06",
+        "shifted_sessions": 43,
+        "ts_code": "601989.SH"
+      },
+      {
+        "actual_date": "2017-10-31",
+        "end_date": "2017-09-30",
+        "initial_session": "2017-10-31",
+        "resumed_session": "2017-11-06",
+        "shifted_sessions": 4,
+        "ts_code": "601989.SH"
+      },
+      {
+        "actual_date": "2025-08-30",
+        "end_date": "2025-06-30",
+        "initial_session": "2025-09-01",
+        "resumed_session": null,
+        "shifted_sessions": 4,
+        "ts_code": "601989.SH"
+      },
+      {
+        "actual_date": "2015-04-22",
+        "end_date": "2015-03-31",
+        "initial_session": "2015-04-22",
+        "resumed_session": "2015-04-27",
+        "shifted_sessions": 3,
+        "ts_code": "603019.SH"
+      },
+      {
+        "actual_date": "2017-08-24",
+        "end_date": "2017-06-30",
+        "initial_session": "2017-08-24",
+        "resumed_session": "2017-09-27",
+        "shifted_sessions": 24,
+        "ts_code": "603501.SH"
+      },
+      {
+        "actual_date": "2018-07-31",
+        "end_date": "2018-06-30",
+        "initial_session": "2018-07-31",
+        "resumed_session": "2018-09-12",
+        "shifted_sessions": 31,
+        "ts_code": "603501.SH"
+      },
+      {
+        "actual_date": "2018-04-03",
+        "end_date": "2017-12-31",
+        "initial_session": "2018-04-03",
+        "resumed_session": "2018-05-09",
+        "shifted_sessions": 22,
+        "ts_code": "603659.SH"
+      },
+      {
+        "actual_date": "2018-04-24",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-04-24",
+        "resumed_session": "2018-05-09",
+        "shifted_sessions": 9,
+        "ts_code": "603659.SH"
+      },
+      {
+        "actual_date": "2017-04-29",
+        "end_date": "2017-03-31",
+        "initial_session": "2017-05-02",
+        "resumed_session": "2017-05-10",
+        "shifted_sessions": 6,
+        "ts_code": "603833.SH"
+      },
+      {
+        "actual_date": "2018-04-28",
+        "end_date": "2018-03-31",
+        "initial_session": "2018-05-02",
+        "resumed_session": "2018-07-16",
+        "shifted_sessions": 52,
+        "ts_code": "603939.SH"
+      },
+      {
+        "actual_date": "2016-10-28",
+        "end_date": "2016-09-30",
+        "initial_session": "2016-10-28",
+        "resumed_session": "2017-03-13",
+        "shifted_sessions": 90,
+        "ts_code": "603986.SH"
+      },
+      {
+        "actual_date": "2017-04-11",
+        "end_date": "2016-12-31",
+        "initial_session": "2017-04-11",
+        "resumed_session": "2017-04-12",
+        "shifted_sessions": 1,
+        "ts_code": "603986.SH"
+      },
+      {
+        "actual_date": "2018-10-31",
+        "end_date": "2018-09-30",
+        "initial_session": "2018-10-31",
+        "resumed_session": "2018-11-01",
+        "shifted_sessions": 1,
+        "ts_code": "603986.SH"
+      },
+      {
+        "actual_date": "2016-04-29",
+        "end_date": "2016-03-31",
+        "initial_session": "2016-04-29",
+        "resumed_session": "2016-05-26",
+        "shifted_sessions": 18,
+        "ts_code": "603993.SH"
+      }
+    ],
+    "suspended_shift": 732
+  },
+  "placebo_distributions": [
+    {
+      "baseline": "E4M_ANN",
+      "block_sessions": 20,
+      "delta": 0.0,
+      "key": "E4M_ANN",
+      "kind": "distribution",
+      "metric": "calmar",
+      "p_lower": 1.0,
+      "p_upper": 1.0,
+      "seed": 72159283684679,
+      "track": "B",
+      "window": "IS"
+    },
+    {
+      "baseline": "E4M_ANN",
+      "block_sessions": 20,
+      "delta": 0.0,
+      "key": "E4M_ANN",
+      "kind": "distribution",
+      "metric": "stock_hit_rate_20d_pct",
+      "p_lower": 1.0,
+      "p_upper": 1.0,
+      "seed": 72159283684679,
+      "track": "B",
+      "window": "IS"
+    },
+    {
+      "baseline": "E4M_ANN",
+      "block_sessions": 20,
+      "delta": 0.0,
+      "key": "E4M_ANN",
+      "kind": "distribution",
+      "metric": "etf_hit_rate_pct",
+      "p_lower": 1.0,
+      "p_upper": 1.0,
+      "seed": 72159283684679,
+      "track": "B",
+      "window": "IS"
+    },
+    {
+      "baseline": "E4M_ANN",
+      "block_sessions": 20,
+      "delta": 0.0,
+      "key": "E4M_ANN",
+      "kind": "distribution",
+      "metric": "calmar",
+      "p_lower": 1.0,
+      "p_upper": 1.0,
+      "seed": 15487740462581,
+      "track": "B",
+      "window": "OOS"
+    },
+    {
+      "baseline": "E4M_ANN",
+      "block_sessions": 20,
+      "delta": 0.0,
+      "key": "E4M_ANN",
+      "kind": "distribution",
+      "metric": "stock_hit_rate_20d_pct",
+      "p_lower": 1.0,
+      "p_upper": 1.0,
+      "seed": 15487740462581,
+      "track": "B",
+      "window": "OOS"
+    },
+    {
+      "baseline": "E4M_ANN",
+      "block_sessions": 20,
+      "delta": 0.0,
+      "key": "E4M_ANN",
+      "kind": "distribution",
+      "metric": "etf_hit_rate_pct",
+      "p_lower": 1.0,
+      "p_upper": 1.0,
+      "seed": 15487740462581,
+      "track": "B",
+      "window": "OOS"
+    },
+    {
+      "baseline": "BLEND_60_40_RAW",
+      "block_sessions": 20,
+      "delta": 0.0,
+      "key": "COMBO_FINAL",
+      "kind": "distribution",
+      "metric": "calmar",
+      "p_lower": 1.0,
+      "p_upper": 1.0,
+      "seed": 98084389945509,
+      "track": "B",
+      "window": "IS"
+    },
+    {
+      "baseline": "BLEND_60_40_RAW",
+      "block_sessions": 20,
+      "delta": 0.0,
+      "key": "COMBO_FINAL",
+      "kind": "distribution",
+      "metric": "stock_hit_rate_20d_pct",
+      "p_lower": 1.0,
+      "p_upper": 1.0,
+      "seed": 98084389945509,
+      "track": "B",
+      "window": "IS"
+    },
+    {
+      "baseline": "BLEND_60_40_RAW",
+      "block_sessions": 20,
+      "delta": 0.0,
+      "key": "COMBO_FINAL",
+      "kind": "distribution",
+      "metric": "etf_hit_rate_pct",
+      "p_lower": 1.0,
+      "p_upper": 1.0,
+      "seed": 98084389945509,
+      "track": "B",
+      "window": "IS"
+    },
+    {
+      "baseline": "BLEND_60_40_RAW",
+      "block_sessions": 20,
+      "delta": 0.0,
+      "key": "COMBO_FINAL",
+      "kind": "distribution",
+      "metric": "calmar",
+      "p_lower": 1.0,
+      "p_upper": 1.0,
+      "seed": 16624174705808,
+      "track": "B",
+      "window": "OOS"
+    },
+    {
+      "baseline": "BLEND_60_40_RAW",
+      "block_sessions": 20,
+      "delta": 0.0,
+      "key": "COMBO_FINAL",
+      "kind": "distribution",
+      "metric": "stock_hit_rate_20d_pct",
+      "p_lower": 1.0,
+      "p_upper": 1.0,
+      "seed": 16624174705808,
+      "track": "B",
+      "window": "OOS"
+    },
+    {
+      "baseline": "BLEND_60_40_RAW",
+      "block_sessions": 20,
+      "delta": 0.0,
+      "key": "COMBO_FINAL",
+      "kind": "distribution",
+      "metric": "etf_hit_rate_pct",
+      "p_lower": 1.0,
+      "p_upper": 1.0,
+      "seed": 16624174705808,
+      "track": "B",
+      "window": "OOS"
+    }
+  ],
+  "selected": {
+    "COMBO_FINAL": "BLEND_60_40_RAW",
+    "E4M_ANN": "E4M_ANN"
+  },
+  "stage2_http_requests": 0,
+  "status": "verified",
+  "summary_rows": 320
+}

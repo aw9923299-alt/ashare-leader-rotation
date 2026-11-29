@@ -11,10 +11,10 @@ export function PageHeading({title, description, actions}: {
   </header>;
 }
 
-export function Panel({title, description, actions, className = "", children}: {
-  title: string; description?: ReactNode; actions?: ReactNode; className?: string; children: ReactNode;
+export function Panel({title, description, actions, className = "", ariaLabel, children}: {
+  title: string; description?: ReactNode; actions?: ReactNode; className?: string; ariaLabel?: string; children: ReactNode;
 }) {
-  return <section className={`panel ${className}`}>
+  return <section className={`panel ${className}`} aria-label={ariaLabel}>
     <div className="panel-heading">
       <div><h2>{title}</h2>{description && <p>{description}</p>}</div>
       {actions}
@@ -71,7 +71,7 @@ export function QueryNotice({query}: {query: {
   return null;
 }
 
-export type Column<T> = {title: string; render: (row: T) => ReactNode; numeric?: boolean};
+export type Column<T> = {title: string; heading?: ReactNode; render: (row: T) => ReactNode; numeric?: boolean};
 
 export function DataTable<T>({label, rows, columns, rowKey, empty}: {
   label: string; rows: readonly T[]; columns: readonly Column<T>[];
@@ -80,8 +80,8 @@ export function DataTable<T>({label, rows, columns, rowKey, empty}: {
   if (!rows.length) return <Empty label={empty} />;
   return <div className="table-scroll" tabIndex={0} role="region" aria-label={label}>
     <table className="data-table">
-      <thead><tr>{columns.map(({title, numeric}) =>
-        <th scope="col" className={numeric ? "numeric" : undefined} key={title}>{title}</th>)}</tr></thead>
+      <thead><tr>{columns.map(({title, heading, numeric}) =>
+        <th scope="col" className={numeric ? "numeric" : undefined} key={title}>{heading ?? title}</th>)}</tr></thead>
       <tbody>{rows.map((row, index) => <tr key={rowKey(row, index)}>
         {columns.map(({title, numeric, render}) =>
           <td key={title} className={numeric ? "numeric" : undefined}>{render(row)}</td>)}

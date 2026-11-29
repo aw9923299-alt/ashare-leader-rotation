@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck, Play, ShieldAlert, Terminal } from "lucide-react";
 import { useEffect, useState } from "react";
 import ReadOnlyNotice from "../components/ReadOnlyNotice";
+import GlossaryTerm from "../components/GlossaryTerm";
 import type { FormEvent } from "react";
 import { api, errorMessage } from "../api/client";
 import type { Schema } from "../api/client";
@@ -9,7 +10,7 @@ import { collectionQuery, healthQuery } from "../api/queries";
 import { DataTable, Empty, PageHeading, Panel, QueryNotice, Select } from "../components/ui";
 import type { Column } from "../components/ui";
 import { integer, text, timestamp } from "../utils/format";
-import { collectionLabel, provenanceLabel } from "../utils/labels";
+import { collectionLabel } from "../utils/labels";
 
 const actionOptions = [
   ["Ingest", "离线入账"], ["VerifyOffline", "离线验收"],
@@ -25,9 +26,9 @@ const onlineAction = (action: Schema["Action"]) => action === "Collect" || actio
 const collectionColumns: Column<Schema["CollectionStatus"]>[] = [
   {title: "交易日", render: (row) => <strong className="mono">{row.day}</strong>},
   {title: "采集状态", render: (row) => <span className={`badge ${row.state === "pending_upstream_publication" ? "risk-observer" : "risk-benchmark"}`}>
-    {collectionLabel[row.state] ?? row.state}</span>},
+    {row.state === "pending_upstream_publication" ? <GlossaryTerm term="pending_upstream_publication" /> : collectionLabel[row.state] ?? row.state}</span>},
   {title: "来源", render: (row) => <div className="cell-stack"><span>{row.source_profile}</span>
-    <span className="muted">{row.provenance_mode ? provenanceLabel[row.provenance_mode] : "—"}</span></div>},
+    <span className="muted">{row.provenance_mode ? <GlossaryTerm term={row.provenance_mode} /> : "—"}</span></div>},
   {title: "更新时间", render: (row) => <span className="mono">{timestamp(row.updated_at)}</span>},
   {title: "行情请求数", numeric: true, render: (row) => integer(row.market_http_requests)},
   {title: "状态明细", render: (row) => <div className="cell-stack wrap-cell"><span>{text(row.reason)}</span>

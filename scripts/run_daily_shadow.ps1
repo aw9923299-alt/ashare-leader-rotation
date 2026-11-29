@@ -63,6 +63,25 @@ try {
         } elseif ($Action -in 'Status','Healthcheck') {
             $Runner = Join-Path $PSScriptRoot 'run_phase7a_shadow.py'
             & $Python -B -X utf8 $Runner ('--' + $Action.ToLowerInvariant())
+        } elseif ($Action -in 'DailyAll','Collect') {
+            $NotifyDay = $Date
+            if (-not $NotifyDay) {
+                $NotifyDay = & $Python -B -X utf8 -c 'from datetime import datetime; from zoneinfo import ZoneInfo; print(datetime.now(ZoneInfo("Asia/Shanghai")).date())'
+                if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                $CollectArgs += @('--date', $NotifyDay)
+            }
+            & $Python -B -X utf8 -m backend.app.services.ops_service --action $Action @CollectArgs
+            $CollectionExit = $LASTEXITCODE
+            if ($env:SHADOW_NOTIFY_WEBHOOK_URL -or $env:SHADOW_SMTP_HOST -or $env:SHADOW_WECOM_CORP_ID -or
+                $env:SHADOW_SERVERCHAN_SENDKEY -or $env:SHADOW_PUSHPLUS_TOKEN) {
+                $StatusDir = if ($env:PHASE7A_DIR) { $env:PHASE7A_DIR } else { 'reports/phase7a_service_shadow' }
+                $NotifyArgs = @('--status-dir', $StatusDir, '--exit-code', $CollectionExit,
+                    '--action', $Action, '--date', $NotifyDay)
+                if ($env:SHADOW_NOTIFY_DRY_RUN -eq '1') { $NotifyArgs += '--dry-run' }
+                & $Python -B -X utf8 (Join-Path $PSScriptRoot 'notify_shadow_event.py') @NotifyArgs
+                if ($LASTEXITCODE -ne 0) { [Console]::Error.WriteLine("Shadow notification failed (exit=$LASTEXITCODE)") }
+            }
+            exit $CollectionExit
         } else {
             & $Python -B -X utf8 -m backend.app.services.ops_service --action $Action @CollectArgs
         }

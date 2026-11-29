@@ -18,3 +18,4 @@ reports/phase9a_v2_engine/phase9a_protection_before.json -text whitespace=cr-at-
 reports/phase9a_v2_engine/phase9a_report.md -text whitespace=cr-at-eol
 reports/phase9b_xasset_and_docker/phase9b_report.md -text whitespace=cr-at-eol
 reports/phase10_multialpha/phase10_report.md -text whitespace=cr-at-eol
+research/v2/phase13_track_a.py -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

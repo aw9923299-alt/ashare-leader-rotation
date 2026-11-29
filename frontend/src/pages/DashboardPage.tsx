@@ -1,11 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { Activity, ArrowLeftRight, ArrowUpRight, CalendarDays, ChevronRight, Crosshair, TrendingDown, Wallet } from "lucide-react";
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Activity, ArrowLeftRight, ArrowUpRight, CalendarDays, Crosshair, TrendingDown, Wallet } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { api } from "../api/client";
 import type { Schema } from "../api/client";
 import { overviewQuery } from "../api/queries";
 import EChartBox from "../components/EChartBox";
+import DailyBriefCard from "../components/DailyBriefCard";
+import IntradayStrip from "../components/IntradayStrip";
+import ObserverSection from "../components/ObserverSection";
+import GlossaryTerm from "../components/GlossaryTerm";
 import type { ChartOption } from "../components/EChartBox";
 import KpiCard from "../components/KpiCard";
 import RiskBadge from "../components/RiskBadge";
@@ -50,7 +53,8 @@ function curve(points: Schema["NavPoint"][], measure: Measure, active: Schema["A
 }
 
 const comparison: Column<Schema["NavPoint"]>[] = [
-  {title: "策略", render: (row) => <strong><span className="legend-dot" style={{background: accountColor[row.account]}} />{accountLabel[row.account]}</strong>},
+  {title: "代码", render: (row) => <strong><span className="legend-dot" style={{background: accountColor[row.account]}} />
+    {row.account === "PIT300_ex688_EW_PROP" ? "等权基准" : row.account === "CSI300_Index" ? "000300.SH" : row.account}</strong>},
   {title: "风险标签", render: (row) => <RiskBadge role={row.role_tag} label={row.risk_label} />},
   {title: "最新净值", numeric: true, render: (row) => cents(row.nav_cents)},
   {title: "累计收益", numeric: true, render: (row) => <span className={changeClass(row.return_pct)}>{pct(row.return_pct, true)}</span>},
@@ -84,7 +88,7 @@ function RiskMonitor({risk}: {risk?: Schema["RiskSnapshot"]}) {
   const signals = risk?.next_signals;
   return <>
     <div className="risk-block">
-      <div className="risk-title"><Activity size={15} aria-hidden="true" /><h3>M200 迟滞状态</h3>
+      <div className="risk-title"><Activity size={15} aria-hidden="true" /><h3><GlossaryTerm term="m200" /></h3>
         {m200 && <span className={`badge ${m200.state === "weak" ? "risk-observer" : "risk-candidate"}`}>
           {m200.state === "weak" ? "弱市" : "强市"}
         </span>}</div>
@@ -97,7 +101,7 @@ function RiskMonitor({risk}: {risk?: Schema["RiskSnapshot"]}) {
       </dl>
     </div>
     <div className="risk-block">
-      <div className="risk-title"><Crosshair size={15} aria-hidden="true" /><h3>V5 波动率控制</h3></div>
+      <div className="risk-title"><Crosshair size={15} aria-hidden="true" /><h3>波动率观察盘的仓位控制</h3></div>
       <dl className="detail-list">
         <div><dt>{vol?.target_etf_code ? "目标 ETF" : "参考 ETF"}</dt><dd>{text(vol?.target_etf_code ?? vol?.reference_etf_code)}</dd></div>
         <div><dt>20 日年化波动率</dt><dd>{pct(vol?.etf_vol20_ann_pct)}</dd></div>
@@ -125,7 +129,7 @@ function RiskMonitor({risk}: {risk?: Schema["RiskSnapshot"]}) {
   </>;
 }
 
-export default function DashboardPage() {
+export default function DashboardPage({provenance}: {provenance?: ReactNode}) {
   const capital = useCapital();
   const [account, setAccount] = useState<Schema["Account"]>("E4M");
   const [measure, setMeasure] = useState<Measure>("nav_cents");
@@ -140,12 +144,14 @@ export default function DashboardPage() {
     return row ? [row] : [];
   });
   return <div className="page">
-    <PageHeading title="实盘影子驾驶舱" description="六条策略与基准的逐日净值、敞口和信号追踪"
-      actions={<Link className="button" to="/tickets">查看开盘指令 <ChevronRight size={15} aria-hidden="true" /></Link>} />
+    <PageHeading title="实盘影子驾驶舱" description="查看今日行动、主力持仓和策略表现。" />
+    <DailyBriefCard />
+    <IntradayStrip />
+    {provenance}
     <QueryNotice query={overview} />
     <div className="focus-line">
-      <strong><span className="legend-dot" style={{background: accountColor[account]}} />{accountLabel[account]}</strong>
-      {current && <RiskBadge role={current.role_tag} label={current.risk_label} />}
+      <span className="legend-dot" style={{background: accountColor[account]}} />
+      {current ? <RiskBadge role={current.role_tag} label={current.risk_label} /> : <strong>{accountLabel[account]}</strong>}
       <span className="muted">{text(current?.day)}</span>
     </div>
     <div className="kpi-grid">
@@ -179,5 +185,6 @@ export default function DashboardPage() {
     <Panel title="六线账户对照" description="按最新入账交易日展示">
       {overview.data && <AccountComparison rows={rows} />}
     </Panel>
+    <ObserverSection />
   </div>;
 }

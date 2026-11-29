@@ -1,6 +1,6 @@
 services:
   cockpit:
-    image: ashare-shadow-cockpit:phase11-local
+    image: ashare-shadow-cockpit:phase16-local
     build:
       context: .
       target: local
@@ -15,7 +15,7 @@ services:
     entrypoint: ["bash", "deploy/run_local_cockpit.sh"]
     command: ["ServeApi", "--host", "0.0.0.0", "--port", "8000", "--python", "python"]
     cap_drop: [ALL]
-    cap_add: [NET_ADMIN, SETUID, SETGID, SETPCAP]
+    cap_add: [NET_ADMIN, SETUID, SETGID, SETPCAP, CHOWN]
     sysctls:
       net.ipv6.conf.all.disable_ipv6: "1"
       net.ipv6.conf.default.disable_ipv6: "1"
@@ -32,6 +32,10 @@ services:
       PHASE7A_TRUST_PROXY_HEADERS: "${PHASE7A_TRUST_PROXY_HEADERS:-0}"
       PHASE7A_UVICORN_FORWARDED_ALLOW_IPS: "${PHASE7A_UVICORN_FORWARDED_ALLOW_IPS:-}"
       PHASE11_MARKET_PORT: "${PHASE11_MARKET_PORT:-}"
+      PHASE12_DOCKER_INTERACTIVE: "${PHASE12_DOCKER_INTERACTIVE:-0}"
+      PHASE12_LIVE_QUOTES: "${PHASE12_LIVE_QUOTES:-0}"
+      PHASE12_LIVE_QUOTES_INTERVAL: "${PHASE12_LIVE_QUOTES_INTERVAL:-20}"
+      PHASE12_LIVE_QUOTES_PROVIDER: "${PHASE12_LIVE_QUOTES_PROVIDER:-tencent_https}"
       TUSHARE_TOKEN: "${TUSHARE_TOKEN:-}"
       TUSHARE_HTTP_URL: "${TUSHARE_HTTP_URL:-}"
     volumes:
@@ -40,8 +44,13 @@ services:
         target: /data/shadow
         bind:
           create_host_path: false
+      - type: volume
+        source: observer_v15
+        target: /data/shadow/observer_v15
+        volume:
+          nocopy: true
   shadow-daily:
-    image: ashare-shadow-cockpit:phase11-local
+    image: ashare-shadow-cockpit:phase16-local
     pull_policy: never
     profiles: [jobs]
     user: "10001:10001"
@@ -52,6 +61,7 @@ services:
       PHASE7A_SQLITE_WAL: "1"
       TUSHARE_TOKEN: ""
       TUSHARE_HTTP_URL: ""
+      PHASE12_LIVE_QUOTES: "0"
       SHADOW_NOTIFY_WEBHOOK_URL: ""
       SHADOW_SMTP_HOST: ""
     command: ["Healthcheck"]
@@ -66,8 +76,13 @@ services:
         target: /data/shadow
         bind:
           create_host_path: false
+      - type: volume
+        source: observer_v15
+        target: /data/shadow/observer_v15
+        volume:
+          nocopy: true
   shadow-volume-init:
-    image: ashare-shadow-cockpit:phase11-local
+    image: ashare-shadow-cockpit:phase16-local
     pull_policy: never
     profiles: [jobs]
     user: "0:0"
@@ -86,6 +101,13 @@ services:
         target: /data/shadow
         bind:
           create_host_path: false
+      - type: volume
+        source: observer_v15
+        target: /data/shadow/observer_v15
+        volume:
+          nocopy: true
+volumes:
+  observer_v15:
 networks:
   local_ingress:
     driver: bridge

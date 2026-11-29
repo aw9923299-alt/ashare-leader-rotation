@@ -23,14 +23,14 @@ export const rmb = (value: OptionalNumber, digits = 2) => format(value, {
 }, `rmb-${digits}`);
 export const cents = (value: OptionalNumber, digits = 2) => rmb(value == null ? null : value / 100, digits);
 
-function unit(value: OptionalNumber, suffix: string, signed: boolean) {
+function unit(value: OptionalNumber, suffix: string, signed: boolean, digits = 2) {
   const result = format(value, {
-    minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: signed ? "exceptZero" : "auto",
-  }, `unit-${signed}`);
+    minimumFractionDigits: digits, maximumFractionDigits: digits, signDisplay: signed ? "exceptZero" : "auto",
+  }, `unit-${signed}-${digits}`);
   return result === absent ? absent : result + suffix;
 }
 
-export const pct = (value: OptionalNumber, signed = false) => unit(value, "%", signed);
+export const pct = (value: OptionalNumber, signed = false, digits = 2) => unit(value, "%", signed, digits);
 export const pp = (value: OptionalNumber, signed = false) => unit(value, " pp", signed);
 export const text = (value: string | null | undefined) => value || absent;
 export const changeClass = (value: OptionalNumber) => value == null || value === 0 ? ""
