@@ -288,7 +288,8 @@ it("renders nine verified ETFs and opens the adjusted Nasdaq chart with its spli
 });
 
 it("renders the three-pillar observation, QDII notice and collapsed archive", async () => {
-  mount("/");
+  mount("/research");
+  fireEvent.click(await screen.findByRole("button", {name:"影子策略总览"}, slowHost));
   const panel = await screen.findByRole("region", {name: /下一代全天候三柱并行观察/}, slowHost);
   expect(await within(panel).findByText("侧车报价待同步")).toBeVisible();
   expect(within(panel).getByText(/13.75%.*-14.15%/)).toBeVisible();
