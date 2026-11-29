@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 const executablePath = process.env.PHASE7B_BROWSER_EXE;
 const baseURL = process.env.PHASE7B_BASE_URL ?? "http://127.0.0.1:18742";
-const python = fileURLToPath(new URL("../data/fetch_cache/runtimes/batch1-py311/Scripts/python.exe", import.meta.url));
+const python = process.env.PHASE7B_PYTHON_EXE ?? fileURLToPath(new URL("../data/fetch_cache/runtimes/batch1-py311/Scripts/python.exe", import.meta.url));
 
 export default defineConfig({
   testDir: "./tests/browser",

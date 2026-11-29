@@ -26,20 +26,32 @@ test("desktop shows all six accounts and switches to signed numbers for either c
   const module = await page.locator("script[type=module]").getAttribute("src");
   if (!module) throw new Error("Missing frontend entry module");
   expect((await page.request.head(module)).headers()["content-type"]).toContain("javascript");
-  await expect(page.getByRole("heading",{name:"实盘影子驾驶舱"})).toBeVisible();
-  await expect(page.getByRole("status").filter({hasText:"API 正常"})).toBeVisible();
+  await expect(page.getByRole("heading", {name:"总览驾驶舱"})).toBeVisible();
+  const topbar = page.locator(".personal-topbar");
+  await expect(topbar.getByRole("button", {name: "¥200 万"})).toHaveCount(0);
+  await expect(topbar.getByRole("button", {name: "更新持仓"})).toBeDisabled();
+  await expect(page.getByRole("img", {name: "个人账户净值对比曲线"}).locator("canvas").first()).toBeVisible();
+  const personalScreenshots = process.env.PHASE17_SCREENSHOTS;
+  if (personalScreenshots) {
+    await mkdir(personalScreenshots, {recursive: true});
+    await page.screenshot({path: join(personalScreenshots, "personal-overview.png"), fullPage: true, animations: "disabled"});
+  }
+  await topbar.getByRole("button", {name: /A 股 · 已收盘|A 股 · 交易中/}).click();
+  await expect(topbar.getByText("API 正常 · 只读")).toBeVisible();
   await expect(page.getByLabel("账簿来源状态")).toContainText("盘后补录");
   await expect(page.getByLabel("账簿来源状态").locator(".glossary-tooltip").first()).toBeHidden();
-  const brief = page.getByRole("region", {name: "今日待办"});
-  await expect(brief.getByText(/铝占 2 只/)).toBeVisible();
-  await expect(brief.getByRole("link", {name: "去核对开盘指令单"})).toBeVisible();
+  await topbar.getByRole("button", {name: /A 股 · 已收盘|A 股 · 交易中/}).click();
   const navigation = page.getByRole("navigation", {name: "主要导航"});
   const research = navigation.getByRole("button", {name: "研究与后台"});
   await expect(research).toHaveAttribute("aria-expanded", "false");
   await expect(navigation.getByRole("link")).toHaveCount(4);
   await research.click();
   await expect(navigation.getByRole("link", {name: "研究档案"})).toBeVisible();
-  await research.click();
+  await navigation.getByRole("link", {name: "研究档案"}).click();
+  await page.getByRole("button", {name: "影子策略总览"}).click();
+  const brief = page.getByRole("region", {name: "今日待办"});
+  await expect(brief.getByText(/铝占 2 只/)).toBeVisible();
+  await expect(brief.getByRole("link", {name: "去核对开盘指令单"})).toBeVisible();
   const table = page.getByRole("region",{name:"六线账户对照"});
   await expect(table.getByRole("row")).toHaveCount(7);
   await expect(table.locator(".risk-observer").filter({hasText: "波动率观察盘"})).toBeVisible();
@@ -72,8 +84,8 @@ test("desktop shows all six accounts and switches to signed numbers for either c
 
 test("routes, refreshes, CSV/Markdown downloads, audit tabs and archive tabs work against the live contract", async ({page}) => {
   await page.goto("/");
-  await page.getByRole("link",{name:"开盘指令单",exact:true}).click();
-  await expect(page.getByRole("heading",{name:"次日开盘指令单"})).toBeVisible();
+  await page.getByRole("link",{name:"交易计划",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"次日开盘影子试算"})).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", {name: "实验观察盘（严禁重仓）"})).toBeVisible();
   for (const [format, label] of [["csv","下载 CSV"],["md","下载 Markdown"]] as const) {
@@ -91,6 +103,7 @@ test("routes, refreshes, CSV/Markdown downloads, audit tabs and archive tabs wor
   await page.getByRole("button",{name:"成交",exact:true}).click();
   const fills = page.getByRole("region",{name:"成交明细"});
   await expect(fills.getByRole("row")).toHaveCount(26);
+  await expect(fills.getByText("PIT300_ex688_EW_PROP", {exact: true}).first()).toBeVisible();
   await page.getByRole("button",{name:"下一页"}).click();
   await expect(page.getByText("第 2 页")).toBeVisible();
   await expect(fills.getByRole("row")).toHaveCount(26);
@@ -116,7 +129,7 @@ test("routes, refreshes, CSV/Markdown downloads, audit tabs and archive tabs wor
   await expect(placebos.getByText("联合进攻仓位置换").first()).toBeVisible();
   await page.getByRole("button",{name:"数据覆盖",exact:true}).click();
   await expect(page.getByRole("region",{name:"ETF 覆盖明细"}).getByRole("row")).toHaveCount(6);
-  await page.getByRole("button",{name:"Phase 9–12 多引擎与行业限仓",exact:true}).click();
+  await page.getByRole("button",{name:"Phase 9–14 多引擎与三柱",exact:true}).click();
   await expect(page.getByRole("region",{name:"单行业限仓消融"}).getByRole("row")).toHaveCount(10);
   const isPlacebo = page.getByRole("region", {name: "样本内（IS）", exact: true});
   const oosPlacebo = page.getByRole("region", {name: "样本外（OOS）", exact: true});
@@ -153,13 +166,20 @@ test("routes, refreshes, CSV/Markdown downloads, audit tabs and archive tabs wor
 test("narrow viewport resizes the chart and keeps page-level scrolling in bounds", async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
-  const brief = page.getByRole("region", {name: "今日待办"});
-  await expect(brief.getByText(/铝占 2 只/)).toBeVisible();
-  const menu = page.getByRole("button", {name: "更多/后台"});
+  const menu = page.getByRole("button", {name: "研究与后台"});
   await expect(menu).toHaveAttribute("aria-expanded", "false");
-  await expect(page.getByRole("img",{name:"六线净值曲线"}).locator("canvas").first()).toBeVisible();
-  await expect(page.locator("#phase12-observer").getByText("侧车报价待同步", {exact:true})).toBeVisible();
+  await expect(page.getByRole("img",{name:"个人账户净值对比曲线"}).locator("canvas").first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.getByRole("button", {name:"国内期货", exact:true}).click();
+  await expect(page.getByText("录入账户快照后查看历史权益")).toBeVisible();
+  await page.getByRole("link", {name:"我的持仓"}).click();
+  await expect(page.getByText(/当前资产域暂无持仓/)).toBeVisible();
+  await page.getByRole("link", {name:"模型推荐"}).click();
+  await expect(page.getByText("期货行情因子尚未接入，暂无期货模型推荐。")).toBeVisible();
+  await menu.click();
+  await page.getByRole("link", {name:"研究档案"}).click();
+  await page.getByRole("button", {name:"影子策略总览"}).click();
+  await expect(page.locator("#phase12-observer").getByText("侧车报价待同步", {exact:true})).toBeVisible();
   const cards = page.getByRole("list",{name:"六线账户对照"}).getByRole("listitem");
   await expect(cards).toHaveCount(6);
   for (const card of await cards.all()) {
@@ -183,7 +203,6 @@ test("narrow viewport resizes the chart and keeps page-level scrolling in bounds
   await page.setViewportSize({width:700,height:850});
   await expect.poll(async () => page.getByRole("img",{name:"六线净值曲线"}).locator("canvas").first()
     .evaluate((canvas) => canvas.getBoundingClientRect().width)).toBeGreaterThan(500);
-  await menu.click();
   await page.getByRole("link",{name:"持仓与成交",exact:true}).click();
   await expect(page.getByRole("heading",{name:"持仓、成交与分红审计"})).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(700);
@@ -206,4 +225,24 @@ test("radar displays nine verified ETFs and the official Nasdaq split", async ({
   await expect(page.getByText("份额拆分 1:5")).toBeVisible();
   expect((await page.goto("/accuracy"))?.status()).toBe(200);
   await expect(page.getByText(/11年 64.79% \/ OOS 68.89%/)).toBeVisible();
+});
+
+
+test("signed PIT recommendations surface factor evidence and hide research columns by default", async ({page}) => {
+  expect((await page.goto("/recommendations"))?.status()).toBe(200);
+  await expect(page.getByRole("navigation", {name: "推荐队列"}).getByRole("heading")).toHaveCount(4);
+  await expect(page.getByRole("heading", {name: "五维因子对照"})).toBeVisible();
+  await expect(page.getByRole("heading", {name: "按参考资金测算"})).toBeVisible();
+  await expect(page.getByRole("button", {name: "加入交易计划"})).toBeDisabled();
+  const screenshots = process.env.PHASE17_SCREENSHOTS;
+  if (screenshots) {
+    await mkdir(screenshots, {recursive: true});
+    await page.screenshot({path: join(screenshots, "personal-recommendations.png"), fullPage: true, animations: "disabled"});
+  }
+  await page.getByRole("button", {name: "全市场矩阵"}).click();
+  const matrix = page.getByRole("region", {name: "个股因子矩阵"});
+  await expect(matrix.getByRole("row").first()).toBeVisible();
+  await expect(matrix.getByRole("columnheader", {name: "CH-4 排名"})).toHaveCount(0);
+  await page.getByRole("checkbox", {name: "显示研究列"}).check();
+  await expect(matrix.getByRole("columnheader", {name: "CH-4 排名"})).toBeVisible();
 });

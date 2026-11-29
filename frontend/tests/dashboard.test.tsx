@@ -66,6 +66,11 @@ function appFetch(override?: (request: Request) => Response | undefined) {
     const url = new URL(request.url);
     switch (url.pathname) {
       case "/api/v1/health": return Response.json({status: "ok", api_version: "1.0.0"});
+      case "/api/v1/workbench/overview": return Response.json({
+        sessions: [], top_alerts: [], kpi: {risk_level: "caution"}, equity_history: [],
+      });
+      case "/api/v1/workbench/positions": return Response.json({items: []});
+      case "/api/v1/research/portfolios": return Response.json([]);
       case "/api/v1/shadow/overview": return Response.json(overview);
       case "/api/v1/shadow/daily-brief": return Response.json(brief);
       case "/api/v1/observer/summary": return Response.json(observer);
@@ -79,9 +84,53 @@ function appFetch(override?: (request: Request) => Response | undefined) {
   return transport;
 }
 
+it("plots weekend snapshots on the previous E4M session and shows the latest snapshot date", async () => {
+  appFetch((request) => {
+    if (new URL(request.url).pathname !== "/api/v1/workbench/overview") return undefined;
+    return Response.json({sessions: [], top_alerts: [], kpi: {risk_level: "healthy"}, equity_history: [
+      {day: "2026-11-26", shadow_equity_rmb: 451000, personal_equity_rmb: null},
+      {day: "2026-11-27", shadow_equity_rmb: 452000, personal_equity_rmb: 400000},
+      {day: "2026-11-29", shadow_equity_rmb: null, personal_equity_rmb: 420000},
+      {day: "2026-11-28", shadow_equity_rmb: null, personal_equity_rmb: 410000},
+    ]});
+  });
+  mount("/");
+  expect(await screen.findByRole("img", {name: "个人账户净值对比曲线"})).toBeVisible();
+  const option = chart.mock.lastCall?.[0];
+  expect(option.xAxis.data).toEqual(["2026-11-26", "2026-11-27"]);
+  expect(option.series.map(({data}: {data: (number | null)[]}) => data)).toEqual([[null, 420000], [451000, 452000]]);
+  const tooltip = option.tooltip.formatter([
+    {dataIndex: 1, seriesName: "个人账户权益", value: 420000},
+    {dataIndex: 1, seriesName: "E4M 影子净值", value: 452000},
+  ]);
+  expect(tooltip).toContain("2026-11-27");
+  expect(tooltip).toContain("快照 2026-11-29");
+  expect(tooltip).not.toContain("2026-11-28");
+});
+
+it("shows the account code and a single Chinese role in the holdings table", async () => {
+  appFetch((request) => {
+    if (new URL(request.url).pathname !== "/api/v1/shadow/holdings") return undefined;
+    return Response.json({limit: 25, offset: 0, has_more: false, items: [
+      {day: "2026-11-24", account: "DEF50", role_tag: "is_locked_conservative", risk_label: "保守",
+        code: "601398.SH", name: "工商银行", asset: "stock", industry: "银行",
+        shares: 100, market_value_cents: 100_000, market_weight_pct: 1},
+    ]});
+  });
+  mount("/portfolio");
+  const table = await screen.findByRole("region", {name: "持仓明细"});
+  expect(within(table).getByText("DEF50", {exact: true})).toHaveClass("mono");
+  expect(within(table).getAllByText("稳健保底策略", {exact: true})).toHaveLength(1);
+});
+
+async function openShadowResearch() {
+  mount("/research");
+  await userEvent.click(await screen.findByRole("button", {name: "影子策略总览"}));
+}
+
 it("shows the disabled heat strip and does not request prices", async () => {
   const transport = appFetch();
-  mount("/");
+  await openShadowResearch();
   expect(await screen.findByText("盘中行情已停用 · 显示正式收盘账本")).toBeVisible();
   expect(transport.mock.calls.some(([request]) => request.url.includes("/live/snapshot"))).toBe(false);
 });
@@ -92,7 +141,7 @@ it("shows the market-closed snapshot and allows users to pause refresh", async (
     if (path.endsWith("/health")) return Response.json({status: "ok", live_quotes_enabled: true});
     if (path.endsWith("/live/snapshot")) return Response.json({status: "market_closed", quotes: []});
   });
-  mount("/");
+  await openShadowResearch();
   expect(await screen.findByText("休市 · 已停在最新收盘价")).toBeVisible();
   await userEvent.click(screen.getByRole("button", {name: "暂停自动刷新"}));
   expect(screen.getByRole("button", {name: "开启自动刷新"})).toBeVisible();
@@ -101,7 +150,7 @@ it("shows the market-closed snapshot and allows users to pause refresh", async (
 
 it("shows unchanged financial fields and moves the capital-specific request with the toggle", async () => {
   const fetch = appFetch();
-  mount("/");
+  await openShadowResearch();
   await screen.findByRole("heading",{name: "实盘影子驾驶舱"});
   expect(screen.getByRole("button",{name: /^主力实盘策略$/ , pressed: true})).toHaveAttribute("aria-pressed","true");
   const summary = screen.getByRole("main");
@@ -110,7 +159,8 @@ it("shows unchanged financial fields and moves the capital-specific request with
   expect(await within(kpi).findByText("-7.12%")).toBeVisible();
   expect(await screen.findByText("13.43%")).toBeVisible();
   expect(await screen.findByText("-9.01%")).toBeVisible();
-  expect(screen.getByText("行情尚未发布完")).toBeVisible();
+  await userEvent.click(screen.getByRole("button", {name: /A 股 · 待入账/}));
+  expect(await screen.findByText("行情尚未发布完")).toBeVisible();
   expect(await screen.findByRole("img",{name: "六线净值曲线"})).toBeVisible();
   const cards = within(screen.getByRole("list",{name:"六线账户对照"}));
   expect(cards.getAllByText("波动率观察盘（暂勿重仓）").some((element) => element.closest(".risk-observer"))).toBe(true);
@@ -137,13 +187,13 @@ it("surfaces an API error and offers a retry instead of presenting an empty curv
     if (new URL(request.url).pathname !== "/api/v1/shadow/nav" || ++attempts > 1) return undefined;
     return Response.json({code: "local_input_unavailable", message: "本地账簿暂不可用"}, {status: 503});
   });
-  mount("/");
+  await openShadowResearch();
   expect(await screen.findByRole("alert")).toHaveTextContent("本地账簿暂不可用");
   await userEvent.click(screen.getByRole("button",{name: "重试"}));
   expect(await screen.findByRole("img",{name: "六线净值曲线"})).toBeVisible();
 });
 
-it("preserves the main-fund ticket and the C3 warning under the larger global capital", async () => {
+it("preserves the main-fund ticket and the C3 warning with the research capital set to ¥200 万", async () => {
   const ticket: Schema["Ticket"] = {
     account: "C3", capital_rmb: 450000, role_tag: "exploratory_observer_only",
     risk_label: "OBSERVATION ONLY · 探索盘勿实盘重仓", state: "NO_ACTION_DUE",
@@ -154,8 +204,10 @@ it("preserves the main-fund ticket and the C3 warning under the larger global ca
   };
   const fetch = appFetch((request) => new URL(request.url).pathname === "/api/v1/tickets/next-open"
     ? Response.json([ticket]) : undefined);
-  mount("/tickets");
+  await openShadowResearch();
   await userEvent.click(screen.getByRole("button",{name:"¥200 万"}));
+  await userEvent.click(await screen.findByRole("link", {name: "去核对开盘指令单"}));
+  await screen.findByRole("heading", {name: "次日开盘指令单"});
   expect((await screen.findByRole("button",{name:"实验观察盘（严禁重仓）"})).closest(".badge")).toHaveClass("risk-observer");
   expect(screen.getByText(/统一使用 ¥45 万主档/)).toBeVisible();
   expect(fetch.mock.calls.some(([request]) => request.url.includes("/next-open?capital_rmb"))).toBe(false);
@@ -163,7 +215,7 @@ it("preserves the main-fund ticket and the C3 warning under the larger global ca
 
 it("uses the backend action card and renders the next generation observation", async () => {
   appFetch();
-  mount("/");
+  await openShadowResearch();
   const card = await screen.findByRole("region", {name: "今日待办"});
   expect(within(card).getByText("今晚出信号")).toBeVisible();
   expect(within(card).getByText(/铝占 2 只/).closest("li")).toHaveClass("brief-warning");
@@ -184,7 +236,7 @@ it("keeps daily links visible, remembers the research disclosure, and expands it
   appFetch();
   const initial = mount("/");
   const nav = screen.getByRole("navigation", {name: "主要导航"});
-  expect(within(nav).getByRole("group", {name: "日常交易"})).toBeVisible();
+  expect(within(nav).getByRole("group", {name: "个人工作台"})).toBeVisible();
   expect(within(nav).getAllByRole("link")).toHaveLength(4);
   const toggle = within(nav).getByRole("button", {name: /研究与后台/});
   expect(toggle).toHaveAttribute("aria-expanded", "false");

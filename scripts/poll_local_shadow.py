@@ -1,4 +1,4 @@
-"""Check one completed trading day from the local Docker workbench."""
+"""Check one completed trading day from an isolated workbench runtime."""
 
 from bisect import bisect_right
 from contextlib import ExitStack, closing
@@ -18,7 +18,7 @@ from backend.app.config import ROOT, Settings
 from backend.app.services import ops_service
 from backend.app.services.auto_refresh import INTERVAL_SECONDS
 from core.integrity import require_runtime_guard
-from deploy.local_docker import no_link
+from deploy.local_docker import no_link, runtime_path
 from research.pit import forward_session as fs
 from scripts.run_phase7a_shadow import DB_NAME, ingest, open_readonly
 
@@ -274,13 +274,23 @@ def refresh_phase15(settings, *, allow_market_http):
         print(json.dumps(dict(sidecar="macro_forecast", state="failed", error_type=type(exc).__name__)), flush=True)
 
 
+def refresh_destination(settings):
+    out = settings.shadow_dir
+    if out != VOLUME:
+        fs.require(out == runtime_path(ROOT), "自动更新需要当前工作树的独立运行目录")
+    fs.require(settings.database == out / DB_NAME, "自动更新需要独立运行库")
+    fs.require(settings.ops_lock.parent == out / "ops", "自动更新锁必须位于独立运行目录")
+    no_link(out)
+    no_link(settings.database)
+    return out
+
+
 def main():
     require_runtime_guard()
     settings = Settings.from_env()
     if settings.api_read_only or os.environ.get("PHASE11_AUTO_REFRESH") != "1":
         return 0
-    out = settings.shadow_dir
-    fs.require(out == VOLUME and settings.database == out / DB_NAME, "自动更新仅允许使用 Docker 独立运行卷")
+    out = refresh_destination(settings)
     ops = settings.ops_lock.parent
     no_link(ops)
     queue = ops_service.queue_lock(settings)

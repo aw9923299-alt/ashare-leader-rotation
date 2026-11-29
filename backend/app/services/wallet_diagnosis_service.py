@@ -201,8 +201,9 @@ def diagnosis(settings, benchmark, capital, lookback):
             market_value = Decimal(str(close)) * shares
             cost = Decimal(str(avg_cost)) * shares
             mv = cents(market_value) / 100
-            pnl = cents(market_value - cost) / 100
-            pnl_pct = float(100 * (market_value - cost) / cost) if cost else None
+            if avg_cost > 0:
+                pnl = cents(market_value - cost) / 100
+                pnl_pct = float(100 * (market_value - cost) / cost)
         measures = trend(prices)
         rank = ranks.get(code, (None, None))[0]
         buffer = rank is not None and rank <= 5

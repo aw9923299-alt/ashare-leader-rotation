@@ -1,10 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { CalendarDays, Download } from "lucide-react";
 import { useState } from "react";
 import SecurityCode from "../components/SecurityCode";
 import GlossaryTerm from "../components/GlossaryTerm";
 import { useIntraday } from "../components/IntradayStrip";
 import { api, errorMessage } from "../api/client";
+import { useRefreshWallet } from "../api/queries";
+import { useWritable } from "../state";
 import type { Schema } from "../api/client";
 import RiskBadge from "../components/RiskBadge";
 import { DataTable, Empty, PageHeading, Panel, QueryNotice, Select } from "../components/ui";
@@ -28,7 +30,22 @@ const columns: Column<Schema["Ticket"]>[] = [
   {title: "原因", render: (row) => text(row.reason)},
 ];
 
-export default function TicketsPage() {
+function ImportTicket({row}: {row: Schema["Ticket"]}) {
+  const writable = useWritable();
+  const refresh = useRefreshWallet();
+  const add = useMutation({mutationFn: (body: Schema["TradePlanCreate"]) => api.createTradePlan(body), onSuccess: refresh});
+  const {code, proxy_price_rmb: price, shares, side} = row;
+  if (!code || !price || !shares || !side || shares % 100) return <span className="muted">—</span>;
+  return <div className="cell-stack"><button className="button compact" type="button" disabled={!writable || add.isPending || add.isSuccess}
+    onClick={() => add.mutate({symbol: code, name: row.name || code, side: side === "buy" ? "BUY" : "SELL",
+      asset_class: row.asset === "etf" ? "cn_etf" : "cn_equity", quantity: shares, reference_price: price,
+      target_day: row.opening_day, source: "model_signal", rationale: row.account + " 次日开盘影子试算"})}>
+    {add.isSuccess ? "已转入" : "转入个人计划"}</button>
+    {add.error && <small className="workbench-error" role="alert">{errorMessage(add.error)}</small>}
+  </div>;
+}
+
+export default function TicketsPage({embedded = false}: {embedded?: boolean}) {
   const [account, setAccount] = useState<typeof accountOptions[number][0]>("");
   const [download, setDownload] = useState<"csv" | "md" | null>(null);
   const [exportError, setExportError] = useState("");
@@ -42,6 +59,7 @@ export default function TicketsPage() {
       return quote ? `${rmb(quote.last_rmb, digits)} / ${rmb(quote.best_bid_rmb, digits)} / ${rmb(quote.best_ask_rmb, digits)}` : "—";
     }});
   }
+  if (embedded) ticketColumns.push({title: "个人计划", render: (row) => <ImportTicket row={row} />});
   const tickets = useQuery({queryKey: ["tickets", account],
     queryFn: ({signal}) => api.tickets({account: account || undefined}, signal)});
 
@@ -68,7 +86,7 @@ export default function TicketsPage() {
     return rows.length ? [{id, rows, first: rows[0]}] : [];
   });
   return <div className="page">
-    <PageHeading title="次日开盘指令单" description="账簿收盘后的代理试算与原始导出，统一使用 ¥45 万主档"
+    <PageHeading title={embedded ? "次日开盘影子试算" : "次日开盘指令单"} description="账簿收盘后的代理试算与原始导出，统一使用 ¥45 万主档"
       actions={<>{(["csv", "md"] as const).map((format) =>
         <button key={format} type="button" className="button" disabled={download !== null}
           onClick={() => void exportFile(format)}><Download size={15} aria-hidden="true" />

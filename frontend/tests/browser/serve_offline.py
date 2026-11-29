@@ -46,6 +46,7 @@ if __name__ == "__main__":
     require_runtime_guard()
     sys.addaudithook(outbound)
     record()
+    os.environ["PHASE7A_API_READ_ONLY"] = "1"
     from backend.app.main import app
 
     @app.middleware("http")

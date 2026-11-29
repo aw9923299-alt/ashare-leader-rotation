@@ -107,11 +107,28 @@ python run.py --confirm-seeds
 
 `run_daily_shadow.ps1` 默认使用 `-Profile v7a`。离线入账用 `-Action Ingest`，73 日历史验收用 `-Action VerifyOffline`。Phase 5A 五线续跑使用 `-Profile v5a`，签发归档作为只读输入。
 
-使用已有前端依赖时，先运行 `run_daily_shadow.ps1 -Action BuildFrontend`，再用 `-Action ServeApi` 从同一端口访问页面与 API。设置 `PHASE7A_API_READ_ONLY=1` 可禁用运维任务提交。驾驶舱默认聚焦 E4M，V5 治理标签取自 [Phase 7C 置换补验](reports/phase7c_hardening/phase7c_report.md)。
+使用已有前端依赖时，先运行 `run_daily_shadow.ps1 -Action BuildFrontend`，再用 `-Action ServeApi` 从同一端口访问页面与 API。设置 `PHASE7A_API_READ_ONLY=1` 可禁用运维任务提交及个人钱包写入。研究页的影子策略总览默认聚焦 E4M，V5 治理标签取自 [Phase 7C 置换补验](reports/phase7c_hardening/phase7c_report.md)。
 
 Linux 和容器部署见 [Phase 8 云端部署手册](deploy/README.md)。部署前先恢复离线签发资产，并把运行账本放在独立可写目录。
 
+### Phase 17 个人多资产量化工作台
+
+从「总览驾驶舱」查看个人账户权益与风险，切换全部资产、A 股·ETF 或国内期货。「我的持仓」支持行内补录成本、PIT 五维体检和 What-If 试算。「模型推荐」按个人权益计算整手数，无快照时标明 ¥450,000 参考资金。「交易计划」支持核对、取消和按实际成交价同步当日持仓及现金。次日开盘影子试算仍可导出 CSV、Markdown 或转入个人计划。
+
+使用顶栏「更新持仓」录入完整快照。股票、ETF、期货快照与计划保存在独立的 `PHASE7A_DIR/wallet/wallet_user.sqlite3`。期货参考价由用户录入，缺失的行情因子显示为不可用。两档研究资金切换、历史策略与 60/40 观察盘位于「研究与后台」。`/wallet`、`/universe`、`/tickets` 保留历史入口。
+
+见 [Phase 17 接口契约](docs/api_contract_phase17.md) 与 [OpenAPI 3.1](backend/openapi_phase17.json)。记录成交仅同步本地钱包。
+
 ### 本机工作台自动更新
+
+Windows 原生工作台可从仓库根目录启动十分钟轮询。需要 Python 3.11 和已构建的前端。在当前工作树的 `.env` 配置 `TUSHARE_HTTP_URL` 和 `TUSHARE_TOKEN`。首次启动会从签发库建立当前工作树的独立运行副本。
+
+```powershell
+.\scripts\run_daily_shadow.ps1 -Action ServeApi -AutoRefresh -Python .\.venv\Scripts\python.exe -Port 8017
+Get-Content .docker_runtime/shadow/ops/docker_refresh_status.json
+```
+
+原生轮询在服务启动时检查一次，之后每 10 分钟检查已收盘且未入账的交易日。若行情缺口未通过校验，继续展示最近一次成功入账的截面，采集原因留在状态文件中。此前使用签发目录下个人钱包的用户应在停止服务后将其复制到独立运行目录的 `wallet/` 下。
 
 Docker 交互模式启动后，工作台立即检查一次新日线，此后每 10 分钟检查一次。工作台停止时，更新循环一并停止。
 

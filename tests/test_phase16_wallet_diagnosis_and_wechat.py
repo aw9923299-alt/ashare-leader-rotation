@@ -324,7 +324,7 @@ class ReleaseProtection(unittest.TestCase):
 
     def test_phase15_contract_is_exactly_additive(self):
         old = json.loads((ROOT / "backend/openapi_phase15.json").read_bytes())
-        new = create_app().openapi()
+        new = json.loads((ROOT / "backend/openapi_phase16.json").read_bytes())
         self.assertEqual(new["paths"].keys() - old["paths"].keys(), {"/api/v1/wallet/diagnosis"})
         for name, path in old["paths"].items():
             self.assertEqual(new["paths"][name], path, name)

@@ -191,7 +191,7 @@ it("shows the wallet diagnosis empty state without a risk alert or chart", async
 
 it("shows custody evidence, changing stress windows and the rolling test period", async () => {
   mount("/research");
-  fireEvent.click(await screen.findByRole("button", {name: "Phase 9–12 多引擎与行业限仓"}, slowHost));
+  fireEvent.click(await screen.findByRole("button", {name: "Phase 9–14 多引擎与三柱"}, slowHost));
   expect(await screen.findByText(/纳指 513100 已核销/)).toBeVisible();
   const comparison = screen.getByRole("region", {name: "Phase 14 压舱组合"});
   expect(within(comparison).getByText("-19.40%")).toBeVisible();
@@ -203,7 +203,7 @@ it("shows custody evidence, changing stress windows and the rolling test period"
 
 it("shows the signed Phase 13 comparison and Stage 2 blocker", async () => {
   mount("/research");
-  fireEvent.click(await screen.findByRole("button", {name: "Phase 9–12 多引擎与行业限仓"}, slowHost));
+  fireEvent.click(await screen.findByRole("button", {name: "Phase 9–14 多引擎与三柱"}, slowHost));
   const table = await screen.findByRole("region", {name: "Phase 13 样本外对照"}, slowHost);
   expect(within(table).getByText("51.72%")).toBeVisible();
   expect(within(table).getByText(/0\.118 \/ 0\.230/)).toBeVisible();
@@ -223,7 +223,7 @@ it("shows the forward accuracy empty state and the signed historic curve", async
 
 it("shows both archived windows and the paired p values even under the other capital filter", async () => {
   const transport = mount("/research");
-  fireEvent.click(await screen.findByRole("button", {name: "Phase 9–12 多引擎与行业限仓"}, slowHost));
+  fireEvent.click(await screen.findByRole("button", {name: "Phase 9–14 多引擎与三柱"}, slowHost));
   const is = await screen.findByRole("region", {name: "样本内（IS）"}, slowHost);
   const oos = screen.getByRole("region", {name: "样本外（OOS）"});
   for (const [section, actual, median, pValue] of [
@@ -245,7 +245,7 @@ it("shows both archived windows and the paired p values even under the other cap
 
 it("shows a readable message when the local blend placebo archive is absent", async () => {
   mount("/research", undefined, null);
-  fireEvent.click(await screen.findByRole("button", {name: "Phase 9–12 多引擎与行业限仓"}, slowHost));
+  fireEvent.click(await screen.findByRole("button", {name: "Phase 9–14 多引擎与三柱"}, slowHost));
   expect(await screen.findByText("当前环境尚未挂载完整 60/40 组合的置换归档", {}, slowHost)).toBeVisible();
 });
 
@@ -288,7 +288,8 @@ it("renders nine verified ETFs and opens the adjusted Nasdaq chart with its spli
 });
 
 it("renders the three-pillar observation, QDII notice and collapsed archive", async () => {
-  mount("/");
+  mount("/research");
+  fireEvent.click(await screen.findByRole("button", {name:"影子策略总览"}, slowHost));
   const panel = await screen.findByRole("region", {name: /下一代全天候三柱并行观察/}, slowHost);
   expect(await within(panel).findByText("侧车报价待同步")).toBeVisible();
   expect(within(panel).getByText(/13.75%.*-14.15%/)).toBeVisible();
