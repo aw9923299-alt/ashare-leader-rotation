@@ -45,6 +45,16 @@ deploy-runtime
 .docker_runtime
 data/pit_phase9b/*
 !data/pit_phase9b/compiled/
+!data/pit_phase9b/raw/
+data/pit_phase9b/raw/*
+!data/pit_phase9b/raw/fund_adj/
+data/pit_phase9b/raw/fund_adj/*
+!data/pit_phase9b/raw/fund_adj/513100.SH/
+data/pit_phase9b/raw/fund_adj/513100.SH/*
+!data/pit_phase9b/raw/fund_adj/513100.SH/20260101_20261120/
+data/pit_phase9b/raw/fund_adj/513100.SH/20260101_20261120/*
+!data/pit_phase9b/raw/fund_adj/513100.SH/20260101_20261120/0100.json.gz
+!data/pit_phase9b/raw/fund_adj/513100.SH/20260101_20261120/0100.receipt.json
 data/pit_phase13
 data/pit_phase14/*
 !data/pit_phase14/compiled/

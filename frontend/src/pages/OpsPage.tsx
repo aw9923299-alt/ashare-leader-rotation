@@ -77,6 +77,8 @@ export default function OpsPage() {
   const [allowHttp, setAllowHttp] = useState(false);
   const [selected, setSelected] = useState("");
   const collection = useQuery(collectionQuery);
+  const sidecar = useQuery({queryKey: ["ops", "sidecar-status"],
+    queryFn: ({signal}) => api.sidecarSync(signal), refetchInterval: 30_000});
   const jobs = useQuery({queryKey: ["ops", "jobs"], queryFn: ({signal}) => api.jobs(signal),
     refetchInterval: (query) => query.state.data?.some(activeJob) ? 1500 : 15_000});
   const job = useQuery({
@@ -104,6 +106,7 @@ export default function OpsPage() {
     if (state === "succeeded") {
       for (const key of ["shadow", "tickets"]) void client.invalidateQueries({queryKey: [key]});
       void client.invalidateQueries({queryKey: collectionQuery.queryKey});
+      void client.invalidateQueries({queryKey: ["ops", "sidecar-status"]});
     }
   }, [client, selected, state]);
 
@@ -163,6 +166,10 @@ export default function OpsPage() {
       </div>}
     </Panel>
     <Panel title="采集状态" description="请求数与更新时间来自对应的原始采集记录">
+      {sidecar.data && <div className="muted">
+        三柱 60/40 侧车 · {{synced: "已同步", pending: "待补齐", failed: "同步异常", not_run: "待运行"}[sidecar.data.state]}
+        {" · 最近核验日 "}<span className="mono">{sidecar.data.last_verified_day ?? "—"}</span>
+      </div>}
       <QueryNotice query={collection} />
       {collection.data && <DataTable label="采集状态" rows={collection.data} columns={collectionColumns} rowKey={(row) => row.day} />}
     </Panel>

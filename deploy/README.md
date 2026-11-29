@@ -1,6 +1,6 @@
 # Phase 8 云端部署
 
-驾驶舱默认监听宿主机回环地址，盘后入账任务由独立 worker 执行。签发原库保留在 `reports/`，运行账本放在独立目录。Phase 16 云端部署从同一签发工作区准备代码及资料。除下述历史签发归档外，构建镜像前请备齐 `data/pit_phase9b/compiled`、`data/pit_etf/compiled` 和 `data/pit_phase14/compiled` 的签发快照，供钱包诊断读取。
+驾驶舱默认监听宿主机回环地址，盘后入账任务由独立 worker 执行。签发原库保留在 `reports/`，运行账本放在独立目录。Phase 16 云端部署从同一签发工作区准备代码及资料。除下述历史签发归档外，构建镜像前请备齐 `data/pit_phase9b/compiled`、`data/pit_etf/compiled` 和 `data/pit_phase14/compiled` 的签发快照，供钱包诊断读取。启用三柱同步前还需保留 Phase 9B 清单签发的 `513100.SH` 冻结日供应商复权回执及对应原包，镜像构建上下文只放行这两份原始证据。
 
 ## 恢复签发数据和运行账本
 
@@ -47,11 +47,12 @@ curl --fail http://127.0.0.1:8000/api/v1/health
 ```bash
 docker compose run --rm --no-deps worker Status
 docker compose run --rm --no-deps worker VerifyOffline
+docker compose run --rm --no-deps worker SyncSidecar
 docker compose run --rm --no-deps worker DailyAll --date YYYY-MM-DD
 docker compose run --rm --no-deps worker DailyAll --notify-on-pending
 ```
 
-`DailyAll` 先采集再入账，`Collect` 只采集，`Ingest` 从现有日包入账。计划任务按上海时区运行，日期参数用于明确指定补采日。采集退出码 `10` 表示上游未发布。通知脚本用最终业务退出码判断告警，通知送达错误写入标准错误，原业务退出码仍传回计划任务。
+`DailyAll` 先采集再入账，`Collect` 只采集，`Ingest` 从现有日包入账。计划任务按上海时区运行，日期参数用于明确指定补采日。采集退出码 `10` 表示上游未发布。入账成功后尝试补齐三柱 60/40 侧车，最近核验日及告警见 `observer_v15/sidecar_sync_status.json` 与运维页。侧车退出码独立于主任务。通知脚本用最终业务退出码判断告警，通知送达错误写入标准错误，原业务退出码仍传回计划任务。
 
 配置 `SHADOW_NOTIFY_WEBHOOK_URL` 可使用飞书、企业微信群机器人或通用 JSON Webhook。SMTP 需要主机、发件人和收件人，465 使用 TLS，其他端口使用 STARTTLS。填写 `SHADOW_NOTIFY_DRY_RUN=1` 可只打印决策，或用以下命令独立预览。预览命令只读运行状态和票单。
 
@@ -114,7 +115,7 @@ docker compose run --rm --no-deps --entrypoint python worker -B -X utf8 \
 
 ### 每日 SQLite 热备
 
-启用 `PHASE7A_SQLITE_WAL=1`。在阿里云宿主机安装 `sqlite3`，以有权读取运行库及 WAL 的用户执行下列脚本。将它保存为 `/opt/ashare/backup-sqlite.sh`，按实际位置替换运行和备份目录。每次生成一个目录，里含同一批次的影子库和已初始化的钱包库。两份库各自通过 SQLite 在线备份生成一致性快照。 [SQLite CLI](https://www.sqlite.org/cli.html)
+启用 `PHASE7A_SQLITE_WAL=1`。在阿里云宿主机安装 `sqlite3`，以有权读取运行库及 WAL 的用户执行下列脚本。将它保存为 `/opt/ashare/backup-sqlite.sh`，按实际位置替换运行和备份目录。每次生成一个目录，里含同一批次的影子库及已初始化的钱包库、三柱观察库。各库通过 SQLite 在线备份生成一致性快照。 [SQLite CLI](https://www.sqlite.org/cli.html)
 
 ```bash
 #!/usr/bin/env bash
@@ -130,6 +131,10 @@ sqlite3 -readonly -cmd '.timeout 30000' "$runtime/shadow_v7a.sqlite3" \
 if [[ -f "$runtime/wallet/wallet_user.sqlite3" ]]; then
   sqlite3 -readonly -cmd '.timeout 30000' "$runtime/wallet/wallet_user.sqlite3" \
     ".backup \"$stage/wallet_user.sqlite3\""
+fi
+if [[ -f "$runtime/observer_v15/observer_v15.sqlite3" ]]; then
+  sqlite3 -readonly -cmd '.timeout 30000' "$runtime/observer_v15/observer_v15.sqlite3" \
+    ".backup \"$stage/observer_v15.sqlite3\""
 fi
 mv -T "$stage" "$backups/$stamp"
 ```

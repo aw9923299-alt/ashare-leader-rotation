@@ -10,6 +10,7 @@ from uuid import UUID, uuid4
 from research.pit import forward_session as fs
 
 from ..config import ROOT, Settings
+from ..phase18a_schemas import SidecarSyncStatus
 from ..schemas import Action, Job, JobRequest
 
 
@@ -96,6 +97,16 @@ def collection(settings):
     return [found[day] for day in sorted(found,reverse=True)]
 
 
+def sidecar_status(settings):
+    path = settings.shadow_dir / "observer_v15" / "sidecar_sync_status.json"
+    if path.resolve() != path.absolute() or not path.is_file():
+        return SidecarSyncStatus(state="not_run")
+    try:
+        return SidecarSyncStatus.model_validate(fs.load(path))
+    except (OSError, ValueError):
+        return SidecarSyncStatus(state="failed", reason="invalid_status")
+
+
 def submit(settings, request):
     with lock(queue_lock(settings)):
         if any(job.state in ("queued","running") for job in reconcile(settings)):
@@ -158,7 +169,15 @@ def execute(request, *, export_v1=None):
             return code
     if request.action in (Action.DAILY,Action.INGEST,Action.VERIFY):
         arg = "--verify-offline" if request.action==Action.VERIFY else "--ingest-ready"
-        return run("run_phase7a_shadow.py",[arg])
+        code = run("run_phase7a_shadow.py", [arg])
+        if code == 0 and request.action == Action.DAILY:
+            try:
+                sidecar_exit = run("collect_xasset_sidecar.py", [])
+                if sidecar_exit:
+                    print(f"SIDECAR_SYNC_WARNING (exit={sidecar_exit})", flush=True)
+            except OSError:
+                print("SIDECAR_SYNC_WARNING (worker_launch_failed)", flush=True)
+        return code
     return 0
 
 

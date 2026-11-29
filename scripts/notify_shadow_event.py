@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import math
 import os
 import re
 import smtplib
@@ -88,6 +89,42 @@ def observer_target_changed(directory, day):
     )
 
 
+def observer_notice(directory, day):
+    folder = directory / "observer_v15"
+    observer = read_object(folder / "status.json")
+    sync = read_object(folder / "sidecar_sync_status.json")
+    verified = sync.get("last_verified_day")
+    if sync and (sync.get("state") != "synced" or not isinstance(verified, str) or verified < day):
+        return [], "三柱 60/40 侧车待核验，当前目标可能滞后"
+    reference = observer.get("reference")
+    reference = reference if isinstance(reference, dict) else {}
+    opening = reference.get("opening_day")
+    if not isinstance(opening, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", opening):
+        opening = None
+    targets = observer.get("macro_allocations")
+    weights = {row["code"]: row["weight_pct"] for row in (targets if isinstance(targets, list) else [])
+               if isinstance(row, dict) and isinstance(row.get("code"), str)
+               and type(row.get("weight_pct")) in (int, float) and 0 <= row["weight_pct"] <= 100
+               and math.isfinite(row["weight_pct"])}
+    month_end = (opening and reference.get("as_of") == day and opening[:7] != day[:7]
+                 and isinstance(targets, list) and any(isinstance(row, dict) and row.get("as_of") == day
+                                                       for row in targets))
+    changed = sync.get("latest_session") == day and sync.get("macro_target_changed") is True
+    if not (month_end or changed or observer_target_changed(directory, day)):
+        return [], None
+    lines = ["【观察盘参考】三柱 60/40 压舱目标更新"]
+    for code, name in (("518880.SH", "黄金"), ("513100.SH", "纳指100"), ("511010.SH", "5 年国债")):
+        if code in weights:
+            lines.append(f"{name}｜目标权重 {weights[code]:.1f}%")
+    if opening:
+        lines.append(f"次月首个交易日 {opening} 生效" if month_end else f"{opening} 生效")
+    elif weights:
+        lines.append("目标权重于次月首个交易日生效")
+    if weights.get("513100.SH", 0) > 0:
+        lines.append("下单前请核对券商 IOPV 溢价率")
+    return lines, None
+
+
 def action_details(orders):
     primary = [row for row in orders if row["account"] == "E4M"]
     details = []
@@ -155,8 +192,13 @@ def decide(args, env):
             details.append(f"大盘 M200｜{label}{suffix}")
             if flip:
                 details.append("【状态切换】大盘强弱状态今日发生切换")
-        if kind and observer_target_changed(args.status_dir, args.date):
-            details.append("【观察盘参考】三柱 60/40 压舱目标更新")
+        if args.action == "DailyAll" or kind:
+            observer_lines, stale_notice = observer_notice(args.status_dir, args.date)
+            if observer_lines:
+                kind = kind or "OBSERVER_TARGET_UPDATE"
+                details.extend(observer_lines)
+            elif kind and stale_notice:
+                details.append(stale_notice)
     if kind in ("ERROR", "PENDING"):
         reason = status.get("reason")
         if isinstance(reason, str) and reason.strip():

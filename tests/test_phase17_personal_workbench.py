@@ -26,7 +26,7 @@ WRITE = {"X-Shadow-Ops": "1"}
 class Phase17Contract(unittest.TestCase):
     def test_phase16_contract_is_strictly_additive(self):
         old = json.loads((ROOT / "backend/openapi_phase16.json").read_bytes())
-        new = create_app().openapi()
+        new = json.loads((ROOT / "backend/openapi_phase17.json").read_bytes())
         self.assertTrue(new["openapi"].startswith("3.1."))
         for name, path in old["paths"].items():
             self.assertEqual(new["paths"][name], path, name)

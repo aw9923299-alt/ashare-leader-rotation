@@ -344,6 +344,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ops/sidecar-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 三柱 60/40 侧车同步及最近核验日 */
+        get: operations["getSidecarSyncStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ops/jobs": {
         parameters: {
             query?: never;
@@ -2885,6 +2902,29 @@ export interface components {
              */
             latest_verified_day: string;
         };
+        /** SidecarSyncStatus */
+        SidecarSyncStatus: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "not_run" | "synced" | "pending" | "failed";
+            /** Latest Session */
+            latest_session?: string | null;
+            /** Last Verified Day */
+            last_verified_day?: string | null;
+            /** Checked At */
+            checked_at?: string | null;
+            /** Market Http Requests */
+            market_http_requests?: number | null;
+            /**
+             * Macro Target Changed
+             * @default false
+             */
+            macro_target_changed: boolean;
+            /** Reason */
+            reason?: string | null;
+        };
         /** SignalDates */
         SignalDates: {
             /** Weekly Defense */
@@ -4795,6 +4835,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CollectionStatus"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getSidecarSyncStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SidecarSyncStatus"];
                 };
             };
             /** @description Unprocessable Entity */
