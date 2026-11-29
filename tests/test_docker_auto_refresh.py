@@ -7,13 +7,31 @@ import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import IsolatedAsyncioTestCase, TestCase
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, Mock, call, patch
 
 from backend.app.services import auto_refresh as scheduler
+from research.pit.pit_dataset import Invalid
 from scripts import poll_local_shadow as refresh
 
 
 class DockerRefreshTests(TestCase):
+    def test_native_refresh_uses_only_its_worktree_runtime(self):
+        with TemporaryDirectory() as temp, patch.object(refresh, "ROOT", Path(temp).resolve()):
+            out = refresh.ROOT / ".docker_runtime" / "shadow"
+            lock = out / "ops" / "execution.lock"
+            settings = SimpleNamespace(shadow_dir=out, database=out / refresh.DB_NAME, ops_lock=lock)
+            self.assertEqual(refresh.refresh_destination(settings), out)
+            settings.database = refresh.ROOT / "reports" / refresh.DB_NAME
+            with self.assertRaisesRegex(Invalid, "独立运行库"):
+                refresh.refresh_destination(settings)
+            settings.database = out / refresh.DB_NAME
+            settings.ops_lock = refresh.ROOT / "execution.lock"
+            with self.assertRaisesRegex(Invalid, "锁必须位于独立运行目录"):
+                refresh.refresh_destination(settings)
+            settings.shadow_dir = refresh.ROOT / "reports"
+            with self.assertRaisesRegex(Invalid, "当前工作树的独立运行目录"):
+                refresh.refresh_destination(settings)
+
     def test_recovery_after_committed_database_and_interrupted_export(self):
         fs = refresh.fs
         previous, day = "2026-11-24", "2026-11-25"
@@ -76,15 +94,17 @@ os._exit(7)
 class RefreshLifecycleTests(IsolatedAsyncioTestCase):
     async def test_interactive_worker_checks_immediately_and_then_waits_ten_minutes(self):
         process = SimpleNamespace(wait=AsyncMock(return_value=0))
-        clock = SimpleNamespace(time=Mock(side_effect=(100.0, 100.25)))
+        clock = SimpleNamespace(time=Mock(side_effect=(100.0, 100.25, 700.0, 700.25)))
         with (patch.object(scheduler.asyncio, "get_running_loop", return_value=clock),
               patch.object(scheduler.asyncio, "create_subprocess_exec", return_value=process) as start,
-              patch.object(scheduler.asyncio, "sleep", side_effect=CancelledError) as wait):
+              patch.object(scheduler.asyncio, "sleep", side_effect=(None, CancelledError)) as wait):
             with self.assertRaises(CancelledError):
                 await scheduler.run_refresh_loop()
-            self.assertEqual(start.await_args.args[-1], "scripts.poll_local_shadow")
-            process.wait.assert_awaited_once()
-            wait.assert_awaited_once_with(599.75)
+            self.assertEqual(start.await_count, 2)
+            for invocation in start.await_args_list:
+                self.assertEqual(invocation.args[-1], "scripts.poll_local_shadow")
+            self.assertEqual(process.wait.await_count, 2)
+            self.assertEqual(wait.await_args_list, [call(599.75), call(599.75)])
 
     async def test_default_and_read_only_modes_never_start_a_worker(self):
         with patch.object(scheduler, "run_refresh_loop") as runner:

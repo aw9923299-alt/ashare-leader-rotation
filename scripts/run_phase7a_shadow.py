@@ -20,7 +20,10 @@ DB_NAME = "shadow_v7a.sqlite3"
 def output_root():
     out = Path(os.environ.get("PHASE7A_DIR", ledger.V7A_OUT)).resolve()
     if out.is_relative_to(fs.ROOT) and not out.is_relative_to(ledger.V7A_OUT):
-        raise ValueError("Phase 7A 输出仅可位于 Phase 7A 目录或仓库外的独立目录")
+        from deploy.local_docker import runtime_path
+
+        if out != runtime_path(fs.ROOT):
+            raise ValueError("Phase 7A 输出只允许写入配置的 Phase 7A 目录或独立运行目录")
     return out
 
 

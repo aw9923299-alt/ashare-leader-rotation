@@ -7,12 +7,16 @@ param(
     [string]$Date,
     [string]$Python,
     [string]$ExportPhase3dV1,
+    [switch]$AutoRefresh,
     [ValidateRange(1,65535)]
     [int]$Port = 8000
 )
 
 $ErrorActionPreference = 'Stop'
 $Repository = Split-Path -Parent $PSScriptRoot
+if ($AutoRefresh -and ($Action -ne 'ServeApi' -or $Profile -ne 'v7a')) {
+    throw '-AutoRefresh requires -Action ServeApi with the v7a profile'
+}
 if ($Action -eq 'BuildFrontend') {
     $Node = Join-Path $Repository 'data/fetch_cache/runtimes/node_modules/node/bin/node.exe'
     $NpmCli = Join-Path $Repository 'frontend/.npm-tools/cli/package/bin/npm-cli.js'
@@ -55,6 +59,16 @@ try {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     if ($Profile -eq 'v7a') {
         if ($Action -eq 'ServeApi') {
+            if ($AutoRefresh) {
+                $Runtime = & $Python -B -X utf8 -c 'import json; from deploy.local_docker import ROOT, SIGNED_LEDGER, copy_runtime; manifest = ROOT / SIGNED_LEDGER.parent / "phase7a_manifest.json"; signed = json.loads(manifest.read_bytes())["artifact_sha256"][SIGNED_LEDGER.as_posix()]; print(copy_runtime(ROOT, signed))'
+                if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                $env:PHASE7A_DIR = $Runtime
+                $env:PHASE7A_DB = Join-Path $Runtime 'shadow_v7a.sqlite3'
+                $env:PHASE7A_OPS_LOCK = Join-Path $Runtime 'ops/execution.lock'
+                $env:PHASE7A_MANIFEST = Join-Path $Runtime 'phase7a_manifest.json'
+                $env:PHASE11_AUTO_REFRESH = '1'
+                $env:PHASE7A_SQLITE_WAL = '0'
+            }
             $Dist = if ($env:PHASE7A_FRONTEND_DIST) { $env:PHASE7A_FRONTEND_DIST } else { 'frontend/dist' }
             $Index = Join-Path $Dist 'index.html'
             Write-Host "Frontend index detected: $(Test-Path -LiteralPath $Index -PathType Leaf) ($Index)"

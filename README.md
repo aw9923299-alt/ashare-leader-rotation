@@ -121,6 +121,15 @@ Linux 和容器部署见 [Phase 8 云端部署手册](deploy/README.md)。部署
 
 ### 本机工作台自动更新
 
+Windows 原生工作台可从仓库根目录启动十分钟轮询。需要 Python 3.11 和已构建的前端。在当前工作树的 `.env` 配置 `TUSHARE_HTTP_URL` 和 `TUSHARE_TOKEN`。首次启动会从签发库建立当前工作树的独立运行副本。
+
+```powershell
+.\scripts\run_daily_shadow.ps1 -Action ServeApi -AutoRefresh -Python .\.venv\Scripts\python.exe -Port 8017
+Get-Content .docker_runtime/shadow/ops/docker_refresh_status.json
+```
+
+原生轮询在服务启动时检查一次，之后每 10 分钟检查已收盘且未入账的交易日。若行情缺口未通过校验，继续展示最近一次成功入账的截面，采集原因留在状态文件中。此前使用签发目录下个人钱包的用户应在停止服务后将其复制到独立运行目录的 `wallet/` 下。
+
 Docker 交互模式启动后，工作台立即检查一次新日线，此后每 10 分钟检查一次。工作台停止时，更新循环一并停止。
 
 ```powershell
