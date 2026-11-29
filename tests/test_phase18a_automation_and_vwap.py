@@ -167,3 +167,145 @@ class SidecarTests(Offline):
             message = decide(args, {})["message"]
             self.assertIn("三柱 60/40 侧车待核验", message)
             self.assertNotIn("IOPV", message)
+
+
+class GuardTests(Offline):
+    SYMBOL = "000001.SZ"
+
+    def make_service(self, *, readonly=False, hour=10, quotes=True):
+        from datetime import datetime
+        from types import SimpleNamespace
+
+        from backend.app.services import execution_guard_service as guard
+
+        self.minute_calls = []
+        self.quote_calls = []
+        self.timer = 0
+        stamp = datetime(2026, 11, 30, hour, 1, tzinfo=guard.l1.CN)
+
+        def level1(url, headers):
+            self.quote_calls.append(url)
+            fields = [""] * 49
+            for i, value in {1: "平安银行", 3: "6.82", 4: "6.80", 5: "6.80", 9: "6.81", 19: "6.83",
+                             30: "20261130100100", 47: "7.48", 48: "6.12"}.items():
+                fields[i] = value
+            return ('v_sz000001="' + "~".join(fields) + '";').encode("gb18030")
+
+        def minutes(url, headers):
+            self.minute_calls.append(url)
+            return json.dumps(dict(data=dict(code="000001", klines=[
+                "2026-11-30 09:35,6.80,6.81,6.83,6.79,10,6800",
+                "2026-11-30 09:40,6.82,6.84,6.85,6.79,10,6840",
+                "2026-11-30 09:45,7.00,7.00,7.00,7.00,0,0",
+                "2026-11-30 10:05,9.00,9.00,9.00,9.00,10,9000",
+                "2026-11-27 15:00,2.00,2.00,2.00,2.00,10,2000",
+            ]))).encode()
+
+        return guard.ExecutionGuard(
+            SimpleNamespace(api_read_only=readonly, live_quotes_enabled=quotes, live_quotes_provider="tencent_https"),
+            quote_transport=level1, minute_transport=minutes, clock=lambda: stamp, timer=lambda: self.timer,
+            close_state=lambda: ("2026-11-27", ["2026-11-27", "2026-11-30"]),
+            instruments=lambda *args: {self.SYMBOL: {"BUY": False, "SELL": False}},
+        )
+
+    def test_closed_and_disabled_do_not_dispatch(self):
+        for service, state in ((self.make_service(readonly=True), "disabled"),
+                               (self.make_service(quotes=False), "disabled"),
+                               (self.make_service(hour=12), "market_closed")):
+            with self.subTest(state=state):
+                result = service.snapshot()
+                self.assertEqual(result["status"], state)
+                self.assertEqual(result["market_http_requests"], 0)
+                self.assertEqual(result["items"], [])
+        self.assertEqual(self.quote_calls + self.minute_calls, [])
+
+    def test_vwap_is_turnover_weighted_and_excludes_future_bars_with_ttl(self):
+        service = self.make_service()
+        first = service.snapshot()
+        self.assertEqual(first["status"], "live")
+        self.assertEqual(first["market_http_requests"], 0)
+        self.assertTrue(first["is_intraday_estimate"])
+        buy, sell = first["items"]
+        self.assertAlmostEqual(buy["intraday_vwap"], 6.82)
+        self.assertEqual(buy["tick_impact_bp"], 14.66)
+        self.assertEqual(buy["guard_level"], "LIMIT_OPTIMAL")
+        self.assertEqual((buy["recommended_limit_low"], buy["recommended_limit_high"]), (6.81, 6.82))
+        self.assertEqual((sell["recommended_limit_low"], sell["recommended_limit_high"]), (6.82, 6.83))
+        self.timer = 29.9
+        self.assertEqual(service.snapshot(), first)
+        self.assertEqual(len(self.quote_calls), 1)
+        self.assertEqual(len(self.minute_calls), 1)
+        self.timer = 30
+        service.snapshot()
+        self.assertEqual(len(self.minute_calls), 2)
+
+    def test_chase_only_buy_and_halt_overrides(self):
+        from backend.app.services.execution_guard_service import assess
+
+        quote = dict(last_rmb=10.3, previous_close_rmb=10, opening=10.3, best_bid_rmb=10.29, best_ask_rmb=10.31)
+        self.assertEqual(assess(self.SYMBOL, "BUY", quote, 10)["guard_level"], "CHASE_WARN")
+        self.assertEqual(assess(self.SYMBOL, "SELL", quote, 10)["guard_level"], "LIMIT_OPTIMAL")
+        quote.update(limit_up=10.30, limit_down=9.0)
+        self.assertEqual(assess(self.SYMBOL, "BUY", quote, 10)["guard_level"], "LIMIT_LOCKED")
+        self.assertEqual(assess(self.SYMBOL, "SELL", {"suspended": True}, None)["guard_level"], "LIMIT_LOCKED")
+        self.assertEqual(assess(self.SYMBOL, "BUY", {}, None)["guard_level"], "UNAVAILABLE")
+
+    def test_target_priority_deduplicates_and_caps_thirty_symbols(self):
+        from backend.app.services import execution_guard_service as guard
+
+        plans = [dict(symbol="000001.SZ", side=side, status="pending", asset_class="cn_equity")
+                 for side in ("BUY", "SELL")]
+        tickets = [dict(code="600001.SH", side="buy", as_of="2026-11-27", state="PROXY_ORDER",
+                        opening_day="2026-11-30", asset="stock")]
+        holdings = [dict(code=f"{i:06d}.SZ") for i in range(1, 35)]
+        with patch.object(guard, "list_trade_plans", return_value=plans), \
+                patch.object(guard, "ticket_rows", return_value=tickets), \
+                patch.object(guard, "latest_snapshots", return_value=(None, holdings, None, [])):
+            result = guard.targets(None, "2026-11-27", "2026-11-30")
+        self.assertEqual(len(result), 30)
+        self.assertEqual(list(result)[:2], ["000001.SZ", "600001.SH"])
+        self.assertEqual(set(result["000001.SZ"]), {"BUY", "SELL"})
+        self.assertEqual(result["000002.SZ"], {"HOLD": False})
+
+    def test_allowlist_blocks_before_transport(self):
+        from backend.app.services.execution_guard_service import minute_url, fetch_minutes
+
+        url = minute_url(self.SYMBOL, "2026-11-30")
+        for altered in (url.replace(".eastmoney.com", ".eastmoney.com.invalid"),
+                        url.replace("https://", "http://"), url.replace("klt=5", "klt=60"), url + "&klt=5"):
+            with self.subTest(url=altered), patch("backend.app.services.execution_guard_service.build_opener") as opener:
+                with self.assertRaises(ValueError):
+                    fetch_minutes(altered, {})
+                opener.assert_not_called()
+
+
+class ReleaseTests(Offline):
+    def test_phase17_contract_is_exactly_additive(self):
+        from backend.app.config import ROOT
+        from backend.app.main import create_app
+
+        frozen = json.loads((ROOT / "backend/openapi_phase17.json").read_bytes())
+        live = create_app().openapi()
+        self.assertTrue(live["openapi"].startswith("3.1."))
+        for old, new in ((frozen["paths"], live["paths"]), (frozen["components"]["schemas"], live["components"]["schemas"])):
+            self.assertEqual({key: new[key] for key in old}, old)
+        self.assertEqual(set(live["paths"]) - set(frozen["paths"]),
+                         {"/api/v1/workbench/execution-guard", "/api/v1/ops/sidecar-status"})
+
+    def test_all_protected_paths_match_manifest(self):
+        from hashlib import sha256
+
+        from backend.app.config import ROOT
+
+        path = ROOT / "reports/phase18a_automation_and_vwap/phase18a_manifest.json"
+        manifest = json.loads(path.read_bytes())
+        before = manifest["before"]
+        phase16 = json.loads((ROOT / "reports/phase16_wallet_and_wechat/phase16_manifest.json").read_bytes())
+        self.assertEqual(manifest["protected_paths"], len(before))
+        self.assertEqual(before, manifest["after"])
+        for path, digest in before.items():
+            with self.subTest(path=path):
+                self.assertEqual(sha256((ROOT / path).read_bytes()).hexdigest(), digest)
+        self.assertEqual(len(phase16["before"]), 414)
+        for path, digest in phase16["before"].items():
+            self.assertEqual(before[path], digest)

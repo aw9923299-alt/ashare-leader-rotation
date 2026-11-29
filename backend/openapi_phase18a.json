@@ -3067,6 +3067,57 @@
         }
       }
     },
+    "/api/v1/workbench/execution-guard": {
+      "get": {
+        "tags": [
+          "Personal Workbench"
+        ],
+        "summary": "个人计划与影子试算的盘中执行护栏",
+        "operationId": "getExecutionGuard",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionGuardResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/workbench/overview": {
       "get": {
         "tags": [
@@ -5423,6 +5474,239 @@
           "rows"
         ],
         "title": "EtfCoverage"
+      },
+      "ExecutionGuardItem": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "BUY",
+              "SELL",
+              "HOLD"
+            ],
+            "title": "Side"
+          },
+          "last_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Price"
+          },
+          "prev_close": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prev Close"
+          },
+          "open_gap_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Gap Pct"
+          },
+          "intraday_vwap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intraday Vwap"
+          },
+          "vwap_bias_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vwap Bias Pct"
+          },
+          "bid1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bid1"
+          },
+          "ask1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ask1"
+          },
+          "spread_bp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spread Bp"
+          },
+          "tick_impact_bp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tick Impact Bp"
+          },
+          "limit_up_distance_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit Up Distance Pct"
+          },
+          "guard_level": {
+            "type": "string",
+            "enum": [
+              "CHASE_WARN",
+              "LIMIT_LOCKED",
+              "LIMIT_OPTIMAL",
+              "UNAVAILABLE"
+            ],
+            "title": "Guard Level"
+          },
+          "advice_text": {
+            "type": "string",
+            "title": "Advice Text"
+          },
+          "recommended_limit_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Limit Low"
+          },
+          "recommended_limit_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Limit High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "side",
+          "last_price",
+          "prev_close",
+          "open_gap_pct",
+          "intraday_vwap",
+          "vwap_bias_pct",
+          "bid1",
+          "ask1",
+          "spread_bp",
+          "tick_impact_bp",
+          "limit_up_distance_pct",
+          "guard_level",
+          "advice_text",
+          "recommended_limit_low",
+          "recommended_limit_high"
+        ],
+        "title": "ExecutionGuardItem"
+      },
+      "ExecutionGuardResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "disabled",
+              "market_closed",
+              "degraded",
+              "live"
+            ],
+            "title": "Status"
+          },
+          "is_intraday_estimate": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Intraday Estimate"
+          },
+          "market_http_requests": {
+            "type": "integer",
+            "title": "Market Http Requests"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExecutionGuardItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "is_intraday_estimate",
+          "market_http_requests",
+          "items"
+        ],
+        "title": "ExecutionGuardResponse"
       },
       "FactorCourt": {
         "properties": {

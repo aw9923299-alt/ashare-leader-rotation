@@ -78,6 +78,7 @@ export const api = {
     read(http.GET("/api/v1/research/placebos", {params: {query}, signal})),
   coverage: (signal?: AbortSignal) => read(http.GET("/api/v1/research/coverage", {signal})),
   collection: (signal?: AbortSignal) => read(http.GET("/api/v1/ops/collection-status", {signal})),
+  executionGuard: (signal?: AbortSignal) => read(http.GET("/api/v1/workbench/execution-guard", {signal})),
   sidecarSync: (signal?: AbortSignal) => read(http.GET("/api/v1/ops/sidecar-status", {signal})),
   jobs: (signal?: AbortSignal) => read(http.GET("/api/v1/ops/jobs", {signal})),
   submitJob: (body: Schema["JobRequest"]) => read(http.POST("/api/v1/ops/jobs", {

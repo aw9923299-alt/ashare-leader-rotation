@@ -54,6 +54,8 @@ docker compose run --rm --no-deps worker DailyAll --notify-on-pending
 
 `DailyAll` 先采集再入账，`Collect` 只采集，`Ingest` 从现有日包入账。计划任务按上海时区运行，日期参数用于明确指定补采日。采集退出码 `10` 表示上游未发布。入账成功后尝试补齐三柱 60/40 侧车，最近核验日及告警见 `observer_v15/sidecar_sync_status.json` 与运维页。侧车退出码独立于主任务。通知脚本用最终业务退出码判断告警，通知送达错误写入标准错误，原业务退出码仍传回计划任务。
 
+盘中护栏默认关闭。需要在已配置访问认证的可写容器中启用时，设置 `PHASE7A_API_READ_ONLY=0`、`PHASE12_DOCKER_INTERACTIVE=1` 与 `PHASE12_LIVE_QUOTES=1`。护栏读取现有一档报价源与东方财富 5 分钟成交额和成交量，结果只缓存于内存。
+
 配置 `SHADOW_NOTIFY_WEBHOOK_URL` 可使用飞书、企业微信群机器人或通用 JSON Webhook。SMTP 需要主机、发件人和收件人，465 使用 TLS，其他端口使用 STARTTLS。填写 `SHADOW_NOTIFY_DRY_RUN=1` 可只打印决策，或用以下命令独立预览。预览命令只读运行状态和票单。
 
 ```bash

@@ -20,6 +20,7 @@ from .config import Settings
 from .routers import audit, health, live, market, observer, ops, research, shadow, tickets, wallet, workbench
 from .schemas import Error
 from .services.auto_refresh import lifespan
+from .services.execution_guard_service import ExecutionGuard
 from .services.live_quote_service import LiveQuoteService
 from .services.ops_service import Busy
 
@@ -109,6 +110,7 @@ def create_app(settings=None):
     app.state.settings = settings or Settings.from_env()
     settings = app.state.settings
     app.state.live_quotes = LiveQuoteService(settings)
+    app.state.execution_guard = ExecutionGuard(settings, close_state=app.state.live_quotes.close_state)
     if bool(settings.basic_auth_user) != bool(settings.basic_auth_password):
         raise ValueError("PHASE7A_BASIC_AUTH_USER and PHASE7A_BASIC_AUTH_PASS must be configured together")
     if settings.basic_auth_user and ":" in settings.basic_auth_user:

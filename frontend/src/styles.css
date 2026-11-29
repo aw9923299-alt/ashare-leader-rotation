@@ -156,6 +156,13 @@ button, input, select, a { outline-offset: 4px; }
 .risk-volcap { border-color: #30525c; color: #9fe1e4; background: #162d35; }
 .risk-observer { border-color: #765639; color: #f6c78c; background: #30261e; font-weight: 650; }
 .risk-benchmark { background: #1b2633; color: #bac7d8; }
+.execution-guard { align-self: flex-start; }
+.execution-guard summary { cursor: pointer; list-style: none; }
+.execution-guard summary::-webkit-details-marker { display: none; }
+.execution-guard p { max-width: 260px; margin: 6px 0; color: var(--muted); }
+.execution-guard .detail-list { min-width: 180px; }
+.guard-optimal { color: #9ae2ba; border-color: #285641; background: #17352b; }
+.guard-locked { color: #ffb0ae; border-color: #743c45; background: #43232c; }
 .side-buy { color: var(--red); border-color: #674047; background: #35212a; }
 .side-sell { color: var(--green); border-color: #32574e; background: #18302a; }
 

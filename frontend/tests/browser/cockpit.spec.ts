@@ -84,7 +84,12 @@ test("desktop shows all six accounts and switches to signed numbers for either c
 
 test("routes, refreshes, CSV/Markdown downloads, audit tabs and archive tabs work against the live contract", async ({page}) => {
   await page.goto("/");
+  const guardRequest = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === "/api/v1/workbench/execution-guard");
   await page.getByRole("link",{name:"交易计划",exact:true}).click();
+  const guard = await guardRequest;
+  expect(guard.ok()).toBe(true);
+  expect(await guard.json()).toMatchObject({status: "disabled", market_http_requests: 0, items: []});
   await expect(page.getByRole("heading",{name:"次日开盘影子试算"})).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", {name: "实验观察盘（严禁重仓）"})).toBeVisible();

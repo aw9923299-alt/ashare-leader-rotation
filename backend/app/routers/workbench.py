@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Header, Request
 
 from .. import phase17_schemas as s
+from ..phase18a_schemas import ExecutionGuardResponse
 from ..schemas import Error
 from ..services import wallet_service as wallet
 from ..services import workbench_service as service
@@ -12,6 +13,12 @@ from .ops import require_writable, validate_write_origin
 
 router = APIRouter(prefix="/workbench", tags=["Personal Workbench"])
 Sort = Literal["market_value_rmb", "weight_of_total_pct", "quant_score", "unrealized_pnl_rmb", "symbol"]
+
+
+@router.get("/execution-guard", response_model=ExecutionGuardResponse, operation_id="getExecutionGuard",
+            summary="个人计划与影子试算的盘中执行护栏")
+def execution_guard(request: Request):
+    return request.app.state.execution_guard.snapshot()
 
 
 def write_guard(request: Request, x_shadow_ops: Annotated[str | None, Header()] = None):
