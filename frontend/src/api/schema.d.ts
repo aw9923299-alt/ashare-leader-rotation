@@ -600,6 +600,177 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workbench/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 多资产工作台总览 */
+        get: operations["getWorkbenchOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workbench/positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询个人持仓 */
+        get: operations["getWorkbenchPositions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workbench/positions/{symbol}/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 持仓五维体检与替代标的 */
+        get: operations["getPositionAnalysis"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workbench/positions/what-if": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 内存试算仓位变动 */
+        post: operations["simulateWhatIf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workbench/positions/{symbol}/cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** 更新最新持仓成本 */
+        patch: operations["patchPositionCost"];
+        trace?: never;
+    };
+    "/api/v1/workbench/futures/snapshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 录入期货权益与持仓快照 */
+        post: operations["saveFuturesSnapshot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workbench/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 模型推荐与个人资金测算 */
+        get: operations["getModelRecommendations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workbench/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询个人交易计划 */
+        get: operations["listTradePlans"];
+        put?: never;
+        /** 新建交易计划 */
+        post: operations["createTradePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workbench/plans/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** 更新、核对或取消交易计划 */
+        patch: operations["updateTradePlan"];
+        trace?: never;
+    };
+    "/api/v1/workbench/plans/{plan_id}/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 记录成交并原子同步钱包 */
+        post: operations["executeTradePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1072,6 +1243,30 @@ export interface components {
             /** Top10 Excess Ew Pp */
             top10_excess_ew_pp?: number | null;
         };
+        /** FactorDimension */
+        FactorDimension: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Raw Display */
+            raw_display: string;
+            /** Score */
+            score?: number | null;
+            /** Percentile */
+            percentile?: number | null;
+            /** Universe Median Score */
+            universe_median_score?: number | null;
+            /** Portfolio Avg Score */
+            portfolio_avg_score?: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pass" | "neutral" | "warn" | "na";
+            /** Note */
+            note: string;
+        };
         /** Fill */
         Fill: {
             account: components["schemas"]["Account"];
@@ -1198,6 +1393,49 @@ export interface components {
             month_excess_pp?: number | null;
             /** Month Index Excess Pp */
             month_index_excess_pp?: number | null;
+        };
+        /** FuturesPositionInput */
+        FuturesPositionInput: {
+            /** Symbol */
+            symbol: string;
+            /** Name */
+            name: string;
+            /**
+             * Exchange
+             * @enum {string}
+             */
+            exchange: "SHFE" | "DCE" | "CZCE" | "CFFEX" | "INE" | "GFEX";
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "LONG" | "SHORT";
+            /** Lots */
+            lots: number;
+            /** Multiplier */
+            multiplier: number;
+            /** Margin Rate Pct */
+            margin_rate_pct: number;
+            /** Avg Cost */
+            avg_cost: number;
+            /** Reference Price */
+            reference_price?: number | null;
+            /** Expiry Date */
+            expiry_date?: string | null;
+        };
+        /** FuturesSnapshotInput */
+        FuturesSnapshotInput: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Equity Rmb */
+            equity_rmb: number;
+            /** Available Rmb */
+            available_rmb: number;
+            /** Positions */
+            positions: components["schemas"]["FuturesPositionInput"][];
         };
         /** Health */
         Health: {
@@ -1635,6 +1873,94 @@ export interface components {
             /** Ratio Denominator */
             ratio_denominator?: number | null;
         };
+        /** MarketRegimeSummary */
+        MarketRegimeSummary: {
+            /** M200 State */
+            m200_state?: ("strong" | "weak") | null;
+            /** M200 Deviation Pct */
+            m200_deviation_pct?: number | null;
+            /** Etf Attack Cap Pct */
+            etf_attack_cap_pct?: number | null;
+            /** Summary Text */
+            summary_text: string;
+        };
+        /** MarketSessionStatus */
+        MarketSessionStatus: {
+            /**
+             * Asset Class
+             * @enum {string}
+             */
+            asset_class: "cn_equity" | "cn_future";
+            /** Label */
+            label: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "closed" | "night_session" | "unconfigured";
+            /** As Of Day */
+            as_of_day?: string | null;
+            /** Provenance Summary */
+            provenance_summary: string;
+        };
+        /** ModelRecommendation */
+        ModelRecommendation: {
+            /** Symbol */
+            symbol: string;
+            /** Name */
+            name: string;
+            /**
+             * Asset Class
+             * @enum {string}
+             */
+            asset_class: "cn_equity" | "cn_etf" | "cn_future";
+            /**
+             * Direction
+             * @default LONG
+             * @enum {string}
+             */
+            direction: "LONG" | "SHORT";
+            /** Industry Or Sector */
+            industry_or_sector: string;
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "BUY_CORE" | "HOLD_STRONG" | "WATCHLIST" | "EXIT_ALERT";
+            /** Quant Score */
+            quant_score: number;
+            /** Rank */
+            rank?: number | null;
+            /** Rank Total */
+            rank_total?: number | null;
+            /**
+             * In Buffer
+             * @default false
+             */
+            in_buffer: boolean;
+            /**
+             * Already Held
+             * @default false
+             */
+            already_held: boolean;
+            /** Last Price */
+            last_price?: number | null;
+            /** Change Pct */
+            change_pct?: number | null;
+            /** Reasons */
+            reasons: string[];
+            /** Dimensions */
+            dimensions: components["schemas"]["FactorDimension"][];
+            sizing: components["schemas"]["RecommendationSizing"];
+            /** Invalidation Rules */
+            invalidation_rules: string[];
+            /** Risk Notes */
+            risk_notes: string[];
+            /** Next Event Hint */
+            next_event_hint?: string | null;
+            /** Strategy Tags */
+            strategy_tags?: string[];
+        };
         /** Multialpha */
         Multialpha: {
             /** Phase9A */
@@ -1867,6 +2193,17 @@ export interface components {
             limit: number;
             /** Has More */
             has_more: boolean;
+        };
+        /** PatchPositionCostInput */
+        PatchPositionCostInput: {
+            /** Avg Cost */
+            avg_cost: number;
+            /**
+             * Direction
+             * @default LONG
+             * @enum {string}
+             */
+            direction: "LONG" | "SHORT";
         };
         /** Phase13Archive */
         Phase13Archive: {
@@ -2227,6 +2564,84 @@ export interface components {
             /** Scaling Triggers */
             scaling_triggers?: number | null;
         };
+        /** PortfolioKpiSummary */
+        PortfolioKpiSummary: {
+            /** Total Equity Rmb */
+            total_equity_rmb: number | null;
+            /** Stock Equity Rmb */
+            stock_equity_rmb: number | null;
+            /** Futures Equity Rmb */
+            futures_equity_rmb: number;
+            /** Stock Cash Rmb */
+            stock_cash_rmb: number | null;
+            /** Futures Available Rmb */
+            futures_available_rmb: number;
+            /** Futures Margin Used Rmb */
+            futures_margin_used_rmb: number;
+            /** Futures Risk Ratio Pct */
+            futures_risk_ratio_pct?: number | null;
+            /** Stock Exposure Pct */
+            stock_exposure_pct?: number | null;
+            /** Net Exposure Pct */
+            net_exposure_pct?: number | null;
+            /** Portfolio Quant Score */
+            portfolio_quant_score?: number | null;
+            /** Model Overlap Pct */
+            model_overlap_pct?: number | null;
+            /** Avg Ivol 60D Pct */
+            avg_ivol_60d_pct?: number | null;
+            /** Max Single Weight Pct */
+            max_single_weight_pct?: number | null;
+            /** Max Single Name */
+            max_single_name?: string | null;
+            /** Max Industry Weight Pct */
+            max_industry_weight_pct?: number | null;
+            /** Max Industry Name */
+            max_industry_name?: string | null;
+            /**
+             * Risk Level
+             * @enum {string}
+             */
+            risk_level: "healthy" | "caution" | "danger";
+            /** Risk Headline */
+            risk_headline: string;
+        };
+        /** PositionAlternative */
+        PositionAlternative: {
+            /** Symbol */
+            symbol: string;
+            /** Name */
+            name: string;
+            /** Industry Or Sector */
+            industry_or_sector: string;
+            /** Quant Score */
+            quant_score: number;
+            /** Score Delta */
+            score_delta?: number | null;
+            /** Key Reason */
+            key_reason: string;
+            /** Dimensions */
+            dimensions: components["schemas"]["FactorDimension"][];
+        };
+        /** PositionAnalysisDetail */
+        PositionAnalysisDetail: {
+            /** As Of */
+            as_of: string | null;
+            position: components["schemas"]["WorkbenchPosition"];
+            /** Verdict Headline */
+            verdict_headline: string;
+            /**
+             * Verdict Level
+             * @enum {string}
+             */
+            verdict_level: "positive" | "warning" | "danger" | "neutral";
+            /** Dimensions */
+            dimensions: components["schemas"]["FactorDimension"][];
+            /** Invalidation Rules */
+            invalidation_rules: string[];
+            /** Alternatives */
+            alternatives: components["schemas"]["PositionAlternative"][];
+        };
         /**
          * Provenance
          * @enum {string}
@@ -2298,6 +2713,47 @@ export interface components {
             rank_ic: number;
             /** Rolling Ic 12W */
             rolling_ic_12w: number | null;
+        };
+        /** RecommendationSizing */
+        RecommendationSizing: {
+            /** Based On Equity Rmb */
+            based_on_equity_rmb: number | null;
+            /** Using Real Wallet */
+            using_real_wallet: boolean;
+            /** Target Weight Pct */
+            target_weight_pct: number;
+            /** Suggested Quantity */
+            suggested_quantity: number;
+            /** Estimated Amount Rmb */
+            estimated_amount_rmb: number;
+            /** Cash Sufficient */
+            cash_sufficient: boolean;
+            /** Post Trade Industry Weight Pct */
+            post_trade_industry_weight_pct?: number | null;
+            /** Concentration Warning */
+            concentration_warning?: string | null;
+        };
+        /** RecommendationsResponse */
+        RecommendationsResponse: {
+            /** As Of */
+            as_of: string | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "all" | "cn_equity" | "cn_future";
+            /**
+             * Benchmark Account
+             * @default E4M
+             * @enum {string}
+             */
+            benchmark_account: "E4M" | "DEF50";
+            /** Using Real Wallet */
+            using_real_wallet: boolean;
+            /** Reference Equity Rmb */
+            reference_equity_rmb: number | null;
+            /** Items */
+            items: components["schemas"]["ModelRecommendation"][];
         };
         /** ReferenceOrder */
         ReferenceOrder: {
@@ -2619,6 +3075,122 @@ export interface components {
             target_weight_pct: number | null;
             /** Estimated Cash Rmb */
             estimated_cash_rmb: number | null;
+        };
+        /** TradePlanCreate */
+        TradePlanCreate: {
+            /** Target Day */
+            target_day?: string | null;
+            /**
+             * Asset Class
+             * @enum {string}
+             */
+            asset_class: "cn_equity" | "cn_etf" | "cn_future";
+            /** Symbol */
+            symbol: string;
+            /** Name */
+            name: string;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "BUY" | "SELL" | "OPEN_LONG" | "CLOSE_LONG" | "OPEN_SHORT" | "CLOSE_SHORT";
+            /** Quantity */
+            quantity: number;
+            /** Reference Price */
+            reference_price: number;
+            /**
+             * Source
+             * @default manual
+             * @enum {string}
+             */
+            source: "model_signal" | "what_if" | "manual";
+            /**
+             * Rationale
+             * @default
+             */
+            rationale: string;
+        };
+        /** TradePlanExecute */
+        TradePlanExecute: {
+            /** Executed Price */
+            executed_price: number;
+            /** Executed Quantity */
+            executed_quantity?: number | null;
+            /**
+             * Sync To Wallet
+             * @default true
+             * @constant
+             */
+            sync_to_wallet: true;
+        };
+        /** TradePlanItem */
+        TradePlanItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Target Day */
+            target_day?: string | null;
+            /**
+             * Asset Class
+             * @enum {string}
+             */
+            asset_class: "cn_equity" | "cn_etf" | "cn_future";
+            /** Symbol */
+            symbol: string;
+            /** Name */
+            name: string;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "BUY" | "SELL" | "OPEN_LONG" | "CLOSE_LONG" | "OPEN_SHORT" | "CLOSE_SHORT";
+            /** Quantity */
+            quantity: number;
+            /** Reference Price */
+            reference_price: number;
+            /** Estimated Cash Rmb */
+            estimated_cash_rmb: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "model_signal" | "what_if" | "manual";
+            /** Rationale */
+            rationale: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "checked" | "executed" | "cancelled";
+            /** Executed Price */
+            executed_price?: number | null;
+            /** Executed Quantity */
+            executed_quantity?: number | null;
+            /** Executed At */
+            executed_at?: string | null;
+        };
+        /** TradePlanUpdate */
+        TradePlanUpdate: {
+            /** Status */
+            status?: ("pending" | "checked" | "cancelled") | null;
+            /** Quantity */
+            quantity?: number | null;
+            /** Reference Price */
+            reference_price?: number | null;
+            /** Rationale */
+            rationale?: string | null;
         };
         /** Universe */
         Universe: {
@@ -2994,6 +3566,223 @@ export interface components {
             differences: components["schemas"]["WalletDiff"][];
             /** Points */
             points: components["schemas"]["WalletPoint"][];
+        };
+        /** WhatIfRequest */
+        WhatIfRequest: {
+            /** Symbol */
+            symbol: string;
+            /**
+             * Direction
+             * @default LONG
+             * @enum {string}
+             */
+            direction: "LONG" | "SHORT";
+            /** Target Weight Pct */
+            target_weight_pct?: number | null;
+            /** Target Quantity */
+            target_quantity?: number | null;
+        };
+        /** WhatIfResult */
+        WhatIfResult: {
+            /** Symbol */
+            symbol: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "LONG" | "SHORT";
+            /** Current Quantity */
+            current_quantity: number;
+            /** Suggested Quantity */
+            suggested_quantity: number;
+            /** Delta Quantity */
+            delta_quantity: number;
+            /** Estimated Cash Release Rmb */
+            estimated_cash_release_rmb: number;
+            /** Before Position Weight Pct */
+            before_position_weight_pct?: number | null;
+            /** After Position Weight Pct */
+            after_position_weight_pct?: number | null;
+            /** Before Position Industry Weight Pct */
+            before_position_industry_weight_pct?: number | null;
+            /** After Position Industry Weight Pct */
+            after_position_industry_weight_pct?: number | null;
+            /** Before Max Single Weight Pct */
+            before_max_single_weight_pct?: number | null;
+            /** After Max Single Weight Pct */
+            after_max_single_weight_pct?: number | null;
+            /** Before Max Industry Weight Pct */
+            before_max_industry_weight_pct?: number | null;
+            /** After Max Industry Weight Pct */
+            after_max_industry_weight_pct?: number | null;
+            /** Before Avg Ivol Pct */
+            before_avg_ivol_pct?: number | null;
+            /** After Avg Ivol Pct */
+            after_avg_ivol_pct?: number | null;
+            /** Suggested Plan Side */
+            suggested_plan_side?: ("BUY" | "SELL" | "OPEN_LONG" | "CLOSE_LONG" | "OPEN_SHORT" | "CLOSE_SHORT") | null;
+            /**
+             * Suggested Plan Quantity
+             * @default 0
+             */
+            suggested_plan_quantity: number;
+        };
+        /** WorkbenchAlert */
+        WorkbenchAlert: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "danger" | "warning" | "info";
+            /** Code */
+            code: string;
+            /** Title */
+            title: string;
+            /** Detail */
+            detail: string;
+            /** Action Route */
+            action_route?: string | null;
+        };
+        /** WorkbenchEquityPoint */
+        WorkbenchEquityPoint: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Personal Equity Rmb */
+            personal_equity_rmb: number | null;
+            /** Shadow Equity Rmb */
+            shadow_equity_rmb: number | null;
+        };
+        /** WorkbenchOverview */
+        WorkbenchOverview: {
+            /** As Of */
+            as_of: string | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "all" | "cn_equity" | "cn_future";
+            /** Sessions */
+            sessions: components["schemas"]["MarketSessionStatus"][];
+            kpi: components["schemas"]["PortfolioKpiSummary"];
+            /** Pending Plans Count */
+            pending_plans_count: number;
+            /** Next Signal Dates */
+            next_signal_dates: {
+                [key: string]: string | null;
+            };
+            market_regime: components["schemas"]["MarketRegimeSummary"];
+            /** Top Alerts */
+            top_alerts: components["schemas"]["WorkbenchAlert"][];
+            /**
+             * Futures Adapter Mode
+             * @enum {string}
+             */
+            futures_adapter_mode: "unconfigured" | "manual_reference" | "live_connected";
+            /** Equity History */
+            equity_history: components["schemas"]["WorkbenchEquityPoint"][];
+        };
+        /** WorkbenchPosition */
+        WorkbenchPosition: {
+            /** Symbol */
+            symbol: string;
+            /** Name */
+            name: string;
+            /**
+             * Asset Class
+             * @enum {string}
+             */
+            asset_class: "cn_equity" | "cn_etf" | "cn_future";
+            /**
+             * Direction
+             * @default LONG
+             * @enum {string}
+             */
+            direction: "LONG" | "SHORT";
+            /** Industry Or Sector */
+            industry_or_sector: string;
+            /** Exchange */
+            exchange?: ("SHFE" | "DCE" | "CZCE" | "CFFEX" | "INE" | "GFEX") | null;
+            /** Quantity */
+            quantity: number;
+            /**
+             * Multiplier
+             * @default 1
+             */
+            multiplier: number;
+            /** Avg Cost */
+            avg_cost: number;
+            /** Cost Recorded */
+            cost_recorded: boolean;
+            /** Last Price */
+            last_price?: number | null;
+            /** Price As Of */
+            price_as_of?: string | null;
+            /** Market Value Rmb */
+            market_value_rmb?: number | null;
+            /** Margin Used Rmb */
+            margin_used_rmb?: number | null;
+            /** Leverage */
+            leverage?: number | null;
+            /** Weight Of Total Pct */
+            weight_of_total_pct?: number | null;
+            /** Unrealized Pnl Rmb */
+            unrealized_pnl_rmb?: number | null;
+            /** Unrealized Pnl Pct */
+            unrealized_pnl_pct?: number | null;
+            /** Expiry Date */
+            expiry_date?: string | null;
+            /** Rollover Days Left */
+            rollover_days_left?: number | null;
+            /** Quant Score */
+            quant_score?: number | null;
+            /** Factor Tags */
+            factor_tags?: string[];
+            /**
+             * Quote Source
+             * @default unconfigured
+             * @enum {string}
+             */
+            quote_source: "signed_close" | "manual_reference" | "unconfigured";
+            /** Margin Rate Pct */
+            margin_rate_pct?: number | null;
+            /**
+             * Action Advice
+             * @enum {string}
+             */
+            action_advice: "HOLD" | "TRIM" | "REPLACE" | "ADD" | "WATCH" | "ROLLOVER";
+            /** Action Label */
+            action_label: string;
+            /**
+             * Model Status
+             * @enum {string}
+             */
+            model_status: "IN_MODEL_HOLDING" | "IN_MODEL_BUFFER" | "IN_POOL_NOT_SELECTED" | "OUTSIDE_POOL" | "FUTURES_TRACKED";
+        };
+        /** WorkbenchPositionsResponse */
+        WorkbenchPositionsResponse: {
+            /** As Of */
+            as_of: string | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "all" | "cn_equity" | "cn_future";
+            /** Has Stock Snapshot */
+            has_stock_snapshot: boolean;
+            /** Has Futures Snapshot */
+            has_futures_snapshot: boolean;
+            /** Snapshot Day */
+            snapshot_day?: string | null;
+            /** Stock Snapshot Day */
+            stock_snapshot_day?: string | null;
+            /** Futures Snapshot Day */
+            futures_snapshot_day?: string | null;
+            kpi: components["schemas"]["PortfolioKpiSummary"];
+            /** Items */
+            items: components["schemas"]["WorkbenchPosition"][];
         };
         /** YearReturn */
         YearReturn: {
@@ -4876,6 +5665,739 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LiveSnapshot"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getWorkbenchOverview: {
+        parameters: {
+            query?: {
+                scope?: "all" | "cn_equity" | "cn_future";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkbenchOverview"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getWorkbenchPositions: {
+        parameters: {
+            query?: {
+                scope?: "all" | "cn_equity" | "cn_future";
+                sort_by?: "market_value_rmb" | "weight_of_total_pct" | "quant_score" | "unrealized_pnl_rmb" | "symbol";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkbenchPositionsResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPositionAnalysis: {
+        parameters: {
+            query?: {
+                direction?: "LONG" | "SHORT";
+            };
+            header?: never;
+            path: {
+                symbol: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PositionAnalysisDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    simulateWhatIf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatIfRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatIfResult"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    patchPositionCost: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-shadow-ops"?: string | null;
+            };
+            path: {
+                symbol: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchPositionCostInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletMutation"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    saveFuturesSnapshot: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-shadow-ops"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FuturesSnapshotInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletMutation"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getModelRecommendations: {
+        parameters: {
+            query?: {
+                scope?: "all" | "cn_equity" | "cn_future";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationsResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listTradePlans: {
+        parameters: {
+            query?: {
+                scope?: "all" | "cn_equity" | "cn_future";
+                status?: ("pending" | "checked" | "executed" | "cancelled") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TradePlanItem"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createTradePlan: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-shadow-ops"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TradePlanCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TradePlanItem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateTradePlan: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-shadow-ops"?: string | null;
+            };
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TradePlanUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TradePlanItem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    executeTradePlan: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-shadow-ops"?: string | null;
+            };
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TradePlanExecute"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TradePlanItem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
             /** @description Unprocessable Entity */

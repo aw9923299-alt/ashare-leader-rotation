@@ -8,12 +8,14 @@ import type { ChartOption } from "../components/EChartBox";
 import MultialphaSection from "../components/MultialphaSection";
 import { DataTable, Empty, PageHeading, Panel, QueryNotice, Segmented, Select } from "../components/ui";
 import type { Column } from "../components/ui";
-import { useCapital } from "../state";
+import { CapitalContext, useCapital } from "../state";
 import { categoryAxis, chartFrame, valueAxis } from "../utils/charts";
 import { changeClass, decimal, integer, pct, pp, rmb, text } from "../utils/format";
 
+import ShadowDashboardPage from "./ShadowDashboardPage";
+
 const tabs = [
-  ["portfolios", "组合比较"], ["yearly", "逐年收益"], ["drawdowns", "回撤事件"],
+  ["portfolios", "组合比较"], ["shadow", "影子策略总览"], ["yearly", "逐年收益"], ["drawdowns", "回撤事件"],
   ["factors", "因子法庭"], ["placebos", "置换检验"], ["coverage", "数据覆盖"],
   ["multialpha", "Phase 9–12 多引擎与行业限仓"],
 ] as const;
@@ -294,9 +296,14 @@ function CoverageArchive() {
 
 export default function ResearchPage() {
   const [tab, setTab] = useState<typeof tabs[number][0]>("portfolios");
-  return <div className="page">
+  const [capital, setCapital] = useState<Schema["Capital"]>("450000");
+  return <CapitalContext.Provider value={capital}><div className="page">
     <PageHeading title="研究档案与因子法庭" description="11 年组合、历史回撤与模型检验的签发记录" />
-    <div className="filter-strip"><Segmented label="研究档案分类" options={tabs} value={tab} onChange={setTab} /></div>
+    <div className="filter-strip">
+      <Segmented label="研究资金档" options={[["450000", "¥45 万"], ["2000000", "¥200 万"]]} value={capital} onChange={setCapital} />
+      <Segmented label="研究档案分类" options={tabs} value={tab} onChange={setTab} />
+    </div>
+    {tab === "shadow" && <ShadowDashboardPage />}
     {tab === "portfolios" && <PortfolioArchive />}
     {tab === "yearly" && <YearlyArchive />}
     {tab === "drawdowns" && <DrawdownArchive />}
@@ -304,5 +311,5 @@ export default function ResearchPage() {
     {tab === "placebos" && <PlaceboArchive />}
     {tab === "coverage" && <CoverageArchive />}
     {tab === "multialpha" && <MultialphaSection />}
-  </div>;
+  </div></CapitalContext.Provider>;
 }

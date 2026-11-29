@@ -109,4 +109,30 @@ export const api = {
     read(http.GET("/api/v1/audit/accuracy", {params: {query}, signal})),
   liveSnapshot: (query: QueryOf<"getLiveSnapshot">, signal?: AbortSignal) =>
     read(http.GET("/api/v1/live/snapshot", {params: {query}, signal})),
+  workbenchOverview: (query: QueryOf<"getWorkbenchOverview">, signal?: AbortSignal) =>
+    read(http.GET("/api/v1/workbench/overview", {params: {query}, signal})),
+  workbenchPositions: (query: QueryOf<"getWorkbenchPositions">, signal?: AbortSignal) =>
+    read(http.GET("/api/v1/workbench/positions", {params: {query}, signal})),
+  positionAnalysis: (symbol: string, direction: Schema["WorkbenchPosition"]["direction"], signal?: AbortSignal) =>
+    read(http.GET("/api/v1/workbench/positions/{symbol}/analysis", {params: {path: {symbol}, query: {direction}}, signal})),
+  whatIf: (body: Schema["WhatIfRequest"], signal?: AbortSignal) =>
+    read(http.POST("/api/v1/workbench/positions/what-if", {body, signal})),
+  updatePositionCost: (symbol: string, body: Schema["PatchPositionCostInput"]) =>
+    read(http.PATCH("/api/v1/workbench/positions/{symbol}/cost", {
+      params: {path: {symbol}, header: {"x-shadow-ops": "1"}}, body,
+    })),
+  saveFuturesSnapshot: (body: Schema["FuturesSnapshotInput"]) =>
+    read(http.POST("/api/v1/workbench/futures/snapshot", {params: {header: {"x-shadow-ops": "1"}}, body})),
+  recommendations: (query: QueryOf<"getModelRecommendations">, signal?: AbortSignal) =>
+    read(http.GET("/api/v1/workbench/recommendations", {params: {query}, signal})),
+  tradePlans: (query: QueryOf<"listTradePlans">, signal?: AbortSignal) =>
+    read(http.GET("/api/v1/workbench/plans", {params: {query}, signal})),
+  createTradePlan: (body: Schema["TradePlanCreate"]) =>
+    read(http.POST("/api/v1/workbench/plans", {params: {header: {"x-shadow-ops": "1"}}, body})),
+  updateTradePlan: (plan_id: string, body: Schema["TradePlanUpdate"]) =>
+    read(http.PATCH("/api/v1/workbench/plans/{plan_id}", {params: {path: {plan_id}, header: {"x-shadow-ops": "1"}}, body})),
+  executeTradePlan: (plan_id: string, body: Schema["TradePlanExecute"]) =>
+    read(http.POST("/api/v1/workbench/plans/{plan_id}/execute", {
+      params: {path: {plan_id}, header: {"x-shadow-ops": "1"}}, body,
+    })),
 };

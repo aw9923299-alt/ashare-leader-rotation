@@ -27,9 +27,11 @@ function display(row: Schema["StockRow"], field: SortKey) {
   return decimal(row[field]);
 }
 
-export default function UniversePage({selected}: {selected: string | null}) {
+export default function UniversePage({selected, embedded = false}: {selected: string | null; embedded?: boolean}) {
   const capital = useCapital();
   const open = useKline();
+  const [research, setResearch] = useState(!embedded);
+  const visibleFields = research ? fields : fields.filter(([key]) => key !== "ch4_rank");
   const [preset, setPreset] = useState<Preset>("all");
   const [industry, setIndustry] = useState("");
   const [search, setSearch] = useState("");
@@ -44,35 +46,40 @@ export default function UniversePage({selected}: {selected: string | null}) {
     return sort.direction * (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "zh-CN"));
   }) : data?.items ?? [];
   return <>
-    <PageHeading title="股票池与因子矩阵" description="查看当时纳入股票池的标的、选股排名和影子持仓。点击代码查看成交与分红。" />
+    {!embedded && <PageHeading title="股票池与因子矩阵" description="查看当时纳入股票池的标的、选股排名和影子持仓。点击代码查看成交与分红。" />}
     <div className="workbench-filters">
       <Segmented<Preset> label="股票池筛选" value={preset} onChange={(choice) => { setPreset(choice); setSort(null); }}
         options={[["all", data ? `全部成分（${data.pool_size}）` : "全部成分"], ["valuediv50", "低估高息前 50"],
-          ["ch4_50", "CH-4 前 50"], ["held", "当前持仓"]]} />
+          ...(research ? [["ch4_50", "CH-4 前 50"], ["held", "当前持仓"]] as const : [])]} />
       <Select label="行业" value={industry} onChange={setIndustry}
         options={[["", "全部行业"], ...(data?.industries ?? []).map((item) => [item, item] as const)]} />
       <label className="workbench-search"><Search size={16} aria-hidden="true" />
         <input type="search" value={search} maxLength={64} onChange={(event) => setSearch(event.target.value)}
           placeholder="搜索代码或简称" aria-label="搜索代码或简称" />
       </label>
+      {embedded && <label className="workbench-asof"><input type="checkbox" checked={research} onChange={(e) => {
+        setResearch(e.currentTarget.checked);
+        setSort(null);
+        if (!e.currentTarget.checked && (preset === "ch4_50" || preset === "held")) setPreset("all");
+      }} /> 显示研究列</label>}
     </div>
     <QueryNotice query={query} />
     {data && <p className="workbench-asof">收盘 {text(data.as_of)} · 估值观察日 {text(data.basic_as_of)} · {items.length} 只
       {" · "}<GlossaryTerm term="valuediv" />{" · "}<GlossaryTerm term="ivol" /></p>}
     {data && (items.length ? <div className="table-scroll workbench-table" role="region" aria-label="个股因子矩阵">
       <table className="data-table"><thead><tr>
-        {fields.map(([key, label]) => <th key={key} scope="col" className={key !== "code" && key !== "industry" ? "numeric" : ""}
+        {visibleFields.map(([key, label]) => <th key={key} scope="col" className={key !== "code" && key !== "industry" ? "numeric" : ""}
           aria-sort={key === sort?.key ? sort.direction === 1 ? "ascending" : "descending" : undefined}>
           <button className="sort-head" type="button" onClick={() => setSort({key, direction: sort?.key === key && sort.direction === 1 ? -1 : 1})}>
             {label}{sort?.key === key && (sort.direction === 1 ? <ArrowUp size={13} /> : <ArrowDown size={13} />)}
           </button>
         </th>)}
-        <th scope="col">状态与持仓</th>
+        <th scope="col">{research ? "状态与持仓" : "状态"}</th>
       </tr></thead><tbody>
         {items.map((r) => <tr key={r.code} className={`instrument-row ${selected === r.code ? "instrument-selected" : ""}`} onClick={() => open(r.code)}>
-          {fields.map(([key]) => <td key={key} className={key !== "code" && key !== "industry" ? "numeric" : ""}>{display(r,key)}</td>)}
-          <td><span className={`workbench-badge ${r.held_in.length ? "held" : ""}`}>{statusName[r.status]}</span>
-            {r.held_in.length > 0 && <small className="held-label">{r.held_in.join(" / ")}</small>}</td>
+          {visibleFields.map(([key]) => <td key={key} className={key !== "code" && key !== "industry" ? "numeric" : ""}>{display(r,key)}</td>)}
+          <td><span className={`workbench-badge ${research && r.held_in.length ? "held" : ""}`}>{statusName[r.status]}</span>
+            {research && r.held_in.length > 0 && <small className="held-label">{r.held_in.join(" / ")}</small>}</td>
         </tr>)}
       </tbody></table>
     </div> : <Empty />)}

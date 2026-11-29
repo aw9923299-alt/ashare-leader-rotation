@@ -1,15 +1,17 @@
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, ArrowRight, ChartNoAxesCombined, ChevronDown, ClipboardList, FlaskConical, Gauge, Layers3, Radar, RefreshCw, ShieldCheck, Wallet } from "lucide-react";
+import { Activity, ArrowRight, ChartNoAxesCombined, ChevronDown, ClipboardList, FlaskConical, Gauge, Layers3, Plus, Radar, RefreshCw, ShieldCheck, Wallet } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
-import type { Schema } from "./api/client";
-import { collectionQuery, healthQuery, overviewQuery } from "./api/queries";
-import ProvenanceBanner from "./components/ProvenanceBanner";
+import { healthQuery, type AssetScope } from "./api/queries";
+import ProvenancePopover from "./components/ProvenancePopover";
 import { Loading, PageHeading, Segmented } from "./components/ui";
-import { CapitalContext, KlineContext } from "./state";
+import { AssetScopeContext, assetScopes, KlineContext, WritableContext, useAssetScope } from "./state";
 import { text } from "./utils/format";
 
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const PositionsPage = lazy(() => import("./pages/PositionsPage"));
+const RecommendationsPage = lazy(() => import("./pages/RecommendationsPage"));
+const PlansPage = lazy(() => import("./pages/PlansPage"));
 const TicketsPage = lazy(() => import("./pages/TicketsPage"));
 const HoldingsFillsPage = lazy(() => import("./pages/HoldingsFillsPage"));
 const ResearchPage = lazy(() => import("./pages/ResearchPage"));
@@ -19,12 +21,13 @@ const RadarPage = lazy(() => import("./pages/RadarPage"));
 const WalletPage = lazy(() => import("./pages/WalletPage"));
 const AccuracyPage = lazy(() => import("./pages/AccuracyPage"));
 const StockKlineDrawer = lazy(() => import("./components/StockKlineDrawer"));
+const QuickPositionModal = lazy(() => import("./components/QuickPositionModal"));
 
-const dailyNavigation = [
-  {to: "/", title: "交易驾驶舱", icon: Gauge},
-  {to: "/tickets", title: "开盘指令单", icon: ClipboardList},
-  {to: "/wallet", title: "实盘钱包对账", icon: Wallet},
-  {to: "/universe", title: "股票池矩阵", icon: ChartNoAxesCombined},
+const personalNavigation = [
+  {to: "/", title: "总览驾驶舱", icon: Gauge},
+  {to: "/positions", title: "我的持仓", icon: Wallet},
+  {to: "/recommendations", title: "模型推荐", icon: ChartNoAxesCombined},
+  {to: "/plans", title: "交易计划", icon: ClipboardList},
 ] as const;
 const researchNavigation = [
   {to: "/accuracy", title: "预测准确度复盘", icon: Activity},
@@ -33,19 +36,30 @@ const researchNavigation = [
   {to: "/research", title: "研究档案", icon: FlaskConical},
   {to: "/ops", title: "运维与完整性", icon: ShieldCheck},
 ] as const;
+const legacyTitles: Record<string, string> = {"/wallet": "实盘钱包对账", "/universe": "股票池矩阵", "/tickets": "开盘指令单"};
 
-const capitals = [["450000", "¥45 万"], ["2000000", "¥200 万"]] as const;
+function AssetScopeSwitcher() {
+  const {scope, setScope} = useAssetScope();
+  return <Segmented label="资产域" options={assetScopes} value={scope} onChange={setScope} />;
+}
 
-function NavigationLinks({items}: {items: typeof dailyNavigation | typeof researchNavigation}) {
+function NavigationLinks({items}: {items: typeof personalNavigation | typeof researchNavigation}) {
   return <>{items.map(({to, title, icon: Icon}) => <NavLink to={to} key={to} title={title} end>
     <Icon size={18} strokeWidth={1.75} aria-hidden="true" /><span>{title}</span>
   </NavLink>)}</>;
 }
 
 export default function App() {
-  const [capital, setCapital] = useState<Schema["Capital"]>("450000");
   const [security, setSecurity] = useState<string | null>(null);
+  const [quick, setQuick] = useState(false);
+  const [scope, updateScope] = useState<AssetScope>(() => {
+    try {
+      const saved = localStorage.getItem("workbench-asset-scope");
+      return assetScopes.find(([key]) => key === saved)?.[0] ?? "all";
+    } catch {return "all";}
+  });
   const {pathname} = useLocation();
+  useEffect(() => {setSecurity(null);}, [pathname]);
   const [researchPreferred, setResearchPreferred] = useState(() => {
     try {return localStorage.getItem("navigation-research-open") === "true";}
     catch {return false;}
@@ -55,8 +69,7 @@ export default function App() {
   const client = useQueryClient();
   const fetching = useIsFetching();
   const health = useQuery(healthQuery);
-  const overview = useQuery(overviewQuery);
-  const collection = useQuery(collectionQuery);
+  const writable = Boolean(health.data) && !health.isError && health.data?.api_read_only !== true;
   const lastObservedSession = useRef<string | null>(null);
   const observedSession = health.data?.latest_session;
   useEffect(() => {
@@ -67,61 +80,63 @@ export default function App() {
       void client.invalidateQueries({predicate: ({queryKey}) => queryKey[0] !== "health"});
     }
   }, [client, observedSession]);
-  const currentPage = [...dailyNavigation, ...researchNavigation].find((item) => item.to === pathname);
-  const provenance = <ProvenanceBanner overview={overview.data} latest={collection.data?.[0]} />;
-  const healthStatus = health.isError ? "API 暂不可用" : health.data ? "API 正常" : "API 连接中";
-  return <CapitalContext.Provider value={capital}><KlineContext.Provider value={setSecurity}>
+  const title = [...personalNavigation, ...researchNavigation].find((item) => item.to === pathname)?.title ?? legacyTitles[pathname];
+  return <AssetScopeContext.Provider value={{scope, setScope: (next) => {
+    updateScope(next);
+    setSecurity(null);
+    try {localStorage.setItem("workbench-asset-scope", next);} catch { /* optional storage */ }
+  }}}><WritableContext.Provider value={writable}><KlineContext.Provider value={setSecurity}>
     <a className="skip-link" href="#main-content">跳到主要内容</a>
-    <div className="app-shell">
+    <div className="app-shell personal-shell">
       <aside className="sidebar">
-        <Link to="/" className="brand" aria-label="A 股轮动观测台首页">
+        <Link to="/" className="brand" aria-label="个人量化工作台首页">
           <span className="brand-mark"><Activity size={22} strokeWidth={2.15} aria-hidden="true" /></span>
-          <span><strong>轮动观测台</strong><small>A 股策略研究</small></span>
+          <span><strong>个人量化工作台</strong><small>多资产持仓与决策</small></span>
         </Link>
         <nav aria-label="主要导航" className="navigation">
           <div className="daily-nav" role="group" aria-labelledby="daily-nav-heading">
-            <h2 className="nav-section-label" id="daily-nav-heading">日常交易</h2>
-            <NavigationLinks items={dailyNavigation} />
+            <h2 className="nav-section-label" id="daily-nav-heading">个人工作台</h2>
+            <NavigationLinks items={personalNavigation} />
           </div>
           <button type="button" className="nav-disclosure" aria-controls="research-nav" aria-expanded={researchOpen}
             aria-disabled={researchActive} onClick={() => {
               if (researchActive) return;
               const next = !researchPreferred;
               setResearchPreferred(next);
-              try {localStorage.setItem("navigation-research-open", String(next));} catch { /* storage is optional */ }
+              try {localStorage.setItem("navigation-research-open", String(next));} catch { /* optional storage */ }
             }}>
-            <span className="desktop-nav-label">研究与后台</span><span className="mobile-nav-label">更多/后台</span>
-            <ChevronDown size={15} aria-hidden="true" />
+            <span>研究与后台</span><ChevronDown size={15} aria-hidden="true" />
           </button>
           <div className="research-nav" id="research-nav" hidden={!researchOpen}>
             <NavigationLinks items={researchNavigation} />
           </div>
         </nav>
         <div className="sidebar-footer">
-          <div className="environment"><span className="status-dot" /><span>影子环境</span></div>
-          <div className="panel-mini-line"><span>账簿交易日</span><span className="mono">{text(overview.data?.latest_session)}</span></div>
+          <div className="panel-mini-line"><span>最新入账交易日</span><span className="mono">{text(observedSession)}</span></div>
           <div className="panel-mini-line"><span>接口版本</span><span className="mono">{text(health.data?.api_version)}</span></div>
         </div>
       </aside>
       <div className="workspace">
-        <header className="topbar">
-          <div className="breadcrumb"><span>工作台</span><span aria-hidden="true">/</span><strong>{currentPage?.title ?? "页面未找到"}</strong></div>
+        <header className="topbar personal-topbar">
+          <AssetScopeSwitcher />
           <div className="topbar-controls">
-            <span className={`health-indicator ${health.isError ? "health-error" : health.data ? "health-ok" : ""}`} role="status">
-              <span className="status-dot" />{healthStatus}
-            </span>
-            <Segmented label="全局资金档" options={capitals} value={capital} onChange={setCapital} />
+            <ProvenancePopover health={health.data} failed={health.isError} />
             <button type="button" className="icon-button" title="刷新数据" aria-label="刷新数据"
               onClick={() => void client.invalidateQueries()}>
               <RefreshCw size={16} className={fetching ? "animate-spin" : ""} aria-hidden="true" />
             </button>
+            <button type="button" className="button workbench-primary" disabled={!writable}
+              title={!writable ? health.data?.api_read_only ? "后端处于只读模式" : "等待 API 确认可写状态" : undefined}
+              onClick={() => setQuick(true)}><Plus size={16} aria-hidden="true" />更新持仓</button>
           </div>
         </header>
-        <main id="main-content" className={`workspace-inner ${security ? "workbench-drawer-open" : ""}`}>
-          {pathname !== "/" && provenance}
+        <main id="main-content" aria-label={title} className={"workspace-inner " + (security ? "workbench-drawer-open" : "")}>
           <Suspense fallback={<Loading />}>
             <Routes>
-              <Route path="/" element={<DashboardPage provenance={provenance} />} />
+              <Route path="/" element={<DashboardPage />} />
+              <Route path="/positions" element={<PositionsPage key={scope} />} />
+              <Route path="/recommendations" element={<RecommendationsPage selected={security} />} />
+              <Route path="/plans" element={<PlansPage />} />
               <Route path="/accuracy" element={<AccuracyPage />} />
               <Route path="/universe" element={<UniversePage selected={security} />} />
               <Route path="/radar" element={<RadarPage />} />
@@ -131,12 +146,13 @@ export default function App() {
               <Route path="/research" element={<ResearchPage />} />
               <Route path="/ops" element={<OpsPage />} />
               <Route path="*" element={<PageHeading title="页面未找到" description="请使用导航打开工作区。"
-                actions={<Link to="/" className="button">回到驾驶舱 <ArrowRight size={16} /></Link>} />} />
+                actions={<Link to="/" className="button">回到总览 <ArrowRight size={16} /></Link>} />} />
             </Routes>
           </Suspense>
         </main>
         {security && <Suspense fallback={null}><StockKlineDrawer code={security} close={() => setSecurity(null)} /></Suspense>}
+        {quick && <Suspense fallback={null}><QuickPositionModal close={() => setQuick(false)} /></Suspense>}
       </div>
     </div>
-  </KlineContext.Provider></CapitalContext.Provider>;
+  </KlineContext.Provider></WritableContext.Provider></AssetScopeContext.Provider>;
 }
