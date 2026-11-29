@@ -67,6 +67,7 @@ export default function RecommendationWorkbench({data}: {data: Schema["Recommend
       {groups.map(([key, label]) => {
         const group = ordered.filter((r) => r.group === key);
         return <section key={key}><h2>{label}<span className="mono">{group.length}</span></h2>
+          {key === "BUY_CORE" && <small className="muted">按 E4M 低估高息模型入选 · 右侧为五维综合分</small>}
           {group.length === 0 && <small className="muted">暂无标的</small>}
           {group.map((item) => <button type="button" aria-pressed={item === picked} key={item.symbol} onClick={() => select(item.symbol)}>
             <span><strong>{item.name}</strong><small className="mono">{item.symbol}</small></span>

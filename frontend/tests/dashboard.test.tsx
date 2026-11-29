@@ -84,6 +84,45 @@ function appFetch(override?: (request: Request) => Response | undefined) {
   return transport;
 }
 
+it("plots weekend snapshots on the previous E4M session and shows the latest snapshot date", async () => {
+  appFetch((request) => {
+    if (new URL(request.url).pathname !== "/api/v1/workbench/overview") return undefined;
+    return Response.json({sessions: [], top_alerts: [], kpi: {risk_level: "healthy"}, equity_history: [
+      {day: "2026-11-26", shadow_equity_rmb: 451000, personal_equity_rmb: null},
+      {day: "2026-11-27", shadow_equity_rmb: 452000, personal_equity_rmb: 400000},
+      {day: "2026-11-29", shadow_equity_rmb: null, personal_equity_rmb: 420000},
+      {day: "2026-11-28", shadow_equity_rmb: null, personal_equity_rmb: 410000},
+    ]});
+  });
+  mount("/");
+  expect(await screen.findByRole("img", {name: "个人账户净值对比曲线"})).toBeVisible();
+  const option = chart.mock.lastCall?.[0];
+  expect(option.xAxis.data).toEqual(["2026-11-26", "2026-11-27"]);
+  expect(option.series.map(({data}: {data: (number | null)[]}) => data)).toEqual([[null, 420000], [451000, 452000]]);
+  const tooltip = option.tooltip.formatter([
+    {dataIndex: 1, seriesName: "个人账户权益", value: 420000},
+    {dataIndex: 1, seriesName: "E4M 影子净值", value: 452000},
+  ]);
+  expect(tooltip).toContain("2026-11-27");
+  expect(tooltip).toContain("快照 2026-11-29");
+  expect(tooltip).not.toContain("2026-11-28");
+});
+
+it("shows the account code and a single Chinese role in the holdings table", async () => {
+  appFetch((request) => {
+    if (new URL(request.url).pathname !== "/api/v1/shadow/holdings") return undefined;
+    return Response.json({limit: 25, offset: 0, has_more: false, items: [
+      {day: "2026-11-24", account: "DEF50", role_tag: "is_locked_conservative", risk_label: "保守",
+        code: "601398.SH", name: "工商银行", asset: "stock", industry: "银行",
+        shares: 100, market_value_cents: 100_000, market_weight_pct: 1},
+    ]});
+  });
+  mount("/portfolio");
+  const table = await screen.findByRole("region", {name: "持仓明细"});
+  expect(within(table).getByText("DEF50", {exact: true})).toHaveClass("mono");
+  expect(within(table).getAllByText("稳健保底策略", {exact: true})).toHaveLength(1);
+});
+
 async function openShadowResearch() {
   mount("/research");
   await userEvent.click(await screen.findByRole("button", {name: "影子策略总览"}));

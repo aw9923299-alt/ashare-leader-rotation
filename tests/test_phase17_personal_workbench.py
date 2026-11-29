@@ -2,6 +2,7 @@
 from contextlib import closing
 from dataclasses import replace
 from datetime import datetime, timedelta
+from decimal import Decimal, ROUND_HALF_UP
 import json
 import sqlite3
 import unittest
@@ -9,9 +10,10 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from backend.app.config import ROOT
+from backend.app.db import read_snapshot
 from backend.app.main import create_app
 from backend.app.phase17_schemas import TradePlanExecute
-from backend.app.services import wallet_service
+from backend.app.services import wallet_service, workbench_service
 from research.pit.forward_session import CN
 import test_phase16_wallet_diagnosis_and_wechat as signed
 
@@ -86,6 +88,52 @@ class Phase17Workbench(unittest.TestCase):
         self.assertEqual(new["avg_cost"], 4.25)
         self.assertIsNotNone(new["unrealized_pnl_rmb"])
 
+    def test_weekend_snapshot_aligns_estimate_and_peer_to_last_market_session(self):
+        snapshot_day = "2026-11-29"
+        with patch.object(wallet_service, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = datetime(2026, 11, 29, 15, tzinfo=CN)
+            self.save([dict(code="002714.SZ", shares=10_000, avg_cost=0)], cash=1_000, day=snapshot_day)
+        with read_snapshot(self.app.state.settings.database) as db:
+            latest = db.execute(
+                """SELECT day,nav_cents FROM daily WHERE account='E4M' AND capital=450000 AND day<=?
+                   ORDER BY day DESC LIMIT 1""", (snapshot_day,),
+            ).fetchone()
+            expected = {row["code"]: row["shares"] for row in db.execute(
+                "SELECT code,shares FROM holdings WHERE day=? AND account='E4M' AND capital=450000",
+                (latest["day"],),
+            )}
+        response = self.client.get("/api/v1/wallet/summary")
+        self.assertEqual(response.status_code, 200, response.text)
+        result = response.json()
+        self.assertEqual(result["snapshot_day"], snapshot_day)
+        self.assertEqual(result["as_of"], latest["day"])
+        self.assertEqual(result["benchmark_nav_rmb"], latest["nav_cents"] / 100)
+        self.assertEqual(result["points"][-1]["day"], snapshot_day)
+        self.assertEqual(result["points"][-1]["shadow_nav_rmb"], result["benchmark_nav_rmb"])
+        self.assertEqual(result["points"][-1]["wallet_nav_rmb"], result["nav_rmb"])
+        self.assertTrue(expected)
+        self.assertEqual({row["code"]: row["benchmark_shares"] for row in result["differences"]
+                          if row["benchmark_shares"]}, expected)
+
+    def test_concentrated_non_core_position_gets_trim_advice(self):
+        symbol = "002714.SZ"
+        holding = dict(code=symbol, shares=10_000, avg_cost=0)
+        self.save([holding], cash=0)
+        initial = self.workbench("GET", "/positions?scope=cn_equity")["items"][0]
+        self.assertNotIn(initial["model_status"], ("IN_MODEL_HOLDING", "IN_MODEL_BUFFER"))
+        cash_at_threshold = initial["market_value_rmb"] * 1.5
+        self.save([holding], cash=cash_at_threshold)
+        data = self.workbench("GET", "/positions?scope=cn_equity")
+        self.assertAlmostEqual(data["items"][0]["weight_of_total_pct"], 40.0)
+        self.assertEqual(data["kpi"]["risk_level"], "danger")
+        self.assertEqual(data["items"][0]["action_advice"], "TRIM")
+        self.assertEqual(data["items"][0]["action_label"], "建议减仓")
+        analysis = self.workbench("GET", f"/positions/{symbol}/analysis")
+        self.assertEqual(analysis["position"]["action_advice"], "TRIM")
+        self.assertIn("建议减仓", analysis["verdict_headline"])
+        self.save([holding], cash=cash_at_threshold + 1)
+        self.assertNotEqual(self.workbench("GET", "/positions")["items"][0]["action_advice"], "TRIM")
+
     def test_write_guards_on_every_mutation_and_patch_preflight(self):
         plan_id = str(uuid4())
         writes = [
@@ -132,6 +180,27 @@ class Phase17Workbench(unittest.TestCase):
         self.assertTrue(data["using_real_wallet"])
         self.assertEqual(data["reference_equity_rmb"], self.workbench("GET", "/overview")["kpi"]["total_equity_rmb"])
         self.assertTrue(all(item["sizing"]["suggested_quantity"] % 100 == 0 for item in data["items"]))
+        self.assertTrue(data["items"])
+        for item in data["items"]:
+            strongest = sorted((factor for factor in item["dimensions"] if factor["score"] is not None),
+                               key=lambda factor: -factor["score"])[:2]
+            expected = []
+            for factor in strongest:
+                score = Decimal(str(factor["score"])).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+                expected.append(f"{factor['label']}：{factor['raw_display']}，得分 {score}。")
+            self.assertEqual(item["reasons"][1:1 + len(strongest)], expected)
+
+    def test_recommendation_decimal_ties_match_the_frontend_display(self):
+        original = workbench_service.EquityFactors.dimensions
+
+        def midpoint_scores(factors, code):
+            return [dict(row, score=91.25 if row["key"] == "ivol" else 80)
+                    for row in original(factors, code)]
+
+        with patch.object(workbench_service.EquityFactors, "dimensions", midpoint_scores):
+            item = self.workbench("GET", "/recommendations")["items"][0]
+        self.assertEqual(next(d["score"] for d in item["dimensions"] if d["key"] == "ivol"), 91.25)
+        self.assertIn("得分 91.3。", item["reasons"][1])
 
     def test_what_if_rounds_down_and_does_not_write_in_read_only(self):
         self.stock()

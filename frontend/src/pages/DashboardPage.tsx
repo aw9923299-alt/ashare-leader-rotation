@@ -10,11 +10,40 @@ import { assetLabels, useAssetScope } from "../state";
 import { categoryAxis, chartFrame, valueAxis } from "../utils/charts";
 import { changeClass, decimal, integer, pct, rmb, text } from "../utils/format";
 
-function equityCurve(points: Schema["WorkbenchEquityPoint"][], compare: boolean): ChartOption {
+type EquityPoint = Schema["WorkbenchEquityPoint"];
+type PlotPoint = EquityPoint & {snapshotDay: string};
+
+function alignEquityPoints(points: EquityPoint[], compare: boolean): PlotPoint[] {
+  const aligned: PlotPoint[] = [];
+  let lastBenchmark: PlotPoint | undefined;
+  for (const row of [...points].sort((a, b) => a.day.localeCompare(b.day))) {
+    if (compare && row.shadow_equity_rmb == null && lastBenchmark) {
+      lastBenchmark.personal_equity_rmb = row.personal_equity_rmb;
+      lastBenchmark.snapshotDay = row.day;
+      continue;
+    }
+    const point = {...row, snapshotDay: row.day};
+    aligned.push(point);
+    if (row.shadow_equity_rmb != null) lastBenchmark = point;
+  }
+  return aligned;
+}
+
+function equityCurve(history: EquityPoint[], compare: boolean): ChartOption {
+  const points = alignEquityPoints(history, compare);
   const names = compare ? ["个人账户权益", "E4M 影子净值"] : ["期货账户权益"];
   const data = [points.map((row) => row.personal_equity_rmb), points.map((row) => row.shadow_equity_rmb)];
   return {
     ...chartFrame,
+    tooltip: {...chartFrame.tooltip, formatter: (params) => {
+      const series = Array.isArray(params) ? params : [params];
+      const point = points[series[0]?.dataIndex ?? -1];
+      if (!point) return "";
+      const values = series.map(({seriesName, value}) => (seriesName ?? "") + "  " +
+        rmb(typeof value === "number" ? value : null));
+      const snapshot = point.snapshotDay !== point.day ? ["快照 " + point.snapshotDay] : [];
+      return [point.day, ...values, ...snapshot].join("\n");
+    }},
     grid: {top: 37, left: 77, right: 22, bottom: 36},
     legend: {textStyle: {color: "#a7b7c5"}, data: names},
     xAxis: {...categoryAxis, data: points.map(({day}) => day)},

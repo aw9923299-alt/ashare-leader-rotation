@@ -152,7 +152,8 @@ it("opens the analysis drawer, compares dimensions, simulates weight and saves t
 
 it("shows model reasons and three-way factors, adds a recommendation and toggles research columns", async () => {
   const {seen} = mount("/recommendations");
-  expect(await screen.findByRole("navigation", {name: "推荐队列"})).toBeVisible();
+  const queue = await screen.findByRole("navigation", {name: "推荐队列"});
+  expect(within(queue).getByText("按 E4M 低估高息模型入选 · 右侧为五维综合分")).toBeVisible();
   expect(screen.getByText("股息分位靠前。")).toBeVisible();
   expect(screen.getByText("池中位数")).toBeVisible();
   expect(screen.getByText("2 手 · 200 股")).toBeVisible();

@@ -103,6 +103,7 @@ test("routes, refreshes, CSV/Markdown downloads, audit tabs and archive tabs wor
   await page.getByRole("button",{name:"成交",exact:true}).click();
   const fills = page.getByRole("region",{name:"成交明细"});
   await expect(fills.getByRole("row")).toHaveCount(26);
+  await expect(fills.getByText("PIT300_ex688_EW_PROP", {exact: true}).first()).toBeVisible();
   await page.getByRole("button",{name:"下一页"}).click();
   await expect(page.getByText("第 2 页")).toBeVisible();
   await expect(fills.getByRole("row")).toHaveCount(26);
@@ -128,7 +129,7 @@ test("routes, refreshes, CSV/Markdown downloads, audit tabs and archive tabs wor
   await expect(placebos.getByText("联合进攻仓位置换").first()).toBeVisible();
   await page.getByRole("button",{name:"数据覆盖",exact:true}).click();
   await expect(page.getByRole("region",{name:"ETF 覆盖明细"}).getByRole("row")).toHaveCount(6);
-  await page.getByRole("button",{name:"Phase 9–12 多引擎与行业限仓",exact:true}).click();
+  await page.getByRole("button",{name:"Phase 9–14 多引擎与三柱",exact:true}).click();
   await expect(page.getByRole("region",{name:"单行业限仓消融"}).getByRole("row")).toHaveCount(10);
   const isPlacebo = page.getByRole("region", {name: "样本内（IS）", exact: true});
   const oosPlacebo = page.getByRole("region", {name: "样本外（OOS）", exact: true});

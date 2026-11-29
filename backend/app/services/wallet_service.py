@@ -198,32 +198,36 @@ def summary(settings, benchmark, capital):
         for day, code, shares, cost in db.execute("SELECT day,code,shares,avg_cost FROM positions ORDER BY day,code"):
             holdings[day].append((code, shares, cost))
     view = market_view(settings)
+    latest, cash_cents = snapshots[-1]
+    latest_index = bisect_right(view.dates, latest) - 1
+    current_day = view.dates[latest_index] if latest_index >= 0 else None
     with read_snapshot(settings.database) as db:
         bench = {r["day"]: (r["nav_cents"]/100, r["cash_cents"]/100)
                  for r in db.execute("SELECT day,nav_cents,cash_cents FROM daily WHERE account=? AND capital=? ORDER BY day",
                                      (benchmark, int(capital)))}
-        current_day = max(view.as_of, snapshots[-1]["day"])
         peer = {r["code"]: (r["shares"], r["market_value_cents"]/100) for r in db.execute(
             "SELECT code,shares,market_value_cents FROM holdings WHERE day=? AND account=? AND capital=?",
             (current_day, benchmark, int(capital)))}
-    points, pairs = [], []
-    for day, cash_cents in snapshots:
+    points, by_session = [], {}
+    for day, snapshot_cash in snapshots:
         index = bisect_right(view.dates, day) - 1
-        nav, _ = value(view, holdings[day], cash_cents/100, index)
-        ref, _ = bench.get(day, (None, None))
+        session = view.dates[index] if index >= 0 else None
+        nav, _ = value(view, holdings[day], snapshot_cash / 100, index)
+        ref, _ = bench.get(session, (None, None))
         points.append(dict(day=day, wallet_nav_rmb=nav, shadow_nav_rmb=ref))
-        if nav is not None and ref is not None:
-            pairs.append((day, nav, ref))
-    count, error, excess = tracking(view, pairs)
+        if session is not None:
+            by_session[session] = (session, nav, ref)
+    count, error, excess = tracking(
+        view, [pair for pair in by_session.values() if pair[1] is not None and pair[2] is not None],
+    )
     first_wallet = next((p["wallet_nav_rmb"] for p in points if p["wallet_nav_rmb"]), None)
     first_shadow = next((p["shadow_nav_rmb"] for p in points if p["shadow_nav_rmb"]), None)
     for point in points:
         for name, base in (("wallet", first_wallet), ("shadow", first_shadow)):
             v = point[name + "_nav_rmb"]
             point[name + "_return_pct"] = 100 * (v/base - 1) if v is not None and base else None
-    latest, cash_cents = snapshots[-1]
     cash = cash_cents / 100
-    nav, positions = value(view, holdings[latest], cash, len(view.dates) - 1)
+    nav, positions = value(view, holdings[latest], cash, latest_index)
     for position in positions:
         position.pop("unrealized_pnl_pct")  # Keep the historical WalletPosition contract.
     ref_nav, ref_cash = bench.get(current_day, (None, None))
@@ -238,7 +242,7 @@ def summary(settings, benchmark, capital):
                          benchmark_shares=ref_shares, share_gap=shares-ref_shares,
                          actual_weight_pct=record.get("weight_pct") if shares else 0.,
                          benchmark_weight_pct=100*ref_value/ref_nav if ref_nav else None, kind=kind))
-    return dict(result, snapshot_day=latest, as_of=view.as_of, cash_rmb=cash, nav_rmb=nav,
+    return dict(result, snapshot_day=latest, as_of=current_day, cash_rmb=cash, nav_rmb=nav,
                 benchmark_nav_rmb=ref_nav, tracking_error_pp=error, tracked_interval_count=count,
                 excess_return_pp=excess, cash_gap_pp=100*(cash/nav-ref_cash/ref_nav) if nav and ref_nav else None,
                 positions=positions, differences=diff, points=points)

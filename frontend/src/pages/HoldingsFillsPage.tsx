@@ -16,7 +16,7 @@ type Filters = QueryOf<"getShadowHoldings">;
 type LedgerRow = Schema["Holding"] | Schema["Fill"] | Schema["CorporateAction"];
 
 function accountCell(row: LedgerRow) {
-  return <div className="cell-stack"><strong>{accountLabel[row.account]}</strong>
+  return <div className="cell-stack"><strong className="mono">{row.account}</strong>
     <RiskBadge role={row.role_tag} label={row.risk_label} /></div>;
 }
 

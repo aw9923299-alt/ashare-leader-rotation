@@ -17,7 +17,7 @@ import ShadowDashboardPage from "./ShadowDashboardPage";
 const tabs = [
   ["portfolios", "组合比较"], ["shadow", "影子策略总览"], ["yearly", "逐年收益"], ["drawdowns", "回撤事件"],
   ["factors", "因子法庭"], ["placebos", "置换检验"], ["coverage", "数据覆盖"],
-  ["multialpha", "Phase 9–12 多引擎与行业限仓"],
+  ["multialpha", "Phase 9–14 多引擎与三柱"],
 ] as const;
 const windows = [["W1", "W1 · 全期"], ["IS", "IS · 样本内"], ["OOS", "OOS · 样本外"], ["W_Bear", "W_Bear · 熊市"]] as const;
 const scenarios = [["2bp", "2 bp"], ["7bp", "7 bp"], ["T+2", "T+2"]] as const;

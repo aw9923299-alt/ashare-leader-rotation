@@ -3,7 +3,7 @@ from collections import defaultdict
 from contextlib import closing
 from dataclasses import dataclass
 from datetime import date, datetime, time
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from json import loads
 from statistics import median
 
@@ -23,6 +23,8 @@ from .wallet_service import cents, latest_snapshots, list_trade_plans, value
 BASE_CAPITAL = 450_000
 BENCHMARK = "E4M"
 SINGLE_LIMIT = 25
+SINGLE_DANGER_LIMIT = 40.0
+CORE_MODEL_STATUSES = ("IN_MODEL_HOLDING", "IN_MODEL_BUFFER")
 INDUSTRY_LIMIT = 50
 DIMENSIONS = (
     ("valuation", "低估分位", 25, "倍", "PE 越低，分位越高。"),
@@ -31,7 +33,7 @@ DIMENSIONS = (
     ("trend", "均线趋势", 20, "", "前复权收盘与 MA20、MA60、MA200 的排列。"),
     ("liquidity", "成交流动性", 10, " 万元", "最近 20 个交易日的日均成交额。"),
 )
-ACTIONS = dict(HOLD="继续持有", TRIM="评估减仓", REPLACE="考虑替换", ADD="关注加仓",
+ACTIONS = dict(HOLD="继续持有", TRIM="建议减仓", REPLACE="考虑替换", ADD="关注加仓",
                WATCH="继续观察", ROLLOVER="检查换月")
 
 
@@ -156,7 +158,7 @@ def build_portfolio(settings, *, equity=True):
             rank = factors.ranks.get(code, (None,))[0]
             status = ("IN_MODEL_HOLDING" if code in model else "IN_MODEL_BUFFER" if rank and rank <= 5
                       else "IN_POOL_NOT_SELECTED" if code in factors.pool or code in view.fund_cols else "OUTSIDE_POOL")
-            action = ("WATCH" if score is None else "HOLD" if status in ("IN_MODEL_HOLDING", "IN_MODEL_BUFFER")
+            action = ("WATCH" if score is None else "HOLD" if status in CORE_MODEL_STATUSES
                       else "REPLACE" if score < 35 else "WATCH")
             tags = [r["label"] for r in sorted(factors.dimensions(code), key=lambda f: -(f["score"] or 0))
                     if r["status"] == "pass"][:2]
@@ -234,7 +236,7 @@ def kpis(p, scope, rows):
     margin = sum(r.get("margin_used_rmb") or 0 for r in rows)
     margin_risk = pct(margin, future_nav)
     single, name, sector, industry, ivol, _ = concentration(rows, total, p.factors)
-    if (single or 0) >= 40 or (margin_risk or 0) >= 80:
+    if (single or 0) >= SINGLE_DANGER_LIMIT or (margin_risk or 0) >= 80:
         risk, headline = "danger", "集中度或保证金压力偏高"
     elif total is None or not complete or (single or 0) >= SINGLE_LIMIT or (sector or 0) >= INDUSTRY_LIMIT or (
         margin_risk or 0
@@ -258,13 +260,21 @@ def kpis(p, scope, rows):
                 risk_level=risk, risk_headline=headline)
 
 
+def apply_position_weight(row, total_equity):
+    value = row["market_value_rmb"]
+    weight = pct(value, total_equity) if value is not None else None
+    row["weight_of_total_pct"] = weight
+    if (not is_future(row) and weight is not None and weight >= SINGLE_DANGER_LIMIT
+            and row["model_status"] not in CORE_MODEL_STATUSES):
+        row.update(action_advice="TRIM", action_label=ACTIONS["TRIM"])
+
+
 def positions(settings, scope, sort_by):
     p = build_portfolio(settings, equity=scope != "cn_future")
     rows = selected(p.rows, scope)
     kpi = kpis(p, scope, rows)
     for row in rows:
-        row["weight_of_total_pct"] = (pct(row["market_value_rmb"], kpi["total_equity_rmb"])
-                                      if row["market_value_rmb"] is not None else None)
+        apply_position_weight(row, kpi["total_equity_rmb"])
     if sort_by == "symbol":
         rows.sort(key=lambda r: (r["symbol"], r["direction"]))
     else:
@@ -365,8 +375,7 @@ def position_analysis(settings, symbol, direction):
     p = build_portfolio(settings, equity=not future)
     row = find_position(p, symbol, direction)
     kpi = kpis(p, "cn_future" if future else "all", p.rows)
-    row["weight_of_total_pct"] = (pct(row["market_value_rmb"], kpi["total_equity_rmb"])
-                                  if row["market_value_rmb"] is not None else None)
+    apply_position_weight(row, kpi["total_equity_rmb"])
     alternatives = []
     if future:
         dimensions = p.futures_dimensions[(row["symbol"], direction)]
@@ -390,7 +399,8 @@ def position_analysis(settings, symbol, direction):
     action = row["action_advice"]
     return dict(as_of=p.as_of or (p.futures_snapshot["day"] if future else None), position=row,
                 verdict_headline=f"{row['name']} · {row['action_label']}",
-                verdict_level={"HOLD": "positive", "REPLACE": "warning", "ROLLOVER": "warning"}.get(action, "neutral"),
+                verdict_level={"HOLD": "positive", "TRIM": "warning", "REPLACE": "warning",
+                               "ROLLOVER": "warning"}.get(action, "neutral"),
                 dimensions=dimensions, invalidation_rules=rules, alternatives=alternatives)
 
 
@@ -479,8 +489,10 @@ def recommendations(settings, scope):
         explanations = {"BUY_CORE": "进入 E4M 最新持仓，属于核心候选。", "HOLD_STRONG": "当前持有，仍在模型持仓或缓冲区。",
                         "WATCHLIST": "进入观察范围，等待模型信号确认。", "EXIT_ALERT": "综合分偏低，且已离开模型持仓和缓冲区。"}
         strengths = sorted((r for r in dimensions if r["score"] is not None), key=lambda r: -r["score"])
-        reasons = [explanations[group], *(f"{r['label']}：{r['raw_display']}，得分 {r['score']:.0f}。"
-                                          for r in strengths[:2])]
+        reasons = [explanations[group]]
+        for factor in strengths[:2]:
+            score_display = Decimal(str(factor["score"])).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+            reasons.append(f"{factor['label']}：{factor['raw_display']}，得分 {score_display}。")
         while len(reasons) < 3:
             reasons.append("其他维度暂缺可用截面，等待补齐。")
         raw, opened, column = view.series(code)
