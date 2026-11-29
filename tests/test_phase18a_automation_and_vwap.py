@@ -1,5 +1,7 @@
 """Phase 18A tests. Market and notification transports are injected."""
 from contextlib import closing
+from datetime import date, timedelta
+from decimal import Decimal
 from io import BytesIO
 import json
 from unittest import TestCase
@@ -18,63 +20,208 @@ class Offline(TestCase):
 
 
 class GatewayTests(Offline):
-    def run_probe(self, *, drift=False, denied=False, echo=False):
+    def run_probe(self, *, with_vip=False, fault=None):
         secret = token_hex(24)
-        self.dispatches = 0
+        calls = []
+        now = 100.0
+        price = dict(open=10, high=10.2, low=9.8, close=10.1, pre_close=10, vol=120, amount=120)
+        baseline = {code: {**price, "adj_factor": 10, **dict.fromkeys(gateway.INDICATORS[2:], 10)}
+                    for code in (*gateway.STOCKS, *gateway.ETFS)}
+        periods = ("20230331", "20230630", "20230930", "20231231",
+                   "20240331", "20240630", "20240930", "20241231")
+        disclosures = {"0331": "0430", "0630": "0831", "0930": "1031", "1231": "0430"}
+        signed_days = gateway.signed_sessions()
+
+        def pause(seconds):
+            nonlocal now
+            now += seconds
+
+        def bars(code, freq, day):
+            # Reverse chronological responses exercise sorting before open and close reconciliation.
+            ends = sorted(gateway.bar_end_times(freq), reverse=True)
+            amount = 120_000 if code == gateway.STOCKS[-1] else 120
+            volume = 12_000 if code == gateway.STOCKS[-1] else 120
+            rows = [dict(price, ts_code=code, trade_time=f"{day} {end.isoformat()}",
+                         vol=volume / len(ends), amount=amount / len(ends)) for end in ends]
+            for row in rows:
+                row.update(open=10.05, close=10.05)
+            rows[-1]["open"], rows[0]["close"] = price["open"], price["close"]
+            if fault == "joint_drift" and code == gateway.STOCKS[-1] and day == gateway.FREEZE:
+                rows[0]["close"] = 10.11
+            if code == gateway.STOCKS[-1] and freq == "5min" and day == gateway.FREEZE:
+                rows[-1]["vol"] -= 240
+                rows[-1]["amount"] -= 2400
+                rows.append(dict(price, ts_code=code, trade_time=f"{day} 09:30:00", vol=240, amount=2400))
+            return rows
 
         def transport(request, **kwargs):
-            self.dispatches += 1
+            self.assertTrue(not calls or now - calls[-1][0] >= gateway.INTERVAL_SECONDS - 1e-9)
             body = json.loads(request.data)
-            self.assertEqual(body["token"], secret)
+            self.assertEqual(body.pop("token"), secret)
             api, params, fields = body["api_name"], body["params"], body["fields"].split(",")
-            if denied and api == "fut_settle":
+            calls.append((now, api, params))
+            vals = dict.fromkeys(fields, 10)
+            code = params.get("ts_code")
+            day = params.get("trade_date", gateway.DATE)
+            if fault == "permission" and api == "fut_daily":
                 raise HTTPError(request.full_url, 403, secret, None, None)
-            values = dict.fromkeys(fields, 10)
-            values.update(ts_code=params.get("ts_code"), trade_date=params.get("trade_date", gateway.DATE))
-            rows = []
-            if api == "fut_basic":
-                exchange = next(key for key, value in gateway.EXCHANGES.items() if value == params["exchange"])
-                rows = [dict(values, ts_code="AA2612." + exchange, exchange=params["exchange"],
-                             list_date="20230101", delist_date="20261231")]
-            elif api in gateway.FUTURES_FIELDS:
-                rows = [dict(values, ts_code="AA2612." + exchange, mapping_ts_code="AA2612." + exchange)
-                        for exchange in gateway.EXCHANGES]
+            if fault == "rate_limited" and api == "daily":
+                return BytesIO(b'{"code":429}')
+            if api in gateway.STOCK_FIELDS:
+                rows = [dict(vals, **price, ts_code=sample, trade_date=day)
+                        for sample in dict.fromkeys((*gateway.STOCKS, *gateway.MINUTE_SYMBOLS))]
+                if api == "daily" and fault == "drift":
+                    rows[0]["close"] = 10.11
+                if api == "daily" and fault == "joint_drift":
+                    rows[1]["close"] = 10.11
+                if api == "daily_basic" and fault == "echo":
+                    rows[1]["pe_ttm"] = secret
             elif api == "stk_mins":
-                rows = [dict(values, trade_time=gateway.FREEZE + " 09:35:00")]
+                self.assertEqual(tuple(fields), gateway.MINUTES)
+                first, last = (params[key].split()[0] for key in ("start_date", "end_date"))
+                freq = params["freq"]
+                if first != last:
+                    finish = date.fromisoformat(last)
+                    days = (finish - timedelta(days=i) for i in range(265))
+                    limit = 4000 if fault == "proxy_cap" else 8000
+                    rows = [row for dt in days if dt.weekday() < 5 for row in bars(code, freq, dt.isoformat())][:limit]
+                else:
+                    rows = bars(code, freq, first)
+                    if fault == "truncated_history" and first == gateway.HISTORY_DAYS[0] and freq == "5min":
+                        rows.pop()
+                    if fault == "minute_drift" and first == gateway.FREEZE and freq == "15min":
+                        rows[0]["close"] = 10.12
+                    if fault == "missing_minute_column" and freq == "60min":
+                        fields.remove("amount")
+            elif api == "index_weight":
+                as_of = max(day for day in signed_days if params["start_date"] <= day <= params["end_date"])
+                rows = [dict(index_code=params["index_code"], con_code=f"{i:06d}.SZ",
+                             trade_date=as_of, weight="0.2") for i in range(1, 501)]
+                if fault == "index_duplicate" and params["start_date"] == "20210101":
+                    rows[-1]["con_code"] = rows[0]["con_code"]
+            elif api.startswith(("fina_indicator", "income")):
+                codes = (code,) if code else gateway.FINANCIAL_SYMBOLS
+                report_type = params.get("report_type")
+                rows = [dict(vals, ts_code=sample,
+                             ann_date=str(int(end[:4]) + int(end[4:] == "1231")) + disclosures[end[4:]],
+                             end_date=end, report_type=report_type, update_flag="0")
+                        for sample in codes for end in ((params["period"],) if "period" in params else periods)]
+                for row in rows:
+                    row["f_ann_date"] = row["ann_date"]
+                    if fault == "future_disclosure" and api == "income" and code == gateway.FINANCIAL_SYMBOLS[2]:
+                        row["f_ann_date"] = "20270109"
+                    if fault == "wrong_income_type" and api == "income" and report_type == "2":
+                        row["report_type"] = "1"
+            elif api == "fut_basic":
+                rows = [dict(vals, ts_code=gateway.FUTURE, exchange=gateway.FUTURE_EXCHANGE, fut_code="IF")]
+            elif api == "fut_daily":
+                rows = [dict(vals, **price, ts_code=gateway.FUTURE, trade_date=day)]
             else:
-                if drift and api == "daily" and params["ts_code"] == gateway.STOCKS[0]:
-                    values["close"] = 10.01
-                if echo and api == "daily" and params["ts_code"] == gateway.STOCKS[1]:
-                    values["close"] = secret
-                rows = [values]
+                rows = [dict(vals, **price, ts_code=code, trade_date=day)]
             payload = {"code": 0, "data": {"fields": fields, "items": [[row[k] for k in fields] for row in rows]}}
             return BytesIO(json.dumps(payload).encode())
 
-        symbols = (*gateway.STOCKS, *gateway.ETFS)
-        baseline = {code: dict.fromkeys(("open", "high", "low", "close", "pre_close", "vol", "amount",
-                                       "adj_factor", *gateway.INDICATORS[2:]), 10) for code in symbols}
         with patch("tushare_client.local_settings", return_value={"TUSHARE_HTTP_URL": "https://market.example/",
-                                                                  "TUSHARE_TOKEN": secret}):
-            result = gateway.probe(baseline, transport=transport, pause=lambda _: None)
-        self.assertNotIn(secret, json.dumps(result))
+                                                                  "TUSHARE_TOKEN": secret}), \
+                patch("tushare_client.monotonic", side_effect=lambda: now):
+            result = gateway.probe(baseline, transport=transport, pause=pause, with_vip=with_vip)
+        serialized = json.dumps(result)
+        self.assertNotIn(secret, serialized)
+        self.assertNotIn("market.example", serialized)
         self.assertEqual(result["market_http_requests"], 0)
-        self.assertLessEqual(self.dispatches, 25)
+        self.assertEqual(result["dispatches"], len(calls))
+        self.assertEqual(len(calls), 40 if with_vip else 39 if fault == "proxy_cap" else 38)
         return result
 
-    def test_gateway_same_source_and_six_exchange_samples(self):
-        result = self.run_probe()
-        self.assertTrue(result["daily_parity_ok"] and result["sidecar_etf_ok"] and result["stk_mins_ok"])
-        self.assertEqual(result["futures_exchanges"], list(gateway.EXCHANGES))
-        self.assertEqual(self.dispatches, 25)
+    def test_probe_covers_all_tracks_with_vip_under_hard_budget(self):
+        result = self.run_probe(with_vip=True)
+        self.assertEqual(result["status"], "complete")
+        for capability in ("daily_parity_ok", "sidecar_etf_ok", "stk_mins_ok", "csi500_pit_ok",
+                           "pit_financials_ok", "vip_financials_ok", "futures_daily_ok"):
+            self.assertTrue(result[capability], capability)
+        self.assertEqual(result["futures_exchanges"], ["CFFEX"])
+        self.assertEqual(result["stk_mins_history_earliest"], "2019-01-02")
+        self.assertEqual(result["stk_mins"]["row_limit_probe"]["gateway_row_cap"], 8000)
+        snapshots = result["csi500"]["months"]["2021-01"]["snapshots"]
+        self.assertEqual(snapshots["20210129"]["constituent_count"], 500)
+        self.assertEqual(Decimal(snapshots["20210129"]["weight_sum_pct"]), 100)
+        finances = result["pit_financials"]
+        self.assertTrue(finances["securities"]["601398.SH"]["sue_input_sample_available"])
+        self.assertFalse(finances["roe_ttm_ready"])
 
-    def test_drift_permission_error_and_echo_are_isolated(self):
-        result = self.run_probe(drift=True, denied=True, echo=True)
+    def test_minute_price_order_units_auction_residual_and_history(self):
+        result = self.run_probe(fault="truncated_history")
+        self.assertTrue(result["stk_mins_ohlc_match"])
+        self.assertEqual(result["vip_financials"]["reason"], "not_requested")
+        sessions = result["stk_mins"]["reference_sessions"]["601398.SH"]
+        self.assertEqual([sessions[freq]["regular_bars"] for freq in ("5min", "15min", "60min")], [48, 16, 4])
+        reconciled = result["stk_mins"]["reconciliation"]
+        self.assertEqual(reconciled["000001.SZ"]["5min"]["volume"]["detected_unit"], "lots")
+        self.assertEqual(reconciled["000001.SZ"]["5min"]["amount"]["detected_unit"], "thousand_yuan")
+        five = reconciled["601398.SH"]["5min"]
+        self.assertEqual(Decimal(five["ohlc"]["close"]["minute"]), Decimal("10.1"))
+        self.assertEqual(five["volume"]["detected_unit"], "shares")
+        self.assertEqual(five["amount"]["detected_unit"], "yuan")
+        self.assertEqual(Decimal(five["volume"]["ratio"]), 98)
+        self.assertEqual(Decimal(five["volume"]["signed_residual_ratio"]), Decimal("-.02"))
+        self.assertEqual(Decimal(five["amount"]["including_separate_opening_ratio"]), 1000)
+        self.assertEqual(five["opening_auction_evidence"], "separate_opening_bars_reconcile")
+        self.assertEqual(result["stk_mins"]["history"]["5min"]["2019-01-02"]["reason"], "incomplete_session")
+        self.assertEqual(result["stk_mins"]["earliest_verified_by_frequency"],
+                         {"5min": "2021-01-04", "15min": "2019-01-02"})
+
+    def test_market_and_financial_faults_fail_closed_in_their_own_tracks(self):
+        cases = (
+            ("drift", "daily_parity_ok", ("parity", "002714.SZ", "daily"), "field_mismatch"),
+            ("echo", "daily_parity_ok", ("parity", "601398.SH", "daily_basic"), "credential_in_response"),
+            ("permission", "futures_daily_ok", ("futures", "CFFEX", "fut_daily"), "permission_denied_403"),
+            ("minute_drift", "stk_mins_ok", ("stk_mins", "reconciliation", "601398.SH", "15min"), "ohlc_mismatch"),
+            ("missing_minute_column", "stk_mins_ok", ("stk_mins", "reference_sessions", "000001.SZ", "60min"),
+             "schema_mismatch"),
+            ("index_duplicate", "csi500_pit_ok", ("csi500", "months", "2021-01"), "duplicate_index_constituent"),
+            ("future_disclosure", "pit_financials_ok",
+             ("pit_financials", "securities", "000807.SZ", "income_single_quarter"), "no_eligible_disclosure"),
+            ("wrong_income_type", "pit_financials_ok",
+             ("pit_financials", "securities", "002714.SZ", "income_single_quarter"), "no_eligible_disclosure"),
+            ("rate_limited", "daily_parity_ok", ("parity", "002714.SZ", "daily"), "rate_limited"),
+        )
+        for fault, flag, path, reason in cases:
+            with self.subTest(fault=fault):
+                result = self.run_probe(fault=fault)
+                node = result
+                for key in path:
+                    node = node[key]
+                self.assertEqual(node["reason"], reason)
+                self.assertFalse(result[flag])
+                self.assertTrue(result["sidecar_etf_ok"])
+
+    def test_matching_minute_and_proxy_daily_still_need_the_signed_daily_anchor(self):
+        result = self.run_probe(fault="joint_drift")
+        self.assertTrue(result["stk_mins_ohlc_match"])
         self.assertFalse(result["daily_parity_ok"])
-        self.assertTrue(result["sidecar_etf_ok"])
-        self.assertEqual(result["parity"][gateway.STOCKS[0]]["daily"]["mismatches"], ["close"])
-        self.assertEqual(result["parity"][gateway.STOCKS[1]]["daily"]["reason"], "credential_in_response")
-        for record in result["futures"].values():
-            self.assertEqual(record["fut_settle"]["reason"], "permission_denied_403")
+        self.assertFalse(result["stk_mins_ok"])
+        self.assertEqual(result["stk_mins"]["daily_signed_parity"]["601398.SH"], "blocked")
+
+    def test_repeated_lower_ceiling_is_separate_from_verified_official_cap(self):
+        result = self.run_probe(fault="proxy_cap")
+        limit = result["stk_mins"]["row_limit_probe"]
+        self.assertIsNone(limit["gateway_row_cap"])
+        self.assertEqual(limit["apparent_lower_cap"], 4000)
+        self.assertEqual(limit["row_cap_evidence"], "consistent_lower_ceiling")
+        self.assertEqual(limit["confirmation"]["rows_observed"], 4000)
+
+    def test_budget_refuses_any_extra_dispatch(self):
+        sent = []
+
+        def fake_transport(request):
+            sent.append(request)
+
+        limited = gateway.Budget(fake_transport)
+        for i in range(gateway.MAX_REQUESTS):
+            limited(i)
+        with self.assertRaisesRegex(gateway.TushareError, "budget exhausted"):
+            limited(gateway.MAX_REQUESTS)
+        self.assertEqual(len(sent), gateway.MAX_REQUESTS)
 
 
 class SidecarTests(Offline):

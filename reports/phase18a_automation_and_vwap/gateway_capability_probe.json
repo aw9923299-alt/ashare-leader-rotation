@@ -1,37 +1,44 @@
 {
+  "csi500": {
+    "reason": "awaiting_rotated_credential",
+    "status": "blocked"
+  },
+  "csi500_pit_ok": false,
   "daily_parity_ok": false,
+  "dispatches": 0,
   "futures": {
     "CFFEX": {
-      "reason": "probe_not_run",
-      "status": "blocked"
-    },
-    "DCE": {
-      "reason": "probe_not_run",
-      "status": "blocked"
-    },
-    "GFE": {
-      "reason": "probe_not_run",
-      "status": "blocked"
-    },
-    "INE": {
-      "reason": "probe_not_run",
-      "status": "blocked"
-    },
-    "SHF": {
-      "reason": "probe_not_run",
-      "status": "blocked"
-    },
-    "ZCE": {
-      "reason": "probe_not_run",
-      "status": "blocked"
+      "reason": "awaiting_rotated_credential",
+      "status": "blocked",
+      "symbol": "IF.CFX"
     }
   },
   "futures_daily_ok": false,
   "futures_exchanges": [],
   "market_http_requests": 0,
+  "pit_financials": {
+    "reason": "awaiting_rotated_credential",
+    "status": "blocked"
+  },
+  "pit_financials_ok": false,
   "reason": "awaiting_rotated_credential",
   "reference_day": "2026-11-20",
+  "requests_budget": 40,
   "sidecar_etf_ok": false,
   "status": "blocked",
-  "stk_mins_ok": false
+  "stk_mins": {
+    "reason": "awaiting_rotated_credential",
+    "status": "blocked"
+  },
+  "stk_mins_amount_unit_ratio": null,
+  "stk_mins_history_earliest": null,
+  "stk_mins_history_earliest_year": null,
+  "stk_mins_ohlc_match": false,
+  "stk_mins_ok": false,
+  "stk_mins_vol_unit_ratio": null,
+  "vip_financials": {
+    "reason": "awaiting_rotated_credential",
+    "status": "blocked"
+  },
+  "vip_financials_ok": false
 }

@@ -84,13 +84,13 @@ class TushareClient:
     def configured(self):
         return bool(self._url and self._token)
 
-    def _frame(self, api, params, fields, label):
+    def _frame(self, api, params, fields, label, *, retry=True):
         body = json.dumps(dict(api_name=api, token=self._token, params=params, fields=','.join(fields)),
                           ensure_ascii=False, allow_nan=False).encode('utf-8')
         request = Request(self._url, data=body, method='POST',
                           headers={'Content-Type': 'application/json', 'Accept': 'application/json'})
         reason = '响应无效'
-        for attempt in range(6):
+        for attempt in range(6 if retry else 1):
             throttled = False
             wait = self._interval - (monotonic()-self._last_request)
             if wait > 0:
@@ -106,7 +106,7 @@ class TushareClient:
                 if result_code == 429:
                     reason = '服务限流 429'
                     throttled = True
-                    if attempt < 5:
+                    if retry and attempt < 5:
                         self._pause(2**(attempt+1))
                     continue
                 if result_code != 0:
@@ -138,7 +138,7 @@ class TushareClient:
                 reason = '网络连接失败'
             except (ValueError, TypeError, KeyError, AttributeError):
                 reason = '响应无法解析'
-            if attempt >= (5 if throttled else 2):
+            if not retry or attempt >= (5 if throttled else 2):
                 break
             self._pause(2**(attempt+int(throttled)))
         raise TushareError(f'{label} 请求失败：{reason}')
