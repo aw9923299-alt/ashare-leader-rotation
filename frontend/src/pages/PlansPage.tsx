@@ -1,10 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { api, errorMessage, type Schema } from "../api/client";
-import { plansQuery, useRefreshWallet } from "../api/queries";
+import { executionGuardQuery, plansQuery, useRefreshWallet } from "../api/queries";
 import { DataTable, PageHeading, Panel, QueryNotice, Select } from "../components/ui";
 import { assetLabels, useAssetScope, useWritable } from "../state";
 import { decimal, integer, rmb, text } from "../utils/format";
+import ExecutionGuardBadge from "../components/ExecutionGuardBadge";
 import TicketsPage from "./TicketsPage";
 
 type Plan = Schema["TradePlanItem"];
@@ -89,6 +90,7 @@ export default function PlansPage() {
   const {scope} = useAssetScope();
   const [status, setStatus] = useState<Plan["status"] | "">("");
   const query = useQuery(plansQuery(scope, status || undefined));
+  const {data: guard} = useQuery({...executionGuardQuery, enabled: scope !== "cn_future"});
   return <div className="page personal-page">
     <PageHeading title="交易计划" description="核对计划，按实际成交价同步个人持仓与现金。" />
     <Panel title="个人交易计划单" actions={<Select label="状态筛选" value={status} onChange={setStatus}
@@ -98,7 +100,11 @@ export default function PlansPage() {
       {query.data && <DataTable label="个人交易计划" rows={query.data} rowKey={(row) => row.id} empty="暂无交易计划"
         columns={[
           {title: "标的", render: (r) => <div className="cell-stack"><strong>{r.name}</strong><span className="mono muted">{r.symbol}</span></div>},
-          {title: "方向", render: (r) => sideLabels[r.side]},
+          {title: "方向", render: (r) => <div className="cell-stack">
+            <span>{sideLabels[r.side]}</span>
+            {r.asset_class !== "cn_future" && (r.status === "pending" || r.status === "checked") &&
+              <ExecutionGuardBadge snapshot={guard} symbol={r.symbol} side={r.side} />}
+          </div>},
           {title: "数量与参考价", numeric: true, render: (r) => integer(r.quantity) + " × " + decimal(r.reference_price, 3)},
           {title: "预计现金变动", numeric: true, render: (r) => rmb(r.estimated_cash_rmb)},
           {title: "目标日 / 状态", render: (r) => <div className="cell-stack"><span>{statusLabels[r.status]}</span>
@@ -107,6 +113,6 @@ export default function PlansPage() {
           {title: "操作", render: (r) => <PlanActions plan={r} />},
         ]} />}
     </Panel>
-    {scope !== "cn_future" && <TicketsPage embedded />}
+    {scope !== "cn_future" && <TicketsPage embedded guard={guard} />}
   </div>;
 }

@@ -8,6 +8,7 @@ import { api, errorMessage } from "../api/client";
 import { useRefreshWallet } from "../api/queries";
 import { useWritable } from "../state";
 import type { Schema } from "../api/client";
+import ExecutionGuardBadge from "../components/ExecutionGuardBadge";
 import RiskBadge from "../components/RiskBadge";
 import { DataTable, Empty, PageHeading, Panel, QueryNotice, Select } from "../components/ui";
 import type { Column } from "../components/ui";
@@ -45,7 +46,9 @@ function ImportTicket({row}: {row: Schema["Ticket"]}) {
   </div>;
 }
 
-export default function TicketsPage({embedded = false}: {embedded?: boolean}) {
+export default function TicketsPage({embedded = false, guard}: {
+  embedded?: boolean; guard?: Schema["ExecutionGuardResponse"];
+}) {
   const [account, setAccount] = useState<typeof accountOptions[number][0]>("");
   const [download, setDownload] = useState<"csv" | "md" | null>(null);
   const [exportError, setExportError] = useState("");
@@ -59,7 +62,11 @@ export default function TicketsPage({embedded = false}: {embedded?: boolean}) {
       return quote ? `${rmb(quote.last_rmb, digits)} / ${rmb(quote.best_bid_rmb, digits)} / ${rmb(quote.best_ask_rmb, digits)}` : "—";
     }});
   }
-  if (embedded) ticketColumns.push({title: "个人计划", render: (row) => <ImportTicket row={row} />});
+  if (embedded) ticketColumns.push({title: "个人计划", render: (row) => <div className="cell-stack">
+    <ImportTicket row={row} />
+    {row.code && row.side && (row.asset === "stock" || row.asset === "etf") &&
+      <ExecutionGuardBadge snapshot={guard} symbol={row.code} side={row.side.toUpperCase()} />}
+  </div>});
   const tickets = useQuery({queryKey: ["tickets", account],
     queryFn: ({signal}) => api.tickets({account: account || undefined}, signal)});
 

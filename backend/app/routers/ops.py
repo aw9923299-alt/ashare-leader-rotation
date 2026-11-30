@@ -3,6 +3,7 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 
+from ..phase18a_schemas import SidecarSyncStatus
 from ..schemas import CollectionStatus, Error, Job, JobLog, JobRequest
 from ..services import ops_service
 
@@ -13,6 +14,12 @@ router = APIRouter(prefix="/ops",tags=["Operations"])
             summary="采集状态及原始更新时间")
 def collection(request: Request):
     return ops_service.collection(request.app.state.settings)
+
+
+@router.get("/sidecar-status", response_model=SidecarSyncStatus, operation_id="getSidecarSyncStatus",
+            summary="三柱 60/40 侧车同步及最近核验日")
+def sidecar_status(request: Request):
+    return ops_service.sidecar_status(request.app.state.settings)
 
 
 @router.get("/jobs",response_model=list[Job],operation_id="listJobs",summary="最近运维任务")

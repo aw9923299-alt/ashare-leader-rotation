@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
     cat <<'EOF'
-Usage: deploy/run_daily_shadow.sh [DailyAll|Collect|Ingest|VerifyOffline|Status|Healthcheck|ServeApi|BuildFrontend]
+Usage: deploy/run_daily_shadow.sh [DailyAll|Collect|Ingest|SyncSidecar|VerifyOffline|Status|Healthcheck|ServeApi|BuildFrontend]
        [--date YYYY-MM-DD] [--port 8000] [--host 127.0.0.1] [--python BIN] [--notify-on-pending]
 EOF
 }
@@ -14,7 +14,7 @@ if [[ $# -gt 0 && $1 != -* ]]; then
     shift
 fi
 case "$action" in
-    DailyAll|Collect|Ingest|VerifyOffline|Status|Healthcheck|ServeApi|BuildFrontend) ;;
+    DailyAll|Collect|Ingest|SyncSidecar|VerifyOffline|Status|Healthcheck|ServeApi|BuildFrontend) ;;
     *) usage >&2; exit 2 ;;
 esac
 
@@ -70,6 +70,10 @@ case "$action" in
         exec "$python_bin" -B -X utf8 scripts/run_phase7a_shadow.py "$flag" ;;
     Ingest|VerifyOffline)
         exec "$python_bin" -B -X utf8 -m backend.app.services.ops_service --action "$action" ;;
+    SyncSidecar)
+        sidecar_args=()
+        if [[ -n $day ]]; then sidecar_args=(--date "$day"); fi
+        exec "$python_bin" -B -X utf8 scripts/collect_xasset_sidecar.py "${sidecar_args[@]}" ;;
     DailyAll|Collect)
         if [[ -z $day ]]; then
             day=$("$python_bin" -B -X utf8 -c 'from datetime import datetime; from zoneinfo import ZoneInfo; print(datetime.now(ZoneInfo("Asia/Shanghai")).date())')

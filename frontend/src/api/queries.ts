@@ -54,6 +54,13 @@ export const plansQuery = (scope: AssetScope, status?: Schema["TradePlanItem"]["
   queryFn: ({signal}) => api.tradePlans({scope, status}, signal),
 });
 
+export const executionGuardQuery = queryOptions({
+  queryKey: ["workbench", "execution-guard"],
+  queryFn: ({signal}) => api.executionGuard(signal),
+  refetchInterval: 30_000,
+  retry: false,
+});
+
 export function useRefreshWallet() {
   const client = useQueryClient();
   return () => client.invalidateQueries({

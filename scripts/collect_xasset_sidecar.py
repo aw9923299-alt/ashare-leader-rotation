@@ -1,6 +1,6 @@
 """Collect and reconcile four forward ETF series in the Phase 15 sidecar."""
 import argparse
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timezone
 import gzip
 import json
 from pathlib import Path
@@ -183,25 +183,77 @@ def synchronize(folder, entries, panel, status, *, client=None, calendar=None, v
                 status[counter] = status.get(counter, 0) + collector.calls
 
 
+def read_status(path):
+    try:
+        value = fs.load(path)
+    except (OSError, ValueError):
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
+def macro_weights(status):
+    return {row["code"]: row["weight_pct"] for row in status.get("macro_allocations", [])}
+
+
+def sync_admitted(settings, through=None):
+    from backend.app.db import read_snapshot
+    from backend.app.services.ops_service import lock
+    from deploy.local_docker import no_link
+    from research.v2.phase15_forecast import refresh as refresh_forecast
+    from research.v2.phase15_three_pillar_observer import journal_path, refresh
+
+    folder = journal_path(settings.shadow_dir, settings.database).parent
+    status_path = folder / "sidecar_sync_status.json"
+    lock_path = folder / "sidecar_sync.lock"
+    for path in (folder, status_path, lock_path):
+        no_link(path)
+    with lock(lock_path, wait=True):
+        previous = read_status(status_path)
+        result = dict(state="failed", latest_session=None,
+                      last_verified_day=previous.get("last_verified_day"),
+                      checked_at=datetime.now(timezone.utc).isoformat(),
+                      market_http_requests=None, macro_target_changed=False)
+        try:
+            with read_snapshot(settings.database) as db:
+                latest = db.execute("SELECT MAX(day) FROM sessions").fetchone()[0]
+                target = through or latest
+                result["latest_session"] = latest
+                require(target and target > fs.FREEZE and db.execute(
+                    "SELECT 1 FROM sessions WHERE day = ?", (target,)).fetchone(),
+                    "目标日须已入账且晚于冻结日")
+            weights_path = folder / "status.json"
+            before = macro_weights(read_status(weights_path))
+            observer = refresh(settings, through=target, allow_market_http=True)
+            result.update(last_verified_day=observer["xasset_quotes_as_of"],
+                          market_http_requests=observer["market_http_requests"])
+            if "sidecar_error" in observer:
+                result["reason"] = "collection_or_reconciliation_failed"
+            elif observer["xasset_quotes_status"] != "synced":
+                result.update(state="pending", reason="sessions_pending")
+            else:
+                after = macro_weights(observer)
+                result["macro_target_changed"] = bool(after and before and before != after) or (
+                    previous.get("latest_session") == latest and previous.get("macro_target_changed") is True)
+                refresh_forecast(settings)
+                result["state"] = "synced"
+        except Exception as exc:
+            result["reason"] = f"sync_failed:{type(exc).__name__}"
+        write_json(status_path, result)
+        return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", type=date.fromisoformat, help="默认取最新已完成交易日（北京时间）")
+    parser.add_argument("--date", type=date.fromisoformat, help="默认取影子账本最新已入账交易日")
     args = parser.parse_args()
     require_runtime_guard()
-    settings = Settings.from_env()
-    from research.v2.phase15_three_pillar_observer import refresh, trade_calendar
-    from research.v2.phase15_forecast import refresh as refresh_forecast
-
-    stamp = datetime.now(fs.CN)
-    cutoff = stamp.date() if stamp.hour >= 15 else stamp.date() - timedelta(days=1)
-    calendar = trade_calendar(settings.database)
-    require(calendar and (calendar[-1] >= cutoff.isoformat() or args.date is not None), "已核验交易日历需要补充")
-    day = args.date.isoformat() if args.date else max((d for d in calendar if d <= cutoff.isoformat()), default="")
-    require(day in calendar and fs.FREEZE < day <= cutoff.isoformat(), "目标日须为已完成的前瞻交易日")
-    status = refresh(settings, through=day, allow_market_http=True)
-    refresh_forecast(settings)
+    try:
+        status = sync_admitted(Settings.from_env(), args.date.isoformat() if args.date else None)
+    except Exception as exc:
+        print(json.dumps({"state": "failed", "reason": f"status_unavailable:{type(exc).__name__}"}))
+        return 1
     print(json.dumps(status, ensure_ascii=False))
-    return int("sidecar_error" in status)
+    return int(status["state"] != "synced")
 
 
 if __name__ == "__main__":

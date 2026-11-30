@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Collect','Ingest','DailyAll','VerifyOffline','Status','Healthcheck','ServeApi','BuildFrontend')]
+    [ValidateSet('Collect','Ingest','DailyAll','SyncSidecar','VerifyOffline','Status','Healthcheck','ServeApi','BuildFrontend')]
     [string]$Action = 'DailyAll',
     [ValidateSet('v7a','v5a')]
     [string]$Profile = 'v7a',
@@ -77,6 +77,10 @@ try {
         } elseif ($Action -in 'Status','Healthcheck') {
             $Runner = Join-Path $PSScriptRoot 'run_phase7a_shadow.py'
             & $Python -B -X utf8 $Runner ('--' + $Action.ToLowerInvariant())
+        } elseif ($Action -eq 'SyncSidecar') {
+            $SidecarArgs = @()
+            if ($Date) { $SidecarArgs += @('--date', $Date) }
+            & $Python -B -X utf8 (Join-Path $PSScriptRoot 'collect_xasset_sidecar.py') @SidecarArgs
         } elseif ($Action -in 'DailyAll','Collect') {
             $NotifyDay = $Date
             if (-not $NotifyDay) {
@@ -101,8 +105,8 @@ try {
         }
         exit $LASTEXITCODE
     }
-    if ($Action -eq 'ServeApi') {
-        throw 'ServeApi requires the v7a profile'
+    if ($Action -in 'ServeApi','SyncSidecar') {
+        throw "$Action requires the v7a profile"
     }
     $Runner = Join-Path $PSScriptRoot 'run_phase5a_multi_shadow.py'
     if ($Action -in 'Collect','DailyAll') {

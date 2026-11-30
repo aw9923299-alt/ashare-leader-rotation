@@ -139,6 +139,19 @@ Get-Content .docker_runtime/shadow/ops/docker_refresh_status.json
 
 程序按北京时间及账本收录的交易日历检查已收盘的日线。发现合格日包后，先在 Linux 临时目录离线核验和计算，再提交到独立运行账本。已打开的页面会定期检查账本日期并自动刷新。默认只读模式关闭自动更新和行情外连。最新一次检查保存在 `docker_refresh_status.json`，新交易日的策略和基准统计保存在同目录的 `docker_refresh_analysis.json`。
 
+### Phase 18A Tushare 网关探针
+
+在独立工作树的 `.env` 中设置 `TUSHARE_HTTP_URL` 和已轮换的 `TUSHARE_TOKEN`，或使用进程环境变量。显式运行以下命令会发起只读网关请求。
+
+```bash
+python -B -X utf8 scripts/probe_phase18_gateway.py --fetch
+python -B -X utf8 scripts/probe_phase18_gateway.py --fetch --with-vip
+```
+
+常规模式计划 38 次请求。若宽窗返回的行数低于官方上限，探针可加一次宽窗复测。VIP 模式用剩余两次额度分别查询财务指标和利润表批量权限，硬上限始终为 40 次。无 `--fetch` 时不访问网关，已采集的证据会保留。
+
+[能力报告](reports/phase18a_automation_and_vwap/gateway_capability_probe.json)只保留结构化对账、覆盖和失败原因。分钟对账以完整交易时段的柱为基准，另列独立开盘柱。单位识别容许 5% 的残差，OHLC 逐项要求完全一致。历史日期表示实际通过的抽样锚点，行数报告区分官方 8,000 行上限、实测返回行数和重复观察到的较低截断。中证 500 三个月度样本和三只证券的财报抽探用于判断后续采集可行性。严格的 ROE TTM 仍需另行核验净资产与财报初始版本。 [Tushare 历史分钟说明](https://tushare.pro/document/2?doc_id=370)
+
 ### 联网补齐真实数据与回放
 
 准备文件后，安装原包声明的采集依赖，再分别检查采集与正式回放的退出状态。以下使用已激活环境中的 `python`；Windows 未激活时用 `.\.venv\Scripts\python.exe` 替换：

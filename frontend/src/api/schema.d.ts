@@ -344,6 +344,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ops/sidecar-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 三柱 60/40 侧车同步及最近核验日 */
+        get: operations["getSidecarSyncStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ops/jobs": {
         parameters: {
             query?: never;
@@ -592,6 +609,23 @@ export interface paths {
         };
         /** 盘中报价与估算浮盈 */
         get: operations["getLiveSnapshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workbench/execution-guard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 个人计划与影子试算的盘中执行护栏 */
+        get: operations["getExecutionGuard"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1192,6 +1226,66 @@ export interface components {
             last_signal_observation: string;
             /** Rows */
             rows: number;
+        };
+        /** ExecutionGuardItem */
+        ExecutionGuardItem: {
+            /** Symbol */
+            symbol: string;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "BUY" | "SELL" | "HOLD";
+            /** Last Price */
+            last_price: number | null;
+            /** Prev Close */
+            prev_close: number | null;
+            /** Open Gap Pct */
+            open_gap_pct: number | null;
+            /** Intraday Vwap */
+            intraday_vwap: number | null;
+            /** Vwap Bias Pct */
+            vwap_bias_pct: number | null;
+            /** Bid1 */
+            bid1: number | null;
+            /** Ask1 */
+            ask1: number | null;
+            /** Spread Bp */
+            spread_bp: number | null;
+            /** Tick Impact Bp */
+            tick_impact_bp: number | null;
+            /** Limit Up Distance Pct */
+            limit_up_distance_pct: number | null;
+            /**
+             * Guard Level
+             * @enum {string}
+             */
+            guard_level: "CHASE_WARN" | "LIMIT_LOCKED" | "LIMIT_OPTIMAL" | "UNAVAILABLE";
+            /** Advice Text */
+            advice_text: string;
+            /** Recommended Limit Low */
+            recommended_limit_low: number | null;
+            /** Recommended Limit High */
+            recommended_limit_high: number | null;
+        };
+        /** ExecutionGuardResponse */
+        ExecutionGuardResponse: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "disabled" | "market_closed" | "degraded" | "live";
+            /**
+             * Is Intraday Estimate
+             * @constant
+             */
+            is_intraday_estimate: true;
+            /** Market Http Requests */
+            market_http_requests: number;
+            /** As Of */
+            as_of?: string | null;
+            /** Items */
+            items: components["schemas"]["ExecutionGuardItem"][];
         };
         /** FactorCourt */
         FactorCourt: {
@@ -2884,6 +2978,29 @@ export interface components {
              * Format: date
              */
             latest_verified_day: string;
+        };
+        /** SidecarSyncStatus */
+        SidecarSyncStatus: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "not_run" | "synced" | "pending" | "failed";
+            /** Latest Session */
+            latest_session?: string | null;
+            /** Last Verified Day */
+            last_verified_day?: string | null;
+            /** Checked At */
+            checked_at?: string | null;
+            /** Market Http Requests */
+            market_http_requests?: number | null;
+            /**
+             * Macro Target Changed
+             * @default false
+             */
+            macro_target_changed: boolean;
+            /** Reason */
+            reason?: string | null;
         };
         /** SignalDates */
         SignalDates: {
@@ -4826,6 +4943,53 @@ export interface operations {
             };
         };
     };
+    getSidecarSyncStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SidecarSyncStatus"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     listJobs: {
         parameters: {
             query?: {
@@ -5665,6 +5829,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LiveSnapshot"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getExecutionGuard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecutionGuardResponse"];
                 };
             };
             /** @description Unprocessable Entity */
