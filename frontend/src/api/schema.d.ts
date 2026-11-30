@@ -2238,6 +2238,40 @@ export interface components {
             /** Weight Pct */
             weight_pct: number;
         };
+        /** OverheatLockHint */
+        OverheatLockHint: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "overheated" | "warming" | "normal" | "unavailable";
+            /** Label */
+            label: string;
+            /** As Of */
+            as_of?: string | null;
+            /** Bias 20D Pct */
+            bias_20d_pct?: number | null;
+            /** Rsi 14 */
+            rsi_14?: number | null;
+            /** Ret 10D Pct */
+            ret_10d_pct?: number | null;
+            /** Ma10 Trailing Price */
+            ma10_trailing_price?: number | null;
+            /**
+             * Bias Threshold Pct
+             * @default 8
+             */
+            bias_threshold_pct: number;
+            /**
+             * Rsi Threshold
+             * @default 74
+             */
+            rsi_threshold: number;
+            /** Headline */
+            headline: string;
+            /** Boundary Note */
+            boundary_note: string;
+        };
         /** Overview */
         Overview: {
             /** Latest Session */
@@ -2735,6 +2769,7 @@ export interface components {
             invalidation_rules: string[];
             /** Alternatives */
             alternatives: components["schemas"]["PositionAlternative"][];
+            overheat_lock_hint?: components["schemas"]["OverheatLockHint"] | null;
         };
         /**
          * Provenance

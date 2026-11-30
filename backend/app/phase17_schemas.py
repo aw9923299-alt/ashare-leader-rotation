@@ -5,6 +5,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from .phase18a2_schemas import OverheatLockHint
+
 AssetScope = Literal["all", "cn_equity", "cn_future"]
 AssetClass = Literal["cn_equity", "cn_etf", "cn_future"]
 PositionDirection = Literal["LONG", "SHORT"]
@@ -130,6 +132,7 @@ class PositionAnalysisDetail(BaseModel):
     dimensions: list[FactorDimension]
     invalidation_rules: list[str]
     alternatives: list[PositionAlternative]
+    overheat_lock_hint: OverheatLockHint | None = None
 
 
 class WhatIfRequest(BaseModel):
