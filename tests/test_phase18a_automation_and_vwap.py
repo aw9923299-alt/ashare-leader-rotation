@@ -426,6 +426,39 @@ class GuardTests(Offline):
                 opener.assert_not_called()
 
 
+class LiveQuoteCadenceTests(Offline):
+    def test_page_reads_cannot_delay_deployed_ten_minute_clock_slot(self):
+        from dataclasses import replace
+        from datetime import datetime
+
+        from backend.app.config import Settings
+        from backend.app.services import live_quote_service as quotes
+
+        with patch.dict("os.environ", {"PHASE12_LIVE_QUOTES_INTERVAL": "600"}):
+            configured = Settings.from_env()
+        self.assertEqual(configured.live_quotes_interval_sec, 600)
+        settings = replace(configured, live_quotes_enabled=True, api_read_only=False,
+                           live_quotes_provider="tencent_https")
+        now = datetime(2026, 11, 30, 9, 39, 59, tzinfo=quotes.CN)
+        calls = []
+
+        def transport(*_):
+            calls.append(now)
+            return b""
+
+        service = quotes.LiveQuoteService(settings, transport=transport, clock=lambda: now, timer=lambda: 1)
+        calendar = ("2026-11-27", "2026-11-30")
+        with patch.object(service, "close_state", return_value=(calendar[0], calendar)), \
+                patch.object(service, "instruments", return_value=(["000001.SZ"], {})):
+            self.assertEqual(service.snapshot(450000)["market_http_requests"], 0)
+            service.snapshot(2000000)
+            self.assertEqual(len(calls), 1)
+            now += timedelta(seconds=1)
+            self.assertEqual(service.snapshot(450000)["market_http_requests"], 0)
+            service.snapshot(2000000)
+        self.assertEqual([(x.minute, x.second) for x in calls], [(39, 59), (40, 0)])
+
+
 class ReleaseTests(Offline):
     def test_phase17_contract_is_exactly_additive(self):
         from backend.app.config import ROOT

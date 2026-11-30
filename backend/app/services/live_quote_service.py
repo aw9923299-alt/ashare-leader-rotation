@@ -12,6 +12,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 from research.pit.forward_session import CN
 from tushare_client import NoRedirect
 
+from ..config import TEN_MINUTE_LIVE_QUOTES_SEC
 from ..db import read_snapshot
 from .market_service import market_view
 from .observer_service import latest_lines, read_observer
@@ -200,11 +201,13 @@ class LiveQuoteService:
                 return dict(result, status="degraded", reason="上一交易日账本尚未就绪")
             codes, accounts = self.instruments(day, capital)
             requested = {code[-2:].lower() + code[:6]: code for code in codes}
-            # One shared deadline coalesces dashboard and tickets requests across both capital tiers.
-            key = (today, day, provider)
-            if key != self.cache_key or self.timer() >= self.expiry:
+            # The ten-minute worker is clock-aligned, so page reads cannot delay its next refresh.
+            interval = self.settings.live_quotes_interval_sec
+            slot = int(now.timestamp()) // interval if interval == TEN_MINUTE_LIVE_QUOTES_SEC else None
+            key = (today, day, provider, slot)
+            if key != self.cache_key or (slot is None and self.timer() >= self.expiry):
                 self.cache_key = key
-                self.expiry = self.timer() + self.settings.live_quotes_interval_sec
+                self.expiry = self.timer() + interval
                 self.quotes, self.failure = {}, None
                 try:
                     url = provider_url(provider, requested)
