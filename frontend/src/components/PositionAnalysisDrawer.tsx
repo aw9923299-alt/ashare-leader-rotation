@@ -11,6 +11,24 @@ import { DataTable, QueryNotice } from "./ui";
 
 type Holding = Schema["WorkbenchPosition"];
 
+function OverheatHint({hint}: {hint: Schema["OverheatLockHint"]}) {
+  return <section className="analysis-section" aria-labelledby="overheat-lock-heading">
+    <h3 id="overheat-lock-heading">短期过热锁利提醒</h3>
+    <div className={`analysis-verdict ${hint.level === "overheated" || hint.level === "warming" ? "warning" : ""}`}>
+      <strong>{hint.label}</strong>
+      {hint.as_of && <time className="mono muted" dateTime={hint.as_of}>{hint.as_of}</time>}
+    </div>
+    <p>{hint.headline}</p>
+    {hint.level !== "unavailable" && <dl className="account-status">
+      <div><dt>20 日乖离率</dt><dd className="mono">{pct(hint.bias_20d_pct)} / {pct(hint.bias_threshold_pct)} 阈值</dd></div>
+      <div><dt>RSI 14</dt><dd className="mono">{decimal(hint.rsi_14, 1)} / ≥{decimal(hint.rsi_threshold, 0)} 阈值</dd></div>
+      <div><dt>10 日收益率</dt><dd className="mono">{pct(hint.ret_10d_pct, true)}</dd></div>
+      <div><dt>MA10 参考价</dt><dd className="mono">{rmb(hint.ma10_trailing_price)}</dd></div>
+    </dl>}
+    <p className="muted">{hint.boundary_note}</p>
+  </section>;
+}
+
 function WhatIf({holding}: {holding: Holding}) {
   const future = holding.asset_class === "cn_future";
   const byQuantity = future || holding.weight_of_total_pct == null;
@@ -99,6 +117,7 @@ export default function PositionAnalysisDrawer({holding, close}: {holding: Holdi
           {data.position.asset_class !== "cn_future" && data.position.last_price != null && <button type="button"
             className="button compact" onClick={() => openKline(holding.symbol)}><ChartCandlestick size={15} />前复权 K 线</button>}
         </div>
+        {data.overheat_lock_hint && <OverheatHint hint={data.overheat_lock_hint} />}
         <section className="analysis-section"><h3>五维体检</h3><FactorBars dimensions={data.dimensions} /></section>
         <WhatIf holding={data.position} />
         <section className="analysis-section">

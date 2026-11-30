@@ -43,7 +43,7 @@ const recommendation: Schema["ModelRecommendation"] = {
 
 beforeEach(() => {localStorage.clear();});
 
-function mount(path: string, readOnly = false) {
+function mount(path: string, readOnly = false, overheat?: Schema["OverheatLockHint"] | null) {
   let position = {...stock};
   let plans = [{...initialPlan}];
   const seen: {path: string; method: string; guard: string | null; body: unknown}[] = [];
@@ -67,7 +67,7 @@ function mount(path: string, readOnly = false) {
     if (p.endsWith("/analysis")) return Response.json({position, verdict_headline: "银行股继续持有",
       verdict_level: "positive", dimensions, invalidation_rules: ["跌破 MA60 时复核"], alternatives: [
         {symbol: "600036.SH", name: "招商银行", key_reason: "股息优势", dimensions},
-      ]});
+      ], overheat_lock_hint: overheat});
     if (p.endsWith("/workbench/positions/what-if")) return Response.json({symbol: stock.symbol, current_quantity: 100,
       suggested_quantity: 200, suggested_plan_side: "BUY", suggested_plan_quantity: 100,
       before_position_weight_pct: 10, after_position_weight_pct: 20, estimated_cash_release_rmb: -1000});
@@ -137,6 +137,7 @@ it("opens the analysis drawer, compares dimensions, simulates weight and saves t
   await userEvent.click(trigger);
   const drawer = screen.getByRole("dialog", {name: "持仓量化透视"});
   expect(await within(drawer).findByText("银行股继续持有")).toBeVisible();
+  expect(within(drawer).queryByRole("region", {name: "短期过热锁利提醒"})).not.toBeInTheDocument();
   expect(within(drawer).getByRole("region", {name: "替代标的五维对比"})).toBeVisible();
   fireEvent.change(within(drawer).getByRole("slider", {name: "目标仓位"}), {target: {value: "20"}});
   expect(await within(drawer).findByText("100 → 200")).toBeVisible();
@@ -148,6 +149,23 @@ it("opens the analysis drawer, compares dimensions, simulates weight and saves t
   await userEvent.keyboard("{Escape}");
   expect(drawer).not.toBeInTheDocument();
   expect(trigger).toHaveFocus();
+});
+
+it("shows the signed overheat hint and reference price without requesting a write", async () => {
+  const {seen} = mount("/positions", true, {
+    level: "overheated", label: "短期过热", as_of: date, bias_20d_pct: 8.48, rsi_14: 71.23,
+    ret_10d_pct: 10.3, ma10_trailing_price: 9.52, bias_threshold_pct: 8, rsi_threshold: 70,
+    headline: "复核既定锁利纪律。", boundary_note: "基于已签发日线收盘价。",
+  });
+  await userEvent.click(await screen.findByRole("button", {name: /查看持仓透视 601398/}));
+  const hint = await screen.findByRole("region", {name: "短期过热锁利提醒"});
+  expect(within(hint).getByText("短期过热")).toBeVisible();
+  expect(within(hint).getByText("8.48% / 8.00% 阈值")).toBeVisible();
+  expect(within(hint).getByText("71.2 / ≥70 阈值")).toBeVisible();
+  expect(within(hint).getByText("¥9.52")).toBeVisible();
+  expect(within(hint).getByText(date)).toHaveAttribute("datetime", date);
+  expect(within(hint).queryByRole("button")).not.toBeInTheDocument();
+  expect(seen.every(r => r.method === "GET")).toBe(true);
 });
 
 it("shows model reasons and three-way factors, adds a recommendation and toggles research columns", async () => {

@@ -463,14 +463,23 @@ class ReleaseTests(Offline):
     def test_phase17_contract_is_exactly_additive(self):
         from backend.app.config import ROOT
         from backend.app.main import create_app
+        from backend.export_openapi import contents
 
         frozen = json.loads((ROOT / "backend/openapi_phase17.json").read_bytes())
-        live = create_app().openapi()
-        self.assertTrue(live["openapi"].startswith("3.1."))
-        for old, new in ((frozen["paths"], live["paths"]), (frozen["components"]["schemas"], live["components"]["schemas"])):
+        phase18a = json.loads((ROOT / "backend/openapi_phase18a.json").read_bytes())
+        self.assertTrue(phase18a["openapi"].startswith("3.1."))
+        for old, new in ((frozen["paths"], phase18a["paths"]),
+                         (frozen["components"]["schemas"], phase18a["components"]["schemas"])):
             self.assertEqual({key: new[key] for key in old}, old)
-        self.assertEqual(set(live["paths"]) - set(frozen["paths"]),
+        self.assertEqual(set(phase18a["paths"]) - set(frozen["paths"]),
                          {"/api/v1/workbench/execution-guard", "/api/v1/ops/sidecar-status"})
+        live = create_app().openapi()
+        detail = live["components"]["schemas"]["PositionAnalysisDetail"]
+        self.assertIn("overheat_lock_hint", detail["properties"])
+        self.assertNotIn("overheat_lock_hint", detail["required"])
+        self.assertEqual(live["paths"], phase18a["paths"])
+        for path, generated in contents().items():
+            self.assertEqual(path.read_bytes(), generated.encode("utf-8"))
 
     def test_all_protected_paths_match_manifest(self):
         from hashlib import sha256

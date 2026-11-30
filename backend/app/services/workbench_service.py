@@ -15,6 +15,7 @@ from research.v2.phase10_factors import sample_mean
 from ..db import read_snapshot
 from .futures_adapter import ManualFuturesProvider, ROLLOVER_WARN_DAYS, evaluate_futures_position
 from .market_service import market_view, number
+from .overheat_lock_service import position_overheat_hint
 from .shadow_service import risk_snapshot
 from .wallet_diagnosis_service import adjusted_prices, benchmark_holdings, pct, trend
 from . import wallet_service as wallet
@@ -377,11 +378,13 @@ def position_analysis(settings, symbol, direction):
     kpi = kpis(p, "cn_future" if future else "all", p.rows)
     apply_position_weight(row, kpi["total_equity_rmb"])
     alternatives = []
+    overheat_hint = None
     if future:
         dimensions = p.futures_dimensions[(row["symbol"], direction)]
         rules = ["保证金率或参考价变化后重新核对可用资金。", "距到期 15 天以内复核平仓与移仓安排。"]
     else:
         dimensions = p.factors.dimensions(row["symbol"])
+        overheat_hint = position_overheat_hint(p.factors.view, row["symbol"], row["price_as_of"])
         rules = invalidation(dimensions)
         candidates = (code for code in p.factors.pool if code != row["symbol"] and p.factors.scores[code] is not None
                       and p.factors.view.opened[p.factors.index, p.factors.view.cols[code]])
@@ -401,7 +404,8 @@ def position_analysis(settings, symbol, direction):
                 verdict_headline=f"{row['name']} · {row['action_label']}",
                 verdict_level={"HOLD": "positive", "TRIM": "warning", "REPLACE": "warning",
                                "ROLLOVER": "warning"}.get(action, "neutral"),
-                dimensions=dimensions, invalidation_rules=rules, alternatives=alternatives)
+                dimensions=dimensions, invalidation_rules=rules, alternatives=alternatives,
+                overheat_lock_hint=overheat_hint)
 
 
 def simulate_what_if(settings, payload):

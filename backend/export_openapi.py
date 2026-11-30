@@ -1,5 +1,6 @@
 """Export the additive live contract and preserve signed earlier contracts."""
 import argparse
+from copy import deepcopy
 import json
 import sys
 from pathlib import Path
@@ -10,40 +11,47 @@ if not __package__:
 from backend.app.config import ROOT
 from backend.app.main import app
 
-INTRO = """# Phase 18A 侧车同步与盘中执行护栏 API v1
+PHASE18A = ROOT / "backend/openapi_phase18a.json"
+PHASE18A2 = ROOT / "backend/openapi_phase18a2.json"
 
-服务默认监听本机 8000 端口，接口文档位于 `/docs`，实时规范位于 `/openapi.json`。
-运行 `python -m backend.export_openapi` 生成本文件与 `backend/openapi_phase18a.json`。使用 `--check` 校验字节一致性。
-Phase 1–17 接口见 [Phase 17 契约](api_contract_phase17.md)。
+DOCUMENT = """# Phase 18A.2 持仓过热锁利提示 API
 
-## 新增接口
+`GET /api/v1/workbench/positions/{symbol}/analysis` 的 `PositionAnalysisDetail`
+新增可空、可缺省的 `overheat_lock_hint`。客户端可从该字段读取状态、数据日期、
+20 日乖离率、14 日 RSI、10 日收益率和 MA10 参考价。
 
-| 方法 | 路径 | operationId | 用途 |
-| --- | --- | --- | --- |
+乖离率分母为最近 20 个有效交易日的前复权收盘均价。RSI 使用 Wilder 14 日平滑。
+10 日收益使用相隔 10 个有效交易日的收盘价，MA10 为最近 10 个有效交易日的前复权收盘均价。
+历史截至持仓签发行情日期，并受已签发市场日期约束。
+
+乖离率达到 8% 且 Wilder RSI 达到 70 为过热，单项达到为升温，两项均低于阈值为正常。
+震荡市可依既定纪律分批锁利。强趋势中将 MA10 用作右侧保护参考，在收盘有效跌破后复核。
+签发行情不足时提示数据不足。期货返回空值。提示为只读信息。
+
+既有端点沿用 [Phase 18A 契约](api_contract_phase18a.md)。
+运行 `python -m backend.export_openapi` 生成本版契约，追加 `--check` 核对字节一致性。
+
+[OpenAPI 3.1](../backend/openapi_phase18a2.json)
 """
 
-DETAILS = """
-## 数据口径
 
-- 侧车同步返回最新入账日、最近核验日和同步状态。侧车异常独立于现役日更任务结果。
-- 盘中护栏聚合最多 30 只活跃股票与 ETF，按标的和方向返回。休市、只读或未启用行情时不访问行情源。
-- VWAP 由已完成的当日 5 分钟柱成交额和成交量计算。盘口、VWAP 或涨跌停参考缺失时以 `null` 表示。挂单区间是盘中估算，买卖提示不触发下单。
-- 行情缓存只在内存保留 30 秒。`market_http_requests` 记录本次响应实际触发的行情请求数。
-"""
+def serialize(spec):
+    return json.dumps(spec, ensure_ascii=False, indent=2) + "\n"
+
 
 def contents():
     spec = app.openapi()
     if not spec["openapi"].startswith("3.1."):
-        raise RuntimeError("Phase 18A requires OpenAPI 3.1")
-    table = []
-    for path, methods in spec["paths"].items():
-        if path not in {"/api/v1/ops/sidecar-status", "/api/v1/workbench/execution-guard"}:
-            continue
-        for method, metadata in methods.items():
-            table.append(f"| `{method.upper()}` | `{path}` | `{metadata['operationId']}` | {metadata['summary']} |")
+        raise RuntimeError("Phase 18A.2 requires OpenAPI 3.1")
+    legacy = deepcopy(spec)
+    schemas = legacy["components"]["schemas"]
+    schemas.pop("OverheatLockHint")
+    schemas["PositionAnalysisDetail"]["properties"].pop("overheat_lock_hint")
+    if PHASE18A.read_bytes() != serialize(legacy).encode("utf-8"):
+        raise RuntimeError("Phase 18A contract differs beyond the additive overheat hint")
     return {
-        ROOT/"backend/openapi_phase18a.json":json.dumps(spec,ensure_ascii=False,indent=2)+"\n",
-        ROOT/"docs/api_contract_phase18a.md":INTRO+"\n".join(table)+"\n"+DETAILS,
+        PHASE18A2: serialize(spec),
+        ROOT / "docs/api_contract_phase18a2.md": DOCUMENT,
     }
 
 
