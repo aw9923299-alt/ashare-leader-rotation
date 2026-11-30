@@ -1,43 +1,1093 @@
 {
   "csi500": {
-    "reason": "awaiting_rotated_credential",
-    "status": "blocked"
+    "index_code": "000905.SH",
+    "months": {
+      "2016-01": {
+        "latest_snapshot": "20160129",
+        "reason": null,
+        "rows": 500,
+        "snapshots": {
+          "20160129": {
+            "constituent_count": 500,
+            "reason": null,
+            "status": "pass",
+            "weight_sum_pct": "100.008"
+          }
+        },
+        "status": "pass"
+      },
+      "2021-01": {
+        "latest_snapshot": "20210129",
+        "reason": null,
+        "rows": 500,
+        "snapshots": {
+          "20210129": {
+            "constituent_count": 500,
+            "reason": null,
+            "status": "pass",
+            "weight_sum_pct": "99.984"
+          }
+        },
+        "status": "pass"
+      },
+      "2026-10": {
+        "latest_snapshot": "20261030",
+        "reason": null,
+        "rows": 500,
+        "snapshots": {
+          "20261030": {
+            "constituent_count": 500,
+            "reason": null,
+            "status": "pass",
+            "weight_sum_pct": "99.995"
+          }
+        },
+        "status": "pass"
+      }
+    },
+    "reason": null,
+    "status": "pass"
   },
-  "csi500_pit_ok": false,
-  "daily_parity_ok": false,
-  "dispatches": 0,
+  "csi500_pit_ok": true,
+  "daily_parity_ok": true,
+  "dispatches": 40,
   "futures": {
     "CFFEX": {
-      "reason": "awaiting_rotated_credential",
-      "status": "blocked",
+      "fut_basic": {
+        "reason": null,
+        "rows": 5,
+        "status": "pass"
+      },
+      "fut_daily": {
+        "reason": null,
+        "rows": 1,
+        "status": "pass"
+      },
       "symbol": "IF.CFX"
     }
   },
-  "futures_daily_ok": false,
-  "futures_exchanges": [],
-  "market_http_requests": 0,
-  "pit_financials": {
-    "reason": "awaiting_rotated_credential",
-    "status": "blocked"
+  "futures_daily_ok": true,
+  "futures_exchanges": [
+    "CFFEX"
+  ],
+  "market_http_requests": 40,
+  "parity": {
+    "002714.SZ": {
+      "adj_factor": {
+        "mismatches": [],
+        "reason": null,
+        "status": "pass"
+      },
+      "daily": {
+        "mismatches": [],
+        "reason": null,
+        "status": "pass"
+      },
+      "daily_basic": {
+        "mismatches": [],
+        "reason": null,
+        "status": "pass"
+      }
+    },
+    "510880.SH": {
+      "fund_adj": {
+        "mismatches": [],
+        "reason": null,
+        "status": "pass"
+      },
+      "fund_daily": {
+        "mismatches": [],
+        "reason": null,
+        "status": "pass"
+      }
+    },
+    "511010.SH": {
+      "fund_adj": {
+        "mismatches": [],
+        "reason": null,
+        "status": "pass"
+      },
+      "fund_daily": {
+        "mismatches": [],
+        "reason": null,
+        "status": "pass"
+      }
+    },
+    "513100.SH": {
+      "fund_adj": {
+        "mismatches": [],
+        "reason": null,
+        "status": "pass"
+      },
+      "fund_daily": {
+        "mismatches": [],
+        "reason": null,
+        "status": "pass"
+      }
+    },
+    "518880.SH": {
+      "fund_adj": {
+        "mismatches": [],
+        "reason": null,
+        "status": "pass"
+      },
+      "fund_daily": {
+        "mismatches": [],
+        "reason": null,
+        "status": "pass"
+      }
+    },
+    "601398.SH": {
+      "adj_factor": {
+        "mismatches": [],
+        "reason": null,
+        "status": "pass"
+      },
+      "daily": {
+        "mismatches": [],
+        "reason": null,
+        "status": "pass"
+      },
+      "daily_basic": {
+        "mismatches": [],
+        "reason": null,
+        "status": "pass"
+      }
+    }
   },
-  "pit_financials_ok": false,
-  "reason": "awaiting_rotated_credential",
+  "pit_financials": {
+    "cumulative_income_sample": {
+      "eligible_periods": [
+        "20230630",
+        "20231231",
+        "20240930",
+        "20241231",
+        "20250331",
+        "20260630",
+        "20260930"
+      ],
+      "eligible_symbols": 1,
+      "exclusions": {
+        "updated_versions_excluded": 16
+      },
+      "has_actual_disclosure_date": true,
+      "reason": null,
+      "report_type": "1",
+      "rows": 23,
+      "status": "pass",
+      "valid_field_rows": {
+        "ann_date": 23,
+        "basic_eps": 23,
+        "end_date": 23,
+        "f_ann_date": 23,
+        "n_income_attr_p": 23,
+        "report_type": 23,
+        "revenue": 23,
+        "ts_code": 23,
+        "update_flag": 23
+      }
+    },
+    "cumulative_income_symbol": "002714.SZ",
+    "reason": null,
+    "reference_cutoff": "2026-11-20",
+    "roe_ttm_ready": false,
+    "roe_ttm_reason": "pit_equity_and_vintage_unverified",
+    "securities": {
+      "000807.SZ": {
+        "aligned_periods": [
+          "20230331",
+          "20240331",
+          "20260930"
+        ],
+        "fina_indicator": {
+          "eligible_periods": [
+            "20221231",
+            "20230331",
+            "20240331",
+            "20260630",
+            "20260930"
+          ],
+          "eligible_symbols": 1,
+          "exclusions": {
+            "invalid_or_missing_fields": 1,
+            "updated_versions_excluded": 15
+          },
+          "has_actual_disclosure_date": false,
+          "reason": null,
+          "report_type": null,
+          "rows": 21,
+          "status": "pass",
+          "valid_field_rows": {
+            "ann_date": 21,
+            "end_date": 21,
+            "q_netprofit_yoy": 21,
+            "q_roe": 21,
+            "roe": 21,
+            "roe_dt": 20,
+            "ts_code": 21,
+            "update_flag": 21
+          }
+        },
+        "income_single_quarter": {
+          "eligible_periods": [
+            "20230331",
+            "20240331",
+            "20250331",
+            "20260331",
+            "20260930"
+          ],
+          "eligible_symbols": 1,
+          "exclusions": {
+            "invalid_or_missing_fields": 11
+          },
+          "has_actual_disclosure_date": true,
+          "reason": null,
+          "report_type": "2",
+          "rows": 16,
+          "status": "pass",
+          "valid_field_rows": {
+            "ann_date": 16,
+            "basic_eps": 5,
+            "end_date": 16,
+            "f_ann_date": 16,
+            "n_income_attr_p": 16,
+            "report_type": 16,
+            "revenue": 16,
+            "ts_code": 16,
+            "update_flag": 16
+          }
+        },
+        "sue_input_sample_available": false
+      },
+      "002714.SZ": {
+        "aligned_periods": [
+          "20230331",
+          "20240331",
+          "20260930"
+        ],
+        "fina_indicator": {
+          "eligible_periods": [
+            "20221231",
+            "20230331",
+            "20240331",
+            "20240930",
+            "20260630",
+            "20260930"
+          ],
+          "eligible_symbols": 1,
+          "exclusions": {
+            "updated_versions_excluded": 15
+          },
+          "has_actual_disclosure_date": false,
+          "reason": null,
+          "report_type": null,
+          "rows": 21,
+          "status": "pass",
+          "valid_field_rows": {
+            "ann_date": 21,
+            "end_date": 21,
+            "q_netprofit_yoy": 21,
+            "q_roe": 21,
+            "roe": 21,
+            "roe_dt": 21,
+            "ts_code": 21,
+            "update_flag": 21
+          }
+        },
+        "income_single_quarter": {
+          "eligible_periods": [
+            "20230331",
+            "20240331",
+            "20250331",
+            "20260331",
+            "20260930"
+          ],
+          "eligible_symbols": 1,
+          "exclusions": {
+            "invalid_or_missing_fields": 11
+          },
+          "has_actual_disclosure_date": true,
+          "reason": null,
+          "report_type": "2",
+          "rows": 16,
+          "status": "pass",
+          "valid_field_rows": {
+            "ann_date": 16,
+            "basic_eps": 5,
+            "end_date": 16,
+            "f_ann_date": 16,
+            "n_income_attr_p": 16,
+            "report_type": 16,
+            "revenue": 16,
+            "ts_code": 16,
+            "update_flag": 16
+          }
+        },
+        "sue_input_sample_available": false
+      },
+      "601398.SH": {
+        "aligned_periods": [
+          "20230331",
+          "20260930"
+        ],
+        "fina_indicator": {
+          "eligible_periods": [
+            "20221231",
+            "20230331",
+            "20251231",
+            "20260930"
+          ],
+          "eligible_symbols": 1,
+          "exclusions": {
+            "invalid_or_missing_fields": 3,
+            "updated_versions_excluded": 15
+          },
+          "has_actual_disclosure_date": false,
+          "reason": null,
+          "report_type": null,
+          "rows": 22,
+          "status": "pass",
+          "valid_field_rows": {
+            "ann_date": 22,
+            "end_date": 22,
+            "q_netprofit_yoy": 22,
+            "q_roe": 22,
+            "roe": 22,
+            "roe_dt": 19,
+            "ts_code": 22,
+            "update_flag": 22
+          }
+        },
+        "income_single_quarter": {
+          "eligible_periods": [
+            "20230331",
+            "20230930",
+            "20240331",
+            "20240930",
+            "20250331",
+            "20250930",
+            "20260331",
+            "20260930"
+          ],
+          "eligible_symbols": 1,
+          "exclusions": {
+            "invalid_or_missing_fields": 9
+          },
+          "has_actual_disclosure_date": true,
+          "reason": null,
+          "report_type": "2",
+          "rows": 17,
+          "status": "pass",
+          "valid_field_rows": {
+            "ann_date": 17,
+            "basic_eps": 8,
+            "end_date": 17,
+            "f_ann_date": 17,
+            "n_income_attr_p": 17,
+            "report_type": 17,
+            "revenue": 17,
+            "ts_code": 17,
+            "update_flag": 17
+          }
+        },
+        "sue_input_sample_available": false
+      }
+    },
+    "status": "pass"
+  },
+  "pit_financials_ok": true,
   "reference_day": "2026-11-20",
   "requests_budget": 40,
-  "sidecar_etf_ok": false,
-  "status": "blocked",
+  "sidecar_etf_ok": true,
+  "status": "partial",
   "stk_mins": {
-    "reason": "awaiting_rotated_credential",
+    "availability_ok": false,
+    "daily_signed_parity": {
+      "000001.SZ": "not_sampled",
+      "601398.SH": "pass"
+    },
+    "earliest_verified_by_frequency": {
+      "15min": null,
+      "5min": null
+    },
+    "history": {
+      "15min": {
+        "2019-01-02": {
+          "expected_bars": 16,
+          "missing_bar_ends": [
+            "09:45",
+            "10:00",
+            "10:15",
+            "10:30",
+            "10:45",
+            "11:00",
+            "11:15",
+            "11:30",
+            "13:15",
+            "13:30",
+            "13:45",
+            "14:00",
+            "14:15",
+            "14:30",
+            "14:45",
+            "15:00"
+          ],
+          "reason": "permission_denied_403",
+          "regular_bars": 0,
+          "rows": 0,
+          "separate_opening_bar_ends": [],
+          "status": "blocked"
+        },
+        "2021-01-04": {
+          "expected_bars": 16,
+          "missing_bar_ends": [
+            "09:45",
+            "10:00",
+            "10:15",
+            "10:30",
+            "10:45",
+            "11:00",
+            "11:15",
+            "11:30",
+            "13:15",
+            "13:30",
+            "13:45",
+            "14:00",
+            "14:15",
+            "14:30",
+            "14:45",
+            "15:00"
+          ],
+          "reason": "permission_denied_403",
+          "regular_bars": 0,
+          "rows": 0,
+          "separate_opening_bar_ends": [],
+          "status": "blocked"
+        },
+        "2024-01-02": {
+          "expected_bars": 16,
+          "missing_bar_ends": [
+            "09:45",
+            "10:00",
+            "10:15",
+            "10:30",
+            "10:45",
+            "11:00",
+            "11:15",
+            "11:30",
+            "13:15",
+            "13:30",
+            "13:45",
+            "14:00",
+            "14:15",
+            "14:30",
+            "14:45",
+            "15:00"
+          ],
+          "reason": "permission_denied_403",
+          "regular_bars": 0,
+          "rows": 0,
+          "separate_opening_bar_ends": [],
+          "status": "blocked"
+        },
+        "2026-11-27": {
+          "expected_bars": 16,
+          "missing_bar_ends": [
+            "09:45",
+            "10:00",
+            "10:15",
+            "10:30",
+            "10:45",
+            "11:00",
+            "11:15",
+            "11:30",
+            "13:15",
+            "13:30",
+            "13:45",
+            "14:00",
+            "14:15",
+            "14:30",
+            "14:45",
+            "15:00"
+          ],
+          "reason": "permission_denied_403",
+          "regular_bars": 0,
+          "rows": 0,
+          "separate_opening_bar_ends": [],
+          "status": "blocked"
+        }
+      },
+      "5min": {
+        "2019-01-02": {
+          "expected_bars": 48,
+          "missing_bar_ends": [
+            "09:35",
+            "09:40",
+            "09:45",
+            "09:50",
+            "09:55",
+            "10:00",
+            "10:05",
+            "10:10",
+            "10:15",
+            "10:20",
+            "10:25",
+            "10:30",
+            "10:35",
+            "10:40",
+            "10:45",
+            "10:50",
+            "10:55",
+            "11:00",
+            "11:05",
+            "11:10",
+            "11:15",
+            "11:20",
+            "11:25",
+            "11:30",
+            "13:05",
+            "13:10",
+            "13:15",
+            "13:20",
+            "13:25",
+            "13:30",
+            "13:35",
+            "13:40",
+            "13:45",
+            "13:50",
+            "13:55",
+            "14:00",
+            "14:05",
+            "14:10",
+            "14:15",
+            "14:20",
+            "14:25",
+            "14:30",
+            "14:35",
+            "14:40",
+            "14:45",
+            "14:50",
+            "14:55",
+            "15:00"
+          ],
+          "reason": "permission_denied_403",
+          "regular_bars": 0,
+          "rows": 0,
+          "separate_opening_bar_ends": [],
+          "status": "blocked"
+        },
+        "2021-01-04": {
+          "expected_bars": 48,
+          "missing_bar_ends": [
+            "09:35",
+            "09:40",
+            "09:45",
+            "09:50",
+            "09:55",
+            "10:00",
+            "10:05",
+            "10:10",
+            "10:15",
+            "10:20",
+            "10:25",
+            "10:30",
+            "10:35",
+            "10:40",
+            "10:45",
+            "10:50",
+            "10:55",
+            "11:00",
+            "11:05",
+            "11:10",
+            "11:15",
+            "11:20",
+            "11:25",
+            "11:30",
+            "13:05",
+            "13:10",
+            "13:15",
+            "13:20",
+            "13:25",
+            "13:30",
+            "13:35",
+            "13:40",
+            "13:45",
+            "13:50",
+            "13:55",
+            "14:00",
+            "14:05",
+            "14:10",
+            "14:15",
+            "14:20",
+            "14:25",
+            "14:30",
+            "14:35",
+            "14:40",
+            "14:45",
+            "14:50",
+            "14:55",
+            "15:00"
+          ],
+          "reason": "permission_denied_403",
+          "regular_bars": 0,
+          "rows": 0,
+          "separate_opening_bar_ends": [],
+          "status": "blocked"
+        },
+        "2024-01-02": {
+          "expected_bars": 48,
+          "missing_bar_ends": [
+            "09:35",
+            "09:40",
+            "09:45",
+            "09:50",
+            "09:55",
+            "10:00",
+            "10:05",
+            "10:10",
+            "10:15",
+            "10:20",
+            "10:25",
+            "10:30",
+            "10:35",
+            "10:40",
+            "10:45",
+            "10:50",
+            "10:55",
+            "11:00",
+            "11:05",
+            "11:10",
+            "11:15",
+            "11:20",
+            "11:25",
+            "11:30",
+            "13:05",
+            "13:10",
+            "13:15",
+            "13:20",
+            "13:25",
+            "13:30",
+            "13:35",
+            "13:40",
+            "13:45",
+            "13:50",
+            "13:55",
+            "14:00",
+            "14:05",
+            "14:10",
+            "14:15",
+            "14:20",
+            "14:25",
+            "14:30",
+            "14:35",
+            "14:40",
+            "14:45",
+            "14:50",
+            "14:55",
+            "15:00"
+          ],
+          "reason": "permission_denied_403",
+          "regular_bars": 0,
+          "rows": 0,
+          "separate_opening_bar_ends": [],
+          "status": "blocked"
+        },
+        "2026-11-27": {
+          "expected_bars": 48,
+          "missing_bar_ends": [
+            "09:35",
+            "09:40",
+            "09:45",
+            "09:50",
+            "09:55",
+            "10:00",
+            "10:05",
+            "10:10",
+            "10:15",
+            "10:20",
+            "10:25",
+            "10:30",
+            "10:35",
+            "10:40",
+            "10:45",
+            "10:50",
+            "10:55",
+            "11:00",
+            "11:05",
+            "11:10",
+            "11:15",
+            "11:20",
+            "11:25",
+            "11:30",
+            "13:05",
+            "13:10",
+            "13:15",
+            "13:20",
+            "13:25",
+            "13:30",
+            "13:35",
+            "13:40",
+            "13:45",
+            "13:50",
+            "13:55",
+            "14:00",
+            "14:05",
+            "14:10",
+            "14:15",
+            "14:20",
+            "14:25",
+            "14:30",
+            "14:35",
+            "14:40",
+            "14:45",
+            "14:50",
+            "14:55",
+            "15:00"
+          ],
+          "reason": "permission_denied_403",
+          "regular_bars": 0,
+          "rows": 0,
+          "separate_opening_bar_ends": [],
+          "status": "blocked"
+        }
+      }
+    },
+    "history_symbol": "601398.SH",
+    "reason": "minute_sample_unverified",
+    "reconciliation": {
+      "000001.SZ": {
+        "15min": {
+          "amount": null,
+          "ohlc_match": false,
+          "reason": "permission_denied_403",
+          "status": "blocked",
+          "volume": null
+        },
+        "5min": {
+          "amount": null,
+          "ohlc_match": false,
+          "reason": "permission_denied_403",
+          "status": "blocked",
+          "volume": null
+        }
+      },
+      "601398.SH": {
+        "15min": {
+          "amount": null,
+          "ohlc_match": false,
+          "reason": "permission_denied_403",
+          "status": "blocked",
+          "volume": null
+        },
+        "5min": {
+          "amount": null,
+          "ohlc_match": false,
+          "reason": "permission_denied_403",
+          "status": "blocked",
+          "volume": null
+        }
+      }
+    },
+    "reference_sessions": {
+      "000001.SZ": {
+        "15min": {
+          "expected_bars": 16,
+          "missing_bar_ends": [
+            "09:45",
+            "10:00",
+            "10:15",
+            "10:30",
+            "10:45",
+            "11:00",
+            "11:15",
+            "11:30",
+            "13:15",
+            "13:30",
+            "13:45",
+            "14:00",
+            "14:15",
+            "14:30",
+            "14:45",
+            "15:00"
+          ],
+          "reason": "permission_denied_403",
+          "regular_bars": 0,
+          "rows": 0,
+          "separate_opening_bar_ends": [],
+          "status": "blocked"
+        },
+        "5min": {
+          "expected_bars": 48,
+          "missing_bar_ends": [
+            "09:35",
+            "09:40",
+            "09:45",
+            "09:50",
+            "09:55",
+            "10:00",
+            "10:05",
+            "10:10",
+            "10:15",
+            "10:20",
+            "10:25",
+            "10:30",
+            "10:35",
+            "10:40",
+            "10:45",
+            "10:50",
+            "10:55",
+            "11:00",
+            "11:05",
+            "11:10",
+            "11:15",
+            "11:20",
+            "11:25",
+            "11:30",
+            "13:05",
+            "13:10",
+            "13:15",
+            "13:20",
+            "13:25",
+            "13:30",
+            "13:35",
+            "13:40",
+            "13:45",
+            "13:50",
+            "13:55",
+            "14:00",
+            "14:05",
+            "14:10",
+            "14:15",
+            "14:20",
+            "14:25",
+            "14:30",
+            "14:35",
+            "14:40",
+            "14:45",
+            "14:50",
+            "14:55",
+            "15:00"
+          ],
+          "reason": "permission_denied_403",
+          "regular_bars": 0,
+          "rows": 0,
+          "separate_opening_bar_ends": [],
+          "status": "blocked"
+        },
+        "60min": {
+          "expected_bars": 4,
+          "missing_bar_ends": [
+            "10:30",
+            "11:30",
+            "14:00",
+            "15:00"
+          ],
+          "reason": "permission_denied_403",
+          "regular_bars": 0,
+          "rows": 0,
+          "separate_opening_bar_ends": [],
+          "status": "blocked"
+        }
+      },
+      "601398.SH": {
+        "15min": {
+          "expected_bars": 16,
+          "missing_bar_ends": [
+            "09:45",
+            "10:00",
+            "10:15",
+            "10:30",
+            "10:45",
+            "11:00",
+            "11:15",
+            "11:30",
+            "13:15",
+            "13:30",
+            "13:45",
+            "14:00",
+            "14:15",
+            "14:30",
+            "14:45",
+            "15:00"
+          ],
+          "reason": "permission_denied_403",
+          "regular_bars": 0,
+          "rows": 0,
+          "separate_opening_bar_ends": [],
+          "status": "blocked"
+        },
+        "5min": {
+          "expected_bars": 48,
+          "missing_bar_ends": [
+            "09:35",
+            "09:40",
+            "09:45",
+            "09:50",
+            "09:55",
+            "10:00",
+            "10:05",
+            "10:10",
+            "10:15",
+            "10:20",
+            "10:25",
+            "10:30",
+            "10:35",
+            "10:40",
+            "10:45",
+            "10:50",
+            "10:55",
+            "11:00",
+            "11:05",
+            "11:10",
+            "11:15",
+            "11:20",
+            "11:25",
+            "11:30",
+            "13:05",
+            "13:10",
+            "13:15",
+            "13:20",
+            "13:25",
+            "13:30",
+            "13:35",
+            "13:40",
+            "13:45",
+            "13:50",
+            "13:55",
+            "14:00",
+            "14:05",
+            "14:10",
+            "14:15",
+            "14:20",
+            "14:25",
+            "14:30",
+            "14:35",
+            "14:40",
+            "14:45",
+            "14:50",
+            "14:55",
+            "15:00"
+          ],
+          "reason": "permission_denied_403",
+          "regular_bars": 0,
+          "rows": 0,
+          "separate_opening_bar_ends": [],
+          "status": "blocked"
+        },
+        "60min": {
+          "expected_bars": 4,
+          "missing_bar_ends": [
+            "10:30",
+            "11:30",
+            "14:00",
+            "15:00"
+          ],
+          "reason": "permission_denied_403",
+          "regular_bars": 0,
+          "rows": 0,
+          "separate_opening_bar_ends": [],
+          "status": "blocked"
+        }
+      }
+    },
+    "row_limit_probe": {
+      "apparent_lower_cap": null,
+      "confirmation": null,
+      "documented_cap_reached": false,
+      "documented_row_cap": 8000,
+      "earliest_returned_day": null,
+      "end_day": "2026-11-27",
+      "frequency": "5min",
+      "gateway_row_cap": null,
+      "latest_returned_day": null,
+      "reason": "permission_denied_403",
+      "row_cap_evidence": "unavailable",
+      "rows_observed": 0,
+      "start_day": "2025-01-02",
+      "status": "blocked",
+      "symbol": "601398.SH"
+    },
     "status": "blocked"
   },
-  "stk_mins_amount_unit_ratio": null,
+  "stk_mins_amount_unit_ratio": {
+    "000001.SZ": {
+      "15min": null,
+      "5min": null
+    },
+    "601398.SH": {
+      "15min": null,
+      "5min": null
+    }
+  },
   "stk_mins_history_earliest": null,
   "stk_mins_history_earliest_year": null,
   "stk_mins_ohlc_match": false,
   "stk_mins_ok": false,
-  "stk_mins_vol_unit_ratio": null,
+  "stk_mins_vol_unit_ratio": {
+    "000001.SZ": {
+      "15min": null,
+      "5min": null
+    },
+    "601398.SH": {
+      "15min": null,
+      "5min": null
+    }
+  },
   "vip_financials": {
-    "reason": "awaiting_rotated_credential",
+    "interfaces": {
+      "fina_indicator_vip": {
+        "eligible_periods": [
+          "20260630"
+        ],
+        "eligible_symbols": 4215,
+        "exclusions": {
+          "invalid_or_missing_fields": 1258,
+          "updated_versions_excluded": 5292
+        },
+        "has_actual_disclosure_date": false,
+        "reason": null,
+        "report_type": null,
+        "rows": 10765,
+        "status": "pass",
+        "valid_field_rows": {
+          "ann_date": 10765,
+          "end_date": 10765,
+          "q_netprofit_yoy": 9878,
+          "q_roe": 9767,
+          "roe": 10570,
+          "roe_dt": 10302,
+          "ts_code": 10765,
+          "update_flag": 10765
+        }
+      },
+      "income_vip": {
+        "eligible_periods": [
+          "20260630"
+        ],
+        "eligible_symbols": 1,
+        "exclusions": {
+          "invalid_or_missing_fields": 6250
+        },
+        "has_actual_disclosure_date": true,
+        "reason": "insufficient_batch_symbols",
+        "report_type": "2",
+        "rows": 6251,
+        "status": "blocked",
+        "valid_field_rows": {
+          "ann_date": 6251,
+          "basic_eps": 1,
+          "end_date": 6251,
+          "f_ann_date": 6251,
+          "n_income_attr_p": 6251,
+          "report_type": 6251,
+          "revenue": 6248,
+          "ts_code": 6251,
+          "update_flag": 6251
+        }
+      }
+    },
+    "reason": "vip_sample_unverified",
+    "report_period": "20260630",
     "status": "blocked"
   },
   "vip_financials_ok": false
