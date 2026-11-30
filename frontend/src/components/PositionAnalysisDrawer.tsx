@@ -21,7 +21,7 @@ function OverheatHint({hint}: {hint: Schema["OverheatLockHint"]}) {
     <p>{hint.headline}</p>
     {hint.level !== "unavailable" && <dl className="account-status">
       <div><dt>20 日乖离率</dt><dd className="mono">{pct(hint.bias_20d_pct)} / {pct(hint.bias_threshold_pct)} 阈值</dd></div>
-      <div><dt>RSI 14</dt><dd className="mono">{decimal(hint.rsi_14, 1)} / {decimal(hint.rsi_threshold, 0)} 阈值</dd></div>
+      <div><dt>RSI 14</dt><dd className="mono">{decimal(hint.rsi_14, 1)} / ≥{decimal(hint.rsi_threshold, 0)} 阈值</dd></div>
       <div><dt>10 日收益率</dt><dd className="mono">{pct(hint.ret_10d_pct, true)}</dd></div>
       <div><dt>MA10 参考价</dt><dd className="mono">{rmb(hint.ma10_trailing_price)}</dd></div>
     </dl>}

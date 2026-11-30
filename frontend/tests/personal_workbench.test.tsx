@@ -153,15 +153,15 @@ it("opens the analysis drawer, compares dimensions, simulates weight and saves t
 
 it("shows the signed overheat hint and reference price without requesting a write", async () => {
   const {seen} = mount("/positions", true, {
-    level: "overheated", label: "短期过热", as_of: date, bias_20d_pct: 8.6, rsi_14: 76.4,
-    ret_10d_pct: 10.3, ma10_trailing_price: 9.52, bias_threshold_pct: 8, rsi_threshold: 74,
+    level: "overheated", label: "短期过热", as_of: date, bias_20d_pct: 8.48, rsi_14: 71.23,
+    ret_10d_pct: 10.3, ma10_trailing_price: 9.52, bias_threshold_pct: 8, rsi_threshold: 70,
     headline: "复核既定锁利纪律。", boundary_note: "基于已签发日线收盘价。",
   });
   await userEvent.click(await screen.findByRole("button", {name: /查看持仓透视 601398/}));
   const hint = await screen.findByRole("region", {name: "短期过热锁利提醒"});
   expect(within(hint).getByText("短期过热")).toBeVisible();
-  expect(within(hint).getByText("8.60% / 8.00% 阈值")).toBeVisible();
-  expect(within(hint).getByText("76.4 / 74 阈值")).toBeVisible();
+  expect(within(hint).getByText("8.48% / 8.00% 阈值")).toBeVisible();
+  expect(within(hint).getByText("71.2 / ≥70 阈值")).toBeVisible();
   expect(within(hint).getByText("¥9.52")).toBeVisible();
   expect(within(hint).getByText(date)).toHaveAttribute("datetime", date);
   expect(within(hint).queryByRole("button")).not.toBeInTheDocument();

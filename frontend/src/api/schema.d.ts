@@ -2264,7 +2264,7 @@ export interface components {
             bias_threshold_pct: number;
             /**
              * Rsi Threshold
-             * @default 74
+             * @default 70
              */
             rsi_threshold: number;
             /** Headline */

@@ -8698,7 +8698,7 @@
           "rsi_threshold": {
             "type": "number",
             "title": "Rsi Threshold",
-            "default": 74.0
+            "default": 70.0
           },
           "headline": {
             "type": "string",

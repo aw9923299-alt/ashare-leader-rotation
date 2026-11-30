@@ -8,8 +8,9 @@ from ..phase18a2_schemas import OverheatLockHint
 from .wallet_diagnosis_service import adjusted_prices
 
 BIAS_THRESHOLD = 8.0
-RSI_THRESHOLD = 74.0
-BOUNDARY_NOTE = "基于已签发日线收盘价。MA10 是日线参考位，仅用于复核持仓纪律。"
+RSI_THRESHOLD = 70.0
+BOUNDARY_NOTE = ("基于已签发日线收盘价。震荡市出现过热且已有浮盈时，可按既定纪律分批锁利。"
+                 "强趋势中以 MA10 为右侧保护参考，等收盘有效跌破后再复核持仓。提示只供复核。")
 
 
 def wilder_rsi(prices, period=14):

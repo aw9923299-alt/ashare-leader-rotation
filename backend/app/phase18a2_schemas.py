@@ -17,6 +17,6 @@ class OverheatLockHint(BaseModel):
     ret_10d_pct: float | None = None
     ma10_trailing_price: float | None = Field(default=None, gt=0)
     bias_threshold_pct: float = 8.0
-    rsi_threshold: float = 74.0
+    rsi_threshold: float = 70.0
     headline: str
     boundary_note: str

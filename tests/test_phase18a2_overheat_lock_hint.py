@@ -54,6 +54,24 @@ class OverheatLockTests(TestCase):
         self.assertEqual(position_overheat_hint(thin, CODE, thin.as_of).level, "unavailable")
         self.assertIsNone(position_overheat_hint(flat, CODE, None).bias_20d_pct)
 
+    def test_calibrated_levels_and_trend_boundary(self):
+        view = market([100] * 20)
+        for bias, rsi, level in ((8.48, 71.23, "overheated"), (6.65, 65.05, "normal"),
+                                 (8., 70., "overheated"), (8., 69.99, "warming"),
+                                 (7.99, 70., "warming")):
+            with self.subTest(bias=bias, rsi=rsi), patch(
+                "backend.app.services.overheat_lock_service.overheat_metrics",
+                return_value=dict(bias_20d_pct=bias, rsi_14=rsi),
+            ):
+                hint = position_overheat_hint(view, CODE, view.as_of)
+                self.assertEqual(hint.level, level)
+                self.assertEqual(hint.rsi_threshold, 70.)
+                self.assertIn("震荡市", hint.boundary_note)
+                self.assertIn("分批锁利", hint.boundary_note)
+                self.assertIn("强趋势", hint.boundary_note)
+                self.assertIn("MA10", hint.boundary_note)
+                self.assertIn("右侧保护", hint.boundary_note)
+
     def test_position_analysis_keeps_existing_verdict_and_future_has_no_hint(self):
         future = "IF2612.CFFEX"
         key = (future, "SHORT")
