@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "[::1]")
+TEN_MINUTE_LIVE_QUOTES_SEC = 600
 
 
 def env_flag(name: str) -> bool:
@@ -69,6 +70,6 @@ class Settings:
             live_quotes_enabled=not readonly and shadow == Path("/data/shadow") and Path("/.dockerenv").is_file()
                                 and env_flag("PHASE12_DOCKER_INTERACTIVE")
                                 and env_flag("PHASE12_LIVE_QUOTES") and provider != "disabled",
-            live_quotes_interval_sec=max(10, min(120, interval)),
+            live_quotes_interval_sec=max(10, min(TEN_MINUTE_LIVE_QUOTES_SEC, interval)),
             live_quotes_provider=provider,
         )
