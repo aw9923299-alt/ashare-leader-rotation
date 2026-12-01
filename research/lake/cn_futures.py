@@ -4,6 +4,7 @@ from datetime import date, timedelta
 import json
 from math import isfinite
 import re
+from unicodedata import normalize
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -19,9 +20,43 @@ EXCHANGES = {"SHFE": ("SHFE", "SHF"), "DCE": ("DCE",), "CZCE": ("CZCE", "ZCE"),
 PRODUCTS = ("CU", "AL", "AU", "AG", "RB", "LH", "LC", "IF")
 CONTRACT = schema((S, "contract_code underlying exchange"), (F, "multiplier"),
                   (D, "list_date delist_date"), (S, "price_unit"))
-BASIC = ("ts_code", "exchange", "fut_code", "multiplier", "list_date", "delist_date", "quote_unit")
+BASIC = ("ts_code", "exchange", "fut_code", "multiplier", "per_unit", "list_date", "delist_date", "quote_unit")
 BARS = ("ts_code", "trade_date", "open", "high", "low", "close", "settle", "pre_settle", "vol", "oi", "amount")
-NUMBERS = BARS[2:]
+DAILY_LIMIT = 2000
+WSR_CLASSIFIERS = ("year", "grade", "brand", "place", "is_ct")
+WSR_DETAILS = (*WSR, "wh_id", "area", *WSR_CLASSIFIERS)
+WSR_LIMIT = 1000
+
+
+def warehouse_site(row, name):
+    """Identify a published site and the separately reported receipt categories."""
+    site = str(row.get("wh_id") or "").strip() or name
+    qualifiers = tuple("" if row.get(key) is None else str(row[key]).strip() for key in WSR_CLASSIFIERS)
+    return site, str(row.get("area") or "").strip(), qualifiers
+
+
+def warehouse_scope(rows, product, exchange):
+    if product != "CU" or exchange != "SHFE":
+        return rows
+    # Some Tushare responses use CU for both SHFE copper and INE bonded copper.
+    international = re.compile(r"国际|保税|(?<![A-Z])BC(?![A-Z])")
+    return [row for row in rows if not international.search(normalize("NFKC", row.get("fut_name") or "").upper())]
+
+
+def normalize_untraded_quotes(rows, contracts):
+    """Decode the source's zero OHL sentinel without allowing zero prices in the lake."""
+    def number(raw):
+        return float(raw) if raw is not None and str(raw).strip() else None
+
+    normalized = []
+    for row in rows:
+        if (row["ts_code"].upper() in contracts and number(row["vol"]) == 0 and number(row["amount"]) == 0
+                and all(number(row[k]) == 0 for k in ("open", "high", "low"))):
+            settlement = number(row["settle"])
+            if settlement is not None and isfinite(settlement) and settlement > 0 and number(row["close"]) == settlement:
+                row = dict(row, open=None, high=None, low=None)
+        normalized.append(row)
+    return normalized
 
 
 def standard_code(code, product, exchange):
@@ -38,7 +73,13 @@ def contract_rows(rows, exchange, products):
         if row["exchange"].upper() not in EXCHANGES[exchange]:
             raise ValueError("Contract exchange differs from request")
         listing, expiry = day(row["list_date"]), day(row["delist_date"])
-        multiplier = float(row["multiplier"])
+        # Commodity contracts are quoted per unit and publish unit size per lot.
+        multiplier = row["multiplier"]
+        if multiplier is None or isinstance(multiplier, str) and not multiplier.strip():
+            multiplier = row.get("per_unit")
+        if multiplier is None or isinstance(multiplier, str) and not multiplier.strip():
+            raise ValueError("Missing futures multiplier and per-lot quantity")
+        multiplier = float(multiplier)
         if listing > expiry or not isfinite(multiplier) or multiplier <= 0:
             raise ValueError("Invalid futures listing dates or multiplier")
         yield dict(contract_code=code, underlying=product, exchange=exchange, multiplier=multiplier,
@@ -46,7 +87,7 @@ def contract_rows(rows, exchange, products):
 
 
 def daily_rows(rows, current, exchange, contracts):
-    if len(rows) >= 2000:
+    if len(rows) >= DAILY_LIMIT:
         raise ValueError("Exchange daily response may be truncated")
     for row in rows:
         code = row["ts_code"].upper()
@@ -57,9 +98,52 @@ def daily_rows(rows, current, exchange, contracts):
             raise ValueError("Contract bar does not match requested date and exchange")
         if not contract["list_date"] <= current <= contract["delist_date"]:
             raise ValueError("Contract bar outside listing interval")
-        values = {k: float(row[k]) for k in NUMBERS}
+        values = {k: float(row[k]) for k in ("settle", "pre_settle", "vol", "oi")}
+        if (any(not isfinite(value) for value in values.values())
+                or values["settle"] <= 0 or values["pre_settle"] <= 0
+                or values["vol"] < 0 or values["oi"] < 0):
+            raise ValueError("Invalid futures settlement, volume or open interest")
+        inactive = values["vol"] == 0
+        for field in ("open", "high", "low", "close", "amount"):
+            raw = row[field]
+            if raw is None or isinstance(raw, str) and not raw.strip():
+                if not inactive:
+                    raise ValueError(f"Missing {field} on traded futures bar")
+                values[field] = 0.0 if field == "amount" else None
+            else:
+                value = float(raw)
+                if not isfinite(value) or value < 0 or field != "amount" and value == 0:
+                    raise ValueError(f"Invalid futures {field}")
+                values[field] = value
+        high, low = values["high"], values["low"]
+        if (high is not None and any(values[k] is not None and values[k] > high for k in ("open", "close", "low"))
+                or low is not None and any(values[k] is not None and values[k] < low for k in ("open", "close"))):
+            raise ValueError("Inconsistent futures high and low")
         yield dict(trade_date=current, contract_code=code, underlying=contract["underlying"],
                    exchange=exchange, multiplier=contract["multiplier"], margin_rate=None, **values)
+
+
+def daily_batch(client, checkpoint, exchange, stamp, contracts, all_exchanges, *, resume):
+    """Keep date batching when the gateway accepts a contract suffix as the venue."""
+    def fetch(path, params):
+        if not resume or not path.is_file():
+            dump(path, client.query("fut_daily", {"trade_date": stamp, **params}, BARS))
+        return load(path)
+
+    for alias in EXCHANGES[exchange]:
+        folder = checkpoint / exchange
+        if alias != exchange:
+            folder /= alias
+        rows = fetch(folder / f"{stamp}.json", {"exchange": alias})
+        if rows:
+            return rows
+    if stamp not in all_exchanges:
+        all_exchanges[stamp] = fetch(checkpoint / "all_exchanges" / f"{stamp}.json", {})
+    rows = all_exchanges[stamp]
+    if len(rows) >= DAILY_LIMIT:
+        raise ValueError("All-exchange daily response may be truncated")
+    return [row for row in rows if (contract := contracts.get(row["ts_code"].upper()))
+            and contract["exchange"] == exchange]
 
 
 def validate_daily(rows):
@@ -136,7 +220,7 @@ def register_futures(conn, root):
             SELECT r.*, d.* EXCLUDE (trade_date, underlying),
                 exp(sum(ln(r.roll_ratio)) OVER (
                     PARTITION BY r.underlying ORDER BY r.trade_date ROWS UNBOUNDED PRECEDING
-                )) * d.close AS cont_close
+                )) * coalesce(d.close, d.settle) AS cont_close
             FROM v_phase21_futures_roll r LEFT JOIN v_cn_futures_daily_bars d
                 ON r.trade_date=d.trade_date AND r.dominant_contract=d.contract_code AND r.underlying=d.underlying
         )
@@ -197,28 +281,35 @@ def _ingest(root, client, products, start, end, resume):
         if current.weekday() >= 5:
             continue
         stamp = current.strftime("%Y%m%d")
+        all_exchanges = {}
         for exchange in exchanges:
-            receipt = checkpoint / exchange / f"{stamp}.json"
-            if not resume or not receipt.is_file():
-                dump(receipt, client.query("fut_daily", {"trade_date": stamp, "exchange": exchange}, BARS))
-            bar_parts[exchange, current.year].extend(daily_rows(load(receipt), current, exchange, contracts))
-        receipt = checkpoint / "warehouse" / f"{stamp}.json"
+            batch = daily_batch(client, checkpoint, exchange, stamp, contracts, all_exchanges, resume=resume)
+            raw_bars = normalize_untraded_quotes(batch, contracts)
+            bar_parts[exchange, current.year].extend(daily_rows(raw_bars, current, exchange, contracts))
+        receipt = checkpoint / "warehouse_v2" / f"{stamp}.json"
         if not resume or not receipt.is_file():
-            dump(receipt, client.query("fut_wsr", {"trade_date": stamp}, WSR))
+            dump(receipt, client.query("fut_wsr", {"trade_date": stamp}, WSR_DETAILS))
         raw = load(receipt)
         for product in sorted(products):
             exchange = next(row["exchange"] for row in metadata if row["underlying"] == product)
             pattern = {product: "|".join(EXCHANGES[exchange])}
             product_rows = raw
-            if len(raw) >= 1500:
-                symbol_receipt = checkpoint / "warehouse" / product / f"{stamp}.json"
+            if len(raw) >= WSR_LIMIT:
+                symbol_receipt = checkpoint / "warehouse_v2" / product / f"{stamp}.json"
                 if not resume or not symbol_receipt.is_file():
-                    dump(symbol_receipt, client.query("fut_wsr", {"trade_date": stamp, "symbol": product}, WSR))
+                    dump(symbol_receipt, client.query("fut_wsr", {"trade_date": stamp, "symbol": product}, WSR_DETAILS))
                 product_rows = load(symbol_receipt)
-            if result := warehouse(product_rows, stamp, product, products=pattern):
+                if len(product_rows) >= WSR_LIMIT:
+                    raise ValueError("Product warehouse response may be truncated")
+            scoped = warehouse_scope(product_rows, product, exchange)
+            if result := warehouse(scoped, stamp, product, products=pattern, identity=warehouse_site):
                 total, unit, details = result
                 stocks.append(dict(trade_date=current, underlying=product, exchange=exchange,
                                    total_vol=total, unit=unit, warehouses=json.dumps(details)))
+    retrieved = {r["underlying"] for part in bar_parts.values() for r in part}
+    listed = {r["underlying"] for r in metadata if r["list_date"] <= end and r["delist_date"] >= start}
+    if retrieved and listed - retrieved:
+        raise ValueError("Incomplete futures product coverage in the requested window")
     for (exchange, year), bars in bar_parts.items():
         validate_daily(bars)
         upsert(market / f"daily_bars/exchange={exchange}/year={year}/part.parquet", FUT_BARS,

@@ -33,7 +33,7 @@ def numeric(value):
         return None
 
 
-def warehouse(rows, day, code, *, products=PRODUCTS):
+def warehouse(rows, day, code, *, products=PRODUCTS, identity=None):
     if len(rows) >= 1500:
         raise ValueError("Warehouse response may be truncated")
     exchange = products[code]
@@ -47,9 +47,10 @@ def warehouse(rows, day, code, *, products=PRODUCTS):
                 or not name or name in {"合计", "小计", "总计", "总量", "全部", "Total"}
                 or not unit or len(unit) > 16 or volume is None):
             continue
-        if name in distinct and distinct[name] != (volume, unit):
+        key = name if identity is None else identity(row, name)
+        if key in distinct and distinct[key] != (volume, unit):
             raise ValueError("Conflicting warehouse totals")
-        distinct[name] = volume, unit
+        distinct[key] = volume, unit
     if distinct:
         units = {unit for _, unit in distinct.values()}
         if len(units) != 1:
