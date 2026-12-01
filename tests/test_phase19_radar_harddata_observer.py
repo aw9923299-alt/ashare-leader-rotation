@@ -1,6 +1,6 @@
 """Phase 19 read request, causal signal and paper-only synchronization checks."""
 
-from contextlib import closing
+from contextlib import closing, nullcontext
 from dataclasses import replace
 from datetime import date, timedelta
 from hashlib import sha256
@@ -23,8 +23,10 @@ from backend.app.main import create_app
 from backend.app.phase18a2_schemas import OverheatLockHint
 from backend.app.services import csi800_observer_service as observer
 from backend.app.services import hard_data_service, workbench_service
+from backend.app.services import market_service
 from backend.app.services.extremes_radar_service import extremes_radar
 from backend.app.services.overheat_lock_service import position_overheat_hint
+from backend.app.workbench_schemas import Kline
 from research.v2.phase10_factors import Features
 from research.v2.phase19_csi800_observer import build_market, choose, observe, signal
 from scripts import sync_phase19_csi800_observer as csi_sync
@@ -100,6 +102,35 @@ class Phase19Tests(TestCase):
         original = Settings.from_env()
         return replace(original, shadow_dir=root, database=root / "shadow_v7a.sqlite3", api_read_only=True,
                        live_quotes_enabled=False, basic_auth_user="", basic_auth_password="")
+
+    def test_510500_fractional_split_serializes_with_the_original_kline_contract(self):
+        code = "510500.SH"
+        days = ["2015-04-15", "2022-08-29"]
+        inputs = [
+            dict(type="split", ratio_numerator="0.2803", ratio_denominator="1.0"),
+            dict(type="split", numerator="1.1454", denominator="1"),
+        ]
+        events = [market_service.record_event(day, event) for day, event in zip(days, inputs, strict=True)]
+        prices = {name: np.ones((2, 1)) for name in market_service.PRICE}
+        view = SimpleNamespace(fund_cols={code: 0}, fund_dates=days, cols={},
+                               series=lambda _: (prices, np.ones(2, dtype=bool), 0),
+                               names={code: ("中证500ETF", "A 股宽基")}, events={code: events},
+                               xmanifest={"verified_sidecar_codes": []})
+        with (patch.object(market_service, "market_view", return_value=view),
+              patch.object(market_service, "read_snapshot", return_value=nullcontext(SimpleNamespace(execute=lambda *_: ())))):
+            result = self.client.get("/api/v1/market/kline/510500.SH")
+        self.assertEqual(result.status_code, 200, result.text)
+        document = result.json()
+        self.assertEqual({event["day"]: (event["ratio_numerator"], event["ratio_denominator"])
+                          for event in document["events"]},
+                         {"2015-04-15": (2803, 10000), "2022-08-29": (5727, 5000)})
+        self.assertEqual(Kline.model_validate(document).model_dump(mode="json"), document)
+
+    def test_split_ratio_discards_both_sides_if_any_input_is_invalid(self):
+        for top, bottom in ((None, "2"), ("3", None), ("abc", "2"), ("NaN", "2"), ("1", "Infinity"),
+                            ("0", "1"), ("-1", "1"), ("1", "0")):
+            with self.subTest(top=top, bottom=bottom):
+                self.assertEqual(market_service.split_ratio(top, bottom), (None, None))
 
     def test_radar_threshold_precedence_and_all_labels(self):
         examples = ((8, 70, "overheated", "top"), (8, 69, "warming", "top"), (0, 50, "normal", "neutral"),
