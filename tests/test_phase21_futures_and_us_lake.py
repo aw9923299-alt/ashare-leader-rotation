@@ -61,6 +61,55 @@ def dividend(event,current,cash=1,code="NVDA"):
 
 
 class FuturesTests(Sandbox):
+    def test_zero_volume_missing_ohlc_and_settlement_fallback(self):
+        contract = dict(contract_code="CU2502.SHF", underlying="CU", exchange="SHFE",
+                        multiplier=5, list_date=date(2024,1,1), delist_date=date(2025,2,15))
+        contracts = {contract["contract_code"]: contract}
+        raw = dict(ts_code=contract["contract_code"], trade_date="20250106", open=None, high=None,
+                   low=None, close=None, amount=None, vol=0, oi=10, settle=102, pre_settle=100)
+        row, = fut.daily_rows([raw], date(2025,1,6), "SHFE", contracts)
+        fut.validate_daily([row])
+        self.assertEqual(tuple(row[k] for k in ("open","high","low","close","amount")),
+                         (None,None,None,None,0.0))
+        blank, = fut.daily_rows([dict(raw,close="",amount=" ")], date(2025,1,6), "SHFE", contracts)
+        self.assertEqual(blank,row)
+        with self.assertRaisesRegex(ValueError,"Missing close"):
+            list(fut.daily_rows([dict(raw,vol=1,open=100,high=103,low=99)], date(2025,1,6),
+                                "SHFE", contracts))
+        with self.assertRaisesRegex(ValueError,"Inconsistent futures high and low"):
+            list(fut.daily_rows([dict(raw,vol=1,amount=1,open=100,high=99,low=98,close=99)],
+                                date(2025,1,6), "SHFE", contracts))
+        with self.assertRaisesRegex(ValueError,"invalid close"):
+            fut.validate_daily([dict(row,vol=1,open=100,high=103,low=99)])
+        with self.assertRaisesRegex(ValueError,"invalid high"):
+            fut.validate_daily([dict(row,open=100,high=99)])
+        dce_contract = dict(contract,contract_code="LH2503.DCE",underlying="LH",exchange="DCE")
+        dce_contracts = {dce_contract["contract_code"]:dce_contract}
+        sentinel = dict(raw,ts_code=dce_contract["contract_code"],open=0,high="0.0",low=0,
+                        close=raw["settle"],amount=0)
+        normalized = fut.normalize_untraded_quotes([sentinel],dce_contracts)
+        dce, = fut.daily_rows(normalized,date(2025,1,6),"DCE",dce_contracts)
+        fut.validate_daily([dce])
+        self.assertEqual(tuple(dce[k] for k in ("open","high","low","close")),
+                         (None,None,None,raw["settle"]))
+        with self.assertRaisesRegex(ValueError,"Invalid futures open"):
+            list(fut.daily_rows([sentinel],date(2025,1,6),"DCE",dce_contracts))
+        for malformed in (dict(sentinel,vol=1),dict(sentinel,amount=1),dict(sentinel,close=101)):
+            self.assertEqual(fut.normalize_untraded_quotes([malformed],dce_contracts),[malformed])
+        from research.lake.schemas import FUT_BARS, ROLL_PHASE21
+
+        next_row = dict(row,trade_date=date(2025,1,7),settle=103)
+        mapping = list(fut.roll_map([row,next_row],contracts))
+        storage.upsert(self.root/"cn_futures/daily_bars/exchange=SHFE/year=2025/part.parquet",
+                       FUT_BARS,("trade_date","contract_code"),[row,next_row])
+        storage.upsert(self.root/"cn_futures/dominant_map/part.parquet",
+                       ROLL_PHASE21,("trade_date","underlying"),mapping)
+        with storage.open_catalog(self.root) as db:
+            storage.register_phase20(db,self.root)
+            fut.register_futures(db,self.root)
+            self.assertEqual(db.execute("SELECT open,close,settle,cont_close FROM v_cn_futures_dominant_bars").fetchone(),
+                             (None,None,103.,103.))
+
     def test_sync_causal_roll_and_resume_per_day(self):
         class MockClient:
             def __init__(self):
@@ -71,12 +120,18 @@ class FuturesTests(Sandbox):
                     if params["exchange"]!="SHFE":
                         return []
                     return [dict(ts_code=f"CU25{i:02}.SHF",fut_code="CU",exchange="SHFE",
-                                 multiplier=5,list_date="20240102",delist_date=f"2025{i:02}15",quote_unit="元/吨")
+                                 multiplier=None,per_unit=5,list_date="20240102",
+                                 delist_date=f"2025{i:02}15",quote_unit="元/吨")
                             for i in (2,3,4)]
                 current = params["trade_date"]
                 if api=="fut_wsr":
-                    return [dict(trade_date=current,symbol="CU",warehouse=name,vol=vol,unit="吨")
-                            for name,vol in (("A",10),("A",10),("B",5),("合计",50))]
+                    return [dict(trade_date=current,symbol="CU",warehouse=name,vol=vol,unit="吨",
+                                 wh_id=site,area=region,fut_name=futures_name)
+                            for name,site,region,vol,futures_name in
+                            (("A","001","甲",10,"铜"),("A","001","甲",10,"铜"),
+                             ("A","001","甲",99,"铜（BC）"),("A","002","乙",5,"铜"),("合计","","",50,"铜"))]
+                if params["exchange"]=="SHFE":
+                    return []
                 ix = int(current[-2:])-6
                 bars = []
                 for j,(code,p,vol) in enumerate((("CU2502.SHF",100,90),("CU2503.SHF",120,70),
@@ -91,8 +146,10 @@ class FuturesTests(Sandbox):
         counts = fut.synchronize(self.root,client,["CU"],start,end)
         self.assertEqual(counts,dict(contracts=3,daily_bars=12,dominant_map=3,warehouse_receipts=4))
         calls = [p for api,p in client.calls if api=="fut_daily"]
-        self.assertEqual(calls,[dict(trade_date=f"202501{i:02}",exchange="SHFE") for i in (6,7,8,9)])
+        self.assertEqual(calls,[dict(trade_date=f"202501{i:02}",exchange=venue)
+                                for i in (6,7,8,9) for venue in ("SHFE","SHF")])
         with storage.open_catalog(self.root) as db:
+            self.assertEqual(db.execute("SELECT DISTINCT multiplier FROM v_cn_futures_contracts").fetchall(),[(5.,)])
             data = db.execute("""
                 SELECT dominant_contract, next_contract,is_roll_day,oi_as_of,close,cont_close,cont_ret
                 FROM v_cn_futures_dominant_bars ORDER BY trade_date
@@ -126,6 +183,52 @@ class FuturesTests(Sandbox):
 
 
 class USLakeTests(Sandbox):
+    def test_resume_skips_completed_window_and_rebuilds_identical_factors(self):
+        from datetime import time
+
+        class MockProvider:
+            name = "alpaca"
+
+            def __init__(self, fail=False):
+                self.fail = fail
+                self.requests = []
+                self.actions_called = []
+
+            def minutes(self, symbols, left, right, conn, *, flat=False):
+                self.requests.append((left,right))
+                if self.fail and len(self.requests)==2:
+                    raise providers.ProviderError("Simulated disconnect")
+                days = [left+timedelta(days=i) for i in range((right-left).days+1)]
+                yield [minute_row(d,time(9,30),100,code=s) for d in days if d.weekday()<5 for s in symbols]
+
+            def actions(self,symbols,left,right):
+                self.actions_called.append((left,right))
+                yield False, dividend("correction",right,1)
+
+        start,end = date(2025,1,14),date(2025,1,28)
+        failed = MockProvider(fail=True)
+        with self.assertRaisesRegex(providers.ProviderError,"Simulated disconnect"):
+            sync.synchronize_us(self.root/"resume",failed,["NVDA"],start,end,"both")
+        first,second = failed.requests
+        receipt_path = self.root/"resume/us_equity/checkpoints/alpaca"/f"{first[0]}_{first[1]}.json"
+        receipt = json.loads(receipt_path.read_bytes())
+        self.assertEqual((receipt["left"],receipt["right"],receipt["timeframe"]),(*map(str,first),"both"))
+        self.assertEqual((len(receipt["symbols_sha256"]),receipt["rows"]["raw_bars_1d"]),(64,5))
+        resumed, fresh = MockProvider(),MockProvider()
+        counts,_ = sync.synchronize_us(self.root/"resume",resumed,["NVDA"],start,end,"both",resume=True)
+        fresh_counts,_ = sync.synchronize_us(self.root/"fresh",fresh,["NVDA"],start,end,"both")
+        self.assertEqual(resumed.requests,fresh.requests[1:])
+        self.assertEqual(resumed.requests[0],second)
+        self.assertEqual(counts,fresh_counts)
+        factors = "us_equity/derived/daily_pit_factors.parquet"
+        expected = (self.root/"fresh"/factors).read_bytes()
+        self.assertEqual((self.root/"resume"/factors).read_bytes(),expected)
+        retry = MockProvider()
+        sync.synchronize_us(self.root/"resume",retry,["NVDA"],start,end,"both",resume=True)
+        self.assertEqual(retry.requests,[fresh.requests[-1]])
+        self.assertEqual(retry.actions_called,[(start,end)])
+        self.assertEqual((self.root/"resume"/factors).read_bytes(),expected)
+
     def test_pit_prefix_same_day_split_dividend_and_future_append(self):
         days = [date(2024,6,i) for i in (7,10,11)]
         prices = [1000,99,97]
@@ -181,8 +284,8 @@ class USLakeTests(Sandbox):
             def __init__(self,name,cash):
                 self.name,self.cash = name,cash
             def minutes(self,symbols,start,end,conn,*,flat=False):
-                yield [minute_row(current-timedelta(days=1),time(9,30),100,source=self.name),
-                       minute_row(current,time(9,30),99,source=self.name)]
+                yield [minute_row(d,time(9,30),p,source=self.name)
+                       for d,p in ((current-timedelta(days=1),100),(current,99)) if start<=d<=end]
             def actions(self,symbols,start,end):
                 calls.append((start,end))
                 yield False,dict(dividend(self.name+":d",current,self.cash),source=self.name)

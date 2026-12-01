@@ -26,6 +26,7 @@ def main():
     p.add_argument("--timeframe",choices=("1d","1m","both"),default="both")
     p.add_argument("--corp-backfill-days",type=int,default=7)
     p.add_argument("--flat-files",action="store_true")
+    p.add_argument("--resume",action="store_true",help="Reuse verified completed historical seven-day windows")
     args = p.parse_args()
     repo = Path(__file__).resolve().parents[1]
     http = Http()
@@ -35,7 +36,7 @@ def main():
                   Massive(keys["MASSIVE_API_KEY"],keys["MASSIVE_S3_KEY"],keys["MASSIVE_S3_SECRET"],http=http))
         counts,findings = synchronize_us(lake_root(repo),market,args.symbols.upper().split(","),args.start_date,
                                          args.end_date,args.timeframe,corp_backfill_days=args.corp_backfill_days,
-                                         flat=args.flat_files)
+                                         flat=args.flat_files,resume=args.resume)
     except Exception as exc:
         print(json.dumps(dict(status="failed",error=type(exc).__name__,market_http_requests=http.requests)))
         return 1
