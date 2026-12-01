@@ -1,0 +1,114 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { api, type Schema } from "../api/client";
+import { recommendationsQuery } from "../api/queries";
+import { changeClass, decimal, integer, pct, text } from "../utils/format";
+import EChartBox, { type ChartOption } from "./EChartBox";
+import { extremesBadge } from "./ExtremesRadar";
+import SecurityCode from "./SecurityCode";
+import { DataTable, Panel, QueryNotice } from "./ui";
+
+export function RecommendationExtremes() {
+  const query = useQuery(recommendationsQuery("cn_equity"));
+  const flagged = query.data?.items.flatMap((item) => {
+    const label = extremesBadge(item.extremes_radar);
+    return item.extremes_radar && label ? [{item, label, zone: item.extremes_radar.zone}] : [];
+  });
+  if (!flagged?.length) return null;
+  return <Panel title="推荐标的顶底极值">
+    <ul className="radar-flagged">{flagged.map(({item, label, zone}) => <li key={item.symbol}>
+      <SecurityCode code={item.symbol} name={item.name} />
+      <span className="extremes-tag" data-zone={zone}>{label}</span>
+    </li>)}</ul>
+  </Panel>;
+}
+
+export function HardDataPanel() {
+  const query = useQuery({queryKey: ["workbench", "hard-data"], queryFn: ({signal}) => api.hardData(signal)});
+  const data = query.data;
+  return <Panel title="实体产业链与跨境硬数据">
+    <QueryNotice query={query} />
+    {data?.status === "unconfigured" && <p className="muted">硬数据待同步。</p>}
+    {data?.status === "stale" && <p className="muted">部分数据待更新。</p>}
+    {data && data.status !== "unconfigured" && <div className="hard-data-grid">
+      {data.items.map((card) => <article key={card.feed_key} className="hard-data-card">
+        <header><h3>{card.feed_key === "USDCNH" ? "USD/CNH" : card.label}</h3>
+          {card.trend_tag && <span>{card.trend_tag}</span>}</header>
+        <div className="mono"><strong>{decimal(card.latest_value, card.feed_key === "USDCNH" ? 4 : 2)}</strong>
+          {card.unit && <span> {card.unit}</span>}</div>
+        <dl className="radar-changes">{([["1D", card.chg_1d_pct], ["5D", card.chg_5d_pct], ["20D", card.chg_20d_pct]] as const)
+          .map(([label, value]) => <div key={label}><dt>{label}</dt><dd className={`mono ${changeClass(value)}`}>{pct(value, true)}</dd></div>)}</dl>
+        <small className="muted">{card.latest_date ?? "待同步"} · {card.linked_holdings_hint}</small>
+      </article>)}
+    </div>}
+  </Panel>;
+}
+
+function ObserverNav({points}: {points: Schema["Csi800NavPoint"][]}) {
+  const series = [
+    ["CSI 800 虚拟净值", "nav", "#63e1bd"],
+    ["E4M", "e4m_nav", "#8caef3"],
+    ["510500.SH", "csi500_etf_nav", "#efbe7b"],
+  ] as const;
+  const option: ChartOption = {
+    color: series.map(([, , color]) => color),
+    grid: {left: 12, right: 16, top: 40, bottom: 16, containLabel: true},
+    legend: {textStyle: {color: "#a5b3c5"}},
+    tooltip: {trigger: "axis"},
+    xAxis: {type: "category", data: points.map((point) => point.trade_date)},
+    yAxis: {type: "value", scale: true},
+    series: series.map(([name, field]) => ({
+      type: "line", name, showSymbol: points.length === 1, data: points.map((point) => point[field] ?? "-"),
+    })),
+  };
+  return <EChartBox label="CSI 800 虚拟净值与基准对比" className="observer-chart" option={option} />;
+}
+
+export function Csi800ObserverPanel() {
+  const query = useQuery({queryKey: ["workbench", "csi800-lvv"], queryFn: ({signal}) => api.csi800Observer(signal)});
+  const [expanded, setExpanded] = useState(false);
+  const data = query.data;
+  const hasNav = data?.nav != null;
+  return <details className="panel csi-observer" onToggle={(event) => setExpanded(event.currentTarget.open)}>
+    <summary><span>中证 800 低波价值前瞻观察</span>
+      <strong className="extremes-tag" data-zone="oversold">零实盘资金 · 只读观察</strong>
+      {hasNav && <span className="mono">{decimal(data.nav, 4)}</span>}</summary>
+    <QueryNotice query={query} />
+    {data?.status === "awaiting_first_snapshot" && <p className="muted">等待首个前瞻快照。</p>}
+    {data?.status === "awaiting_evidence" && <p className="muted">等待行情或权益凭证，保留最近已核验净值。</p>}
+    {data?.status === "stale" && <p className="muted">观察快照待更新。</p>}
+    {data && hasNav && <>
+      <dl className="account-status observer-metrics">
+        <div><dt>截至</dt><dd className="mono">{text(data.as_of)}</dd></div>
+        <div><dt>最近调仓</dt><dd className="mono">{text(data.last_rebalance_date)}</dd></div>
+        <div><dt>虚拟净值</dt><dd className="mono">{decimal(data.nav, 4)}</dd></div>
+        <div><dt>累计收益</dt><dd className="mono">{pct(data.cum_return_pct, true)}</dd></div>
+        <div><dt>最大回撤</dt><dd className="mono">{pct(data.max_dd_pct)}</dd></div>
+        <div><dt>E4M 累计</dt><dd className="mono">{pct(data.e4m_cum_return_pct, true)}</dd></div>
+        <div><dt>510500.SH 累计</dt><dd className="mono">{pct(data.csi500_etf_cum_return_pct, true)}</dd></div>
+      </dl>
+      {expanded && data.nav_series?.length ? <ObserverNav points={data.nav_series} /> : null}
+      <h3>虚拟持仓</h3>
+      <DataTable label="虚拟持仓" rows={data.holdings ?? []} rowKey={(row) => row.symbol} empty="等待月末信号建仓。"
+        columns={[
+          {title: "标的", render: (row) => <span className="mono">{row.symbol}</span>},
+          {title: "股数", numeric: true, render: (row) => integer(row.shares)},
+          {title: "综合分", numeric: true, render: (row) => decimal(row.composite_score)},
+          {title: "估值股息", numeric: true, render: (row) => decimal(row.value_div)},
+          {title: "低特质波动", numeric: true, render: (row) => decimal(row.ivol)},
+          {title: "低换手", numeric: true, render: (row) => decimal(row.low_turn)},
+          {title: "20D 大单净流", numeric: true, render: (row) => pct(row.mf_big_net_20d == null ? null : 100 * row.mf_big_net_20d, true)},
+          {title: "入选日", render: (row) => <span className="mono">{row.selected_on}</span>},
+          {title: "浮盈", numeric: true, render: (row) => pct(row.virtual_pnl_pct, true)},
+        ]} />
+      <h3>最近月度调仓</h3>
+      <DataTable label="最近月度调仓" rows={data.recent_rebalances ?? []} rowKey={(row) => row.trade_date}
+        columns={[
+          {title: "信号日", render: (row) => <span className="mono">{row.signal_date}</span>},
+          {title: "调仓日", render: (row) => <span className="mono">{row.trade_date}</span>},
+          {title: "虚拟买入", render: (row) => <span className="mono">{row.buys.join(" / ") || "—"}</span>},
+          {title: "虚拟卖出", render: (row) => <span className="mono">{row.sells.join(" / ") || "—"}</span>},
+        ]} />
+    </>}
+  </details>;
+}

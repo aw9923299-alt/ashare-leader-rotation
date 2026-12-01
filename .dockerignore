@@ -29,6 +29,8 @@ reports/phase6a_vol_and_pit_probe
 reports/phase7a_service_shadow/ops
 reports/phase7a_service_shadow/observer_v12
 reports/phase7a_service_shadow/observer_v15
+reports/phase7a_service_shadow/observer
+data/pit_phase18b
 reports/phase15_three_pillar_observer
 reports/phase7a_service_shadow/audit
 reports/phase12_assistant_and_observer

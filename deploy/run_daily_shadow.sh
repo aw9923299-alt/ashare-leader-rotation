@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
     cat <<'EOF'
-Usage: deploy/run_daily_shadow.sh [DailyAll|Collect|Ingest|SyncSidecar|VerifyOffline|Status|Healthcheck|ServeApi|BuildFrontend]
+Usage: deploy/run_daily_shadow.sh [DailyAll|Collect|Ingest|SyncSidecar|SyncHardData|SyncCsi800Observer|VerifyOffline|Status|Healthcheck|ServeApi|BuildFrontend]
        [--date YYYY-MM-DD] [--port 8000] [--host 127.0.0.1] [--python BIN] [--notify-on-pending]
 EOF
 }
@@ -14,7 +14,7 @@ if [[ $# -gt 0 && $1 != -* ]]; then
     shift
 fi
 case "$action" in
-    DailyAll|Collect|Ingest|SyncSidecar|VerifyOffline|Status|Healthcheck|ServeApi|BuildFrontend) ;;
+    DailyAll|Collect|Ingest|SyncSidecar|SyncHardData|SyncCsi800Observer|VerifyOffline|Status|Healthcheck|ServeApi|BuildFrontend) ;;
     *) usage >&2; exit 2 ;;
 esac
 
@@ -74,6 +74,14 @@ case "$action" in
         sidecar_args=()
         if [[ -n $day ]]; then sidecar_args=(--date "$day"); fi
         exec "$python_bin" -B -X utf8 scripts/collect_xasset_sidecar.py "${sidecar_args[@]}" ;;
+    SyncHardData)
+        sync_args=()
+        if [[ -n $day ]]; then sync_args=(--date "$day"); fi
+        exec "$python_bin" -B -X utf8 -m scripts.sync_phase19_hard_data "${sync_args[@]}" ;;
+    SyncCsi800Observer)
+        sync_args=()
+        if [[ -n $day ]]; then sync_args=(--date "$day"); fi
+        exec "$python_bin" -B -X utf8 -m scripts.sync_phase19_csi800_observer "${sync_args[@]}" ;;
     DailyAll|Collect)
         if [[ -z $day ]]; then
             day=$("$python_bin" -B -X utf8 -c 'from datetime import datetime; from zoneinfo import ZoneInfo; print(datetime.now(ZoneInfo("Asia/Shanghai")).date())')
@@ -90,6 +98,12 @@ case "$action" in
                 --exit-code "$code" --action "$action" --date "$day" \
                 "${notify_pending[@]}" "${dry_run[@]}" ||
                 printf 'Shadow notification failed (exit=%s)\n' "$?" >&2
+        fi
+        if [[ $action == DailyAll && $code == 0 ]]; then
+            "$python_bin" -B -X utf8 -m scripts.sync_phase19_hard_data --date "$day" ||
+                printf 'Phase 19 SyncHardData warning\n' >&2
+            "$python_bin" -B -X utf8 -m scripts.sync_phase19_csi800_observer --date "$day" ||
+                printf 'Phase 19 SyncCsi800Observer warning\n' >&2
         fi
         exit "$code" ;;
 esac

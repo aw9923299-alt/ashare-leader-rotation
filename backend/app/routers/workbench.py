@@ -5,14 +5,31 @@ from fastapi import APIRouter, Depends, Header, Request
 
 from .. import phase17_schemas as s
 from ..phase18a_schemas import ExecutionGuardResponse
+from ..phase19_schemas import Csi800ObserverSnapshot, HardDataSnapshot
 from ..schemas import Error
 from ..services import wallet_service as wallet
 from ..services import workbench_service as service
+from ..services import csi800_observer_service, hard_data_service
+from ..services.phase19_offline import forbid_http
 from ..workbench_schemas import WalletMutation
 from .ops import require_writable, validate_write_origin
 
 router = APIRouter(prefix="/workbench", tags=["Personal Workbench"])
 Sort = Literal["market_value_rmb", "weight_of_total_pct", "quant_score", "unrealized_pnl_rmb", "symbol"]
+
+
+@router.get("/hard-data", response_model=HardDataSnapshot, operation_id="getWorkbenchHardData",
+            summary="读取仓单、离岸汇率和上金所现货金")
+def hard_data(request: Request):
+    with forbid_http():
+        return hard_data_service.snapshot(request.app.state.settings)
+
+
+@router.get("/observers/csi800-lvv", response_model=Csi800ObserverSnapshot, operation_id="getCsi800LvvObserver",
+            summary="读取中证 800 零资金前瞻观察")
+def csi800_observer(request: Request):
+    with forbid_http():
+        return csi800_observer_service.snapshot(request.app.state.settings)
 
 
 @router.get("/execution-guard", response_model=ExecutionGuardResponse, operation_id="getExecutionGuard",
@@ -42,7 +59,8 @@ def positions(request: Request, scope: s.AssetScope = "all", sort_by: Sort = "ma
 @router.get("/positions/{symbol}/analysis", response_model=s.PositionAnalysisDetail, operation_id="getPositionAnalysis",
             summary="持仓五维体检与替代标的", responses={404: {"model": Error}})
 def position_analysis(request: Request, symbol: s.UnifiedSymbol, direction: s.PositionDirection = "LONG"):
-    return service.position_analysis(request.app.state.settings, symbol, direction)
+    with forbid_http():
+        return service.position_analysis(request.app.state.settings, symbol, direction)
 
 
 @router.post("/positions/what-if", response_model=s.WhatIfResult, operation_id="simulateWhatIf",
@@ -66,7 +84,8 @@ def save_futures(request: Request, payload: s.FuturesSnapshotInput):
 @router.get("/recommendations", response_model=s.RecommendationsResponse, operation_id="getModelRecommendations",
             summary="模型推荐与个人资金测算")
 def recommendations(request: Request, scope: s.AssetScope = "all"):
-    return service.recommendations(request.app.state.settings, scope)
+    with forbid_http():
+        return service.recommendations(request.app.state.settings, scope)
 
 
 @router.get("/plans", response_model=list[s.TradePlanItem], operation_id="listTradePlans", summary="查询个人交易计划")

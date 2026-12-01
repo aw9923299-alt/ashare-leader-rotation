@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { walletQuery } from "../api/queries";
 import CorrelationHeatmap from "../components/CorrelationHeatmap";
+import { Csi800ObserverPanel, HardDataPanel, RecommendationExtremes } from "../components/RadarDataPanels";
 import SecurityCode from "../components/SecurityCode";
 import { DataTable, Empty, PageHeading, Panel, QueryNotice } from "../components/ui";
 import { useCapital } from "../state";
@@ -16,7 +17,10 @@ export default function RadarPage() {
     queryFn: ({signal}) => api.correlation({capital_rmb: capital, lookback: 120, scope: "held_and_top20"}, signal)});
   const wallet = useQuery(walletQuery("E4M", capital));
   return <>
-    <PageHeading title="ETF 雷达与相关性" description="比较跨资产动量与市场状态，查看候选股和影子持仓的收益相关性。" />
+    <PageHeading title="ETF 雷达与相关性" description="查看跨资产动量、实体硬数据与影子组合观察。" />
+    <RecommendationExtremes />
+    <HardDataPanel />
+    <Csi800ObserverPanel />
     <Panel title={`跨大类资产 ETF 动量雷达${radar.data ? `（${radar.data.items.length} 只核销标的）` : ""}`}>
       <QueryNotice query={radar} />
       {radar.data && <>

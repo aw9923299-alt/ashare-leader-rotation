@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from .phase18a2_schemas import OverheatLockHint
+from .phase19_schemas import ExtremesRadarHint
 
 AssetScope = Literal["all", "cn_equity", "cn_future"]
 AssetClass = Literal["cn_equity", "cn_etf", "cn_future"]
@@ -133,6 +134,7 @@ class PositionAnalysisDetail(BaseModel):
     invalidation_rules: list[str]
     alternatives: list[PositionAlternative]
     overheat_lock_hint: OverheatLockHint | None = None
+    extremes_radar: ExtremesRadarHint | None = None
 
 
 class WhatIfRequest(BaseModel):
@@ -202,6 +204,7 @@ class ModelRecommendation(BaseModel):
     risk_notes: list[str]
     next_event_hint: str | None = None
     strategy_tags: list[str] = Field(default_factory=list)
+    extremes_radar: ExtremesRadarHint | None = None
 
 
 class RecommendationsResponse(BaseModel):

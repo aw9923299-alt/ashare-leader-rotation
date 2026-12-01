@@ -43,7 +43,8 @@ const recommendation: Schema["ModelRecommendation"] = {
 
 beforeEach(() => {localStorage.clear();});
 
-function mount(path: string, readOnly = false, overheat?: Schema["OverheatLockHint"] | null) {
+function mount(path: string, readOnly = false, overheat?: Schema["OverheatLockHint"] | null,
+  extremes?: Schema["ExtremesRadarHint"] | null) {
   let position = {...stock};
   let plans = [{...initialPlan}];
   const seen: {path: string; method: string; guard: string | null; body: unknown}[] = [];
@@ -67,7 +68,7 @@ function mount(path: string, readOnly = false, overheat?: Schema["OverheatLockHi
     if (p.endsWith("/analysis")) return Response.json({position, verdict_headline: "银行股继续持有",
       verdict_level: "positive", dimensions, invalidation_rules: ["跌破 MA60 时复核"], alternatives: [
         {symbol: "600036.SH", name: "招商银行", key_reason: "股息优势", dimensions},
-      ], overheat_lock_hint: overheat});
+      ], overheat_lock_hint: overheat, extremes_radar: extremes});
     if (p.endsWith("/workbench/positions/what-if")) return Response.json({symbol: stock.symbol, current_quantity: 100,
       suggested_quantity: 200, suggested_plan_side: "BUY", suggested_plan_quantity: 100,
       before_position_weight_pct: 10, after_position_weight_pct: 20, estimated_cash_release_rmb: -1000});
@@ -166,6 +167,23 @@ it("shows the signed overheat hint and reference price without requesting a writ
   expect(within(hint).getByText(date)).toHaveAttribute("datetime", date);
   expect(within(hint).queryByRole("button")).not.toBeInTheDocument();
   expect(seen.every(r => r.method === "GET")).toBe(true);
+});
+
+it("prefers the signed dual-sided radar when both contracts are present", async () => {
+  mount("/positions", true, {level: "normal", label: "短线常态", headline: "旧提示", boundary_note: "旧边界",
+    bias_threshold_pct: 8, rsi_threshold: 70}, {
+    zone: "oversold_strict", side: "bottom", label: "深度超跌底", as_of: date, bias_20d_pct: -8.5, rsi_14: 31.2,
+    ret_10d_pct: -12, ma10_trailing_price: 7.6, top_bias_threshold_pct: 8, top_rsi_threshold: 70,
+    bottom_bias_threshold_pct: -6, bottom_rsi_threshold: 35, strict_bottom_bias_pct: -8, strict_bottom_rsi: 32,
+    headline: "观察后续企稳。", boundary_note: "强趋势底仓以 MA10 作右侧保护。",
+  });
+  await userEvent.click(await screen.findByRole("button", {name: /查看持仓透视 601398/}));
+  const hint = await screen.findByRole("region", {name: "顶底极值双侧雷达"});
+  expect(within(hint).getByText("深度超跌底")).toHaveAttribute("data-zone", "oversold_strict");
+  expect(within(hint).getByText("-8.50% · ≥+8% / ≤-6%")).toBeVisible();
+  expect(within(hint).getByText("31.2 · ≥70 / ≤35")).toBeVisible();
+  expect(within(hint).getByText("¥7.60")).toBeVisible();
+  expect(screen.queryByText("旧提示")).not.toBeInTheDocument();
 });
 
 it("shows model reasons and three-way factors, adds a recommendation and toggles research columns", async () => {
