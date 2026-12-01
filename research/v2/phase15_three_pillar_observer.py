@@ -217,7 +217,7 @@ def persist(path, days, books, status):
 
 
 def opening_proxy(cross, opening, covered, packets):
-    """Project one opening from committed closes. The proxy is only consumed by order previews."""
+    """Carry the last committed prices and membership into the reference order preview."""
     first, extra = len(cross.days) - len(covered), len(cross.days)
     days = [*cross.days, opening]
     events = defaultdict(list, {i: list(items) for i, items in cross.etf.events.items()})
@@ -234,6 +234,7 @@ def opening_proxy(cross, opening, covered, packets):
     opened = (stock.opened[-1], etf.opened[-1])
     return SimpleNamespace(**(vars(cross) | dict(
         days=days, stock=stock, etf=etf, ordinals=[*cross.ordinals, date.fromisoformat(opening).toordinal()],
+        member=np.vstack((cross.member, cross.member[-1])),
         year_start=cross.year_start | ({extra} if cross.days[-1][:4] != opening[:4] else set()),
         open_ticks=tuple(np.vstack((array, mark[-1])) for array, mark in zip(cross.open_ticks, marks, strict=True)),
         close_ticks=tuple(np.vstack((mark, mark[-1])) for mark in marks),

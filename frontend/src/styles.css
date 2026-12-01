@@ -586,3 +586,8 @@ button, input, select, a { outline-offset: 4px; }
 .csi-observer[open] > :not(summary) { margin-top: 12px; }
 .observer-metrics { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); }
 .observer-chart { height: 240px; }
+.extremes-filter { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+.recommendation-queue > .extremes-filter { margin-bottom: 10px; }
+.hard-data-link { width: fit-content; padding: 2px 5px; border: 1px solid var(--line); border-radius: 4px; color: var(--mint); }
+.hard-data-link:hover { text-decoration: underline; }
+.position-jump { flex-wrap: wrap; overflow-wrap: anywhere; }

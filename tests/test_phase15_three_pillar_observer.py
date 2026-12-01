@@ -1,6 +1,7 @@
 """Phase 15 accepts only local evidence and mocked market transport."""
 from contextlib import closing
 from dataclasses import replace
+from datetime import date
 import gzip
 from io import BytesIO
 import json
@@ -20,9 +21,39 @@ from backend.app.services.live_quote_service import LiveQuoteService
 from research.pit import forward_session as fs
 from research.v2 import phase15_forecast, phase15_three_pillar_observer as observer
 from research.v2.audit import digest
+from research.v2.unified_book import STOCK, Account, Settings as BookSettings, targets
 from scripts import collect_xasset_sidecar as sidecar, poll_local_shadow as poll
 from scripts.run_phase5a_multi_shadow import forbid_http
 from scripts.run_phase15_observer import protection, verify_offline
+
+
+class OpeningPreview(unittest.TestCase):
+    def test_preview_stock_orders_use_the_last_committed_membership_row(self):
+        days = ["2026-11-26", "2026-11-27"]
+        opening = "2026-11-30"
+        member = np.array([[False, True], [True, False]])
+        marks = (np.full((2, 2), 1000), np.full((2, 1), 1000))
+        tradable = tuple(np.ones_like(leg, dtype=bool) for leg in marks)
+        cross = SimpleNamespace(
+            days=days, ordinals=[date.fromisoformat(day).toordinal() for day in days],
+            member=member, stock=SimpleNamespace(opened=tradable[0]),
+            etf=SimpleNamespace(opened=tradable[1], events={}), year_start=set(),
+            open_ticks=marks, close_ticks=marks, upper=marks, lower=marks,
+            buyable=tradable, sellable=tradable, adv=tuple(np.full_like(leg, 10_000_000) for leg in marks),
+        )
+
+        with forbid_http() as network:
+            proxy = observer.opening_proxy(cross, opening, (), {})
+            account = Account(10_000_000, BookSettings("C3", real=True), detail=True)
+            targets(account, proxy, proxy.stock.session(opening), ({0, 1}, set()),
+                    ((0, 1), ()), (10_000_000, 0), (2, 1), None)
+            self.assertEqual(network["attempts"], 0)
+
+        self.assertEqual(set(account.positions[STOCK]), {0})
+        np.testing.assert_array_equal(proxy.member, [[False, True], [True, False], [True, False]])
+        self.assertEqual(proxy.member.dtype, member.dtype)
+        self.assertEqual(cross.days, days)
+        np.testing.assert_array_equal(cross.member, [[False, True], [True, False]])
 
 
 class Phase15Acceptance(unittest.TestCase):

@@ -1,14 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { api, type Schema } from "../api/client";
-import { useCapital } from "../state";
+import { api, ApiError, type Schema } from "../api/client";
+import { useCapital, useKline } from "../state";
 import { decimal, integer, text } from "../utils/format";
 import EChartBox, { type ChartOption } from "./EChartBox";
 import { DataTable, Empty, QueryNotice } from "./ui";
 
 const rising = "#e57578";
 const falling = "#46b499";
+const benchmark = "000300.SH";
+const csi300Etf = "510300.SH";
 const eventLabels: Record<string,string> = {ex: "除权除息", cash_dividend: "现金分红", split: "份额折算", delist: "退市"};
 function options(data: Schema["Kline"]): ChartOption {
   const dates = data.bars.map((r) => r.day);
@@ -40,14 +42,18 @@ function options(data: Schema["Kline"]): ChartOption {
 
 export default function StockKlineDrawer({code, close}: {code: string; close: () => void}) {
   const capital = useCapital();
+  const openKline = useKline();
+  const isBenchmark = code === benchmark;
   const query = useQuery({queryKey: ["market", "kline", code, capital],
-    queryFn: ({signal}) => api.kline(code, {limit: 240, capital_rmb: capital}, signal)});
+    queryFn: ({signal}) => api.kline(code, {limit: 240, capital_rmb: capital}, signal),
+    enabled: !isBenchmark});
+  const missing = query.error instanceof ApiError && query.error.status === 404;
   const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    closeButton.current?.focus();
     return () => trigger?.focus();
-  }, [code]);
+  }, []);
+  useEffect(() => { closeButton.current?.focus(); }, [code]);
   const d = query.data;
   return <aside className="kline-drawer" role="dialog" aria-label="个股 K 线与诊断"
     onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); close(); } }}>
@@ -56,7 +62,13 @@ export default function StockKlineDrawer({code, close}: {code: string; close: ()
       <button ref={closeButton} type="button" className="icon-button" aria-label="关闭 K 线抽屉" onClick={close}><X size={18} /></button>
     </div>
     <div className="drawer-content">
-      <QueryNotice query={query} />
+      {isBenchmark ? <div className="analysis-section">
+        <p><span className="mono">{benchmark}</span> 为市场指数基准，当前 K 线接口覆盖成分股与核销 ETF。</p>
+        <button type="button" className="button compact" onClick={() => openKline(csi300Etf)}>
+          查看 {csi300Etf}（沪深 300 ETF）日线
+        </button>
+      </div> : missing ? <Empty label="该标的暂无可用日线，当前 K 线接口覆盖成分股与核销 ETF。" />
+        : <QueryNotice query={query} />}
       {d && <>
         <div className="drawer-dates">前复权 · 交易日 {text(d.price_as_of)}</div>
         {d.bars.length ? <EChartBox label={`${code} 前复权 K 线与成交量`} option={options(d)} className="kline-chart" />
