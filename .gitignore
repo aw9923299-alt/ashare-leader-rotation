@@ -70,3 +70,7 @@ Thumbs.db
 /reports/phase7a_service_shadow/observer_v15/
 /reports/phase7a_service_shadow/observer/
 /reports/phase7a_service_shadow/audit/
+/data/lake/
+*.duckdb
+*.duckdb.wal
+*.parquet
