@@ -5,11 +5,11 @@ from fastapi import APIRouter, Depends, Header, Request
 
 from .. import phase17_schemas as s
 from ..phase18a_schemas import ExecutionGuardResponse
-from ..phase19_schemas import HardDataSnapshot
+from ..phase19_schemas import Csi800ObserverSnapshot, HardDataSnapshot
 from ..schemas import Error
 from ..services import wallet_service as wallet
 from ..services import workbench_service as service
-from ..services import hard_data_service
+from ..services import csi800_observer_service, hard_data_service
 from ..services.phase19_offline import forbid_http
 from ..workbench_schemas import WalletMutation
 from .ops import require_writable, validate_write_origin
@@ -23,6 +23,13 @@ Sort = Literal["market_value_rmb", "weight_of_total_pct", "quant_score", "unreal
 def hard_data(request: Request):
     with forbid_http():
         return hard_data_service.snapshot(request.app.state.settings)
+
+
+@router.get("/observers/csi800-lvv", response_model=Csi800ObserverSnapshot, operation_id="getCsi800LvvObserver",
+            summary="读取中证 800 零资金前瞻观察")
+def csi800_observer(request: Request):
+    with forbid_http():
+        return csi800_observer_service.snapshot(request.app.state.settings)
 
 
 @router.get("/execution-guard", response_model=ExecutionGuardResponse, operation_id="getExecutionGuard",

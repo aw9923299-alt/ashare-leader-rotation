@@ -51,3 +51,48 @@ class HardDataSnapshot(BaseModel):
     status: Literal["ok", "stale", "unconfigured"]
     items: list[HardDataCard]
     market_http_requests: Literal[0] = 0
+
+
+class Csi800Holding(BaseModel):
+    symbol: str
+    shares: int
+    selected_on: date
+    composite_score: float | None = None
+    value_div: float | None = None
+    ivol: float | None = None
+    low_turn: float | None = None
+    mf_big_net_20d: float | None = None
+    virtual_pnl_pct: float | None = None
+
+
+class Csi800Rebalance(BaseModel):
+    signal_date: date
+    trade_date: date
+    targets: list[str]
+    buys: list[str]
+    sells: list[str]
+
+
+class Csi800NavPoint(BaseModel):
+    trade_date: date
+    nav: float
+    e4m_nav: float | None = None
+    csi500_etf_nav: float | None = None
+
+
+class Csi800ObserverSnapshot(BaseModel):
+    status: Literal["awaiting_first_snapshot", "awaiting_evidence", "ok", "stale"]
+    mode: Literal["zero_capital_forward_observer"] = "zero_capital_forward_observer"
+    real_capital_rmb: Literal[0.0] = 0.0
+    verdict_tag: Literal["POST_HOC_SHADOW_CANDIDATE"] = "POST_HOC_SHADOW_CANDIDATE"
+    as_of: date | None = None
+    last_rebalance_date: date | None = None
+    nav: float | None = None
+    cum_return_pct: float | None = None
+    max_dd_pct: float | None = None
+    e4m_cum_return_pct: float | None = None
+    csi500_etf_cum_return_pct: float | None = None
+    holdings: list[Csi800Holding] = Field(default_factory=list)
+    recent_rebalances: list[Csi800Rebalance] = Field(default_factory=list)
+    nav_series: list[Csi800NavPoint] = Field(default_factory=list)
+    market_http_requests: Literal[0] = 0
