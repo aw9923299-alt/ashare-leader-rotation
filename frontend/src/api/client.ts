@@ -116,6 +116,7 @@ export const api = {
   workbenchPositions: (query: QueryOf<"getWorkbenchPositions">, signal?: AbortSignal) =>
     read(http.GET("/api/v1/workbench/positions", {params: {query}, signal})),
   hardData: (signal?: AbortSignal) => read(http.GET("/api/v1/workbench/hard-data", {signal})),
+  extremesScan: (signal?: AbortSignal) => read(http.GET("/api/v1/workbench/extremes-scan", {signal})),
   csi800Observer: (signal?: AbortSignal) => read(http.GET("/api/v1/workbench/observers/csi800-lvv", {signal})),
   positionAnalysis: (symbol: string, direction: Schema["WorkbenchPosition"]["direction"], signal?: AbortSignal) =>
     read(http.GET("/api/v1/workbench/positions/{symbol}/analysis", {params: {path: {symbol}, query: {direction}}, signal})),

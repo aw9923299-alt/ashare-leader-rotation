@@ -79,7 +79,8 @@ export default function RecommendationWorkbench({data}: {data: Schema["Recommend
             const badge = extremesBadge(item.extremes_radar);
             return <button type="button" aria-pressed={item === picked} key={item.symbol} onClick={() => select(item.symbol)}>
               <span><strong>{item.name}</strong><small className="mono">{item.symbol}</small></span>
-              {badge && <span className="extremes-tag" data-zone={item.extremes_radar?.zone}>{badge}</span>}
+              {badge && <span className="extremes-tag" data-zone={item.extremes_radar?.zone}
+                data-regime={item.extremes_radar?.top_regime ?? undefined}>{badge}</span>}
               <span className="mono">{decimal(item.quant_score, 1)}</span>
             </button>;
           })}

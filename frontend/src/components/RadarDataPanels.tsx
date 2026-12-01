@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, type Schema } from "../api/client";
 import { recommendationsQuery } from "../api/queries";
+import { useKline } from "../state";
 import { changeClass, decimal, integer, pct, text } from "../utils/format";
 import EChartBox, { type ChartOption } from "./EChartBox";
 import { extremesBadge, ExtremesFilter } from "./ExtremesRadar";
@@ -26,8 +27,84 @@ export function RecommendationExtremes() {
     actions={<ExtremesFilter checked={onlyExtremes} onChange={setOnlyExtremes} triggered={flagged.length} total={all.length} />}>
     {shown.length ? <ul className="radar-flagged">{shown.map(({item, label}) => <li key={item.symbol}>
       <SecurityCode code={item.symbol} name={item.name} />
-      {label && <span className="extremes-tag" data-zone={item.extremes_radar?.zone}>{label}</span>}
+      {label && <span className="extremes-tag" data-zone={item.extremes_radar?.zone}
+        data-regime={item.extremes_radar?.top_regime ?? undefined}>{label}</span>}
     </li>)}</ul> : <Empty label="当前截面暂无顶底极值触发。" />}
+  </Panel>;
+}
+
+
+type ScanItem = Schema["ExtremesScanItem"];
+
+function ScanRows({items}: {items: ScanItem[]}) {
+  const openKline = useKline();
+  if (!items.length) return <Empty label="当前签发截面无触发标的。" />;
+  return <ul className="pool-extremes-list">
+    {items.map((item) => {
+      const hint = item.extremes_radar;
+      const label = <><strong>{item.name}</strong><small className="mono">{item.symbol} · {item.industry}</small></>;
+      return <li key={item.symbol}>
+        {item.held_in_wallet
+          ? <Link className="pool-extremes-security" to={`/positions?symbol=${encodeURIComponent(item.symbol)}`}>{label}</Link>
+          : <button className="pool-extremes-security" type="button" onClick={() => openKline(item.symbol)}>{label}</button>}
+        {hint.top_regime && hint.top_regime !== "none" &&
+          <span className="extremes-tag" data-zone={hint.zone} data-regime={hint.top_regime}>{extremesBadge(hint)}</span>}
+        <span className={`mono ${changeClass(item.change_pct)}`}>{decimal(item.close, 2)} · {pct(item.change_pct, true)}</span>
+        <small className="mono muted">乖离 {pct(hint.bias_20d_pct, true)} · PE {decimal(item.pe_ttm)} · ValueDiv {integer(item.valuediv_rank)}</small>
+        {(item.held_in_wallet || item.in_e4m_core) &&
+          <small className="muted">{[item.held_in_wallet && "实盘持有", item.in_e4m_core && "E4M 核心"].filter(Boolean).join(" · ")}</small>}
+      </li>;
+    })}
+  </ul>;
+}
+
+export function PoolExtremesPanel() {
+  const query = useQuery({queryKey: ["workbench", "extremes-scan"], queryFn: ({signal}) => api.extremesScan(signal)});
+  const [side, setSide] = useState<"bottom" | "top">("bottom");
+  const scan = query.data;
+  return <Panel title="沪深 300 全池双侧极值与板块共振雷达" className="pool-extremes-panel"
+    description={scan?.as_of ? `签发交易日 ${scan.as_of} · 扫描 ${scan.scanned_count} 只沪深 300 剔除科创成分股` : undefined}>
+    <QueryNotice query={query} />
+    {query.isSuccess && !scan?.as_of && <Empty label="暂无签发截面可供扫描。" />}
+    {scan?.as_of && <>
+      {scan.sector_breadth.length > 0 && <ul className="pool-breadth" aria-label="当日行业共振">
+        {scan.sector_breadth.map((sector) => <li key={sector.industry}>
+          <strong>{sector.industry}</strong>
+          {sector.oversold_pct >= 30 && <span className="mono">超跌 {sector.oversold_count}/{sector.sector_n} ({pct(sector.oversold_pct)})</span>}
+          {sector.overheat_pct >= 30 && <span className="mono">过热 {sector.overheat_count}/{sector.sector_n} ({pct(sector.overheat_pct)})</span>}
+          {sector.reversal_triggered && <span>右侧反转</span>}
+        </li>)}
+      </ul>}
+      <div className="segmented" role="group" aria-label="切换顶底雷达">
+        <button type="button" aria-pressed={side === "bottom"} onClick={() => setSide("bottom")}>底侧机会</button>
+        <button type="button" aria-pressed={side === "top"} onClick={() => setSide("top")}>顶侧分流</button>
+      </div>
+      {side === "bottom" ? <div className="pool-buckets">
+        <section>
+          <h3>黄金双击 <span className="mono muted">({scan.summary.b4_double_click_count})</span></h3>
+          <p className="muted">Phase 20 11 年 PIT 验证通过 · OOS 20D 上涨胜率 67.4%</p>
+          <ScanRows items={scan.bottom_buckets.double_click} />
+        </section>
+        <section>
+          <h3>板块共振弹性观察 <span className="mono muted">({scan.summary.b2_b3_resonance_count})</span></h3>
+          <ScanRows items={scan.bottom_buckets.resonance_watch} />
+        </section>
+        <details className="pool-high-risk">
+          <summary>高危飞刀隔离区 <span className="mono">({scan.summary.high_risk_knife_count})</span> · 风险提示</summary>
+          <p className="muted">涉及盈利或估值风险，或缺乏板块共振。仅作风险观察。</p>
+          <ScanRows items={scan.bottom_buckets.high_risk_isolated} />
+        </details>
+      </div> : <div className="pool-buckets">
+        <section>
+          <h3>高潮与箱体派发 <span className="mono muted">({scan.summary.t1_t2_trim_count})</span></h3>
+          <ScanRows items={scan.top_buckets.trim_alerts} />
+        </section>
+        <section>
+          <h3>缩量主升保护 <span className="mono muted">({scan.summary.t3_trend_lock_count})</span></h3>
+          <ScanRows items={scan.top_buckets.trend_locks} />
+        </section>
+      </div>}
+    </>}
   </Panel>;
 }
 

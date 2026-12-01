@@ -572,6 +572,26 @@ button, input, select, a { outline-offset: 4px; }
 .extremes-tag[data-zone="warming"] { color: var(--amber); }
 .extremes-tag[data-zone="cooling"], .extremes-tag[data-zone="oversold"],
 .extremes-tag[data-zone="oversold_strict"] { color: var(--mint); }
+
+.extremes-tag[data-regime="t1_climax"], .extremes-tag[data-regime="t1a_sector_climax"] { color: var(--red); }
+.extremes-tag[data-regime="t1b_weak_close"], .extremes-tag[data-regime="t2_range_top"] { color: var(--amber); }
+.extremes-tag[data-regime="t3_lowvol_trend_lock"] { color: #8cddf6; background: #122c3a; }
+.pool-extremes-panel { margin-bottom: 14px; }
+.pool-breadth, .pool-extremes-list { list-style: none; padding: 0; margin: 0; }
+.pool-breadth { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.pool-breadth li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px 9px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface-raised); font-size: 12px; }
+.pool-breadth li span { color: var(--muted); }
+.pool-buckets { display: grid; gap: 12px; margin-top: 12px; }
+.pool-buckets h3 { margin: 0 0 5px; font-size: 14px; }
+.pool-buckets p { margin: 0 0 6px; font-size: 12px; }
+.pool-extremes-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 207px), 1fr)); gap: 6px; }
+.pool-extremes-list li { display: grid; gap: 4px; justify-items: start; padding: 7px 9px; border-radius: 6px; background: var(--surface-raised); }
+.pool-extremes-security { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; text-align: left; }
+.pool-extremes-security:hover { text-decoration: underline; }
+.pool-extremes-security small { color: var(--muted); }
+.pool-high-risk { border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; }
+.pool-high-risk summary { color: var(--amber); cursor: pointer; }
+.pool-high-risk[open] summary { margin-bottom: 7px; }
 .radar-flagged, .hard-data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 8px; }
 .radar-flagged { padding: 0; list-style-type: none; }
 .radar-flagged li, .hard-data-card { display: grid; gap: 6px; padding: 9px; background: var(--surface-raised); border-radius: 7px; }

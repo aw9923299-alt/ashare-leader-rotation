@@ -617,6 +617,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workbench/extremes-scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 读取沪深 300 剔除科创全池顶底与板块共振雷达 */
+        get: operations["getWorkbenchExtremesScan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workbench/hard-data": {
         parameters: {
             query?: never;
@@ -1430,6 +1447,15 @@ export interface components {
             /** Items */
             items: components["schemas"]["ExecutionGuardItem"][];
         };
+        /** ExtremesBottomBuckets */
+        ExtremesBottomBuckets: {
+            /** Double Click */
+            double_click: components["schemas"]["ExtremesScanItem"][];
+            /** Resonance Watch */
+            resonance_watch: components["schemas"]["ExtremesScanItem"][];
+            /** High Risk Isolated */
+            high_risk_isolated: components["schemas"]["ExtremesScanItem"][];
+        };
         /** ExtremesRadarHint */
         ExtremesRadarHint: {
             /**
@@ -1488,6 +1514,70 @@ export interface components {
             headline: string;
             /** Boundary Note */
             boundary_note: string;
+            /** Top Regime */
+            top_regime?: ("t1_climax" | "t1a_sector_climax" | "t1b_weak_close" | "t2_range_top" | "t3_lowvol_trend_lock" | "none") | null;
+            /** Top Regime Label */
+            top_regime_label?: string | null;
+            /** Action Stance */
+            action_stance?: ("trim_profit" | "hold_trailing_ma10" | "watch_bottom" | "double_click_buy_zone" | "neutral") | null;
+            /** Vol Ratio 20D */
+            vol_ratio_20d?: number | null;
+            /** Ret 60D Pct */
+            ret_60d_pct?: number | null;
+            /** Sector Name */
+            sector_name?: string | null;
+            /** Sector Size */
+            sector_size?: number | null;
+            /** Sector Overheat Pct */
+            sector_overheat_pct?: number | null;
+            /** Sector Oversold Pct */
+            sector_oversold_pct?: number | null;
+            /** Bottom Tier */
+            bottom_tier?: ("b4_double_click" | "b3_sector_reversal" | "b2_sector_cluster" | "b1_fund_safe" | "b0_raw_oversold" | "none") | null;
+        };
+        /** ExtremesScanItem */
+        ExtremesScanItem: {
+            /** Symbol */
+            symbol: string;
+            /** Name */
+            name: string;
+            /** Industry */
+            industry: string;
+            /** Close */
+            close: number;
+            /** Change Pct */
+            change_pct: number | null;
+            /** Pe Ttm */
+            pe_ttm: number | null;
+            /** Dv Ttm */
+            dv_ttm: number | null;
+            /** Valuediv Rank */
+            valuediv_rank: number | null;
+            /** Held In Wallet */
+            held_in_wallet: boolean;
+            /** In E4M Core */
+            in_e4m_core: boolean;
+            extremes_radar: components["schemas"]["ExtremesRadarHint"];
+        };
+        /** ExtremesScanSummary */
+        ExtremesScanSummary: {
+            /** B4 Double Click Count */
+            b4_double_click_count: number;
+            /** B2 B3 Resonance Count */
+            b2_b3_resonance_count: number;
+            /** High Risk Knife Count */
+            high_risk_knife_count: number;
+            /** T1 T2 Trim Count */
+            t1_t2_trim_count: number;
+            /** T3 Trend Lock Count */
+            t3_trend_lock_count: number;
+        };
+        /** ExtremesTopBuckets */
+        ExtremesTopBuckets: {
+            /** Trim Alerts */
+            trim_alerts: components["schemas"]["ExtremesScanItem"][];
+            /** Trend Locks */
+            trend_locks: components["schemas"]["ExtremesScanItem"][];
         };
         /** FactorCourt */
         FactorCourt: {
@@ -2889,6 +2979,30 @@ export interface components {
             /** Seed */
             seed?: number | null;
         };
+        /** PoolExtremesScanResponse */
+        PoolExtremesScanResponse: {
+            /** As Of */
+            as_of?: string | null;
+            /**
+             * Pool
+             * @default PIT300_ex688
+             * @constant
+             */
+            pool: "PIT300_ex688";
+            /** Scanned Count */
+            scanned_count: number;
+            /**
+             * Market Http Requests
+             * @default 0
+             * @constant
+             */
+            market_http_requests: 0;
+            summary: components["schemas"]["ExtremesScanSummary"];
+            /** Sector Breadth */
+            sector_breadth: components["schemas"]["SectorBreadthItem"][];
+            bottom_buckets: components["schemas"]["ExtremesBottomBuckets"];
+            top_buckets: components["schemas"]["ExtremesTopBuckets"];
+        };
         /** Portfolio */
         Portfolio: {
             /** Source */
@@ -3262,6 +3376,27 @@ export interface components {
          * @enum {string}
          */
         Role: "is_locked_conservative" | "is_locked_flagship" | "is_locked_volcap" | "exploratory_observer_only" | "benchmark_ew_prop" | "benchmark_index";
+        /** SectorBreadthItem */
+        SectorBreadthItem: {
+            /** Industry */
+            industry: string;
+            /** Sector N */
+            sector_n: number;
+            /** Oversold Count */
+            oversold_count: number;
+            /** Oversold Pct */
+            oversold_pct: number;
+            /** Overheat Count */
+            overheat_count: number;
+            /** Overheat Pct */
+            overheat_pct: number;
+            /** Sector Ret 1D Pct */
+            sector_ret_1d_pct: number;
+            /** Rising Pct */
+            rising_pct: number;
+            /** Reversal Triggered */
+            reversal_triggered: boolean;
+        };
         /** SidecarCoverage */
         SidecarCoverage: {
             /** Code */
@@ -6122,6 +6257,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LiveSnapshot"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getWorkbenchExtremesScan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PoolExtremesScanResponse"];
                 };
             };
             /** @description Unprocessable Entity */
