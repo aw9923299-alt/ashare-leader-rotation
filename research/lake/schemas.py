@@ -28,6 +28,8 @@ FUT_BARS = schema((D, "trade_date"), (S, "contract_code underlying exchange"),
                   (F, OHLC + " settle pre_settle vol oi amount multiplier margin_rate"))
 ROLL = schema((D, "trade_date"), (S, "underlying dominant_contract next_contract"), (F, "roll_ratio roll_spread"))
 RECEIPTS = schema((D, "trade_date"), (S, "underlying exchange"), (F, "total_vol"), (S, "unit warehouses"))
+ROLL_PHASE21 = ROLL.append(pa.field("is_roll_day", B)).append(pa.field("oi_as_of", D))
+RECEIPTS_PHASE21 = RECEIPTS.append(pa.field("daily_change", F)).append(pa.field("destock_20d", F))
 US_BARS = schema((T, "ts_utc"), (D, "trade_date_ny"), (S, "symbol"), (F, OHLC + " volume vwap"))
 US_ACTIONS = schema((S, "symbol"), (D, "ex_date"), (S, "action_type"), (F, "split_from split_to cash_amount"))
 
@@ -115,9 +117,10 @@ def validate_market(name, table):
         for field in ("open", "close"):
             require(pc.less_equal(table["low"], table[field]), "low")
     if name == "cn_futures_daily_bars":
-        for field in ("settle", "pre_settle", "multiplier", "margin_rate"):
+        for field in ("settle", "pre_settle", "multiplier"):
             positive(field)
-        require(pc.less_equal(table["margin_rate"], 1), "margin_rate")
+        positive("margin_rate", optional=True)
+        require(pc.less_equal(table["margin_rate"], 1), "margin_rate", optional=True)
         for field in ("vol", "oi", "amount"):
             nonnegative(field)
         for field in ("underlying", "exchange"):
