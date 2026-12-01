@@ -26,7 +26,7 @@ export default function RadarPage() {
       {radar.data && <>
         <div className="radar-states">
           {radar.data.timing.map((item) => <div key={item.code}>
-            <span>{item.code} · <GlossaryTerm term="m200" /></span><strong className={item.state === "strong" ? "health-ok" : "amber-text"}>
+            <span><SecurityCode code={item.code} /> · <GlossaryTerm term="m200" /></span><strong className={item.state === "strong" ? "health-ok" : "amber-text"}>
               {item.state === "strong" ? "强势" : "弱势"}</strong><small>{item.as_of}</small>
           </div>)}
           <div><span>X3 绝对动量</span><strong>{radar.data.x3_state === "BOND_HEDGE" ? "国债避险" :

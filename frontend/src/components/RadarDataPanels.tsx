@@ -1,25 +1,33 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { api, type Schema } from "../api/client";
 import { recommendationsQuery } from "../api/queries";
 import { changeClass, decimal, integer, pct, text } from "../utils/format";
 import EChartBox, { type ChartOption } from "./EChartBox";
-import { extremesBadge } from "./ExtremesRadar";
+import { extremesBadge, ExtremesFilter } from "./ExtremesRadar";
 import SecurityCode from "./SecurityCode";
-import { DataTable, Panel, QueryNotice } from "./ui";
+import { DataTable, Empty, Panel, QueryNotice } from "./ui";
+
+const linkedHoldings: Partial<Record<Schema["HardDataCard"]["feed_key"], readonly [string, string][]>> = {
+  AL_WSR: [["000807.SZ", "云铝股份"], ["002532.SZ", "天山铝业"]],
+  LH_WSR: [["002714.SZ", "牧原股份"]],
+  SGE_GOLD: [["518880.SH", "黄金 ETF"]],
+};
 
 export function RecommendationExtremes() {
   const query = useQuery(recommendationsQuery("cn_equity"));
-  const flagged = query.data?.items.flatMap((item) => {
-    const label = extremesBadge(item.extremes_radar);
-    return item.extremes_radar && label ? [{item, label, zone: item.extremes_radar.zone}] : [];
-  });
-  if (!flagged?.length) return null;
-  return <Panel title="推荐标的顶底极值">
-    <ul className="radar-flagged">{flagged.map(({item, label, zone}) => <li key={item.symbol}>
+  const [onlyExtremes, setOnlyExtremes] = useState(true);
+  const all = query.data?.items.map(item => ({item, label: extremesBadge(item.extremes_radar)})) ?? [];
+  const flagged = all.filter(row => row.label);
+  const shown = onlyExtremes ? flagged : all;
+  if (!all.length) return null;
+  return <Panel title="推荐标的顶底极值"
+    actions={<ExtremesFilter checked={onlyExtremes} onChange={setOnlyExtremes} triggered={flagged.length} total={all.length} />}>
+    {shown.length ? <ul className="radar-flagged">{shown.map(({item, label}) => <li key={item.symbol}>
       <SecurityCode code={item.symbol} name={item.name} />
-      <span className="extremes-tag" data-zone={zone}>{label}</span>
-    </li>)}</ul>
+      {label && <span className="extremes-tag" data-zone={item.extremes_radar?.zone}>{label}</span>}
+    </li>)}</ul> : <Empty label="当前截面暂无顶底极值触发。" />}
   </Panel>;
 }
 
@@ -30,15 +38,22 @@ export function HardDataPanel() {
     <QueryNotice query={query} />
     {data?.status === "unconfigured" && <p className="muted">硬数据待同步。</p>}
     {data?.status === "stale" && <p className="muted">部分数据待更新。</p>}
-    {data && data.status !== "unconfigured" && <div className="hard-data-grid">
+    {!!data?.items.length && <div className="hard-data-grid">
       {data.items.map((card) => <article key={card.feed_key} className="hard-data-card">
         <header><h3>{card.feed_key === "USDCNH" ? "USD/CNH" : card.label}</h3>
           {card.trend_tag && <span>{card.trend_tag}</span>}</header>
-        <div className="mono"><strong>{decimal(card.latest_value, card.feed_key === "USDCNH" ? 4 : 2)}</strong>
-          {card.unit && <span> {card.unit}</span>}</div>
-        <dl className="radar-changes">{([["1D", card.chg_1d_pct], ["5D", card.chg_5d_pct], ["20D", card.chg_20d_pct]] as const)
-          .map(([label, value]) => <div key={label}><dt>{label}</dt><dd className={`mono ${changeClass(value)}`}>{pct(value, true)}</dd></div>)}</dl>
-        <small className="muted">{card.latest_date ?? "待同步"} · {card.linked_holdings_hint}</small>
+        {card.latest_value != null && <>
+          <div className="mono"><strong>{decimal(card.latest_value, card.feed_key === "USDCNH" ? 4 : 2)}</strong>
+            {card.unit && <span> {card.unit}</span>}</div>
+          <dl className="radar-changes">{([["1D", card.chg_1d_pct], ["5D", card.chg_5d_pct], ["20D", card.chg_20d_pct]] as const)
+            .map(([label, value]) => <div key={label}><dt>{label}</dt><dd className={`mono ${changeClass(value)}`}>{pct(value, true)}</dd></div>)}</dl>
+        </>}
+        <small className="muted">{card.latest_date ?? "待同步"}
+          {!linkedHoldings[card.feed_key] && ` · ${card.linked_holdings_hint}`}</small>
+        {linkedHoldings[card.feed_key]?.map(([code, name]) =>
+          <Link key={code} className="hard-data-link" to={`/positions?symbol=${code}`}>
+            {name} <span className="mono">({code})</span>
+          </Link>)}
       </article>)}
     </div>}
   </Panel>;

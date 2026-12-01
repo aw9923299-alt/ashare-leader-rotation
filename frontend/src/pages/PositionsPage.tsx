@@ -1,12 +1,13 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Activity, ArrowDown, Layers3, ShieldCheck, Wallet } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import { api, errorMessage, type Schema } from "../api/client";
 import { useRefreshWallet, workbenchPositionsQuery, type PositionSort } from "../api/queries";
 import KpiCard from "../components/KpiCard";
 import PositionAnalysisDrawer from "../components/PositionAnalysisDrawer";
 import { DataTable, PageHeading, Panel, QueryNotice, type Column } from "../components/ui";
-import { assetLabels, useAssetScope, useWritable } from "../state";
+import { assetLabels, useAssetScope, useKline, useWritable } from "../state";
 import { changeClass, decimal, integer, pct, rmb, text } from "../utils/format";
 
 type Holding = Schema["WorkbenchPosition"];
@@ -41,15 +42,35 @@ function CostCell({row}: {row: Holding}) {
 
 export default function PositionsPage() {
   const {scope} = useAssetScope();
+  const openKline = useKline();
+  const [params, setParams] = useSearchParams();
   const [sort, setSort] = useState<PositionSort>("market_value_rmb");
-  const [selected, setSelected] = useState<Holding | null>(null);
+  const symbol = params.get("symbol")?.trim().toUpperCase();
+  const requestedDirection = params.get("direction");
+  const direction = requestedDirection === "SHORT" || requestedDirection === "LONG" ? requestedDirection : undefined;
   const query = useQuery(workbenchPositionsQuery(scope, sort));
+  const allPositions = useQuery({...workbenchPositionsQuery("all"), enabled: Boolean(symbol) && scope !== "all"});
+  const lookup = scope === "all" ? query : allPositions;
+  const selected = symbol ? lookup.data?.items.find((item) => item.symbol.toUpperCase() === symbol &&
+    (!direction || (item.direction ?? "LONG") === direction)) : undefined;
+  const canShowKline = symbol && /^[0-9]{6}\.(SH|SZ)$/.test(symbol);
   const k = query.data?.kpi;
+  const selectPosition = (row?: Holding) => setParams((previous) => {
+    const next = new URLSearchParams(previous);
+    if (row) {
+      next.set("symbol", row.symbol);
+      next.set("direction", row.direction ?? "LONG");
+    } else {
+      next.delete("symbol");
+      next.delete("direction");
+    }
+    return next;
+  }, {replace: true});
   const sortHeading = (label: string, key: PositionSort) => <button className="sort-head" type="button"
     onClick={() => setSort(key)} aria-pressed={sort === key}>{label}{sort === key && key !== "symbol" && <ArrowDown size={13} />}</button>;
   const columns: Column<Holding>[] = [
     {title: "标的", heading: sortHeading("标的", "symbol"), render: (r) => <button type="button"
-      className="security-title" onClick={() => setSelected(r)} aria-label={"查看持仓透视 " + r.symbol + " " + (r.direction ?? "LONG")}>
+      className="security-title" onClick={() => selectPosition(r)} aria-label={"查看持仓透视 " + r.symbol + " " + (r.direction ?? "LONG")}>
       <strong>{r.name}</strong><span className="mono muted">{r.symbol}</span></button>},
     {title: "资产 / 行业", render: (r) => <div className="cell-stack"><span>{assetLabels[r.asset_class]} · {r.industry_or_sector}</span>
       {r.asset_class === "cn_future" && <span className="muted">{r.direction === "SHORT" ? "空头" : "多头"}</span>}</div>},
@@ -70,6 +91,11 @@ export default function PositionsPage() {
   return <div className="page personal-page">
     <PageHeading title="我的持仓" description="核对估值和风险，点击标的打开五维透视。" />
     <QueryNotice query={query} />
+    {symbol && scope !== "all" && <QueryNotice query={lookup} />}
+    {symbol && lookup.isSuccess && !selected && <div className="notice position-jump">
+      <span>当前未持有 <strong className="mono">{symbol}</strong></span>
+      {canShowKline && <button type="button" className="button compact" onClick={() => openKline(symbol)}>查看 {symbol} K 线</button>}
+    </div>}
     <div className="kpi-grid">
       <KpiCard label="最大单票占比" value={pct(k?.max_single_weight_pct)} note={text(k?.max_single_name)} icon={Wallet} />
       <KpiCard label="最大行业占比" value={pct(k?.max_industry_weight_pct)} note={text(k?.max_industry_name)} icon={Layers3} />
@@ -81,6 +107,6 @@ export default function PositionsPage() {
       {query.data && <DataTable label="个人持仓" rows={query.data.items} columns={columns}
         rowKey={(r) => r.symbol + r.direction} empty="当前资产域暂无持仓，使用顶栏「更新持仓」录入。" />}
     </Panel>
-    {selected && <PositionAnalysisDrawer key={selected.symbol + selected.direction} holding={selected} close={() => setSelected(null)} />}
+    {selected && <PositionAnalysisDrawer key={selected.symbol + selected.direction} holding={selected} close={() => selectPosition()} />}
   </div>;
 }

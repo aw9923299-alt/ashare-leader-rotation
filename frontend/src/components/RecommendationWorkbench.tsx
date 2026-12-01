@@ -7,6 +7,7 @@ import { useRefreshWallet } from "../api/queries";
 import { useKline, useWritable } from "../state";
 import { changeClass, decimal, integer, pct, rmb } from "../utils/format";
 import FactorBars from "./FactorBars";
+import { extremesBadge, ExtremesFilter } from "./ExtremesRadar";
 import { Empty, Panel } from "./ui";
 
 const groups = [
@@ -58,24 +59,33 @@ function RecommendationDetail({item}: {item: Schema["ModelRecommendation"]}) {
 
 export default function RecommendationWorkbench({data}: {data: Schema["RecommendationsResponse"]}) {
   const [symbol, select] = useState<string>();
-  const ordered = groups.flatMap(([key]) => data.items.filter((r) => r.group === key));
+  const [onlyExtremes, setOnlyExtremes] = useState(false);
+  const all = groups.flatMap(([key]) => data.items.filter((r) => r.group === key));
+  const triggered = all.filter((row) => extremesBadge(row.extremes_radar));
+  const ordered = onlyExtremes ? triggered : all;
   const picked = ordered.find((item) => item.symbol === symbol) ?? ordered[0];
-  if (!picked) return <Panel title="精选推荐"><Empty label={data.scope === "cn_future"
+  if (!all.length) return <Panel title="精选推荐"><Empty label={data.scope === "cn_future"
     ? "期货行情因子尚未接入，暂无期货模型推荐。" : "当前截面暂无可用推荐。"} /></Panel>;
   return <div className="recommendation-grid">
     <nav className="panel recommendation-queue" aria-label="推荐队列">
-      {groups.map(([key, label]) => {
+      <ExtremesFilter checked={onlyExtremes} onChange={setOnlyExtremes} triggered={triggered.length} total={all.length} />
+      {!picked && <Empty label="当前截面暂无顶底极值触发。" />}
+      {picked && groups.map(([key, label]) => {
         const group = ordered.filter((r) => r.group === key);
         return <section key={key}><h2>{label}<span className="mono">{group.length}</span></h2>
           {key === "BUY_CORE" && <small className="muted">按 E4M 低估高息模型入选 · 右侧为五维综合分</small>}
           {group.length === 0 && <small className="muted">暂无标的</small>}
-          {group.map((item) => <button type="button" aria-pressed={item === picked} key={item.symbol} onClick={() => select(item.symbol)}>
-            <span><strong>{item.name}</strong><small className="mono">{item.symbol}</small></span>
-            <span className="mono">{decimal(item.quant_score, 1)}</span>
-          </button>)}
+          {group.map((item) => {
+            const badge = extremesBadge(item.extremes_radar);
+            return <button type="button" aria-pressed={item === picked} key={item.symbol} onClick={() => select(item.symbol)}>
+              <span><strong>{item.name}</strong><small className="mono">{item.symbol}</small></span>
+              {badge && <span className="extremes-tag" data-zone={item.extremes_radar?.zone}>{badge}</span>}
+              <span className="mono">{decimal(item.quant_score, 1)}</span>
+            </button>;
+          })}
         </section>;
       })}
     </nav>
-    <RecommendationDetail key={picked.symbol} item={picked} />
+    {picked && <RecommendationDetail key={picked.symbol} item={picked} />}
   </div>;
 }

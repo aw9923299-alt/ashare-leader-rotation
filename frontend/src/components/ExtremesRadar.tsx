@@ -5,10 +5,23 @@ type Hint = Schema["ExtremesRadarHint"];
 
 export const extremesBadge = (hint: Hint | null | undefined) => {
   if (hint?.zone === "overheated") return "短线过热";
+  if (hint?.zone === "warming") return "动能升温";
+  if (hint?.zone === "cooling") return "短线偏冷";
   if (hint?.zone === "oversold_strict") return "深度超跌";
   if (hint?.zone === "oversold") return "超跌底部区";
   return null;
 };
+
+export function ExtremesFilter({checked, onChange, triggered, total}: {
+  checked: boolean; onChange: (checked: boolean) => void; triggered: number; total: number;
+}) {
+  return <label className="extremes-filter">
+    <input type="checkbox" aria-label="只看顶底极值触发" checked={checked}
+      onChange={(event) => onChange(event.currentTarget.checked)} />
+    <span>只看顶底极值触发</span>
+    <span className="mono muted" aria-live="polite">{triggered}/{total}</span>
+  </label>;
+}
 
 export default function ExtremesRadar({hint}: {hint: Hint}) {
   return <section className="analysis-section" aria-labelledby="extremes-radar-heading">
