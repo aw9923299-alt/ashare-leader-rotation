@@ -3,7 +3,7 @@ from pathlib import Path
 
 import duckdb
 
-from research.lake.schemas import DATASETS
+from research.lake.schemas import DATASETS, RECEIPTS_PHASE21, ROLL_PHASE21
 
 DB_NAME = "research_lake.duckdb"
 SQLITE_NAMES = ("shadow_v7a", "wallet_user", "observer_v15")
@@ -60,7 +60,11 @@ def register_views(conn, root):
     for name, spec in DATASETS.items():
         glob = spec.pattern.format(**dict.fromkeys(spec.partitions, "*"))
         paths = sorted(root.glob(glob))
-        if any(read_schema(path) != spec.columns for path in paths):
+        compatible = {
+            "cn_futures_dominant_map": ROLL_PHASE21,
+            "cn_futures_warehouse_receipts": RECEIPTS_PHASE21,
+        }.get(name, spec.columns)
+        if any(read_schema(path) not in (spec.columns, compatible) for path in paths):
             raise ValueError(f"{name} Parquet does not match its schema")
         if paths:
             fields = ", ".join(f'"{field.name}"' for field in spec.columns)

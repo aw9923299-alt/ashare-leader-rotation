@@ -34,10 +34,11 @@ def numeric(value):
         return None
 
 
-def warehouse(rows, day, code):
+def warehouse(rows, day, code, *, products=PRODUCTS):
     if len(rows) >= 1500:
         raise ValueError("Warehouse response may be truncated")
-    product = code + r"(?:\.(?:" + PRODUCTS[code] + ("|SHFE" if PRODUCTS[code] == "SHF" else "") + r"))?"
+    exchange = products[code]
+    product = code + r"(?:\.(?:" + exchange + ("|SHFE" if exchange == "SHF" else "") + r"))?"
     distinct = {}
     for row in rows:
         name = (row["warehouse"] or "").strip()
