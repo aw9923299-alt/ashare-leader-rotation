@@ -13,6 +13,7 @@ from research.pit.forward_session import CN
 from research.v2.phase10_factors import sample_mean
 
 from ..db import read_snapshot
+from .extremes_radar_service import extremes_radar
 from .futures_adapter import ManualFuturesProvider, ROLLOVER_WARN_DAYS, evaluate_futures_position
 from .market_service import market_view, number
 from .overheat_lock_service import position_overheat_hint
@@ -405,7 +406,8 @@ def position_analysis(settings, symbol, direction):
                 verdict_level={"HOLD": "positive", "TRIM": "warning", "REPLACE": "warning",
                                "ROLLOVER": "warning"}.get(action, "neutral"),
                 dimensions=dimensions, invalidation_rules=rules, alternatives=alternatives,
-                overheat_lock_hint=overheat_hint)
+                overheat_lock_hint=overheat_hint,
+                extremes_radar=extremes_radar(overheat_hint) if overheat_hint is not None else None)
 
 
 def simulate_what_if(settings, payload):
@@ -479,7 +481,7 @@ def recommendations(settings, scope):
                  else "EXIT_ALERT" if is_held and score < 35 else "WATCHLIST")
         if group == "EXIT_ALERT":
             target = 0.0
-        price, _ = view.price(code, i)
+        price, price_day = view.price(code, i)
         per_lot = Decimal(str(price)) * 100 if price else None
         desired = int((Decimal(str(equity)) * Decimal(str(target)) / 100) // per_lot) * 100 if equity and per_lot else 0
         current = held[code]["quantity"] if is_held else 0
@@ -507,6 +509,7 @@ def recommendations(settings, scope):
             quant_score=score, rank=ranks.get(code), rank_total=len(ranks), in_buffer=buffered, already_held=is_held,
             last_price=price, change_pct=change, reasons=reasons, dimensions=dimensions, invalidation_rules=invalidation(dimensions),
             risk_notes=[warning] if warning else [], strategy_tags=[BENCHMARK] if code in p.model else [],
+            extremes_radar=extremes_radar(position_overheat_hint(view, code, price_day)),
             sizing=dict(based_on_equity_rmb=equity, using_real_wallet=has_wallet, target_weight_pct=target,
                         suggested_quantity=quantity, estimated_amount_rmb=amount, cash_sufficient=group == "EXIT_ALERT" or cash >= amount,
                         post_trade_industry_weight_pct=after, concentration_warning=warning),
