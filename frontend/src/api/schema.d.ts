@@ -617,6 +617,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workbench/hard-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 读取仓单、离岸汇率和上金所现货金 */
+        get: operations["getWorkbenchHardData"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workbench/observers/csi800-lvv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 读取中证 800 零资金前瞻观察 */
+        get: operations["getCsi800LvvObserver"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workbench/execution-guard": {
         parameters: {
             query?: never;
@@ -1072,6 +1106,115 @@ export interface components {
             /** Common Days */
             common_days: number;
         };
+        /** Csi800Holding */
+        Csi800Holding: {
+            /** Symbol */
+            symbol: string;
+            /** Shares */
+            shares: number;
+            /**
+             * Selected On
+             * Format: date
+             */
+            selected_on: string;
+            /** Composite Score */
+            composite_score?: number | null;
+            /** Value Div */
+            value_div?: number | null;
+            /** Ivol */
+            ivol?: number | null;
+            /** Low Turn */
+            low_turn?: number | null;
+            /** Mf Big Net 20D */
+            mf_big_net_20d?: number | null;
+            /** Virtual Pnl Pct */
+            virtual_pnl_pct?: number | null;
+        };
+        /** Csi800NavPoint */
+        Csi800NavPoint: {
+            /**
+             * Trade Date
+             * Format: date
+             */
+            trade_date: string;
+            /** Nav */
+            nav: number;
+            /** E4M Nav */
+            e4m_nav?: number | null;
+            /** Csi500 Etf Nav */
+            csi500_etf_nav?: number | null;
+        };
+        /** Csi800ObserverSnapshot */
+        Csi800ObserverSnapshot: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "awaiting_first_snapshot" | "awaiting_evidence" | "ok" | "stale";
+            /**
+             * Mode
+             * @default zero_capital_forward_observer
+             * @constant
+             */
+            mode: "zero_capital_forward_observer";
+            /**
+             * Real Capital Rmb
+             * @default 0
+             * @constant
+             */
+            real_capital_rmb: 0;
+            /**
+             * Verdict Tag
+             * @default POST_HOC_SHADOW_CANDIDATE
+             * @constant
+             */
+            verdict_tag: "POST_HOC_SHADOW_CANDIDATE";
+            /** As Of */
+            as_of?: string | null;
+            /** Last Rebalance Date */
+            last_rebalance_date?: string | null;
+            /** Nav */
+            nav?: number | null;
+            /** Cum Return Pct */
+            cum_return_pct?: number | null;
+            /** Max Dd Pct */
+            max_dd_pct?: number | null;
+            /** E4M Cum Return Pct */
+            e4m_cum_return_pct?: number | null;
+            /** Csi500 Etf Cum Return Pct */
+            csi500_etf_cum_return_pct?: number | null;
+            /** Holdings */
+            holdings?: components["schemas"]["Csi800Holding"][];
+            /** Recent Rebalances */
+            recent_rebalances?: components["schemas"]["Csi800Rebalance"][];
+            /** Nav Series */
+            nav_series?: components["schemas"]["Csi800NavPoint"][];
+            /**
+             * Market Http Requests
+             * @default 0
+             * @constant
+             */
+            market_http_requests: 0;
+        };
+        /** Csi800Rebalance */
+        Csi800Rebalance: {
+            /**
+             * Signal Date
+             * Format: date
+             */
+            signal_date: string;
+            /**
+             * Trade Date
+             * Format: date
+             */
+            trade_date: string;
+            /** Targets */
+            targets: string[];
+            /** Buys */
+            buys: string[];
+            /** Sells */
+            sells: string[];
+        };
         /** DailyBrief */
         DailyBrief: {
             /** As Of Session */
@@ -1286,6 +1429,65 @@ export interface components {
             as_of?: string | null;
             /** Items */
             items: components["schemas"]["ExecutionGuardItem"][];
+        };
+        /** ExtremesRadarHint */
+        ExtremesRadarHint: {
+            /**
+             * Zone
+             * @enum {string}
+             */
+            zone: "overheated" | "warming" | "normal" | "cooling" | "oversold" | "oversold_strict" | "unavailable";
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "top" | "bottom" | "neutral" | "unavailable";
+            /** Label */
+            label: string;
+            /** As Of */
+            as_of?: string | null;
+            /** Bias 20D Pct */
+            bias_20d_pct?: number | null;
+            /** Rsi 14 */
+            rsi_14?: number | null;
+            /** Ret 10D Pct */
+            ret_10d_pct?: number | null;
+            /** Ma10 Trailing Price */
+            ma10_trailing_price?: number | null;
+            /**
+             * Top Bias Threshold Pct
+             * @default 8
+             */
+            top_bias_threshold_pct: number;
+            /**
+             * Top Rsi Threshold
+             * @default 70
+             */
+            top_rsi_threshold: number;
+            /**
+             * Bottom Bias Threshold Pct
+             * @default -6
+             */
+            bottom_bias_threshold_pct: number;
+            /**
+             * Bottom Rsi Threshold
+             * @default 35
+             */
+            bottom_rsi_threshold: number;
+            /**
+             * Strict Bottom Bias Pct
+             * @default -8
+             */
+            strict_bottom_bias_pct: number;
+            /**
+             * Strict Bottom Rsi
+             * @default 32
+             */
+            strict_bottom_rsi: number;
+            /** Headline */
+            headline: string;
+            /** Boundary Note */
+            boundary_note: string;
         };
         /** FactorCourt */
         FactorCourt: {
@@ -1530,6 +1732,60 @@ export interface components {
             available_rmb: number;
             /** Positions */
             positions: components["schemas"]["FuturesPositionInput"][];
+        };
+        /** HardDataCard */
+        HardDataCard: {
+            /**
+             * Feed Key
+             * @enum {string}
+             */
+            feed_key: "CU_WSR" | "AL_WSR" | "LH_WSR" | "USDCNH" | "SGE_GOLD";
+            /** Label */
+            label: string;
+            /** Latest Date */
+            latest_date?: string | null;
+            /** Latest Value */
+            latest_value?: number | null;
+            /** Unit */
+            unit?: string | null;
+            /** Chg 1D Pct */
+            chg_1d_pct?: number | null;
+            /** Chg 5D Pct */
+            chg_5d_pct?: number | null;
+            /** Chg 20D Pct */
+            chg_20d_pct?: number | null;
+            /** Trend Tag */
+            trend_tag?: ("去库" | "累库" | "升值" | "贬值" | "走强" | "走弱") | null;
+            /** Linked Holdings Hint */
+            linked_holdings_hint: string;
+            /** Sparkline */
+            sparkline?: components["schemas"]["HardDataPoint"][];
+        };
+        /** HardDataPoint */
+        HardDataPoint: {
+            /**
+             * Trade Date
+             * Format: date
+             */
+            trade_date: string;
+            /** Value */
+            value: number;
+        };
+        /** HardDataSnapshot */
+        HardDataSnapshot: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "stale" | "unconfigured";
+            /** Items */
+            items: components["schemas"]["HardDataCard"][];
+            /**
+             * Market Http Requests
+             * @default 0
+             * @constant
+             */
+            market_http_requests: 0;
         };
         /** Health */
         Health: {
@@ -2054,6 +2310,7 @@ export interface components {
             next_event_hint?: string | null;
             /** Strategy Tags */
             strategy_tags?: string[];
+            extremes_radar?: components["schemas"]["ExtremesRadarHint"] | null;
         };
         /** Multialpha */
         Multialpha: {
@@ -2770,6 +3027,7 @@ export interface components {
             /** Alternatives */
             alternatives: components["schemas"]["PositionAlternative"][];
             overheat_lock_hint?: components["schemas"]["OverheatLockHint"] | null;
+            extremes_radar?: components["schemas"]["ExtremesRadarHint"] | null;
         };
         /**
          * Provenance
@@ -5864,6 +6122,100 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LiveSnapshot"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getWorkbenchHardData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HardDataSnapshot"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getCsi800LvvObserver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Csi800ObserverSnapshot"];
                 };
             };
             /** @description Unprocessable Entity */

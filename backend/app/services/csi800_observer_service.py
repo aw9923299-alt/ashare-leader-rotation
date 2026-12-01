@@ -42,9 +42,11 @@ def cache_keys(settings):
 
 def replay_inputs(settings, begin, end):
     with read_snapshot(observer_path(settings, DATABASE)) as db:
-        bars = {row[0]: json.loads(row[1]) for row in db.execute(
-            "SELECT * FROM csi800_market_day WHERE trade_date BETWEEN ? AND ? ORDER BY trade_date", (begin, end))}
         members = {row[0]: json.loads(row[1]) for row in db.execute("SELECT * FROM csi800_membership")}
+        codes = {code for month in members.values() for code in month}
+        bars = {day: {code: payload for code, payload in json.loads(raw).items() if code in codes}
+                for day, raw in db.execute("SELECT trade_date, rows_json FROM csi800_market_day "
+                                           "WHERE trade_date BETWEEN ? AND ? ORDER BY trade_date", (begin, end))}
     return bars, members
 
 

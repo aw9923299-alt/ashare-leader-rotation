@@ -567,3 +567,22 @@ button, input, select, a { outline-offset: 4px; }
   .personal-topbar .topbar-controls { margin-left: 0; width: 100%; justify-content: space-between; }
   .snapshot-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.extremes-tag { display: inline-block; padding: 2px 7px; border: 1px solid currentColor; border-radius: 5px; font-size: 12px; }
+.extremes-tag[data-zone="overheated"] { color: var(--red); }
+.extremes-tag[data-zone="warming"] { color: var(--amber); }
+.extremes-tag[data-zone="cooling"], .extremes-tag[data-zone="oversold"],
+.extremes-tag[data-zone="oversold_strict"] { color: var(--mint); }
+.radar-flagged, .hard-data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 8px; }
+.radar-flagged { padding: 0; list-style-type: none; }
+.radar-flagged li, .hard-data-card { display: grid; gap: 6px; padding: 9px; background: var(--surface-raised); border-radius: 7px; }
+.radar-flagged li .extremes-tag { justify-self: start; }
+.hard-data-card header { display: flex; justify-content: space-between; gap: 6px; align-items: center; }
+.hard-data-card h3, .csi-observer h3 { margin: 0; font-size: 13px; }
+.hard-data-card header span, .radar-changes dt { color: var(--muted); font-size: 11px; }
+.radar-changes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0; }
+.radar-changes dd { margin: 0; font-size: 12px; }
+.csi-observer summary { cursor: pointer; font-weight: 600; }
+.csi-observer summary > span, .csi-observer summary strong { margin-inline-start: 8px; }
+.csi-observer[open] > :not(summary) { margin-top: 12px; }
+.observer-metrics { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); }
+.observer-chart { height: 240px; }

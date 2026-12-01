@@ -117,8 +117,8 @@ def seed(settings, directory):
             raise ValueError("Seed panel and moneyflow axes mismatch")
         selected = slice(-HISTORY, None)
         lookup = np.flatnonzero([bool(CODE.fullmatch(code)) for code in codes])
-        fields = {k: p[k][selected] for k in FIELDS if k != "big_net"}
-        fields["big_net"] = big_net([f[k][selected] for k in FLOW_FIELDS])
+        fields = {k: p[k][selected].copy() for k in FIELDS if k != "big_net"}
+        fields["big_net"] = big_net([f[k][selected].copy() for k in FLOW_FIELDS])
         opened, mask = p["is_open"][selected], p["is_csi800_pit"][selected]
         market_days, memberships = {}, {}
         for i, day in enumerate(days[selected]):

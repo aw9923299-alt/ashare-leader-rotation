@@ -477,7 +477,7 @@ class ReleaseTests(Offline):
         detail = live["components"]["schemas"]["PositionAnalysisDetail"]
         self.assertIn("overheat_lock_hint", detail["properties"])
         self.assertNotIn("overheat_lock_hint", detail["required"])
-        self.assertEqual(live["paths"], phase18a["paths"])
+        self.assertEqual({path: live["paths"][path] for path in phase18a["paths"]}, phase18a["paths"])
         for path, generated in contents().items():
             self.assertEqual(path.read_bytes(), generated.encode("utf-8"))
 

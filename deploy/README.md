@@ -54,6 +54,17 @@ docker compose run --rm --no-deps worker DailyAll --notify-on-pending
 
 `DailyAll` 先采集再入账，`Collect` 只采集，`Ingest` 从现有日包入账。计划任务按上海时区运行，日期参数用于明确指定补采日。采集退出码 `10` 表示上游未发布。入账成功后尝试补齐三柱 60/40 侧车，最近核验日及告警见 `observer_v15/sidecar_sync_status.json` 与运维页。侧车退出码独立于主任务。通知脚本用最终业务退出码判断告警，通知送达错误写入标准错误，原业务退出码仍传回计划任务。
 
+Phase 19 在主任务成功后依次运行 `SyncHardData` 与 `SyncCsi800Observer`，同步失败会留下告警并保留主任务的退出码。两步也可单独执行。
+
+```bash
+docker compose run --rm --no-deps worker SyncHardData
+docker compose run --rm --no-deps worker SyncCsi800Observer
+```
+
+硬数据可用 `python -m scripts.sync_phase19_hard_data --backfill-days 60` 回补。若另有签发的编译档，可先设置实际运行目录 `PHASE7A_DIR`，再运行 `python -m scripts.sync_phase19_csi800_observer --seed-from-compiled <目录>`。播种只读取校验通过的档案，写入独立库的 65 个交易日底稿。常规首次同步会补齐这段热身数据，然后从最新已入账交易日开始前瞻观察，月度信号在下一月首个开盘尝试成交。
+
+观察器仅使用虚拟资金。未获签发涨跌停价的截面采用保守成交边界，主板参考价带为 ±5%，创业板为 ±20%。持仓发生无法从本地凭证核验的权益变化时，净值保留在最近可核验的交易日并返回 `awaiting_evidence`。
+
 盘中护栏默认关闭。需要在已配置访问认证的可写容器中启用时，设置 `PHASE7A_API_READ_ONLY=0`、`PHASE12_DOCKER_INTERACTIVE=1` 与 `PHASE12_LIVE_QUOTES=1`。护栏读取现有一档报价源与东方财富 5 分钟成交额和成交量，结果只缓存于内存。
 
 配置 `SHADOW_NOTIFY_WEBHOOK_URL` 可使用飞书、企业微信群机器人或通用 JSON Webhook。SMTP 需要主机、发件人和收件人，465 使用 TLS，其他端口使用 STARTTLS。填写 `SHADOW_NOTIFY_DRY_RUN=1` 可只打印决策，或用以下命令独立预览。预览命令只读运行状态和票单。

@@ -6,6 +6,7 @@ import { api, errorMessage, type Schema } from "../api/client";
 import { positionAnalysisQuery, useRefreshWallet } from "../api/queries";
 import { useKline, useWritable } from "../state";
 import { decimal, integer, pct, rmb } from "../utils/format";
+import ExtremesRadar from "./ExtremesRadar";
 import FactorBars from "./FactorBars";
 import { DataTable, QueryNotice } from "./ui";
 
@@ -117,7 +118,8 @@ export default function PositionAnalysisDrawer({holding, close}: {holding: Holdi
           {data.position.asset_class !== "cn_future" && data.position.last_price != null && <button type="button"
             className="button compact" onClick={() => openKline(holding.symbol)}><ChartCandlestick size={15} />前复权 K 线</button>}
         </div>
-        {data.overheat_lock_hint && <OverheatHint hint={data.overheat_lock_hint} />}
+        {data.extremes_radar ? <ExtremesRadar hint={data.extremes_radar} />
+          : data.overheat_lock_hint && <OverheatHint hint={data.overheat_lock_hint} />}
         <section className="analysis-section"><h3>五维体检</h3><FactorBars dimensions={data.dimensions} /></section>
         <WhatIf holding={data.position} />
         <section className="analysis-section">
