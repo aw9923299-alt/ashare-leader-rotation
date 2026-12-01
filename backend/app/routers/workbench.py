@@ -5,15 +5,24 @@ from fastapi import APIRouter, Depends, Header, Request
 
 from .. import phase17_schemas as s
 from ..phase18a_schemas import ExecutionGuardResponse
+from ..phase19_schemas import HardDataSnapshot
 from ..schemas import Error
 from ..services import wallet_service as wallet
 from ..services import workbench_service as service
+from ..services import hard_data_service
 from ..services.phase19_offline import forbid_http
 from ..workbench_schemas import WalletMutation
 from .ops import require_writable, validate_write_origin
 
 router = APIRouter(prefix="/workbench", tags=["Personal Workbench"])
 Sort = Literal["market_value_rmb", "weight_of_total_pct", "quant_score", "unrealized_pnl_rmb", "symbol"]
+
+
+@router.get("/hard-data", response_model=HardDataSnapshot, operation_id="getWorkbenchHardData",
+            summary="读取仓单、离岸汇率和上金所现货金")
+def hard_data(request: Request):
+    with forbid_http():
+        return hard_data_service.snapshot(request.app.state.settings)
 
 
 @router.get("/execution-guard", response_model=ExecutionGuardResponse, operation_id="getExecutionGuard",

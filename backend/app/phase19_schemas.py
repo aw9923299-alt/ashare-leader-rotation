@@ -26,3 +26,28 @@ class ExtremesRadarHint(BaseModel):
     strict_bottom_rsi: float = 32.0
     headline: str
     boundary_note: str
+
+
+class HardDataPoint(BaseModel):
+    trade_date: date
+    value: float
+
+
+class HardDataCard(BaseModel):
+    feed_key: Literal["CU_WSR", "AL_WSR", "LH_WSR", "USDCNH", "SGE_GOLD"]
+    label: str
+    latest_date: date | None = None
+    latest_value: float | None = None
+    unit: str | None = None
+    chg_1d_pct: float | None = None
+    chg_5d_pct: float | None = None
+    chg_20d_pct: float | None = None
+    trend_tag: Literal["去库", "累库", "升值", "贬值", "走强", "走弱"] | None = None
+    linked_holdings_hint: str
+    sparkline: list[HardDataPoint] = Field(default_factory=list)
+
+
+class HardDataSnapshot(BaseModel):
+    status: Literal["ok", "stale", "unconfigured"]
+    items: list[HardDataCard]
+    market_http_requests: Literal[0] = 0
