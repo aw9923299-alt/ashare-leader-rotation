@@ -130,6 +130,10 @@ class MarketView:
                       *sorted({code for _, part in entries for code in part["stocks_opening"]["rows"]} - set(stock["codes"])))
         self.funds = funds
         self.names = names | fund_names
+        self.base_stock_names = names
+        self.base_stock_valuation = {k: stock[k] for k in ("pe_ttm", "dv_ttm") if k in stock}
+        self.forward_stock_names = {}
+        self.valuation_observations = {}
         self.cols = {c: i for i, c in enumerate(self.codes)}
         self.fund_cols = {c: i for i, c in enumerate(funds)}
         self.events = defaultdict(list)
@@ -159,11 +163,14 @@ class MarketView:
                 for k, value in (row | p["stocks_closing"]["rows"][code]).items():
                     if k in self.stock and value is not None:
                         self.stock[k][i, j] = value
+            self.forward_stock_names[i] = {code: (row.get("name", code), row["industry"])
+                                           for code, row in p["stocks_opening"]["rows"].items()}
             # The next session commits the valuation observation for its prior close.
             factors = p["stocks_factors"]
             observation = bisect_right(self.dates, factors["observation_date"], hi=i) - 1
             if observation < 0 or self.dates[observation] != factors["observation_date"]:
                 raise IntegrityError("Valuation observation is outside the signed calendar")
+            self.valuation_observations[i] = factors["rows"]
             for code, row in factors["rows"].items():
                 if code in self.cols:
                     for key in BASIC:
@@ -202,6 +209,18 @@ class MarketView:
                 self.events[event["code"]].append(record_event(day, event))
         self.member[:, [c.startswith(("688", "689")) for c in self.codes]] = False
         self.as_of = self.dates[-1]
+
+    def stock_name_at(self, code, i):
+        return self.forward_stock_names.get(i, {}).get(code, self.base_stock_names.get(code, (code, "")))
+
+    def stock_valuation_at(self, code, i):
+        """Use the valuation actually disclosed by that close package."""
+        if i in self.valuation_observations:
+            row = self.valuation_observations[i].get(code, {})
+            return number(row.get("pe_ttm")), number(row.get("dv_ttm"))
+        j = self.cols[code]
+        return tuple(number(self.base_stock_valuation[k][i, j]) if k in self.base_stock_valuation
+                     and j < self.base_stock_valuation[k].shape[1] else None for k in ("pe_ttm", "dv_ttm"))
 
     @cached_property
     def features(self):

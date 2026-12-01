@@ -13,10 +13,10 @@ from research.pit.forward_session import CN
 from research.v2.phase10_factors import sample_mean
 
 from ..db import read_snapshot
-from .extremes_radar_service import extremes_radar
 from .futures_adapter import ManualFuturesProvider, ROLLOVER_WARN_DAYS, evaluate_futures_position
 from .market_service import market_view, number
 from .overheat_lock_service import position_overheat_hint
+from .phase22_extremes_service import equity_extremes_hint
 from .shadow_service import risk_snapshot
 from .wallet_diagnosis_service import adjusted_prices, benchmark_holdings, pct, trend
 from . import wallet_service as wallet
@@ -407,7 +407,8 @@ def position_analysis(settings, symbol, direction):
                                "ROLLOVER": "warning"}.get(action, "neutral"),
                 dimensions=dimensions, invalidation_rules=rules, alternatives=alternatives,
                 overheat_lock_hint=overheat_hint,
-                extremes_radar=extremes_radar(overheat_hint) if overheat_hint is not None else None)
+                extremes_radar=equity_extremes_hint(p.factors.view, row["symbol"], overheat_hint)
+                if overheat_hint is not None else None)
 
 
 def simulate_what_if(settings, payload):
@@ -509,7 +510,7 @@ def recommendations(settings, scope):
             quant_score=score, rank=ranks.get(code), rank_total=len(ranks), in_buffer=buffered, already_held=is_held,
             last_price=price, change_pct=change, reasons=reasons, dimensions=dimensions, invalidation_rules=invalidation(dimensions),
             risk_notes=[warning] if warning else [], strategy_tags=[BENCHMARK] if code in p.model else [],
-            extremes_radar=extremes_radar(position_overheat_hint(view, code, price_day)),
+            extremes_radar=equity_extremes_hint(view, code, position_overheat_hint(view, code, price_day)),
             sizing=dict(based_on_equity_rmb=equity, using_real_wallet=has_wallet, target_weight_pct=target,
                         suggested_quantity=quantity, estimated_amount_rmb=amount, cash_sufficient=group == "EXIT_ALERT" or cash >= amount,
                         post_trade_industry_weight_pct=after, concentration_warning=warning),
