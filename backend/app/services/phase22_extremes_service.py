@@ -4,6 +4,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from functools import lru_cache
 from math import ceil
+from threading import RLock
+from weakref import ref
 
 import numpy as np
 
@@ -11,8 +13,10 @@ from core.factor_court import midranks
 
 from .extremes_radar_service import extremes_radar
 from .market_service import MarketView, number
+from .overheat_lock_service import position_overheat_hint
 
 POOL = "PIT300_ex688"
+SCAN_LOCK = RLock()
 TOP_LABELS = {
     "t1a_sector_climax": "板块拥挤天量顶",
     "t1b_weak_close": "放量滞涨派发",
@@ -189,11 +193,17 @@ def sector_states(stocks):
     }
 
 
-@lru_cache(maxsize=4)
 def cross_section(view, as_of, pool=POOL):
     # The signed view identity also invalidates cached results after a same-day re-sign.
+    with SCAN_LOCK:
+        return cached_cross_section(ref(view), as_of, pool)
+
+
+@lru_cache(maxsize=4)
+def cached_cross_section(view_ref, as_of, pool):
     if pool != POOL:
         raise ValueError(f"Unsupported extremes pool: {pool}")
+    view = view_ref()
     end = view.dates.index(as_of)
     left = max(0, end - 5)
     window = [{} for _ in range(left, end + 1)]
@@ -251,3 +261,70 @@ def equity_extremes_hint(view, symbol, overheat_hint):
         i = view.dates.index(as_of)
         stock = next((row for _, row in stock_states(view, symbol, i, i)), None)
     return enhance_hint(hint, stock, section, symbol) if stock is not None else hint
+
+
+def pool_extremes_scan(view, held, e4m):
+    with SCAN_LOCK:
+        scan = cached_pool_scan(ref(view), view.as_of, POOL)
+    return dict(scan, **{
+        side: {key: [dict(row, held_in_wallet=row["symbol"] in held, in_e4m_core=row["symbol"] in e4m)
+                     for row in rows] for key, rows in scan[side].items()}
+        for side in ("bottom_buckets", "top_buckets")
+    })
+
+
+@lru_cache(maxsize=4)
+def cached_pool_scan(view_ref, as_of, pool):
+    view = view_ref()
+    section = cross_section(view, as_of, pool)
+    double_click, resonance, isolated, trims, locks = [], [], [], [], []
+    for symbol, stock in section.stocks.items():
+        if not (stock.b0 or stock.t0):
+            continue
+        hint = enhance_hint(extremes_radar(position_overheat_hint(view, symbol, as_of)),
+                            stock, section, symbol)
+        item = dict(symbol=symbol, name=stock.name, industry=stock.industry or "行业未分类", close=stock.close,
+                    change_pct=100 * stock.change if stock.change is not None else None,
+                    pe_ttm=stock.pe, dv_ttm=stock.dividend, valuediv_rank=section.value_ranks.get(symbol),
+                    extremes_radar=hint)
+        if hint.bottom_tier == "b4_double_click":
+            double_click.append(item)
+        elif hint.bottom_tier in ("b2_sector_cluster", "b3_sector_reversal"):
+            resonance.append(item)
+        elif hint.bottom_tier in ("b0_raw_oversold", "b1_fund_safe"):
+            isolated.append(item)
+        if hint.top_regime == "t3_lowvol_trend_lock":
+            locks.append(item)
+        elif hint.top_regime in TOP_LABELS:
+            trims.append(item)
+    groups = defaultdict(list)
+    for item in double_click:
+        groups[item["industry"]].append(item["symbol"])
+    priority = {}
+    for symbols in groups.values():
+        # SQL RANK semantics: tied values get the same rank. Both ranks start at 1.
+        for symbol in symbols:
+            bias, value = section.stocks[symbol].bias, section.value_scores[symbol]
+            priority[symbol] = 2 + sum(section.stocks[c].bias < bias for c in symbols) + sum(
+                section.value_scores[c] > value for c in symbols)
+    double_click.sort(key=lambda row: (priority[row["symbol"]], row["symbol"]))
+    for items in (resonance, isolated):
+        items.sort(key=lambda row: (section.stocks[row["symbol"]].bias, row["symbol"]))
+    for items in (trims, locks):
+        items.sort(key=lambda row: (-section.stocks[row["symbol"]].volume_ratio, row["symbol"]))
+    breadth = [
+        dict(industry=name, sector_n=sector.size, oversold_count=sector.oversold, oversold_pct=sector.oversold_pct,
+             overheat_count=sector.overheated, overheat_pct=sector.overheat_pct,
+             sector_ret_1d_pct=100 * sector.change, rising_pct=sector.rising_pct,
+             reversal_triggered=section.reversal(name))
+        for name, sector in section.sectors.items() if max(sector.oversold_pct, sector.overheat_pct) >= 30
+    ]
+    breadth.sort(key=lambda row: (-max(row["oversold_pct"], row["overheat_pct"]), row["industry"]))
+    return dict(as_of=as_of, pool=pool, scanned_count=section.member_count,
+                summary=dict(b4_double_click_count=len(double_click), b2_b3_resonance_count=len(resonance),
+                             high_risk_knife_count=len(isolated), t1_t2_trim_count=len(trims),
+                             t3_trend_lock_count=len(locks)),
+                sector_breadth=breadth,
+                bottom_buckets=dict(double_click=double_click, resonance_watch=resonance,
+                                    high_risk_isolated=isolated),
+                top_buckets=dict(trim_alerts=trims, trend_locks=locks))

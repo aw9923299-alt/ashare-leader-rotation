@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Header, Request
 from .. import phase17_schemas as s
 from ..phase18a_schemas import ExecutionGuardResponse
 from ..phase19_schemas import Csi800ObserverSnapshot, HardDataSnapshot
+from ..phase22_schemas import PoolExtremesScanResponse
 from ..schemas import Error
 from ..services import wallet_service as wallet
 from ..services import workbench_service as service
@@ -16,6 +17,14 @@ from .ops import require_writable, validate_write_origin
 
 router = APIRouter(prefix="/workbench", tags=["Personal Workbench"])
 Sort = Literal["market_value_rmb", "weight_of_total_pct", "quant_score", "unrealized_pnl_rmb", "symbol"]
+
+
+@router.get("/extremes-scan", response_model=PoolExtremesScanResponse, operation_id="getWorkbenchExtremesScan",
+            summary="读取沪深 300 剔除科创全池顶底与板块共振雷达")
+def extremes_scan(request: Request):
+    with forbid_http() as audit:
+        result = service.extremes_scan(request.app.state.settings)
+        return dict(result, market_http_requests=audit["market_http_requests"])
 
 
 @router.get("/hard-data", response_model=HardDataSnapshot, operation_id="getWorkbenchHardData",

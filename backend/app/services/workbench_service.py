@@ -16,7 +16,7 @@ from ..db import read_snapshot
 from .futures_adapter import ManualFuturesProvider, ROLLOVER_WARN_DAYS, evaluate_futures_position
 from .market_service import market_view, number
 from .overheat_lock_service import position_overheat_hint
-from .phase22_extremes_service import equity_extremes_hint
+from .phase22_extremes_service import equity_extremes_hint, pool_extremes_scan
 from .shadow_service import risk_snapshot
 from .wallet_diagnosis_service import adjusted_prices, benchmark_holdings, pct, trend
 from . import wallet_service as wallet
@@ -447,6 +447,19 @@ def simulate_what_if(settings, payload):
                 before_max_industry_weight_pct=before_sector, after_max_industry_weight_pct=after_sector,
                 before_avg_ivol_pct=before_ivol, after_avg_ivol_pct=after_ivol,
                 suggested_plan_side=action if executable else None, suggested_plan_quantity=abs(delta) if executable else 0)
+
+
+def extremes_scan(settings):
+    view = market_view(settings)
+    path = wallet.wallet_path(settings)
+    held = set()
+    if path.is_file():
+        with wallet.WALLET_LOCK, read_snapshot(path) as db:
+            snapshot = wallet.snapshot_at(db, "snapshots")
+            if snapshot is not None:
+                held = {row[0] for row in db.execute("SELECT code FROM positions WHERE day=? AND shares>0", (snapshot[0],))}
+    _, _, e4m = benchmark_holdings(settings, BENCHMARK, BASE_CAPITAL, view.as_of)
+    return pool_extremes_scan(view, held, e4m)
 
 
 def recommendations(settings, scope):
