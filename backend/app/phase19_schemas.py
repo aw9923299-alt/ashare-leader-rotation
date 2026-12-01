@@ -26,6 +26,19 @@ class ExtremesRadarHint(BaseModel):
     strict_bottom_rsi: float = 32.0
     headline: str
     boundary_note: str
+    top_regime: Literal["t1_climax", "t1a_sector_climax", "t1b_weak_close", "t2_range_top",
+                        "t3_lowvol_trend_lock", "none"] | None = None
+    top_regime_label: str | None = None
+    action_stance: Literal["trim_profit", "hold_trailing_ma10", "watch_bottom",
+                           "double_click_buy_zone", "neutral"] | None = None
+    vol_ratio_20d: float | None = None
+    ret_60d_pct: float | None = None
+    sector_name: str | None = None
+    sector_size: int | None = None
+    sector_overheat_pct: float | None = None
+    sector_oversold_pct: float | None = None
+    bottom_tier: Literal["b4_double_click", "b3_sector_reversal", "b2_sector_cluster",
+                         "b1_fund_safe", "b0_raw_oversold", "none"] | None = None
 
 
 class HardDataPoint(BaseModel):

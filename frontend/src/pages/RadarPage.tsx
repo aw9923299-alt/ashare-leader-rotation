@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { walletQuery } from "../api/queries";
 import CorrelationHeatmap from "../components/CorrelationHeatmap";
-import { Csi800ObserverPanel, HardDataPanel, RecommendationExtremes } from "../components/RadarDataPanels";
+import { Csi800ObserverPanel, HardDataPanel, PoolExtremesPanel, RecommendationExtremes } from "../components/RadarDataPanels";
 import SecurityCode from "../components/SecurityCode";
 import { DataTable, Empty, PageHeading, Panel, QueryNotice } from "../components/ui";
 import { useCapital } from "../state";
@@ -18,6 +18,7 @@ export default function RadarPage() {
   const wallet = useQuery(walletQuery("E4M", capital));
   return <>
     <PageHeading title="ETF 雷达与相关性" description="查看跨资产动量、实体硬数据与影子组合观察。" />
+    <PoolExtremesPanel />
     <RecommendationExtremes />
     <HardDataPanel />
     <Csi800ObserverPanel />
