@@ -27,6 +27,9 @@ def synchronize_us(root, provider, symbols, start, end, timeframe, *, corp_backf
             register_futures(conn,root)
             for chunk in provider.minutes(symbols,quote_start,end,conn,flat=flat):
                 require_unique(chunk,("symbol","ts_utc","source"))
+                if any(r["symbol"] not in symbols or r["source"]!=provider.name
+                       or not quote_start<=r["trading_date"]<=end for r in chunk):
+                    raise ValueError("US bar outside requested source, symbols or dates")
                 daily = list(daily_from_rth(chunk))
                 write_daily(root,daily)
                 counts["raw_bars_1d"] += len(daily)
@@ -40,6 +43,9 @@ def synchronize_us(root, provider, symbols, start, end, timeframe, *, corp_backf
                 raise ValueError("Provider returned no RTH bars")
             actions = {True:{},False:{}}
             for is_split,record in provider.actions(symbols,corp_start,end):
+                if (record["symbol"] not in symbols or record["source"]!=provider.name
+                        or not corp_start<=record["ex_date"]<=end):
+                    raise ValueError("US corporate action outside requested source, symbols or dates")
                 existing = actions[is_split].setdefault(record["event_id"],record)
                 if existing!=record:
                     raise ValueError("Conflicting corporate action event identity")

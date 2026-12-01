@@ -15,7 +15,6 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from backend.app.config import ROOT, Settings
-from backend.app.services.hard_data_service import write_series
 from scripts.phase19_market import MarketDispatch
 from tushare_client import TushareError
 
@@ -87,6 +86,8 @@ def gold(rows, day):
 
 
 def synchronize(settings, end, days, market):
+    from backend.app.services.hard_data_service import write_series
+
     records, failed = [], False
     try:
         for offset in range(days - 1, -1, -1):
