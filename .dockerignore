@@ -73,5 +73,9 @@ reports/phase13_winrate_and_abr/*
 reports/phase9b_xasset_and_docker
 reports/phase10_multialpha
 reports/phase11_workbench
+/data/lake/
+*.duckdb
+*.duckdb.wal
+*.parquet
 **/wallet/
 **/*.tar.gz
