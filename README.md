@@ -121,14 +121,24 @@ Linux 和容器部署见 [Phase 8 云端部署手册](deploy/README.md)。部署
 
 ### 本机工作台自动更新
 
-Windows 原生工作台可从仓库根目录启动十分钟轮询。需要 Python 3.11 和已构建的前端。在当前工作树的 `.env` 配置 `TUSHARE_HTTP_URL` 和 `TUSHARE_TOKEN`。首次启动会从签发库建立当前工作树的独立运行副本。
+使用 Python 3.11 从仓库根目录启动本地工作台。首次执行会核验签发库并建立 `.docker_runtime/shadow` 运行副本。在环境变量或仓库 `.env` 中配置 `TUSHARE_HTTP_URL` 和 `TUSHARE_TOKEN` 以采集新数据。
+
+```shell
+python -B -X utf8 -m scripts.local_workbench up
+python -B -X utf8 -m scripts.local_workbench sync --max-sessions 15
+python -B -X utf8 -m scripts.local_workbench brief --json
+```
+
+`up` 会重建缺失或过期的前端，可用 `--no-build` 跳过。服务仅绑定回环地址，可用 `--no-auto-refresh` 关闭定时采集。`sync` 从最新已入账日期逐日追平至已收盘会话，遇上游数据待发布即停止。`brief` 直接读取本地账本、三柱、全池雷达与观察数据，全程离线。`up`、`sync` 和 `brief` 接受 `--runtime` 指定其他独立运行目录。
+
+研究湖依赖见 `requirements-lake.txt`。显式执行 `lake-us --provider alpaca` 会探测分钟线、续采并运行 Phase 21 ETF 研究，可用 `--skip-study` 仅同步行情。`lake-futures` 会按品种续采并读取湖仓水位。研究结果保存在湖仓目录下。
 
 ```powershell
 .\scripts\run_daily_shadow.ps1 -Action ServeApi -AutoRefresh -Python .\.venv\Scripts\python.exe -Port 8017
 Get-Content .docker_runtime/shadow/ops/docker_refresh_status.json
 ```
 
-原生轮询在服务启动时检查一次，之后每 10 分钟检查已收盘且未入账的交易日。若行情缺口未通过校验，继续展示最近一次成功入账的截面，采集原因留在状态文件中。此前使用签发目录下个人钱包的用户应在停止服务后将其复制到独立运行目录的 `wallet/` 下。
+原生轮询在服务启动时检查一次，之后每 10 分钟检查，每轮最多提交 15 个交易日。三柱侧车、硬数据和中证 800 观察器以最后成功入账日为准，Phase 19 状态见 `ops/phase19_refresh_status.json`。若行情缺口未通过校验，继续展示最近一次成功入账的截面，采集原因留在运行目录的状态文件中。PowerShell 也可用 `-Action Catchup`、`-Action Brief`、`-Action SyncHardData` 和 `-Action SyncCsi800Observer`。此前使用签发目录下个人钱包的用户应在停止服务后将其复制到独立运行目录的 `wallet/` 下。
 
 Docker 交互模式启动后，工作台立即检查一次新日线，此后每 10 分钟检查一次。工作台停止时，更新循环一并停止。
 

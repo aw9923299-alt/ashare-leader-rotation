@@ -20,7 +20,7 @@ from backend.app.services import ops_service
 from backend.app.services.auto_refresh import INTERVAL_SECONDS
 from backend.app.services.phase19_offline import forbid_http
 from core.integrity import require_runtime_guard
-from deploy.local_docker import no_link, runtime_path
+from deploy.local_docker import SIGNED_LEDGER, local_runtime_path, no_link, runtime_path
 from research.pit import forward_session as fs
 from scripts.run_phase7a_shadow import DB_NAME, ingest, open_readonly
 from tushare_client import TushareClient
@@ -368,7 +368,10 @@ def refresh_phase19(settings, latest_day, *, allow_market_http):
                         with forbid_http():
                             csi800.seed(settings, seed_dir)
                         seeded = True
-                    summary[name] = dict(csi800.synchronize(settings, stop.isoformat(), market), seeded=seeded)
+                    snapshot = csi800.synchronize(settings, stop.isoformat(), market)
+                    if isinstance(snapshot.get("as_of"), date):
+                        snapshot["as_of"] = snapshot["as_of"].isoformat()
+                    summary[name] = dict(snapshot, seeded=seeded)
             except Exception as exc:
                 summary[name] = dict(status="failed", error_type=type(exc).__name__,
                                      market_http_requests=market.requests if market else 0)
@@ -383,11 +386,17 @@ def refresh_phase19(settings, latest_day, *, allow_market_http):
 def refresh_destination(settings):
     out = settings.shadow_dir
     if out != VOLUME:
-        fs.require(out == runtime_path(ROOT), "自动更新需要当前工作树的独立运行目录")
+        declared = os.environ.get("PHASE11_LOCAL_RUNTIME")
+        expected = local_runtime_path(ROOT, declared) if declared else runtime_path(ROOT)
+        fs.require(out == expected, "自动更新需要当前工作树的独立运行目录")
     fs.require(settings.database == out / DB_NAME, "自动更新需要独立运行库")
     fs.require(settings.ops_lock.parent == out / "ops", "自动更新锁必须位于独立运行目录")
     no_link(out)
-    no_link(settings.database)
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        no_link(settings.database.with_name(DB_NAME + suffix))
+    original = ROOT / SIGNED_LEDGER
+    if original.is_file() and settings.database.is_file():
+        fs.require(not original.samefile(settings.database), "运行库与签发库身份必须独立")
     return out
 
 
