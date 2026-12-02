@@ -43,7 +43,20 @@ async function read<T>(request: Promise<{data?: T; error?: unknown; response: Re
   return data;
 }
 
+export type DataCenterRunRequest = NonNullable<operations["startDataCenterRun"]["requestBody"]>["content"]["application/json"];
+
 export const api = {
+  dataCenterOverview: (signal?: AbortSignal) => read(http.GET("/api/v1/data-center/overview", {signal})),
+  dataCenterRuns: (signal?: AbortSignal) => read(http.GET("/api/v1/data-center/runs", {signal})),
+  dataCenterRun: (run_id: string, signal?: AbortSignal) =>
+    read(http.GET("/api/v1/data-center/runs/{run_id}", {params: {path: {run_id}}, signal})),
+  dataCenterLogs: (run_id: string, signal?: AbortSignal) =>
+    read(http.GET("/api/v1/data-center/runs/{run_id}/logs", {params: {path: {run_id}}, signal})),
+  startDataCenterRun: (body: DataCenterRunRequest) =>
+    read(http.POST("/api/v1/data-center/runs", {body, headers: {"X-Shadow-Ops": "1"}})),
+  cancelDataCenterRun: (run_id: string) =>
+    read(http.POST("/api/v1/data-center/runs/{run_id}/cancel", {params: {path: {run_id}}, headers: {"X-Shadow-Ops": "1"}})),
+
   health: (signal?: AbortSignal) => read(http.GET("/api/v1/health", {signal})),
   integrity: (signal?: AbortSignal) => read(http.GET("/api/v1/health/integrity", {signal})),
   overview: (signal?: AbortSignal) => read(http.GET("/api/v1/shadow/overview", {signal})),

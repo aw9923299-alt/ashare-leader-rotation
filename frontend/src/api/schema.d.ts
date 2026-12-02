@@ -856,6 +856,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/data-center/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 数据中心环境、A 股简报与本地研究湖概览 */
+        get: operations["getDataCenterOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-center/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 近期数据任务 */
+        get: operations["listDataCenterRuns"];
+        put?: never;
+        /** 提交受控数据任务 */
+        post: operations["startDataCenterRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-center/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 数据任务实时状态 */
+        get: operations["getDataCenterRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-center/runs/{run_id}/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 读取数据任务日志尾部 */
+        get: operations["getDataCenterRunLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-center/runs/{run_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 中止可续传的数据任务 */
+        post: operations["cancelDataCenterRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1255,6 +1341,499 @@ export interface components {
             pending_orders_count: number;
             /** Observer Tip */
             observer_tip: string;
+        };
+        /** DataCenterAllocation */
+        DataCenterAllocation: {
+            /** Name */
+            name: string;
+            /** Weight Pct */
+            weight_pct: number;
+        };
+        /** DataCenterAshareRequest */
+        DataCenterAshareRequest: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            task_type: "ashare_sync";
+            /**
+             * Max Sessions
+             * @default 15
+             */
+            max_sessions: number;
+            /**
+             * Skip Phase19
+             * @default false
+             */
+            skip_phase19: boolean;
+            /**
+             * Allow Market Http
+             * @constant
+             */
+            allow_market_http: true;
+        };
+        /** DataCenterAshareStatus */
+        DataCenterAshareStatus: {
+            /** Latest Session */
+            latest_session?: string | null;
+            /** Sidecar State */
+            sidecar_state: string;
+            /** Sidecar As Of */
+            sidecar_as_of?: string | null;
+            /** Auto Refresh Last Checked */
+            auto_refresh_last_checked?: string | null;
+            /** Auto Refresh State */
+            auto_refresh_state?: string | null;
+            /** Phase19 Last Status */
+            phase19_last_status?: {
+                [key: string]: unknown;
+            } | null;
+            brief_summary: components["schemas"]["DataCenterBrief"];
+        };
+        /** DataCenterBrief */
+        DataCenterBrief: {
+            /**
+             * E4M Ticket Count
+             * @default 0
+             */
+            e4m_ticket_count: number;
+            /** E4M Orders Preview */
+            e4m_orders_preview?: components["schemas"]["DataCenterOrder"][];
+            /** Macro Allocations */
+            macro_allocations?: components["schemas"]["DataCenterAllocation"][];
+            /** Extremes Summary */
+            extremes_summary?: {
+                [key: string]: number;
+            };
+            /** Hard Data Items */
+            hard_data_items?: components["schemas"]["DataCenterHardData"][];
+        };
+        /** DataCenterCredentials */
+        DataCenterCredentials: {
+            /** Tushare Ready */
+            tushare_ready: boolean;
+            /** Alpaca Ready */
+            alpaca_ready: boolean;
+            /** Massive Rest Ready */
+            massive_rest_ready: boolean;
+            /** Massive S3 Ready */
+            massive_s3_ready: boolean;
+        };
+        /** DataCenterEnvironment */
+        DataCenterEnvironment: {
+            /** Api Read Only */
+            api_read_only: boolean;
+            /** Auto Refresh Enabled */
+            auto_refresh_enabled: boolean;
+            /** Lake Deps Ready */
+            lake_deps_ready: boolean;
+            credentials: components["schemas"]["DataCenterCredentials"];
+            /** Lake Dir */
+            lake_dir: string;
+            /** Runtime Dir */
+            runtime_dir: string;
+        };
+        /** DataCenterEquityPoint */
+        DataCenterEquityPoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Binance Dual Momentum */
+            binance_dual_momentum: number;
+            /** Zero Cost Dual Momentum */
+            zero_cost_dual_momentum: number;
+            /** Spy Buy Hold */
+            spy_buy_hold: number;
+            /** Eight Etf Equal Weight */
+            eight_etf_equal_weight: number;
+        };
+        /** DataCenterFuturesRequest */
+        DataCenterFuturesRequest: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            task_type: "lake_futures_sync";
+            /** Products */
+            products?: string[];
+            /**
+             * Start Date
+             * Format: date
+             * @default 2019-12-25
+             */
+            start_date: string;
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Allow Market Http
+             * @constant
+             */
+            allow_market_http: true;
+        };
+        /** DataCenterFuturesSnapshot */
+        DataCenterFuturesSnapshot: {
+            /** Underlying */
+            underlying: string;
+            /**
+             * Trade Date
+             * Format: date
+             */
+            trade_date: string;
+            /** Dominant Contract */
+            dominant_contract: string;
+            /** Cont Close */
+            cont_close: number | null;
+            /** Momentum 20D Pct */
+            momentum_20d_pct: number | null;
+            /** Momentum 60D Pct */
+            momentum_60d_pct: number | null;
+            /** Total Vol */
+            total_vol: number | null;
+            /** Unit */
+            unit: string | null;
+            /** Destock 5D Pct */
+            destock_5d_pct: number | null;
+            /** Destock 20D Pct */
+            destock_20d_pct: number | null;
+        };
+        /** DataCenterHardData */
+        DataCenterHardData: {
+            /** Feed Key */
+            feed_key: string;
+            /** Label */
+            label: string;
+            /** Latest Date */
+            latest_date?: string | null;
+            /** Latest Value */
+            latest_value?: number | null;
+            /** Unit */
+            unit?: string | null;
+            /** Trend Tag */
+            trend_tag?: string | null;
+            /** Chg 1D Pct */
+            chg_1d_pct?: number | null;
+            /** Chg 5D Pct */
+            chg_5d_pct?: number | null;
+            /** Chg 20D Pct */
+            chg_20d_pct?: number | null;
+        };
+        /** DataCenterLakeWatermark */
+        DataCenterLakeWatermark: {
+            /** Dataset */
+            dataset: string;
+            /** Last Date */
+            last_date: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Status */
+            status?: string | null;
+            /** Rows */
+            rows?: number | null;
+            /** Requested Through */
+            requested_through?: string | null;
+        };
+        /** DataCenterLocks */
+        DataCenterLocks: {
+            /** Ashare Busy */
+            ashare_busy: boolean;
+            /** Lake Busy */
+            lake_busy: boolean;
+        };
+        /** DataCenterLogs */
+        DataCenterLogs: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Text */
+            text: string;
+            /** Truncated */
+            truncated: boolean;
+            /**
+             * Market Http Requests
+             * @default 0
+             * @constant
+             */
+            market_http_requests: 0;
+        };
+        /** DataCenterOrder */
+        DataCenterOrder: {
+            /** Code */
+            code?: string | null;
+            /** Opening Day */
+            opening_day?: string | null;
+            /** Shares */
+            shares?: number | null;
+            /** Side */
+            side?: string | null;
+            /** State */
+            state?: string | null;
+        };
+        /** DataCenterOverview */
+        DataCenterOverview: {
+            environment: components["schemas"]["DataCenterEnvironment"];
+            ashare_status: components["schemas"]["DataCenterAshareStatus"];
+            /**
+             * Lake Status
+             * @enum {string}
+             */
+            lake_status: "ready" | "uninitialized" | "deps_missing";
+            /** Lake Watermarks */
+            lake_watermarks: components["schemas"]["DataCenterLakeWatermark"][];
+            us_etf_study: components["schemas"]["DataCenterStudy"];
+            /** Cn Futures Snapshot */
+            cn_futures_snapshot: components["schemas"]["DataCenterFuturesSnapshot"][];
+            active_locks: components["schemas"]["DataCenterLocks"];
+            /**
+             * Market Http Requests
+             * @default 0
+             * @constant
+             */
+            market_http_requests: 0;
+        };
+        /** DataCenterRun */
+        DataCenterRun: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Request */
+            request: components["schemas"]["DataCenterAshareRequest"] | components["schemas"]["DataCenterUsSyncRequest"] | components["schemas"]["DataCenterUsStudyRequest"] | components["schemas"]["DataCenterFuturesRequest"];
+            /**
+             * Task Type
+             * @enum {string}
+             */
+            task_type: "ashare_sync" | "lake_us_sync" | "lake_us_study" | "lake_futures_sync";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "queued" | "running" | "succeeded" | "failed" | "interrupted" | "cancelled";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Started At */
+            started_at?: string | null;
+            /** Finished At */
+            finished_at?: string | null;
+            /** Pid */
+            pid?: number | null;
+            /** Stage */
+            stage: string;
+            /** Message */
+            message: string;
+            /**
+             * Progress Pct
+             * @default 0
+             */
+            progress_pct: number;
+            /**
+             * Completed Units
+             * @default 0
+             */
+            completed_units: number;
+            /**
+             * Total Units
+             * @default 0
+             */
+            total_units: number;
+            /** Current Item */
+            current_item?: string | null;
+            /**
+             * Elapsed Seconds
+             * @default 0
+             */
+            elapsed_seconds: number;
+            /** Exit Code */
+            exit_code?: number | null;
+            /** Result Summary */
+            result_summary?: {
+                [key: string]: number | string | null;
+            } | null;
+            /**
+             * Market Http Requests
+             * @default 0
+             * @constant
+             */
+            market_http_requests: 0;
+        };
+        /** DataCenterStudy */
+        DataCenterStudy: {
+            /**
+             * Status
+             * @default not_run
+             * @enum {string}
+             */
+            status: "not_run" | "ready";
+            /** Verdict */
+            verdict?: string | null;
+            /** Execution Granularity */
+            execution_granularity?: ("minute" | "daily_proxy") | null;
+            /** Observations */
+            observations?: number | null;
+            /** Metrics */
+            metrics?: components["schemas"]["DataCenterStudyMetric"][];
+            /** Comparisons */
+            comparisons?: components["schemas"]["DataCenterStudyComparison"][];
+            /** Equity */
+            equity?: components["schemas"]["DataCenterEquityPoint"][];
+            /** Report Summary */
+            report_summary?: string | null;
+        };
+        /** DataCenterStudyComparison */
+        DataCenterStudyComparison: {
+            /** Baseline */
+            baseline: string;
+            /** Observed Calmar Lift */
+            observed_calmar_lift?: number | null;
+            /** P Upper */
+            p_upper?: number | null;
+        };
+        /** DataCenterStudyMetric */
+        DataCenterStudyMetric: {
+            /** Model */
+            model: string;
+            /**
+             * Window
+             * @enum {string}
+             */
+            window: "IS" | "OOS";
+            /**
+             * First
+             * Format: date
+             */
+            first: string;
+            /**
+             * Last
+             * Format: date
+             */
+            last: string;
+            /** Sessions */
+            sessions: number;
+            /** Cagr */
+            cagr?: number | null;
+            /** Max Drawdown */
+            max_drawdown?: number | null;
+            /** Sharpe */
+            sharpe?: number | null;
+            /** Calmar */
+            calmar?: number | null;
+        };
+        /** DataCenterUsStudyRequest */
+        DataCenterUsStudyRequest: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            task_type: "lake_us_study";
+            /**
+             * Start Date
+             * Format: date
+             * @default 2020-01-02
+             */
+            start_date: string;
+            /**
+             * Is End
+             * Format: date
+             * @default 2024-06-28
+             */
+            is_end: string;
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Execution
+             * @default auto
+             * @enum {string}
+             */
+            execution: "auto" | "minute" | "daily_proxy";
+            /**
+             * Frequency
+             * @default monthly
+             * @enum {string}
+             */
+            frequency: "monthly" | "biweekly";
+            /**
+             * Dividend Tax
+             * @default 0.3
+             */
+            dividend_tax: number;
+            /**
+             * Allow Market Http
+             * @default false
+             * @constant
+             */
+            allow_market_http: false;
+        };
+        /** DataCenterUsSyncRequest */
+        DataCenterUsSyncRequest: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            task_type: "lake_us_sync";
+            /**
+             * Provider
+             * @default alpaca
+             * @enum {string}
+             */
+            provider: "alpaca" | "massive";
+            /** Symbols */
+            symbols?: string[];
+            /**
+             * Start Date
+             * Format: date
+             * @default 2020-01-02
+             */
+            start_date: string;
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Timeframe
+             * @default 1m
+             * @enum {string}
+             */
+            timeframe: "1m" | "1d" | "both";
+            /**
+             * Probe Days
+             * @default 60
+             */
+            probe_days: number;
+            /**
+             * Run Study
+             * @default true
+             */
+            run_study: boolean;
+            /**
+             * Is End
+             * Format: date
+             * @default 2024-06-28
+             */
+            is_end: string;
+            /**
+             * Frequency
+             * @default monthly
+             * @enum {string}
+             */
+            frequency: "monthly" | "biweekly";
+            /**
+             * Dividend Tax
+             * @default 0.3
+             */
+            dividend_tax: number;
+            /**
+             * Allow Market Http
+             * @constant
+             */
+            allow_market_http: true;
         };
         /** Drawdown */
         Drawdown: {
@@ -7151,6 +7730,369 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TradePlanItem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getDataCenterOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataCenterOverview"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listDataCenterRuns: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataCenterRun"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    startDataCenterRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-shadow-ops"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataCenterAshareRequest"] | components["schemas"]["DataCenterUsSyncRequest"] | components["schemas"]["DataCenterUsStudyRequest"] | components["schemas"]["DataCenterFuturesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataCenterRun"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getDataCenterRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataCenterRun"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getDataCenterRunLogs: {
+        parameters: {
+            query?: {
+                max_bytes?: number;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataCenterLogs"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    cancelDataCenterRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-shadow-ops"?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataCenterRun"];
                 };
             };
             /** @description Forbidden */

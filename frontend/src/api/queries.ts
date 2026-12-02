@@ -67,3 +67,33 @@ export function useRefreshWallet() {
     predicate: ({queryKey: [root]}) => root === "workbench" || root === "wallet" || root === "wallet-diagnosis",
   });
 }
+
+export const dataCenterOverviewQuery = queryOptions({
+  queryKey: ["data-center", "overview"],
+  queryFn: ({signal}) => api.dataCenterOverview(signal),
+  refetchInterval: 15_000,
+});
+
+export function isActiveDataRun(run: Schema["DataCenterRun"] | undefined) {
+  return run?.state === "queued" || run?.state === "running";
+}
+
+export const dataCenterRunsQuery = queryOptions({
+  queryKey: ["data-center", "runs"],
+  queryFn: ({signal}) => api.dataCenterRuns(signal),
+  refetchInterval: (query) => query.state.data?.some(isActiveDataRun) ? 1500 : 5000,
+});
+
+export const dataCenterRunQuery = (id: string) => queryOptions({
+  queryKey: ["data-center", "run", id],
+  queryFn: ({signal}) => api.dataCenterRun(id, signal),
+  enabled: !!id,
+  refetchInterval: (query) => isActiveDataRun(query.state.data) ? 1500 : false,
+});
+
+export const dataCenterLogQuery = (id: string, active: boolean) => queryOptions({
+  queryKey: ["data-center", "logs", id],
+  queryFn: ({signal}) => api.dataCenterLogs(id, signal),
+  enabled: !!id,
+  refetchInterval: active ? 1500 : false,
+});
