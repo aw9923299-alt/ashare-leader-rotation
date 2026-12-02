@@ -243,12 +243,12 @@ def register_futures(conn, root):
     """)
 
 
-def synchronize(root, client, products, start, end, *, resume=False):
+def synchronize(root, client, products, start, end, *, resume=False, on_progress=None):
     if not products or any(not re.fullmatch("[A-Z]{1,3}", p) for p in products) or start > end:
         raise ValueError("Invalid futures products or date window")
     with open_catalog(root) as conn:
         try:
-            counts = _ingest(root, client, set(products), start, end, resume)
+            counts = _ingest(root, client, set(products), start, end, resume, on_progress=on_progress)
             register_phase20(conn, root)
             register_futures(conn, root)
         except Exception:
@@ -261,10 +261,17 @@ def synchronize(root, client, products, start, end, *, resume=False):
     return {dataset: size for dataset, (_, size) in counts.items()}
 
 
-def _ingest(root, client, products, start, end, resume):
+def _ingest(root, client, products, start, end, resume, *, on_progress=None):
     market = root / "cn_futures"
-    metadata = [r for exchange in EXCHANGES for r in
-                contract_rows(client.query("fut_basic", {"exchange": exchange, "fut_type": "1"}, BASIC), exchange, products)]
+    stage = "拉取 6 交易所合约主档"
+    if on_progress:
+        on_progress(stage, 0, len(EXCHANGES), "开始读取合约主档")
+    metadata = []
+    for completed, exchange in enumerate(EXCHANGES, 1):
+        rows = client.query("fut_basic", {"exchange": exchange, "fut_type": "1"}, BASIC)
+        metadata.extend(contract_rows(rows, exchange, products))
+        if on_progress:
+            on_progress(stage, completed, len(EXCHANGES), "已读取交易所主档", {"current_item": exchange})
     require_unique(metadata, ("contract_code",))
     missing = products - {row["underlying"] for row in metadata}
     if missing:
@@ -276,10 +283,12 @@ def _ingest(root, client, products, start, end, resume):
     checkpoint = market / "checkpoints"
     bar_parts = defaultdict(list)
     stocks = []
-    for offset in range((end-start).days+1):
-        current = start+timedelta(days=offset)
-        if current.weekday() >= 5:
-            continue
+    sessions = [start + timedelta(days=offset) for offset in range((end-start).days+1)
+                if (start.weekday() + offset) % 7 < 5]
+    stage = "按日同步期货行情与仓单"
+    if on_progress:
+        on_progress(stage, 0, len(sessions), "准备按交易日核查")
+    for completed, current in enumerate(sessions, 1):
         stamp = current.strftime("%Y%m%d")
         all_exchanges = {}
         for exchange in exchanges:
@@ -306,6 +315,8 @@ def _ingest(root, client, products, start, end, resume):
                 total, unit, details = result
                 stocks.append(dict(trade_date=current, underlying=product, exchange=exchange,
                                    total_vol=total, unit=unit, warehouses=json.dumps(details)))
+        if on_progress:
+            on_progress(stage, completed, len(sessions), "已处理日线与仓单回执", {"current_item": str(current)})
     retrieved = {r["underlying"] for part in bar_parts.values() for r in part}
     listed = {r["underlying"] for r in metadata if r["list_date"] <= end and r["delist_date"] >= start}
     if retrieved and listed - retrieved:
@@ -317,12 +328,22 @@ def _ingest(root, client, products, start, end, resume):
     bars = [r for path in market.glob("daily_bars/exchange=*/year=*/part.parquet")
             for r in pq.ParquetFile(path).read().to_pylist()]
     validate_daily(bars)
+    stage = "生成无未来函数主力换月表"
+    if on_progress:
+        on_progress(stage, 0, 1, "按上一会话持仓量计算主力")
     rolls = list(roll_map(bars, contracts))
     atomic_parquet(market / "dominant_map/part.parquet", pa.Table.from_pylist(rolls, schema=ROLL_PHASE21))
     path = market / "warehouse_receipts/part.parquet"
+    if on_progress:
+        on_progress(stage, 1, 1, "主力换月表已落盘")
+    stage = "聚合仓单去库指标"
+    if on_progress:
+        on_progress(stage, 0, 1, "计算仓单跨日变动")
     old = pq.ParquetFile(path).read().to_pylist() if path.is_file() else []
     inventory = list(inventory_rows({(r["trade_date"],r["underlying"]): r for r in old+stocks}.values()))
     atomic_parquet(path, pa.Table.from_pylist(inventory, schema=RECEIPTS_PHASE21))
+    if on_progress:
+        on_progress(stage, 1, 1, "仓单去库指标已落盘")
     return {name: (max((r[field] for r in data), default=None), len(data)) for name, field, data in
             (("contracts","list_date",metadata), ("daily_bars","trade_date",bars),
              ("dominant_map","trade_date",rolls), ("warehouse_receipts","trade_date",inventory))}
