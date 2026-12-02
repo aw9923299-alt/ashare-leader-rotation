@@ -17,7 +17,7 @@ from starlette.exceptions import HTTPException
 from core.integrity import IntegrityError, require_runtime_guard
 
 from .config import Settings
-from .routers import audit, health, live, market, observer, ops, research, shadow, tickets, wallet, workbench
+from .routers import audit, data_center, health, live, market, observer, ops, research, shadow, tickets, wallet, workbench
 from .schemas import Error
 from .services.auto_refresh import lifespan
 from .services.execution_guard_service import ExecutionGuard
@@ -126,6 +126,8 @@ def create_app(settings=None):
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
+        if request.url.path.startswith("/api/v1/data-center/"):
+            return _error(422, "validation_error", "数据中心参数无效，请核对任务类型、日期及参数范围")
         message = "; ".join(f"{'.'.join(map(str,item['loc']))}: {item['msg']}" for item in exc.errors())
         return _error(422,"validation_error",message)
 
@@ -147,10 +149,13 @@ def create_app(settings=None):
 
     @app.exception_handler(Exception)
     async def unexpected(request,exc):
-        log.error("Failed %s (%s)",request.url.path,type(exc).__name__,exc_info=exc)
+        if request.url.path.startswith("/api/v1/data-center/"):
+            log.error("Data center request failed (%s)", type(exc).__name__)
+        else:
+            log.error("Failed %s (%s)",request.url.path,type(exc).__name__,exc_info=exc)
         return _error(500,"internal_error","unexpected backend error")
 
-    for module in (health,shadow,tickets,research,ops,market,wallet,observer,audit,live,workbench):
+    for module in (health,shadow,tickets,research,ops,market,wallet,observer,audit,live,workbench,data_center):
         app.include_router(module.router,prefix="/api/v1",
                            responses={422:{"model":Error},503:{"model":Error},500:{"model":Error}})
     dist = app.state.settings.frontend_dist
