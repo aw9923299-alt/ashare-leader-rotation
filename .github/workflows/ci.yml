@@ -154,9 +154,10 @@ jobs:
         env:
           PYTHONPATH: tests
         run: |
-          python -m pip install -r backend/requirements-api.txt "numpy<3" "pandas<3"
+          python -m pip install -r backend/requirements-api.txt -r requirements-lake.txt "numpy<3" "pandas<3"
           python -B -X utf8 backend/export_openapi.py --check
           python -B -X utf8 -m unittest -v test_phase7c_hardening.OfflineContracts
+          python -B -X utf8 -m unittest -v tests/test_docker_auto_refresh.py tests/test_phase22_1_local_workbench.py tests/test_phase22_top_regimes_and_pool_scan.py
 
       - name: Verify and build the frontend
         working-directory: frontend

@@ -1,9 +1,9 @@
-"""Check one completed trading day from an isolated workbench runtime."""
+"""Catch up completed trading days from an isolated workbench runtime."""
 
 from bisect import bisect_right
 from contextlib import ExitStack, closing
 import csv
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 import json
 import os
 from pathlib import Path
@@ -15,12 +15,15 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from backend.app.config import ROOT, Settings
+from backend.app.db import read_snapshot
 from backend.app.services import ops_service
 from backend.app.services.auto_refresh import INTERVAL_SECONDS
+from backend.app.services.phase19_offline import forbid_http
 from core.integrity import require_runtime_guard
-from deploy.local_docker import no_link, runtime_path
+from deploy.local_docker import SIGNED_LEDGER, local_runtime_path, no_link, runtime_path
 from research.pit import forward_session as fs
 from scripts.run_phase7a_shadow import DB_NAME, ingest, open_readonly
+from tushare_client import TushareClient
 
 VOLUME = Path("/data/shadow")
 ANALYSIS = "docker_refresh_analysis.json"
@@ -227,6 +230,31 @@ def refresh(out, stamp):
         raise RuntimeError(f"{day} 更新失败，{str(exc) or type(exc).__name__}") from exc
 
 
+def catchup(out, stamp, *, max_sessions=15):
+    """Keep the same close cutoff for the entire run and commit one session at a time."""
+    if type(max_sessions) is not int or max_sessions < 1:
+        raise ValueError("max_sessions 必须为正整数")
+    updated = []
+    requests = 0
+    result = {}
+    for _ in range(max_sessions):
+        try:
+            step = refresh(out, stamp)
+        except (OSError, sqlite3.Error, ValueError, RuntimeError, KeyError, AssertionError) as exc:
+            result = {**result, "state": "failed", "error_type": type(exc).__name__}
+            break
+        result = result | step
+        requests += step.get("http_requests", 0)
+        if step["state"] != "updated":
+            if step["state"] == "up_to_date" and updated:
+                result.update(state="updated", stop_reason="up_to_date")
+            break
+        updated.append(step["latest_session"])
+    else:
+        result.update(state="limit_reached", stop_reason="max_sessions")
+    return result | {"updated_sessions": updated, "http_requests": requests}
+
+
 def refresh_observer(out, *, allow_market_http):
     try:
         from research.v2.phase12_observer import refresh as refresh_sidecar
@@ -262,6 +290,12 @@ def refresh_accuracy(settings):
 
 
 def refresh_phase15(settings, *, allow_market_http):
+    if allow_market_http:
+        try:
+            from scripts.collect_xasset_sidecar import sync_admitted
+            return sync_admitted(settings)
+        except Exception as exc:
+            return dict(state="failed", error_type=type(exc).__name__)
     try:
         from research.v2.phase15_three_pillar_observer import refresh as write_observer
         write_observer(settings, allow_market_http=allow_market_http)
@@ -274,15 +308,133 @@ def refresh_phase15(settings, *, allow_market_http):
         print(json.dumps(dict(sidecar="macro_forecast", state="failed", error_type=type(exc).__name__)), flush=True)
 
 
+def hard_data_days(settings):
+    from backend.app.services.hard_data_service import DATABASE
+    from backend.app.services.phase19_storage import observer_path
+
+    path = observer_path(settings, DATABASE)
+    if path.is_file():
+        with read_snapshot(path) as db:
+            if (db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='hard_data_series'").fetchone()
+                    and db.execute("SELECT 1 FROM hard_data_series LIMIT 1").fetchone()):
+                return 5
+    return 60
+
+
+def write_ops_status(settings, name, result):
+    folder = settings.ops_lock.parent
+    no_link(folder)
+    status = folder / name
+    no_link(status)
+    fs.write(status, result)
+
+
+def refresh_phase19(settings, latest_day, *, allow_market_http):
+    """Materialize the two independent Phase 19 stores through an admitted session."""
+    from backend.app.services.csi800_observer_service import cache_keys
+    from scripts import sync_phase19_csi800_observer as csi800, sync_phase19_hard_data as hard_data
+    from scripts.phase19_market import MarketDispatch
+
+    stop = date.fromisoformat(str(latest_day))
+    summary = dict(latest_session=stop.isoformat(), market_http_requests=0)
+    previous = settings.ops_lock.parent / "phase19_refresh_status.json"
+    for name in ("hard_data", "csi800"):
+        summary[name] = dict(status="skipped", reason="market_http_disabled", market_http_requests=0)
+    if allow_market_http:
+        prior = {}
+        try:
+            no_link(previous)
+            prior = fs.load(previous)
+            if not isinstance(prior, dict) or prior.get("latest_session") != stop.isoformat():
+                prior = {}
+        except (OSError, ValueError):
+            pass
+        for name in ("hard_data", "csi800"):
+            saved = prior.get(name)
+            if isinstance(saved, dict) and saved.get("status") == "ok":
+                summary[name] = dict(saved, reused=True, market_http_requests=0)
+                continue
+            market = None
+            try:
+                market = MarketDispatch(ROOT)
+                if name == "hard_data":
+                    days = hard_data_days(settings)
+                    summary[name] = dict(hard_data.synchronize(settings, stop, days, market), lookback_days=days)
+                else:
+                    _, _, first = cache_keys(settings)
+                    seed_dir = ROOT / "data/pit_phase18b/compiled"
+                    seeded = False
+                    if first is None and seed_dir.is_dir():
+                        with forbid_http():
+                            csi800.seed(settings, seed_dir)
+                        seeded = True
+                    snapshot = csi800.synchronize(settings, stop.isoformat(), market)
+                    if isinstance(snapshot.get("as_of"), date):
+                        snapshot["as_of"] = snapshot["as_of"].isoformat()
+                    summary[name] = dict(snapshot, seeded=seeded)
+            except Exception as exc:
+                summary[name] = dict(status="failed", error_type=type(exc).__name__,
+                                     market_http_requests=market.requests if market else 0)
+            summary["market_http_requests"] += summary[name].get("market_http_requests", 0)
+    try:
+        write_ops_status(settings, "phase19_refresh_status.json", summary)
+    except (OSError, ValueError, RuntimeError) as exc:
+        summary["status_write_error"] = type(exc).__name__
+    return summary
+
+
 def refresh_destination(settings):
     out = settings.shadow_dir
     if out != VOLUME:
-        fs.require(out == runtime_path(ROOT), "自动更新需要当前工作树的独立运行目录")
+        declared = os.environ.get("PHASE11_LOCAL_RUNTIME")
+        expected = local_runtime_path(ROOT, declared) if declared else runtime_path(ROOT)
+        fs.require(out == expected, "自动更新需要当前工作树的独立运行目录")
     fs.require(settings.database == out / DB_NAME, "自动更新需要独立运行库")
     fs.require(settings.ops_lock.parent == out / "ops", "自动更新锁必须位于独立运行目录")
     no_link(out)
-    no_link(settings.database)
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        no_link(settings.database.with_name(DB_NAME + suffix))
+    original = ROOT / SIGNED_LEDGER
+    if original.is_file() and settings.database.is_file():
+        fs.require(not original.samefile(settings.database), "运行库与签发库身份必须独立")
     return out
+
+
+def refresh_cycle(settings, stamp, *, max_sessions=15, skip_phase19=False):
+    out = refresh_destination(settings)
+    ops = settings.ops_lock.parent
+    no_link(ops)
+    queue = ops_service.queue_lock(settings)
+    for path in (queue, settings.ops_lock):
+        no_link(path)
+    try:
+        with ExitStack() as execution:
+            with ops_service.lock(queue):
+                if any(job.state in ("queued", "running") for job in ops_service.reconcile(settings)):
+                    raise ops_service.Busy("manual job is queued or running")
+                execution.enter_context(ops_service.lock(settings.ops_lock))
+            result = catchup(out, stamp, max_sessions=max_sessions)
+            checked = dict(result, checked_at=stamp.isoformat(timespec="seconds"), interval_seconds=INTERVAL_SECONDS)
+            write_ops_status(settings, "docker_refresh_status.json", checked)
+            if result["state"] in ("updated", "up_to_date", "limit_reached", "pending_upstream_publication"):
+                try:
+                    configured = TushareClient(ROOT).configured
+                except (OSError, ValueError, ConnectionError):
+                    configured = False
+                refresh_phase15(settings, allow_market_http=configured)
+                refresh_observer(out, allow_market_http=False)
+                refresh_accuracy(settings)
+                if not skip_phase19:
+                    try:
+                        checked["phase19"] = refresh_phase19(settings, result["latest_session"],
+                                                             allow_market_http=configured)
+                    except Exception as exc:
+                        checked["phase19"] = dict(status="failed", error_type=type(exc).__name__)
+            return checked
+    except ops_service.Busy:
+        return dict(state="already_running", updated_sessions=[])
+    except (OSError, sqlite3.Error, ValueError, RuntimeError, KeyError, AssertionError) as exc:
+        return dict(state="failed", error_type=type(exc).__name__, updated_sessions=[])
 
 
 def main():
@@ -290,34 +442,8 @@ def main():
     settings = Settings.from_env()
     if settings.api_read_only or os.environ.get("PHASE11_AUTO_REFRESH") != "1":
         return 0
-    out = refresh_destination(settings)
-    ops = settings.ops_lock.parent
-    no_link(ops)
-    queue = ops_service.queue_lock(settings)
-    for path in (queue, settings.ops_lock):
-        no_link(path)
-    stamp = datetime.now(fs.CN)
-    try:
-        with ExitStack() as execution:
-            with ops_service.lock(queue):
-                if any(job.state in ("queued", "running") for job in ops_service.reconcile(settings)):
-                    raise ops_service.Busy("manual job is queued or running")
-                execution.enter_context(ops_service.lock(settings.ops_lock))
-            result = refresh(out, stamp)
-    except ops_service.Busy:
-        result = dict(state="already_running")
-    except (OSError, sqlite3.Error, ValueError, RuntimeError, KeyError, AssertionError) as exc:
-        result = dict(state="failed", reason=str(exc) or type(exc).__name__)
-    checked = dict(result, checked_at=stamp.isoformat(timespec="seconds"), interval_seconds=INTERVAL_SECONDS)
-    status = ops / "docker_refresh_status.json"
-    no_link(status)
-    fs.write(status, checked)
-    print(json.dumps({k: v for k, v in checked.items() if k != "analysis"}, ensure_ascii=False), flush=True)
-    if result["state"] in ("updated", "up_to_date"):
-        refresh_phase15(settings, allow_market_http=bool(os.environ.get("TUSHARE_TOKEN")
-                                                        and os.environ.get("TUSHARE_HTTP_URL")))
-        refresh_observer(out, allow_market_http=False)
-        refresh_accuracy(settings)
+    result = refresh_cycle(settings, datetime.now(fs.CN))
+    print(json.dumps({k: v for k, v in result.items() if k != "analysis"}, ensure_ascii=False, default=str), flush=True)
     return int(result["state"] == "failed")
 
 

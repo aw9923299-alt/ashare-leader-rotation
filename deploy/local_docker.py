@@ -65,13 +65,29 @@ def runtime_path(root):
     return target
 
 
-def copy_runtime(root, signed_sha):
-    target = runtime_path(root)
+def local_runtime_path(root, target=None):
+    if target is None:
+        return runtime_path(root)
+    target = Path(target).absolute()
+    for path in (target, *target.parents):
+        no_link(path)
+        check(path.name.casefold() != SIGNED_LEDGER.parent.name.casefold(),
+              "本地运行目录拒绝签发账本目录")
+        if (path / ".git").exists() or path == root:
+            check(target != path / ".docker_runtime" and target.is_relative_to(path / ".docker_runtime"),
+                  "工作树内的运行目录必须位于 .docker_runtime 下")
+    check(target.resolve() == target and not root.is_relative_to(target),
+          "本地运行目录必须是独立的规范路径")
+    return target
+
+
+def copy_runtime(root, signed_sha, *, target=None):
+    target = local_runtime_path(root, target)
     origin = safe_path(root, SIGNED_LEDGER.parent.as_posix())
     original = origin / SIGNED_LEDGER.name
     no_link(original)
     check(digest(original) == signed_sha, "原签发 SQLite SHA-256 不符")
-    target.parent.mkdir(exist_ok=True, mode=0o700)
+    target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     check(target.parent.is_dir(), "运行时父目录无效")
     if not target.exists():
         with TemporaryDirectory(dir=target.parent) as temp:
@@ -83,15 +99,21 @@ def copy_runtime(root, signed_sha):
                 shutil.copyfile(source, destination)
                 check(digest(destination) == digest(source), "运行时副本校验失败")
             check(digest(stage / SIGNED_LEDGER.name) == signed_sha, "SQLite 副本哈希不符")
-            stage.replace(target)
+            try:
+                stage.replace(target)
+            except OSError:
+                # A second launcher may have published its verified copy first.
+                no_link(target)
+                if not target.is_dir():
+                    raise
     check(target.is_dir(), "运行目录必须是独立目录")
     for path in target.rglob("*"):
         no_link(path)
     runtime_db = target / SIGNED_LEDGER.name
     check(runtime_db.is_file() and not runtime_db.samefile(original), "运行库与签发库身份必须独立")
     check(not any(runtime_db.with_name(runtime_db.name + suffix).samefile(original)
-                  for suffix in ("-wal", "-shm") if runtime_db.with_name(runtime_db.name + suffix).exists()),
-          "WAL 或 SHM 与签发库身份冲突")
+                  for suffix in ("-wal", "-shm", "-journal") if runtime_db.with_name(runtime_db.name + suffix).exists()),
+          "SQLite 日志与签发库身份冲突")
     check(digest(original) == signed_sha, "准备运行副本时原库发生变化")
     return target
 
