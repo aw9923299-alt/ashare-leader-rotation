@@ -4,7 +4,6 @@ from datetime import date, timedelta
 import json
 from math import isfinite
 import re
-from unicodedata import normalize
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -13,7 +12,7 @@ from research.lake.offline import dump, load
 from research.lake.phase21_storage import (atomic_parquet, day, open_catalog, parquet_view,
                                            register_phase20, require_unique, upsert, watermark)
 from research.lake.schemas import D, F, S, FUT_BARS, RECEIPTS_PHASE21, ROLL_PHASE21, schema, validate_market
-from scripts.sync_phase19_hard_data import WSR_DETAILS, WSR_LIMIT, warehouse, warehouse_site
+from scripts.sync_phase19_hard_data import WSR_DETAILS, WSR_LIMIT, warehouse, warehouse_scope, warehouse_site
 
 EXCHANGES = {"SHFE": ("SHFE", "SHF"), "DCE": ("DCE",), "CZCE": ("CZCE", "ZCE"),
              "INE": ("INE",), "GFEX": ("GFEX", "GFE"), "CFFEX": ("CFFEX", "CFX")}
@@ -23,14 +22,6 @@ CONTRACT = schema((S, "contract_code underlying exchange"), (F, "multiplier"),
 BASIC = ("ts_code", "exchange", "fut_code", "multiplier", "per_unit", "list_date", "delist_date", "quote_unit")
 BARS = ("ts_code", "trade_date", "open", "high", "low", "close", "settle", "pre_settle", "vol", "oi", "amount")
 DAILY_LIMIT = 2000
-
-
-def warehouse_scope(rows, product, exchange):
-    if product != "CU" or exchange != "SHFE":
-        return rows
-    # Some Tushare responses use CU for both SHFE copper and INE bonded copper.
-    international = re.compile(r"国际|保税|(?<![A-Z])BC(?![A-Z])")
-    return [row for row in rows if not international.search(normalize("NFKC", row.get("fut_name") or "").upper())]
 
 
 def normalize_untraded_quotes(rows, contracts):

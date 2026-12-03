@@ -256,7 +256,8 @@ class Phase19Tests(TestCase):
             if params.get("symbol") == "CU":
                 first = dict(rows[0], wh_id="013", area="上海", grade="一等")
                 second = dict(first, grade="二等", vol=5)
-                return [first, second, first, *rows[1:]]
+                bonded = dict(first, fut_name="国际铜", vol=5000)
+                return [first, second, first, bonded, *rows[1:]]
             if params.get("symbol") == "AL" and params["trade_date"] == "20261104":
                 return rows[:1] * hard_sync.WSR_LIMIT
             if params.get("symbol") == "LH" and params["trade_date"] == "20261105":
