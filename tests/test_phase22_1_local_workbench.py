@@ -188,7 +188,9 @@ class Phase19ChainTests(Offline):
             self.market.fetch.side_effect = self.feed
             retry = poll.refresh_phase19(self.settings, DAY, allow_market_http=True)["hard_data"]
 
-        self.assertEqual((first["status"], first["lookback_days"], first["rows"]), ("partial", 60, 1))
+        self.assertEqual((first["status"], first["lookback_days"], first["rows"]),
+                         ("partial", 60, 4 * len(first["failed_feeds"]["AL_WSR"])))
+        self.assertEqual(set(first["failed_feeds"]), {"AL_WSR"})
         self.assertEqual((retry["status"], retry["lookback_days"]), ("ok", 60))
         self.assertNotIn(first_completed, self.market.fetch.call_args_list)
         snapshot = hard_data_service.snapshot(self.settings, date.fromisoformat(DAY))
@@ -216,7 +218,7 @@ class Phase19ChainTests(Offline):
             retry = poll.refresh_phase19(self.settings, DAY, allow_market_http=True)
         observer.assert_called_once()
         self.market.fetch.assert_called_once_with("fut_wsr", {"trade_date": DAY.replace("-", ""), "symbol": "LH"},
-                                                  hard.WSR)
+                                                  hard.WSR_DETAILS)
         self.assertEqual(retry["hard_data"]["status"], "ok")
         self.assertEqual(retry["csi800"]["as_of"], DAY)
 
