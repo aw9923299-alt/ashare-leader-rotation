@@ -25,6 +25,7 @@ BARS = ("ts_code", "trade_date", "open", "high", "low", "close", "settle", "pre_
 DAILY_LIMIT = 2000
 SYNC_MODES = ("auto", "daily", "range")
 WSR_WINDOW_DAYS = 90
+OHL = ("open", "high", "low")
 
 
 class RangeAdmissionError(ValueError):
@@ -37,17 +38,24 @@ def sync_mode(mode, start, end):
     return ("range" if (end - start).days + 1 > 30 else "daily") if mode == "auto" else mode
 
 
-def normalize_untraded_quotes(rows, contracts):
-    """Decode the source's zero OHL sentinel without allowing zero prices in the lake."""
-    def number(raw):
-        return float(raw) if raw is not None and str(raw).strip() else None
+def optional_price(raw):
+    return float(raw) if raw is not None and str(raw).strip() else None
 
+
+def normalize_untraded_quotes(rows, contracts):
+    """Normalize the provider's absent continuous-auction prices."""
     normalized = []
     for row in rows:
-        if (row["ts_code"].upper() in contracts and number(row["vol"]) == 0 and number(row["amount"]) == 0
-                and all(number(row[k]) == 0 for k in ("open", "high", "low"))):
-            settlement = number(row["settle"])
-            if settlement is not None and isfinite(settlement) and settlement > 0 and number(row["close"]) == settlement:
+        if row["ts_code"].upper() in contracts:
+            ohl = tuple(optional_price(row[k]) for k in OHL)
+            vol = optional_price(row["vol"])
+            if vol is not None and vol > 0 and ohl in ((None,)*3, (0,)*3):
+                prices = (optional_price(row[k]) for k in ("close", "settle", "pre_settle"))
+                if all(p is not None and isfinite(p) and p > 0 for p in prices):
+                    row = dict(row, open=None, high=None, low=None)
+            elif (vol == 0 and ohl == (0,)*3 and optional_price(row["amount"]) == 0
+                  and (settle := optional_price(row["settle"])) is not None and isfinite(settle)
+                  and settle > 0 and optional_price(row["close"]) == settle):
                 row = dict(row, open=None, high=None, low=None)
         normalized.append(row)
     return normalized
@@ -98,17 +106,14 @@ def daily_rows(rows, current, exchange, contracts):
                 or values["vol"] < 0 or values["oi"] < 0):
             raise ValueError("Invalid futures settlement, volume or open interest")
         inactive = values["vol"] == 0
-        # On expiry the exchange can report a settlement record with quantity
-        # and amount, but no executable OHLC. Keep the published quantities.
-        terminal_settlement = (
-            current == contract["delist_date"] and values["oi"] == 0
-            and all(row[field] is None or str(row[field]).strip() == "" for field in ("open", "high", "low"))
-            and row["close"] is not None and str(row["close"]).strip()
-            and float(row["close"]) == values["settle"])
+        # Delivery-month volume can have a close and settlement without an auction price.
+        unpriced_open = not inactive and tuple(optional_price(row[k]) for k in OHL) in ((None,)*3, (0,)*3)
         for field in ("open", "high", "low", "close", "amount"):
             raw = row[field]
-            if raw is None or isinstance(raw, str) and not raw.strip():
-                if not inactive and not (terminal_settlement and field in ("open", "high", "low")):
+            if unpriced_open and field in OHL:
+                values[field] = None
+            elif raw is None or isinstance(raw, str) and not raw.strip():
+                if not inactive:
                     raise ValueError(f"Missing {field} on traded futures bar")
                 values[field] = 0.0 if field == "amount" else None
             else:
@@ -149,11 +154,12 @@ def daily_batch(client, checkpoint, exchange, stamp, contracts, all_exchanges, *
 
 def validate_daily(rows, contracts=None):
     require_unique(rows, ("trade_date", "contract_code"))
-    for row in rows:
-        if row["vol"] and any(row[field] is None for field in ("open", "high", "low")):
-            contract = contracts.get(row["contract_code"]) if contracts is not None else None
-            if contract is None or row["trade_date"] != contract["delist_date"]:
-                raise ValueError("Unpriced futures volume requires confirmed contract expiry")
+    if contracts is not None:
+        for row in rows:
+            if row["vol"] and row["open"] is None:
+                contract = contracts.get(row["contract_code"])
+                if contract is None or not contract["list_date"] <= row["trade_date"] <= contract["delist_date"]:
+                    raise ValueError("Unpriced futures bar outside confirmed listing interval")
     validate_market("cn_futures_daily_bars", pa.Table.from_pylist(rows, schema=FUT_BARS))
 
 
