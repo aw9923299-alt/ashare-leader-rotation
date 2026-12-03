@@ -204,6 +204,7 @@ it("shows custody evidence, changing stress windows and the rolling test period"
 it("shows the signed Phase 13 comparison and Stage 2 blocker", async () => {
   mount("/research");
   fireEvent.click(await screen.findByRole("button", {name: "Phase 9–14 多引擎与三柱"}, slowHost));
+  fireEvent.click(await screen.findByText("Phase 13 · 样本外对照与 ABR 排雷", {}, slowHost));
   const table = await screen.findByRole("region", {name: "Phase 13 样本外对照"}, slowHost);
   expect(within(table).getByText("51.72%")).toBeVisible();
   expect(within(table).getByText(/0\.118 \/ 0\.230/)).toBeVisible();
@@ -224,6 +225,7 @@ it("shows the forward accuracy empty state and the signed historic curve", async
 it("shows both archived windows and the paired p values even under the other capital filter", async () => {
   const transport = mount("/research");
   fireEvent.click(await screen.findByRole("button", {name: "Phase 9–14 多引擎与三柱"}, slowHost));
+  fireEvent.click(await screen.findByText("Phase 12 · 行业限仓与置换检验", {}, slowHost));
   const is = await screen.findByRole("region", {name: "样本内（IS）"}, slowHost);
   const oos = screen.getByRole("region", {name: "样本外（OOS）"});
   for (const [section, actual, median, pValue] of [
@@ -246,6 +248,7 @@ it("shows both archived windows and the paired p values even under the other cap
 it("shows a readable message when the local blend placebo archive is absent", async () => {
   mount("/research", undefined, null);
   fireEvent.click(await screen.findByRole("button", {name: "Phase 9–14 多引擎与三柱"}, slowHost));
+  fireEvent.click(await screen.findByText("Phase 12 · 行业限仓与置换检验", {}, slowHost));
   expect(await screen.findByText("当前环境尚未挂载完整 60/40 组合的置换归档", {}, slowHost)).toBeVisible();
 });
 
@@ -274,7 +277,7 @@ it("passes universe filters to the API and opens and closes the global candle dr
 });
 
 it("renders nine verified ETFs and opens the adjusted Nasdaq chart with its split", async () => {
-  const transport = mount("/radar");
+  const transport = mount("/radar?tab=etf");
   const radar = await screen.findByRole("region", {name: "已核销 ETF 雷达"}, slowHost);
   expect(within(radar).getAllByRole("row")).toHaveLength(10);
   expect(within(radar).getByRole("columnheader", {name: /夏普动量/})).toBeVisible();

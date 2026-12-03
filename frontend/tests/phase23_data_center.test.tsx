@@ -130,8 +130,9 @@ it("displays A-share, US study and futures results in their tabs", async () => {
   await user.click(screen.getByRole("button", {name: "美股回测与湖仓"}));
   expect(screen.getByText("样本外优于 SPY")).toBeVisible();
   expect(screen.getByText("daily_proxy")).toBeVisible();
-  expect(screen.getByRole("region", {name: "美股回测绩效"})).toBeVisible();
-  expect(screen.getByText("0.090")).toBeVisible();
+  const metrics = screen.getByRole("region", {name: "美股回测绩效"});
+  expect(metrics).toBeVisible();
+  expect(within(metrics).getByText("0.090")).toBeVisible();
   expect(screen.getByRole("img", {name: "四组 ETF 策略的 USDT 净值曲线"})).toBeVisible();
 
   await user.click(screen.getByRole("button", {name: "国内期货湖仓与景气信号"}));

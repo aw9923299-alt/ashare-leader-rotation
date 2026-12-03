@@ -181,6 +181,8 @@ it("links warehouse and gold cards to positions even before hard data has synchr
   expect(screen.getByRole("link", {name: /牧原股份.*002714.SZ/})).toHaveAttribute("href", "/positions?symbol=002714.SZ");
   expect(screen.getByRole("link", {name: /黄金 ETF.*518880.SH/})).toHaveAttribute("href", "/positions?symbol=518880.SH");
   expect(link).toHaveAttribute("href", "/positions?symbol=000807.SZ");
+  await userEvent.click(screen.getByText("模型持仓/推荐前 12 极值速览"));
+  await screen.findByRole("checkbox", {name: "只看顶底极值触发"});
   expect(screen.getByRole("checkbox", {name: "只看顶底极值触发"})).toBeChecked();
   expect(screen.queryByText("常态标的")).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole("checkbox", {name: "只看顶底极值触发"}));
@@ -193,7 +195,7 @@ it("links warehouse and gold cards to positions even before hard data has synchr
 });
 
 it("switches the unsupported index to the CSI 300 ETF within the K-line drawer", async () => {
-  const transport = mount("/radar");
+  const transport = mount("/radar?tab=etf");
   await userEvent.click(await screen.findByRole("button", {name: /查看 000300.SH K 线/}));
   const drawer = await screen.findByRole("dialog", {name: "个股 K 线与诊断"});
   expect(within(drawer).getByText(/为市场指数基准，当前 K 线接口覆盖成分股与核销 ETF/)).toBeVisible();
