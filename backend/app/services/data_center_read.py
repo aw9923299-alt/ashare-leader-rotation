@@ -12,11 +12,12 @@ import sqlite3
 from starlette.exceptions import HTTPException
 
 from core.integrity import IntegrityError
+from research.cn_futures.products import ALL_PRODUCTS
 from research.lake.credentials import local_credentials
 from tushare_client import TushareClient
 
 from ..config import ROOT
-from ..phase23_schemas import DEFAULT_PRODUCTS, DataCenterOverview
+from ..phase23_schemas import DataCenterOverview
 from . import data_center_service as runner, hard_data_service, ops_service
 
 MODELS = ("binance_dual_momentum", "zero_cost_dual_momentum", "spy_buy_hold", "eight_etf_equal_weight")
@@ -191,7 +192,7 @@ def lake_snapshot(root):
                     WHERE underlying IN (SELECT unnest(?)) AND dominant_contract IS NOT NULL
                     QUALIFY row_number() OVER (PARTITION BY underlying ORDER BY trade_date DESC)=1
                     ORDER BY underlying
-                """, [list(DEFAULT_PRODUCTS)])
+                """, [list(ALL_PRODUCTS)])
                 for row in cursor.fetchall():
                     product, day, contract, close, mom20, mom60, total, unit, d5, d20 = row
                     if re.fullmatch(r"[A-Z]{1,3}[0-9]{3,4}\.[A-Z]{2,5}", contract):

@@ -26,6 +26,7 @@ from backend.app.phase18a2_schemas import OverheatLockHint
 from backend.app.services import csi800_observer_service as observer
 from backend.app.services import hard_data_service, workbench_service
 from backend.app.services import market_service
+from backend.app.services.phase19_offline import forbid_http as forbid_market_http
 from backend.app.services.extremes_radar_service import extremes_radar
 from backend.app.services.overheat_lock_service import position_overheat_hint
 from backend.app.workbench_schemas import Kline
@@ -104,6 +105,24 @@ class Phase19Tests(TestCase):
         original = Settings.from_env()
         return replace(original, shadow_dir=root, database=root / "shadow_v7a.sqlite3", api_read_only=True,
                        live_quotes_enabled=False, basic_auth_user="", basic_auth_password="")
+
+    def test_factory_pickup_evidence_preserves_strict_warehouse_conflict_check(self):
+        stamp = "20260929"
+        rows = [dict(trade_date=stamp,symbol="FG",fut_name="玻璃",warehouse="永安资本（厂库）",wh_id="0922",
+                     area=None,year=0,grade=None,brand=None,place=None,is_ct=None,pre_vol=None,
+                     vol=volume,vol_chg=change,unit="张") for volume,change in ((500,500),(250,75))]
+        products = {"FG":"CZCE|ZCE"}
+        resolved = [dict(row,place=place) for row,place in zip(rows,("永安当阳库","永安沙河库"),strict=True)]
+        with forbid_market_http() as audit:
+            with self.assertRaisesRegex(ValueError,"Conflicting warehouse totals"):
+                hard_sync.warehouse(rows,stamp,"FG",products=products,identity=hard_sync.warehouse_site)
+            with patch("research.lake.czce_warehouse.reconcile_pickups",return_value=(resolved,{"verified_total":750})):
+                total,unit,details = hard_sync.warehouse(rows,stamp,"FG",products=products,czce_workbook=object())
+            self.assertEqual((total,unit,details["warehouses"]),(750,"张",2))
+            with (patch("research.lake.czce_warehouse.reconcile_pickups",return_value=(resolved,{"verified_total":751})),
+                  self.assertRaisesRegex(hard_sync.WarehouseEvidenceError,"daily_total_differs")):
+                hard_sync.warehouse(rows,stamp,"FG",products=products,czce_workbook=object())
+            self.assertEqual(audit["market_http_requests"],0)
 
     def test_510500_fractional_split_serializes_with_the_original_kline_contract(self):
         code = "510500.SH"

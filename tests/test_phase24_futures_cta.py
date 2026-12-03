@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 from datetime import date, timedelta
+from io import BytesIO
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -10,6 +12,8 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 from uuid import uuid4
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
 
 import numpy as np
 import pyarrow as pa
@@ -20,6 +24,7 @@ from backend.app.config import Settings
 from backend.app.main import create_app
 from backend.app.phase23_schemas import DataCenterFuturesRequest
 from backend.app.phase24_schemas import Phase24FuturesRequest, Phase24FuturesRun
+from backend.app.services.data_center_read import lake_snapshot
 from backend.app.services import data_center_service as runner
 from backend.app.services.phase19_offline import forbid_http
 from backend.export_openapi import phase24_contents
@@ -97,6 +102,21 @@ def tape_for(days, products=("CU",), *, price=100., multiplier=100., volatility=
     return signals, quotes
 
 
+def pickup_workbook(rows):
+    sheet = ET.Element("worksheet")
+    data = ET.SubElement(sheet, "sheetData")
+    for values in rows:
+        row = ET.SubElement(data, "row")
+        for col, value in zip("ABCDEFGH", values):
+            if value is not None:
+                cell = ET.SubElement(row, "c", r=col + str(len(data)), t="inlineStr")
+                ET.SubElement(ET.SubElement(cell, "is"), "t").text = value
+    workbook = BytesIO()
+    with ZipFile(workbook, "w") as archive:
+        archive.writestr("xl/worksheets/sheet2.xml", ET.tostring(sheet))
+    return workbook.getvalue()
+
+
 class Phase24Tests(TestCase):
     def setUp(self):
         self.audit = self.enterContext(forbid_http())
@@ -109,6 +129,8 @@ class Phase24Tests(TestCase):
         self.assertEqual((len(lake.PRESETS["legacy8"]), len(lake.PRESETS["macro17"]), len(lake.PRESETS["all18"])),
                          (8, 17, 18))
         lake.synchronize(root, provider, lake.MACRO_PRODUCTS, days[0], days[-1])
+        _, _, snapshot = lake_snapshot(root.resolve())
+        self.assertEqual({record["underlying"] for record in snapshot},set(lake.MACRO_PRODUCTS))
         with connect(root / "meta/catalog.duckdb", read_only=True) as db:
             counts = db.execute("SELECT count(distinct underlying) FROM v_cn_futures_daily_bars").fetchone()
             self.assertEqual(counts, (17,))
@@ -138,6 +160,47 @@ class Phase24Tests(TestCase):
         self.assertFalse(any(api == "fut_wsr" for api, _ in provider.calls))
         self.assertNotIn(days[0].strftime("%Y%m%d"),
                          [params["trade_date"] for api, params in provider.calls if api == "fut_daily"])
+
+    def test_czce_glass_pickups_require_matching_official_rows_and_totals(self):
+        current = date(2026, 9, 29)
+        rows = [
+            dict(trade_date="20260929", symbol="FG", fut_name="玻璃", wh_id="0922",
+                 warehouse="永安资本（厂库）", unit="张", vol=vol, vol_chg=change)
+            for vol, change in ((250, 75), (500, 500))
+        ]
+        workbook = pickup_workbook((
+            ("品种：玻璃FG 单位：张 日期：2026-09-29",),
+            ("仓库编号", "仓库简称", "提货地点", "仓单数量", "当日增减"),
+            ("0922", "永安资本（厂库）", "永安当阳库", "500", "500"),
+            (None, None, "永安沙河库", "250", "75"),
+            ("小计", None, None, "750", "575"),
+            ("总计", None, None, "750", "575"),
+        ))
+        with self.assertRaisesRegex(ValueError,"Conflicting warehouse totals"):
+            lake.warehouse_observation("FG",current,rows)
+        reader = lambda _: workbook
+        record = lake.warehouse_observation("FG",current,rows,czce_workbook=reader)
+        self.assertEqual(record["total_vol"],750)
+        self.assertEqual(json.loads(record["warehouses"])["warehouses"],2)
+        self.assertNotIn("place",rows[0])
+        with self.assertRaisesRegex(ValueError,"czce_pickup_evidence_rejected"):
+            lake.warehouse_observation("FG",current,[dict(rows[0],vol_chg=74),rows[1]],czce_workbook=reader)
+
+    def test_czce_methanol_keeps_identical_quantities_at_different_pickups(self):
+        current = date(2025,11,3)
+        rows = [dict(trade_date="20251103",symbol="MA",wh_id="0841",warehouse="国贸石化（厂库）",
+                     unit="张",vol=300,vol_chg=0)]*2
+        workbook = pickup_workbook((
+            ("品种：甲醇MA 单位：张 日期：2025-11-03",),
+            ("仓库编号","仓库简称","提货地点","仓单数量(完税)","仓单数量(保税)","当日增减"),
+            ("0841","国贸石化（厂库）","南沙","300","0","0"),
+            (None,None,"泉州","250","50","0"),
+            ("小计",None,None,"550","50","0"),
+            ("总计",None,None,"550","50","0"),
+        ))
+        self.assertEqual(lake.warehouse_observation("MA",current,rows)["total_vol"],300)
+        reconciled = lake.warehouse_observation("MA",current,rows,czce_workbook=lambda _:workbook)
+        self.assertEqual(reconciled["total_vol"],600)
 
     def test_expiry_settlement_preserves_quantity_without_an_executable_open(self):
         expiry = date(2026, 1, 16)
