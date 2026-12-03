@@ -98,10 +98,17 @@ def daily_rows(rows, current, exchange, contracts):
                 or values["vol"] < 0 or values["oi"] < 0):
             raise ValueError("Invalid futures settlement, volume or open interest")
         inactive = values["vol"] == 0
+        # On expiry the exchange can report a settlement record with quantity
+        # and amount, but no executable OHLC. Keep the published quantities.
+        terminal_settlement = (
+            current == contract["delist_date"] and values["oi"] == 0
+            and all(row[field] is None or str(row[field]).strip() == "" for field in ("open", "high", "low"))
+            and row["close"] is not None and str(row["close"]).strip()
+            and float(row["close"]) == values["settle"])
         for field in ("open", "high", "low", "close", "amount"):
             raw = row[field]
             if raw is None or isinstance(raw, str) and not raw.strip():
-                if not inactive:
+                if not inactive and not (terminal_settlement and field in ("open", "high", "low")):
                     raise ValueError(f"Missing {field} on traded futures bar")
                 values[field] = 0.0 if field == "amount" else None
             else:
@@ -140,8 +147,13 @@ def daily_batch(client, checkpoint, exchange, stamp, contracts, all_exchanges, *
             and contract["exchange"] == exchange]
 
 
-def validate_daily(rows):
+def validate_daily(rows, contracts=None):
     require_unique(rows, ("trade_date", "contract_code"))
+    for row in rows:
+        if row["vol"] and any(row[field] is None for field in ("open", "high", "low")):
+            contract = contracts.get(row["contract_code"]) if contracts is not None else None
+            if contract is None or row["trade_date"] != contract["delist_date"]:
+                raise ValueError("Unpriced futures volume requires confirmed contract expiry")
     validate_market("cn_futures_daily_bars", pa.Table.from_pylist(rows, schema=FUT_BARS))
 
 
@@ -316,12 +328,12 @@ def _ingest(root, client, products, start, end, resume, *, on_progress=None, mod
     for (exchange, year), bars in bar_parts.items():
         if not bars:
             continue
-        validate_daily(bars)
+        validate_daily(bars, contracts)
         upsert(market / f"daily_bars/exchange={exchange}/year={year}/part.parquet", FUT_BARS,
                ("trade_date", "contract_code"), bars)
     bars = [r for path in market.glob("daily_bars/exchange=*/year=*/part.parquet")
             for r in pq.ParquetFile(path).read().to_pylist()]
-    validate_daily(bars)
+    validate_daily(bars, contracts)
     stage = "生成无未来函数主力换月表"
     if on_progress:
         on_progress(stage, 0, 1, "按上一会话持仓量计算主力")
