@@ -111,12 +111,16 @@ def validate_market(name, table):
 
     if name.endswith(("daily_bars", "min_bars")):
         nullable_ohlc = name == "cn_futures_daily_bars"
+        if nullable_ohlc:
+            unpriced = pc.and_(pc.is_null(table["open"]), pc.and_(pc.is_null(table["high"]), pc.is_null(table["low"])))
+            terminal = pc.and_(unpriced, pc.and_(pc.equal(table["oi"], 0), pc.equal(table["close"], table["settle"])))
         for field in OHLC.split():
             if nullable_ohlc:
                 column = table[field]
                 valid = pc.fill_null(pc.and_(pc.is_finite(column), pc.greater(column, 0)), False)
                 missing_untraded = pc.and_(pc.is_null(column), pc.equal(table["vol"], 0))
-                require(pc.or_(valid, missing_untraded), field)
+                acceptable_missing = pc.or_(missing_untraded, pc.fill_null(terminal, False)) if field != "close" else missing_untraded
+                require(pc.or_(valid, acceptable_missing), field)
             else:
                 positive(field)
         for field in ("open", "close", "low"):

@@ -139,6 +139,22 @@ class Phase24Tests(TestCase):
         self.assertNotIn(days[0].strftime("%Y%m%d"),
                          [params["trade_date"] for api, params in provider.calls if api == "fut_daily"])
 
+    def test_expiry_settlement_preserves_quantity_without_an_executable_open(self):
+        expiry = date(2026, 1, 16)
+        code = "FG2601.ZCE"
+        contract = dict(exchange="CZCE", underlying="FG", list_date=date(2025, 10, 1),
+                        delist_date=expiry, multiplier=20.)
+        raw = dict(ts_code=code, trade_date="20260116", open=None, high=None, low=None, close=943.,
+                   settle=943., pre_settle=943., vol=240., oi=0., amount=452.64)
+        row, = lake.daily_rows([raw], expiry, "CZCE", {code: contract})
+        lake.validate_daily([row], {code: contract})
+        self.assertEqual((row["open"], row["settle"], row["vol"], row["amount"]), (None, 943., 240., 452.64))
+        for invalid in (dict(raw, oi=1), dict(raw, close=942.), dict(raw, high=943.)):
+            with self.assertRaises(ValueError):
+                list(lake.daily_rows([invalid], expiry, "CZCE", {code: contract}))
+        with self.assertRaises(ValueError):
+            lake.validate_daily([dict(row, trade_date=date(2026, 1, 15))], {code: contract})
+
     def test_range_and_daily_lakes_match_with_saturated_warehouse_parents(self):
         days = weekdays(date(2025, 1, 6), 14)
         first = Path(self.enterContext(TemporaryDirectory()))
