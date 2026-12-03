@@ -24,8 +24,6 @@ def main():
     parser.add_argument("--end-date", type=date.fromisoformat, required=True)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--mode", choices=SYNC_MODES, default="auto")
-    parser.add_argument("--czce-pickup-evidence", action="store_true",
-                        help="Verify ambiguous glass and methanol rows against CZCE pickup workbooks")
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[1]
     main_repo = repo.with_name("ashare-leader-rotation")
@@ -62,7 +60,7 @@ def main():
             return local_workbook(root,current,official_download)
 
         rows = synchronize(root, client, products,args.start_date,args.end_date,resume=args.resume,
-                           mode=args.mode,audit=audit,czce_workbook=workbook if args.czce_pickup_evidence else None)
+                           mode=args.mode,audit=audit,czce_workbook=workbook)
     except Exception as exc:
         reason = str(exc) if isinstance(exc, RangeAdmissionError) else None
         print(json.dumps(dict(status="failed", error=type(exc).__name__, reason=reason, market_http_requests=requests,

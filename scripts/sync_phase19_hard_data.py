@@ -10,6 +10,8 @@ import re
 import sqlite3
 import sys
 from unicodedata import normalize
+from xml.etree.ElementTree import ParseError
+from zipfile import BadZipFile
 from zoneinfo import ZoneInfo
 
 if not __package__:
@@ -50,6 +52,10 @@ class WarehouseLimit(ValueError):
     pass
 
 
+class WarehouseEvidenceError(ValueError):
+    pass
+
+
 def numeric(value):
     try:
         value = float(value)
@@ -58,11 +64,25 @@ def numeric(value):
         return None
 
 
-def warehouse(rows, day, code, *, products=PRODUCTS, identity=None):
+def warehouse(rows, day, code, *, products=PRODUCTS, identity=None, czce_workbook=None):
     if len(rows) >= WSR_LIMIT:
         raise WarehouseLimit("Warehouse response may be truncated")
     exchange = products[code]
     product = code + r"(?:\.(?:" + exchange + ("|SHFE" if exchange == "SHF" else "") + r"))?"
+    evidence = None
+    if czce_workbook is not None:
+        from research.lake.czce_warehouse import PICKUP_PRODUCTS, reconcile_pickups
+
+        if code in PICKUP_PRODUCTS:
+            stamp = date.fromisoformat(day)
+            try:
+                rows, evidence = reconcile_pickups(rows,stamp,code,czce_workbook)
+            except (OSError, ValueError, KeyError, TypeError, IndexError, BadZipFile, ParseError) as exc:
+                raise WarehouseEvidenceError(
+                    f"czce_pickup_evidence_rejected:{code}:{stamp}:{type(exc).__name__}"
+                ) from None
+            if evidence is not None and identity is None:
+                identity = warehouse_site
     distinct = {}
     for row in rows:
         name = (row["warehouse"] or "").strip()
@@ -80,7 +100,13 @@ def warehouse(rows, day, code, *, products=PRODUCTS, identity=None):
         units = {unit for _, unit in distinct.values()}
         if len(units) != 1:
             raise ValueError("Mixed warehouse units")
-        return sum(value for value, _ in distinct.values()), units.pop(), {"warehouses": len(distinct)}
+        total = sum(value for value, _ in distinct.values())
+        details = {"warehouses": len(distinct)}
+        if evidence is not None:
+            if total != evidence["verified_total"]:
+                raise WarehouseEvidenceError(f"czce_pickup_daily_total_differs:{code}:{stamp}")
+            details["pickup_evidence"] = evidence
+        return total, units.pop(), details
     return None
 
 
