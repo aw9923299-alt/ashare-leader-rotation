@@ -18,6 +18,7 @@ from backend.app.services.shadow_service import ticket_rows
 from backend.app.services.workbench_service import extremes_scan
 from core.integrity import require_runtime_guard
 from deploy.local_docker import SIGNED_LEDGER, copy_runtime, no_link
+from research.cn_futures.products import PRESETS
 from scripts import poll_local_shadow as poll
 from tushare_client import TushareClient
 
@@ -279,8 +280,9 @@ def lake_futures(args):
     end = args.end_date or latest_futures_session(client, datetime.now(poll.fs.CN))
     if args.start_date > end:
         raise WorkbenchError("期货起始日晚于结束日。")
-    code = python_module("scripts.sync_cn_futures_lake", "--products", args.products, "--start-date",
-                         args.start_date, "--end-date", end, "--resume")
+    products = args.products or ",".join(PRESETS[args.preset])
+    code = python_module("scripts.sync_cn_futures_lake", "--products", products, "--start-date",
+                         args.start_date, "--end-date", end, "--mode", args.mode, "--resume")
     if not code:
         with forbid_http(), connect(root / "meta/catalog.duckdb", read_only=True) as conn:
             for dataset, day, details in conn.execute(
@@ -333,9 +335,11 @@ def parser():
     us.add_argument("--frequency", choices=("monthly", "biweekly"), default="monthly")
     us.set_defaults(handler=lake_us)
     futures = sub.add_parser("lake-futures")
-    futures.add_argument("--products", default="CU,AL,AU,AG,RB,LH,LC,IF")
+    futures.add_argument("--preset", choices=PRESETS, default="legacy8")
+    futures.add_argument("--products", help="覆盖预设的逗号分隔品种代码")
     futures.add_argument("--start-date", type=date.fromisoformat, default=date(2019, 12, 25))
     futures.add_argument("--end-date", type=date.fromisoformat)
+    futures.add_argument("--mode", choices=("auto", "daily", "range"), default="auto")
     futures.set_defaults(handler=lake_futures)
     return cli
 

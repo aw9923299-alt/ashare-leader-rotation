@@ -17,6 +17,7 @@ from research.pit import forward_session as fs
 
 from ..config import ROOT, Settings
 from ..phase23_schemas import DataCenterRun
+from ..phase24_schemas import PHASE24_FUTURES, Phase24FuturesRun
 from . import ops_service as ops
 from .phase19_offline import forbid_http
 
@@ -30,8 +31,10 @@ STAGES = {
     "lake_us_study": ("加载 DuckDB 行情切片", "回放 4 组策略与通道摩擦",
                       "执行 200 次块配对置换检验", "写出报告与裁决"),
     "lake_futures_sync": ("核验期货交易日", "拉取 6 交易所合约主档", "按日同步期货行情与仓单",
+                          "按区间同步期货行情", "按区间同步仓单",
                           "生成无未来函数主力换月表", "聚合仓单去库指标"),
 }
+STAGES[PHASE24_FUTURES] = STAGES["lake_futures_sync"]
 
 
 class InvalidRuntime(RuntimeError):
@@ -81,7 +84,9 @@ def artifact(settings, run_id, suffix):
 
 
 def load_run(settings, run_id):
-    return DataCenterRun.model_validate(fs.load(artifact(settings, run_id, "json")))
+    data = fs.load(artifact(settings, run_id, "json"))
+    model = Phase24FuturesRun if isinstance(data, dict) and data.get("task_type") == PHASE24_FUTURES else DataCenterRun
+    return model.model_validate(data)
 
 
 def save_run(settings, run):
@@ -224,7 +229,8 @@ def start_run(settings, payload):
         else:
             with ops.lock(domain_lock(settings, domain)):
                 pass
-        run = save_run(settings, DataCenterRun(
+        model = Phase24FuturesRun if payload.task_type == PHASE24_FUTURES else DataCenterRun
+        run = save_run(settings, model(
             id=uuid4(), request=payload, task_type=payload.task_type, state="queued",
             created_at=ops.now(), stage="排队", message="已接收任务"))
         append_log(settings, run.id, "已接收任务")
@@ -255,12 +261,12 @@ def read_log(settings, run_id, max_bytes):
                 "truncated": size > max_bytes}
 
 
-def cancel_run(settings, run_id):
+def cancel_run(settings, run_id, *, legacy_only=False):
     if not run_dir(settings).is_dir():
         raise FileNotFoundError("run not found")
     with coordination(settings):
         run = next((r for r in reconcile_locked(settings) if r.id == run_id), None)
-        if run is None:
+        if run is None or legacy_only and isinstance(run, Phase24FuturesRun):
             raise FileNotFoundError("run not found")
         check_writable_runtime(settings, domain_for(run.task_type))
         if run.state not in ACTIVE:

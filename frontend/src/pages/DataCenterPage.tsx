@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, errorMessage } from "../api/client";
-import type { DataCenterRunRequest, Schema } from "../api/client";
+import type { DataCenterRun as Run, DataCenterRunRequest, Schema } from "../api/client";
 import {
   dataCenterLogQuery, dataCenterOverviewQuery, dataCenterRunQuery, dataCenterRunsQuery, isActiveDataRun,
 } from "../api/queries";
@@ -11,7 +11,6 @@ import { DataTable, Empty, PageHeading, Panel, QueryNotice, Select } from "../co
 import { integer, text, timestamp } from "../utils/format";
 import DataCenterResults, {sidecarLabel} from "./DataCenterResults";
 
-type Run = Schema["DataCenterRun"];
 type Overview = Schema["DataCenterOverview"];
 type Provider = NonNullable<Schema["DataCenterUsSyncRequest"]["provider"]>;
 type Frequency = NonNullable<Schema["DataCenterUsSyncRequest"]["frequency"]>;
@@ -19,7 +18,11 @@ type Frequency = NonNullable<Schema["DataCenterUsSyncRequest"]["frequency"]>;
 const taskLabels: Record<Run["task_type"], string> = {
   ashare_sync: "A 股日更追平", lake_us_sync: "美股同步", lake_us_study: "美股离线回测",
   lake_futures_sync: "国内期货同步",
+  lake_futures_sync_phase24: "国内期货同步",
 };
+const classicFutures = "CU,AL,AU,AG,RB,LH,LC,IF";
+const macroFutures = "CU,AL,SN,NI,RB,I,FG,LC,PS,SC,MA,EC,AU,AG,LH,M,P";
+const supportedFutures = new Set((macroFutures + ",IF").split(","));
 const states: Record<Run["state"], string> = {
   queued: "排队中", running: "执行中", succeeded: "已完成", failed: "失败",
   interrupted: "已中断", cancelled: "已中止",
@@ -79,12 +82,16 @@ function TaskCards({overview, ashareBusy, lakeBusy, submit}: {
   const [isEnd, setIsEnd] = useState("2024-06-28");
   const [fStart, setFStart] = useState("2019-12-25");
   const [fEnd, setFEnd] = useState("");
+  const [fProducts, setFProducts] = useState(classicFutures);
   const usCredential = provider === "alpaca" ? env.credentials.alpaca_ready : env.credentials.massive_rest_ready;
   const canLake = !env.api_read_only && env.lake_deps_ready && !lakeBusy;
   const validStudy = !!usStart && usStart < isEnd && (!usEnd || isEnd < usEnd)
     && tax !== "" && Number(tax) >= 0 && Number(tax) <= 100;
   const studyParams = {start_date: usStart, end_date: usEnd || null, is_end: isEnd, frequency, dividend_tax: Number(tax) / 100};
-  const futuresDisabled = !canLake || !fConsent || !env.credentials.tushare_ready || !fStart || (!!fEnd && fEnd < fStart);
+  const products = fProducts.toUpperCase().split(",").map((code) => code.trim());
+  const validProducts = products.every((code) => supportedFutures.has(code)) && new Set(products).size === products.length;
+  const futuresDisabled = !canLake || !fConsent || !env.credentials.tushare_ready || !validProducts
+    || !fStart || (!!fEnd && fEnd < fStart);
 
   return <>
     <div className="data-center-env" aria-label="数据源与运行环境">
@@ -143,7 +150,14 @@ function TaskCards({overview, ashareBusy, lakeBusy, submit}: {
           </button>
         </div>
       </Panel>
-      <Panel title="国内期货 8 品种同步" description="CU、AL、AU、AG、RB、LH、LC、IF">
+      <Panel title="国内期货同步">
+        <div className="data-center-actions">
+          <button type="button" className="button" onClick={() => setFProducts(classicFutures)}>经典 8 品种</button>
+          <button type="button" className="button" onClick={() => setFProducts(macroFutures)}>宏观 17 商品</button>
+        </div>
+        <label className="field"><span>期货品种（逗号分隔）</span>
+          <input value={fProducts} onChange={(event) => setFProducts(event.currentTarget.value)} />
+        </label>
         <div className="data-center-inputs">
           <DateField label="期货开始日" value={fStart} onChange={setFStart} />
           <DateField label="期货结束日（留空自动选择）" value={fEnd} onChange={setFEnd} />
@@ -152,7 +166,9 @@ function TaskCards({overview, ashareBusy, lakeBusy, submit}: {
         <Consent source="期货" checked={fConsent} onChange={setFConsent} />
         <button type="button" className="button workbench-primary" disabled={futuresDisabled}
           onClick={() => {
-            submit({task_type: "lake_futures_sync", start_date: fStart, end_date: fEnd || null, allow_market_http: true});
+            const task_type = products.every((code) => classicFutures.split(",").includes(code))
+              ? "lake_futures_sync" : "lake_futures_sync_phase24";
+            submit({task_type, products, start_date: fStart, end_date: fEnd || null, allow_market_http: true});
             setFConsent(false);
           }}>断点续采期货</button>
       </Panel>

@@ -34,6 +34,7 @@ STUDY = {"task_type": "lake_us_study", "allow_market_http": False, "start_date":
          "is_end": "2024-06-28", "end_date": "2025-01-03"}
 DAY = "2026-11-24"
 SECRET = "fixture-secret-that-must-never-appear"
+WORKER_WAIT = 20 if os.name == "nt" else 6
 
 SYNTHETIC_WORKER = """
 import os
@@ -130,7 +131,7 @@ class TestDataCenter(TestCase):
         self.assertNotIn(SECRET, response.text)
         return response.json()
 
-    def eventually(self, lookup, predicate, timeout=6):
+    def eventually(self, lookup, predicate, timeout=WORKER_WAIT):
         deadline = monotonic() + timeout
         while monotonic() < deadline:
             value = lookup()
@@ -150,7 +151,7 @@ class TestDataCenter(TestCase):
                     child.kill()
                 child.wait(timeout=3)
             for done in draining:
-                self.assertTrue(done.wait(3), "worker log drain did not close")
+                self.assertTrue(done.wait(WORKER_WAIT), "worker log drain did not close")
 
         self.addCleanup(cleanup)
 

@@ -13,6 +13,7 @@ from backend.app.config import ROOT
 from backend.app.main import app
 
 PHASE23 = ROOT / "backend/openapi_phase23.json"
+PHASE24 = ROOT / "backend/openapi_phase24.json"
 HISTORICAL_CONTRACTS = {
     "openapi.json": "f891e8073656ce3a1073fe07e4f2abadcfb2eef2bf7e1ae698eb01b8d16ba06b",
     "openapi_phase11.json": "3c264f7cd0023b4271abdc4a6ec8e952d57d0275850e681e0b8065927c7948c4",
@@ -84,16 +85,20 @@ def contents():
     return {PHASE23: serialize(spec), ROOT / "docs/api_contract_phase23.md": DOCUMENT}
 
 
+def phase24_contents():
+    return {PHASE24: serialize(app.state.phase24_openapi())}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check",action="store_true")
     args = parser.parse_args()
-    for path, data in contents().items():
-        if args.check:
-            if not path.is_file() or path.read_bytes() != data.encode("utf-8"):
-                parser.exit(1,f"Stale API contract: {path.relative_to(ROOT)}\n")
-        else:
-            path.write_text(data,encoding="utf-8",newline="\n")
+    for path, data in (contents() | phase24_contents()).items():
+        if path.is_file() and path.read_bytes() == data.encode("utf-8"):
+            continue
+        if args.check or path != PHASE24:
+            parser.exit(1, f"Stale API contract: {path.relative_to(ROOT)}\n")
+        path.write_text(data, encoding="utf-8", newline="\n")
 
 
 if __name__=="__main__":

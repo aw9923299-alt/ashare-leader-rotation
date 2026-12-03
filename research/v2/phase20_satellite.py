@@ -323,7 +323,7 @@ def baselines(repo, paths, days):
     attack = {i:momentum.rank(i,columns,spec) for i in sorted(market.month_end) if i}
     defense = {i:stock_order(market.stock,market.member,i,composite=False) for i in market.weeks if i}
     from research.v2.phase14_study import load_compiled as load_etf9
-    _, panel, events = load_etf9()
+    _, panel, events = load_etf9(paths["ETF9"]) if "ETF9" in paths else load_etf9()
     cross = join_etfs(market,panel,events)
     schedule = macro_schedule(cross,MACRO,len(days))
     settings = make_settings(BASE,ANN,3)
