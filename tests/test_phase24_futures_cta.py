@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 from datetime import date, timedelta
+from io import BytesIO
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -10,6 +12,8 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 from uuid import uuid4
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
 
 import numpy as np
 import pyarrow as pa
@@ -138,6 +142,41 @@ class Phase24Tests(TestCase):
         self.assertFalse(any(api == "fut_wsr" for api, _ in provider.calls))
         self.assertNotIn(days[0].strftime("%Y%m%d"),
                          [params["trade_date"] for api, params in provider.calls if api == "fut_daily"])
+
+    def test_czce_glass_pickups_require_matching_official_rows_and_totals(self):
+        current = date(2026, 9, 29)
+        rows = [
+            dict(trade_date="20260929", symbol="FG", fut_name="玻璃", wh_id="0922",
+                 warehouse="永安资本（厂库）", unit="张", vol=vol, vol_chg=change)
+            for vol, change in ((250, 75), (500, 500))
+        ]
+        sheet = ET.Element("worksheet")
+        data = ET.SubElement(sheet, "sheetData")
+        for values in (
+            ("品种：玻璃FG 单位：张 日期：2026-09-29",),
+            ("仓库编号", "仓库简称", "提货地点", "仓单数量", "当日增减"),
+            ("0922", "永安资本（厂库）", "永安当阳库", "500", "500"),
+            (None, None, "永安沙河库", "250", "75"),
+            ("小计", None, None, "750", "575"),
+            ("总计", None, None, "750", "575"),
+        ):
+            row = ET.SubElement(data, "row")
+            for col, value in zip("ABCDE", values):
+                if value is not None:
+                    cell = ET.SubElement(row, "c", r=col + str(len(data)), t="inlineStr")
+                    ET.SubElement(ET.SubElement(cell, "is"), "t").text = value
+        workbook = BytesIO()
+        with ZipFile(workbook, "w") as archive:
+            archive.writestr("xl/worksheets/sheet1.xml", ET.tostring(sheet))
+        with self.assertRaisesRegex(ValueError,"Conflicting warehouse totals"):
+            lake.warehouse_observation("FG",current,rows)
+        reader = lambda _: workbook.getvalue()
+        record = lake.warehouse_observation("FG",current,rows,czce_workbook=reader)
+        self.assertEqual(record["total_vol"],750)
+        self.assertEqual(json.loads(record["warehouses"])["warehouses"],2)
+        self.assertNotIn("place",rows[0])
+        with self.assertRaisesRegex(ValueError,"czce_glass_pickup_evidence_rejected"):
+            lake.warehouse_observation("FG",current,[dict(rows[0],vol_chg=74),rows[1]],czce_workbook=reader)
 
     def test_expiry_settlement_preserves_quantity_without_an_executable_open(self):
         expiry = date(2026, 1, 16)
