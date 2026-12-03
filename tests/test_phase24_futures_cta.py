@@ -101,6 +101,21 @@ def tape_for(days, products=("CU",), *, price=100., multiplier=100., volatility=
     return signals, quotes
 
 
+def pickup_workbook(rows):
+    sheet = ET.Element("worksheet")
+    data = ET.SubElement(sheet, "sheetData")
+    for values in rows:
+        row = ET.SubElement(data, "row")
+        for col, value in zip("ABCDEFGH", values):
+            if value is not None:
+                cell = ET.SubElement(row, "c", r=col + str(len(data)), t="inlineStr")
+                ET.SubElement(ET.SubElement(cell, "is"), "t").text = value
+    workbook = BytesIO()
+    with ZipFile(workbook, "w") as archive:
+        archive.writestr("xl/worksheets/sheet2.xml", ET.tostring(sheet))
+    return workbook.getvalue()
+
+
 class Phase24Tests(TestCase):
     def setUp(self):
         self.audit = self.enterContext(forbid_http())
@@ -150,33 +165,39 @@ class Phase24Tests(TestCase):
                  warehouse="永安资本（厂库）", unit="张", vol=vol, vol_chg=change)
             for vol, change in ((250, 75), (500, 500))
         ]
-        sheet = ET.Element("worksheet")
-        data = ET.SubElement(sheet, "sheetData")
-        for values in (
+        workbook = pickup_workbook((
             ("品种：玻璃FG 单位：张 日期：2026-09-29",),
             ("仓库编号", "仓库简称", "提货地点", "仓单数量", "当日增减"),
             ("0922", "永安资本（厂库）", "永安当阳库", "500", "500"),
             (None, None, "永安沙河库", "250", "75"),
             ("小计", None, None, "750", "575"),
             ("总计", None, None, "750", "575"),
-        ):
-            row = ET.SubElement(data, "row")
-            for col, value in zip("ABCDE", values):
-                if value is not None:
-                    cell = ET.SubElement(row, "c", r=col + str(len(data)), t="inlineStr")
-                    ET.SubElement(ET.SubElement(cell, "is"), "t").text = value
-        workbook = BytesIO()
-        with ZipFile(workbook, "w") as archive:
-            archive.writestr("xl/worksheets/sheet1.xml", ET.tostring(sheet))
+        ))
         with self.assertRaisesRegex(ValueError,"Conflicting warehouse totals"):
             lake.warehouse_observation("FG",current,rows)
-        reader = lambda _: workbook.getvalue()
+        reader = lambda _: workbook
         record = lake.warehouse_observation("FG",current,rows,czce_workbook=reader)
         self.assertEqual(record["total_vol"],750)
         self.assertEqual(json.loads(record["warehouses"])["warehouses"],2)
         self.assertNotIn("place",rows[0])
-        with self.assertRaisesRegex(ValueError,"czce_glass_pickup_evidence_rejected"):
+        with self.assertRaisesRegex(ValueError,"czce_pickup_evidence_rejected"):
             lake.warehouse_observation("FG",current,[dict(rows[0],vol_chg=74),rows[1]],czce_workbook=reader)
+
+    def test_czce_methanol_keeps_identical_quantities_at_different_pickups(self):
+        current = date(2025,11,3)
+        rows = [dict(trade_date="20251103",symbol="MA",wh_id="0841",warehouse="国贸石化（厂库）",
+                     unit="张",vol=300,vol_chg=0)]*2
+        workbook = pickup_workbook((
+            ("品种：甲醇MA 单位：张 日期：2025-11-03",),
+            ("仓库编号","仓库简称","提货地点","仓单数量(完税)","仓单数量(保税)","当日增减"),
+            ("0841","国贸石化（厂库）","南沙","300","0","0"),
+            (None,None,"泉州","250","50","0"),
+            ("小计",None,None,"550","50","0"),
+            ("总计",None,None,"550","50","0"),
+        ))
+        self.assertEqual(lake.warehouse_observation("MA",current,rows)["total_vol"],300)
+        reconciled = lake.warehouse_observation("MA",current,rows,czce_workbook=lambda _:workbook)
+        self.assertEqual(reconciled["total_vol"],600)
 
     def test_expiry_settlement_preserves_quantity_without_an_executable_open(self):
         expiry = date(2026, 1, 16)

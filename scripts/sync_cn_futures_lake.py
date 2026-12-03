@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--mode", choices=SYNC_MODES, default="auto")
     parser.add_argument("--czce-pickup-evidence", action="store_true",
-                        help="Verify ambiguous glass pickup rows using saved or official CZCE workbooks")
+                        help="Verify ambiguous glass and methanol rows against CZCE pickup workbooks")
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[1]
     main_repo = repo.with_name("ashare-leader-rotation")

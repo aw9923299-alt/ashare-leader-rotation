@@ -12,7 +12,7 @@ import pyarrow.parquet as pq
 
 from research.cn_futures.products import ALL_PRODUCTS, LEGACY_PRODUCTS, MACRO_CTA_BUCKETS, MACRO_PRODUCTS, PRESETS, PRODUCT_SPECS
 from research.lake.offline import dump, load
-from research.lake.czce_warehouse import reconcile_glass
+from research.lake.czce_warehouse import PICKUP_PRODUCTS, reconcile_pickups
 from research.lake.phase21_storage import (atomic_parquet, day, open_catalog, parquet_view,
                                            register_phase20, require_unique, upsert, watermark)
 from research.lake.schemas import D, F, S, FUT_BARS, RECEIPTS_PHASE21, ROLL_PHASE21, schema, validate_market
@@ -371,17 +371,17 @@ def warehouse_observation(product, current, rows, *, czce_workbook=None):
     scope = warehouse_scope(rows, product, exchange)
     aliases = {product: "|".join(EXCHANGES[exchange])}
     evidence = None
-    if product == "FG" and czce_workbook is not None:
+    if product in PICKUP_PRODUCTS and czce_workbook is not None:
         try:
-            scope, evidence = reconcile_glass(scope,current,czce_workbook)
+            scope, evidence = reconcile_pickups(scope,current,product,czce_workbook)
         except (OSError, ValueError, KeyError, TypeError, IndexError, BadZipFile, ParseError) as exc:
-            raise RangeAdmissionError(f"czce_glass_pickup_evidence_rejected:{current}:{type(exc).__name__}") from None
+            raise RangeAdmissionError(f"czce_pickup_evidence_rejected:{product}:{current}:{type(exc).__name__}") from None
     result = warehouse(scope, current.strftime("%Y%m%d"), product, products=aliases, identity=warehouse_site)
     if result:
         total, unit, details = result
         if evidence is not None:
             if total != evidence["verified_total"]:
-                raise RangeAdmissionError(f"czce_glass_daily_total_differs:{current}")
+                raise RangeAdmissionError(f"czce_pickup_daily_total_differs:{product}:{current}")
             details["pickup_evidence"] = evidence
         return dict(trade_date=current, underlying=product, exchange=exchange,
                     total_vol=total, unit=unit, warehouses=json.dumps(details))
