@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from datetime import date, timedelta
+import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -346,7 +347,8 @@ class Phase24Tests(TestCase):
                      "docker-compose.yml", "reports", *[path.relative_to(ROOT).as_posix()
                          for path in (ROOT / "backend").glob("openapi*.json") if path.name != "openapi_phase24.json"]]
         status = subprocess.run(["git", "diff", "--exit-code", "HEAD",
-                                 "--", *protected], cwd=ROOT, capture_output=True, check=False)
+                                 "--", *protected], cwd=ROOT, capture_output=True, check=False,
+                                env=dict(os.environ, GIT_CONFIG_COUNT="0"))
         self.assertEqual(status.returncode, 0, status.stderr.decode("utf-8", errors="replace"))
 
 
