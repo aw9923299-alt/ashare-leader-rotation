@@ -62,7 +62,8 @@ def _sync_window(root, provider, symbols, start, left, right, conn, *, timeframe
     }
 
 
-def synchronize_us(root, provider, symbols, start, end, timeframe, *, corp_backfill_days=7, flat=False, resume=False):
+def synchronize_us(root, provider, symbols, start, end, timeframe, *, corp_backfill_days=7, flat=False, resume=False,
+                   on_progress=None):
     symbols = tuple(sorted({symbol_code(s) for s in symbols}))
     if not symbols or start>end or corp_backfill_days<0 or timeframe not in ("1d","1m","both"):
         raise ValueError("Invalid US synchronization parameters")
@@ -78,16 +79,21 @@ def synchronize_us(root, provider, symbols, start, end, timeframe, *, corp_backf
     datasets = ("raw_bars_1d", "raw_bars_1m") if include_minutes else ("raw_bars_1d",)
     symbol_hash = sha256(",".join(symbols).encode("ascii")).hexdigest()
     last = {}
+    quote_windows = tuple(windows(quote_start, end, 7))
+    bar_stage = "拉取美股 SIP 分钟线"
+    if on_progress:
+        on_progress(bar_stage, 0, len(quote_windows), "准备行情窗口")
     with open_catalog(root) as conn:
         try:
             register_phase20(conn,root)
             register_futures(conn,root)
-            for left, right in windows(quote_start, end, 7):
+            for completed, (left, right) in enumerate(quote_windows, 1):
                 path = root / "us_equity/checkpoints" / provider.name / f"{left}_{right}.json"
                 expected = dict(symbols_sha256=symbol_hash, left=str(left), right=str(right),
                                 timeframe=timeframe, minute_start=str(start), flat_files=flat)
                 receipt = _window_receipt(root, path, expected, datasets) if resume and right < end else None
-                if receipt is None:
+                cached = receipt is not None
+                if not cached:
                     # An interrupted refresh must not leave an earlier receipt valid.
                     path.unlink(missing_ok=True)
                     receipt = _sync_window(root, provider, symbols, start, left, right, conn,
@@ -97,9 +103,16 @@ def synchronize_us(root, provider, symbols, start, end, timeframe, *, corp_backf
                     counts[key] += receipt["rows"][key]
                     if receipt["last_dates"][key]:
                         last[key] = date.fromisoformat(receipt["last_dates"][key])
+                if on_progress:
+                    on_progress(bar_stage, completed, len(quote_windows),
+                                "命中续传回执" if cached else "行情窗口已落盘",
+                                {"current_item": f"{left} 至 {right}", "cached": cached})
             if not counts["raw_bars_1d"]:
                 raise ValueError("Provider returned no RTH bars")
             # Corporate actions, including the backfill tail, always query the provider.
+            stage = "同步拆合股与分红事件"
+            if on_progress:
+                on_progress(stage, 0, 2, "读取公司行为")
             actions = {True:{},False:{}}
             for is_split,record in provider.actions(symbols,corp_start,end):
                 if (record["symbol"] not in symbols or record["source"]!=provider.name
@@ -114,6 +127,11 @@ def synchronize_us(root, provider, symbols, start, end, timeframe, *, corp_backf
                 upsert(path,fields,("event_id",),records)
                 counts[key] = len(records)
                 last[key] = max((r["ex_date"] for r in records),default=None)
+            if on_progress:
+                on_progress(stage, 2, 2, "拆合股和分红已落盘")
+            stage = "重建 DuckDB PIT 复权基底"
+            if on_progress:
+                on_progress(stage, 0, 1, "开始更新点时因子")
             counts["daily_pit_factors"] = rebuild_us_daily_pit_factors(root,conn,changed_from=min(quote_start,corp_start))
             last["daily_pit_factors"] = conn.execute("SELECT max(trading_date) FROM v_us_daily_pit_factors").fetchone()[0]
             conn.execute("""
@@ -122,7 +140,12 @@ def synchronize_us(root, provider, symbols, start, end, timeframe, *, corp_backf
                 WHERE symbol NOT IN (SELECT security_id FROM dim_security)
                 GROUP BY symbol
             """)
+            if on_progress:
+                on_progress(stage, 1, 1, "点时因子已落盘")
+                on_progress("数据断层质检", 0, 1, "检查交易日价格断层")
             findings = audit_us_lake_quality(conn)
+            if on_progress:
+                on_progress("数据断层质检", 1, 1, f"质检发现 {len(findings)} 项异常")
         except Exception:
             for key in counts:
                 watermark(conn,f"us_equity/{provider.name}/{key}",None,status="failed")

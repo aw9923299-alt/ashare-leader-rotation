@@ -611,3 +611,39 @@ button, input, select, a { outline-offset: 4px; }
 .hard-data-link { width: fit-content; padding: 2px 5px; border: 1px solid var(--line); border-radius: 4px; color: var(--mint); }
 .hard-data-link:hover { text-decoration: underline; }
 .position-jump { flex-wrap: wrap; overflow-wrap: anywhere; }
+
+.data-center-env, .data-center-actions, .data-center-result-meta, .data-center-run-details,
+.data-center-log-tools, .data-center-result-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.data-center-env { padding: 11px; border: 1px solid var(--line); background: var(--rail); border-radius: 8px; }
+.data-center-env .badge { margin: 0; }
+.data-center-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.data-center-cards .panel { display: flex; flex-direction: column; align-items: start; gap: 10px; min-width: 0; }
+.data-center-cards .panel-heading, .data-center-inputs { width: 100%; }
+.data-center-cards .panel-heading, .data-center-cards p { margin-bottom: 0; }
+.data-center-check { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.data-center-check input, .data-center-progress progress { accent-color: var(--mint); }
+.data-center-actions { gap: 8px; }
+.data-center-cards .button { max-width: 100%; white-space: normal; }
+.data-center-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); gap: 8px; }
+.data-center-inputs input { width: 100%; min-width: 0; }
+.data-center-settings { width: 100%; }
+.data-center-settings[open] .data-center-inputs { margin-top: 10px; }
+.data-center-progress { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.data-center-progress progress { width: 100%; height: 12px; }
+.data-center-run-details { margin-top: 10px; color: var(--muted); }
+.data-center-log-tools { justify-content: space-between; margin-top: 15px; margin-bottom: 8px; }
+.data-center-console { height: 170px; margin: 0; padding: 12px; overflow: auto; white-space: pre-wrap;
+  overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--canvas); color: var(--text); font-size: 12px; line-height: 1.6; }
+.data-center-result { display: grid; gap: 10px; margin-top: 16px; min-width: 0; }
+.data-center-result h3 { margin: 4px 0 0; font-size: 14px; }
+.data-center-result-heading { justify-content: space-between; }
+.data-center-result-heading a { color: var(--mint); }
+.data-center-values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  list-style: none; gap: 8px; margin: 0; padding: 0; }
+.data-center-values li { display: grid; align-content: start; gap: 4px; padding: 9px 12px;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--rail); }
+.data-center-equity { min-height: 295px; }
+@media (max-width: 1180px) { .data-center-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 790px) { .data-center-cards { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .data-center-progress { grid-template-columns: auto minmax(0, 1fr); } }

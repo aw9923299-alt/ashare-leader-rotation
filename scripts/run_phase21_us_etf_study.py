@@ -25,7 +25,7 @@ def write_csv(path,header,rows):
         writer.writerows(rows)
 
 
-def study(conn,output,start,is_end,end,execution,frequency,tax):
+def study(conn,output,start,is_end,end,execution,frequency,tax, *, on_progress=None):
     import numpy as np
 
     if not start<is_end<end or not 0<=tax<=1:
@@ -36,10 +36,15 @@ def study(conn,output,start,is_end,end,execution,frequency,tax):
                                              execution=execution,frequency=frequency,dividend_tax=float(tax),
                                              initial_usdt=float(INITIAL),top_k=3,buffer_rank=4,
                                              lookbacks=(21,63,126),momentum_weights=(.25,.40,.35),vol_days=63))
+    stage = "加载 DuckDB 行情切片"
+    if on_progress:
+        on_progress(stage, 0, 1, "校验并读取研究区间行情")
     findings = audit_us_lake_quality(conn)
     if any(r["symbol"] in ETF_POOL and r["trading_date"]<=end for r in findings):
         raise ValueError("US quality audit flagged a study ETF")
     tape = load_tape(conn,start,end,execution=execution)
+    if on_progress:
+        on_progress(stage, 1, 1, "行情切片已读取")
     rules = Frictions(dividend_tax=tax)
     runs = {
         "binance_dual_momentum": (rules,"momentum",frequency),
@@ -49,8 +54,13 @@ def study(conn,output,start,is_end,end,execution,frequency,tax):
     }
     equity = {}
     accounts = {}
-    for key,(friction,strategy,clock) in runs.items():
+    stage = "回放 4 组策略与通道摩擦"
+    if on_progress:
+        on_progress(stage, 0, len(runs), "开始策略回放")
+    for completed, (key, (friction, strategy, clock)) in enumerate(runs.items(), 1):
         equity[key],accounts[key] = replay(tape,start,end,rules=friction,strategy=strategy,frequency=clock)
+        if on_progress:
+            on_progress(stage, completed, len(runs), "策略回放完成", {"current_item": key})
     days = [d for d,_ in equity["binance_dual_momentum"]]
     masks = {"IS":np.array([d<=is_end for d in days]),"OOS":np.array([d>is_end for d in days])}
     if any(mask.sum()<2 for mask in masks.values()):
@@ -68,8 +78,17 @@ def study(conn,output,start,is_end,end,execution,frequency,tax):
                              execution_granularity=tape.execution_granularity,**metrics))
     distributions = {}
     dates,binance = daily["binance_dual_momentum","OOS"]
-    for comparator in ("spy_buy_hold","eight_etf_equal_weight","zero_cost_dual_momentum"):
+    stage = "执行 200 次块配对置换检验"
+    comparators = ("spy_buy_hold", "eight_etf_equal_weight", "zero_cost_dual_momentum")
+    if on_progress:
+        on_progress(stage, 0, len(comparators), "开始样本外对照")
+    for completed, comparator in enumerate(comparators, 1):
         distributions[comparator] = paired_placebo(dates,binance,daily[comparator,"OOS"][1])
+        if on_progress:
+            on_progress(stage, completed, len(comparators), "完成一组对照的 200 次置换", {"current_item": comparator})
+    stage = "写出报告与裁决"
+    if on_progress:
+        on_progress(stage, 0, 1, "生成裁决与净值报告")
     test = distributions["spy_buy_hold"]
     binance_metrics = next(r for r in rows if r["model"]=="binance_dual_momentum" and r["window"]=="OOS")
     lift,p = test["observed_calmar_lift"],test["p_upper"]
@@ -100,6 +119,8 @@ def study(conn,output,start,is_end,end,execution,frequency,tax):
     lines.extend(["", "每个 OOS 对照使用 200 次、每块 20 个交易日的成对标签置换。",
                   "", "[裁决和样本外比较](phase21_verdict.json) · [每日权益](phase21_equity.csv)"])
     (output/"phase21_report.md").write_text("\n".join(lines)+"\n",encoding="utf-8",newline="\n")
+    if on_progress:
+        on_progress(stage, 1, 1, "报告与裁决已写出")
     return verdict
 
 

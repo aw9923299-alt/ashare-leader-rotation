@@ -1,5 +1,5 @@
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, ArrowRight, ChartNoAxesCombined, ChevronDown, ClipboardList, FlaskConical, Gauge, Layers3, Plus, Radar, RefreshCw, ShieldCheck, Wallet } from "lucide-react";
+import { Activity, ArrowRight, ChartNoAxesCombined, ChevronDown, ClipboardList, Database, FlaskConical, Gauge, Layers3, Plus, Radar, RefreshCw, ShieldCheck, Wallet } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { healthQuery, type AssetScope } from "./api/queries";
@@ -15,6 +15,7 @@ const PlansPage = lazy(() => import("./pages/PlansPage"));
 const TicketsPage = lazy(() => import("./pages/TicketsPage"));
 const HoldingsFillsPage = lazy(() => import("./pages/HoldingsFillsPage"));
 const ResearchPage = lazy(() => import("./pages/ResearchPage"));
+const DataCenterPage = lazy(() => import("./pages/DataCenterPage"));
 const OpsPage = lazy(() => import("./pages/OpsPage"));
 const UniversePage = lazy(() => import("./pages/UniversePage"));
 const RadarPage = lazy(() => import("./pages/RadarPage"));
@@ -34,6 +35,7 @@ const researchNavigation = [
   {to: "/radar", title: "ETF 雷达与相关性", icon: Radar},
   {to: "/portfolio", title: "持仓与成交", icon: Layers3},
   {to: "/research", title: "研究档案", icon: FlaskConical},
+  {to: "/data-center", title: "数据中心", icon: Database},
   {to: "/ops", title: "运维与完整性", icon: ShieldCheck},
 ] as const;
 const legacyTitles: Record<string, string> = {"/wallet": "实盘钱包对账", "/universe": "股票池矩阵", "/tickets": "开盘指令单"};
@@ -144,6 +146,7 @@ export default function App() {
               <Route path="/tickets" element={<TicketsPage />} />
               <Route path="/portfolio" element={<HoldingsFillsPage />} />
               <Route path="/research" element={<ResearchPage />} />
+              <Route path="/data-center" element={<DataCenterPage />} />
               <Route path="/ops" element={<OpsPage />} />
               <Route path="*" element={<PageHeading title="页面未找到" description="请使用导航打开工作区。"
                 actions={<Link to="/" className="button">回到总览 <ArrowRight size={16} /></Link>} />} />

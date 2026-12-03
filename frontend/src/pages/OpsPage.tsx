@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck, Play, ShieldAlert, Terminal } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import ReadOnlyNotice from "../components/ReadOnlyNotice";
 import GlossaryTerm from "../components/GlossaryTerm";
 import type { FormEvent } from "react";
@@ -121,7 +122,8 @@ export default function OpsPage() {
   }
 
   return <div className="page">
-    <PageHeading title="受控运维与系统完整性" description="查看采集状态、后台任务日志和冻结文件核对结果" />
+    <PageHeading title="受控运维与系统完整性" description="查看采集状态、后台任务日志和冻结文件核对结果"
+      actions={<Link to="/data-center" className="button">打开数据中心</Link>} />
     <div className="ops-grid">
       <Panel title="发起运维任务" description="任务由本地 API 排队执行">
         {readOnly && <ReadOnlyNotice />}

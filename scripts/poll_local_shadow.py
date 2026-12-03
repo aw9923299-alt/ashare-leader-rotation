@@ -230,10 +230,21 @@ def refresh(out, stamp):
         raise RuntimeError(f"{day} 更新失败，{str(exc) or type(exc).__name__}") from exc
 
 
-def catchup(out, stamp, *, max_sessions=15):
+def catchup(out, stamp, *, max_sessions=15, on_progress=None):
     """Keep the same close cutoff for the entire run and commit one session at a time."""
     if type(max_sessions) is not int or max_sessions < 1:
         raise ValueError("max_sessions 必须为正整数")
+    stage = "追平 A 股主账本"
+    total = max_sessions
+    if on_progress:
+        try:
+            previous, sessions = latest(out / DB_NAME)
+            cutoff = stamp.date() - timedelta(days=stamp.hour < 15)
+            total = min(max_sessions, max(0, bisect_right(sessions, cutoff.isoformat())
+                                           - bisect_right(sessions, previous)))
+        except (OSError, sqlite3.Error, ValueError, RuntimeError, KeyError):
+            pass
+        on_progress(stage, 0, total, f"待追 {total} 日")
     updated = []
     requests = 0
     result = {}
@@ -250,6 +261,10 @@ def catchup(out, stamp, *, max_sessions=15):
                 result.update(state="updated", stop_reason="up_to_date")
             break
         updated.append(step["latest_session"])
+        if on_progress:
+            total = max(total, len(updated))
+            on_progress(stage, len(updated), total, f"已完成 {len(updated)} / 待追 {total} 日",
+                        {"current_item": updated[-1]})
     else:
         result.update(state="limit_reached", stop_reason="max_sessions")
     return result | {"updated_sessions": updated, "http_requests": requests}
@@ -329,7 +344,7 @@ def write_ops_status(settings, name, result):
     fs.write(status, result)
 
 
-def refresh_phase19(settings, latest_day, *, allow_market_http):
+def refresh_phase19(settings, latest_day, *, allow_market_http, on_progress=None):
     """Materialize the two independent Phase 19 stores through an admitted session."""
     from backend.app.services.csi800_observer_service import cache_keys
     from scripts import sync_phase19_csi800_observer as csi800, sync_phase19_hard_data as hard_data
@@ -340,6 +355,8 @@ def refresh_phase19(settings, latest_day, *, allow_market_http):
     previous = settings.ops_lock.parent / "phase19_refresh_status.json"
     for name in ("hard_data", "csi800"):
         summary[name] = dict(status="skipped", reason="market_http_disabled", market_http_requests=0)
+    stages = {"hard_data": "同步 Phase 19 硬数据（仓单/汇率/黄金）",
+              "csi800": "同步中证 800 零资金观察器"}
     if allow_market_http:
         prior = {}
         try:
@@ -349,10 +366,15 @@ def refresh_phase19(settings, latest_day, *, allow_market_http):
                 prior = {}
         except (OSError, ValueError):
             pass
-        for name in ("hard_data", "csi800"):
+        for name, stage in stages.items():
+            extra = {"current_item": stop.isoformat()}
+            if on_progress:
+                on_progress(stage, 0, 1, "开始同步", extra)
             saved = prior.get(name)
             if isinstance(saved, dict) and saved.get("status") == "ok":
                 summary[name] = dict(saved, reused=True, market_http_requests=0)
+                if on_progress:
+                    on_progress(stage, 1, 1, "已复用同日同步记录", extra)
                 continue
             market = None
             try:
@@ -376,6 +398,12 @@ def refresh_phase19(settings, latest_day, *, allow_market_http):
                 summary[name] = dict(status="failed", error_type=type(exc).__name__,
                                      market_http_requests=market.requests if market else 0)
             summary["market_http_requests"] += summary[name].get("market_http_requests", 0)
+            if on_progress:
+                message = "同步完成" if summary[name].get("status") == "ok" else "请查看单项同步状态"
+                on_progress(stage, 1, 1, message, extra)
+    elif on_progress:
+        for stage in stages.values():
+            on_progress(stage, 1, 1, "行情访问未启用，已跳过")
     try:
         write_ops_status(settings, "phase19_refresh_status.json", summary)
     except (OSError, ValueError, RuntimeError) as exc:
@@ -400,7 +428,7 @@ def refresh_destination(settings):
     return out
 
 
-def refresh_cycle(settings, stamp, *, max_sessions=15, skip_phase19=False):
+def refresh_cycle(settings, stamp, *, max_sessions=15, skip_phase19=False, on_progress=None):
     out = refresh_destination(settings)
     ops = settings.ops_lock.parent
     no_link(ops)
@@ -413,7 +441,8 @@ def refresh_cycle(settings, stamp, *, max_sessions=15, skip_phase19=False):
                 if any(job.state in ("queued", "running") for job in ops_service.reconcile(settings)):
                     raise ops_service.Busy("manual job is queued or running")
                 execution.enter_context(ops_service.lock(settings.ops_lock))
-            result = catchup(out, stamp, max_sessions=max_sessions)
+            progress = {"on_progress": on_progress} if on_progress else {}
+            result = catchup(out, stamp, max_sessions=max_sessions, **progress)
             checked = dict(result, checked_at=stamp.isoformat(timespec="seconds"), interval_seconds=INTERVAL_SECONDS)
             write_ops_status(settings, "docker_refresh_status.json", checked)
             if result["state"] in ("updated", "up_to_date", "limit_reached", "pending_upstream_publication"):
@@ -421,13 +450,19 @@ def refresh_cycle(settings, stamp, *, max_sessions=15, skip_phase19=False):
                     configured = TushareClient(ROOT).configured
                 except (OSError, ValueError, ConnectionError):
                     configured = False
-                refresh_phase15(settings, allow_market_http=configured)
+                stage = "同步三柱 60/40 跨资产侧车"
+                if on_progress:
+                    on_progress(stage, 0, 1, "开始更新侧车")
+                sidecar = refresh_phase15(settings, allow_market_http=configured)
+                if on_progress:
+                    message = "侧车更新失败" if (sidecar or {}).get("state") == "failed" else "侧车步骤完成"
+                    on_progress(stage, 1, 1, message)
                 refresh_observer(out, allow_market_http=False)
                 refresh_accuracy(settings)
                 if not skip_phase19:
                     try:
                         checked["phase19"] = refresh_phase19(settings, result["latest_session"],
-                                                             allow_market_http=configured)
+                                                             allow_market_http=configured, **progress)
                     except Exception as exc:
                         checked["phase19"] = dict(status="failed", error_type=type(exc).__name__)
             return checked
