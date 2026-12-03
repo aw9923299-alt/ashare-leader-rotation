@@ -15,6 +15,8 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from backend.app.config import ROOT, Settings
+from backend.app.db import read_snapshot
+from backend.app.services.phase19_storage import observer_path
 from scripts.phase19_market import MarketDispatch
 from tushare_client import TushareError
 
@@ -86,29 +88,53 @@ def gold(rows, day):
     return close, "元/克", {"contract": code}
 
 
-def synchronize(settings, end, days, market):
-    from backend.app.services.hard_data_service import write_series
+def missing_observations(settings, sessions):
+    from backend.app.services.hard_data_service import DATABASE, FEEDS
+
+    expected = {(feed, day) for day in sessions for feed in FEEDS}
+    path = observer_path(settings, DATABASE)
+    if expected and path.is_file():
+        with read_snapshot(path) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='hard_data_series'").fetchone():
+                expected.difference_update(tuple(row) for row in db.execute(
+                    "SELECT feed_key, trade_date FROM hard_data_series WHERE trade_date BETWEEN ? AND ?",
+                    (min(sessions), max(sessions))))
+    return expected
+
+
+def fetch_observation(market, feed, stamp):
+    if feed.endswith("_WSR"):
+        code = feed.removesuffix("_WSR")
+        return warehouse(market.fetch("fut_wsr", {"trade_date": stamp, "symbol": code}, WSR), stamp, code)
+    if feed == "USDCNH":
+        return fx(market.fetch("fx_daily", {"ts_code": "USDCNH.FXCM", "trade_date": stamp}, FX), stamp)
+    return gold(market.fetch("sge_daily", {"trade_date": stamp}, GOLD), stamp)
+
+
+def synchronize(settings, end, days, market, *, missing=None, refresh_sessions=()):
+    from backend.app.services.hard_data_service import FEEDS, write_series
+
+    if missing is None:
+        window = (end - timedelta(days=offset) for offset in range(days))
+        refresh_sessions = (day.isoformat() for day in window if day.weekday() < 5)
+    observations = set(missing or ()) | {(feed, day) for day in refresh_sessions for feed in FEEDS}
+    feed_order = {feed: index for index, feed in enumerate(FEEDS)}
 
     records, failed = [], False
     try:
-        for offset in range(days - 1, -1, -1):
-            day = end - timedelta(days=offset)
-            if day.weekday() >= 5:
-                continue
-            stamp = day.strftime("%Y%m%d")
-            for code in PRODUCTS:
-                rows = market.fetch("fut_wsr", {"trade_date": stamp, "symbol": code}, WSR)
-                if result := warehouse(rows, stamp, code):
-                    records.append((code + "_WSR", day.isoformat(), *result))
-            rows = market.fetch("fx_daily", {"ts_code": "USDCNH.FXCM", "trade_date": stamp}, FX)
-            if result := fx(rows, stamp):
-                records.append(("USDCNH", day.isoformat(), *result))
-            rows = market.fetch("sge_daily", {"trade_date": stamp}, GOLD)
-            if result := gold(rows, stamp):
-                records.append(("SGE_GOLD", day.isoformat(), *result))
+        for feed, day in sorted(observations, key=lambda item: (item[1], feed_order[item[0]])):
+            if result := fetch_observation(market, feed, day.replace("-", "")):
+                records.append((feed, day, *result))
     except (TushareError, ValueError):
         failed = True
-    status = "partial" if failed and records else "failed" if failed else "ok" if records else "empty"
+    if missing is None:
+        incomplete = bool(FEEDS.keys() - {row[0] for row in records})
+    else:
+        incomplete = bool(missing - {(row[0], row[1]) for row in records})
+    if records:
+        status = "partial" if failed or incomplete else "ok"
+    else:
+        status = "failed" if failed else "empty" if incomplete else "ok"
     write_series(settings, end, records, status, market.requests)
     return dict(status=status, rows=len(records), market_http_requests=market.requests)
 

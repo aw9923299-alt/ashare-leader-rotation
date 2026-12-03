@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Activity, ArrowDown, Layers3, ShieldCheck, Wallet } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api, errorMessage, type Schema } from "../api/client";
 import { useRefreshWallet, workbenchPositionsQuery, type PositionSort } from "../api/queries";
 import KpiCard from "../components/KpiCard";
@@ -40,8 +40,9 @@ function CostCell({row}: {row: Holding}) {
   </form>;
 }
 
-export default function PositionsPage() {
+export default function PositionsPage({onUpdate}: {onUpdate?: () => void} = {}) {
   const {scope} = useAssetScope();
+  const writable = useWritable();
   const openKline = useKline();
   const [params, setParams] = useSearchParams();
   const [sort, setSort] = useState<PositionSort>("market_value_rmb");
@@ -104,8 +105,17 @@ export default function PositionsPage() {
       <KpiCard label="净风险敞口" value={pct(k?.net_exposure_pct, true)} note={k?.risk_headline ?? "等待读取"} icon={ShieldCheck} />
     </div>
     <Panel title="个人资产明细" description={query.data?.snapshot_day ? "最近快照 " + query.data.snapshot_day : undefined}>
-      {query.data && <DataTable label="个人持仓" rows={query.data.items} columns={columns}
-        rowKey={(r) => r.symbol + r.direction} empty="当前资产域暂无持仓，使用顶栏「更新持仓」录入。" />}
+      {query.data && (query.data.items.length ? <DataTable label="个人持仓" rows={query.data.items} columns={columns}
+        rowKey={(r) => r.symbol + r.direction} /> : <div className="position-empty">
+        <strong>当前资产域暂无实盘持仓</strong>
+        <p className="muted">录入真实持仓后即可查看集中度与个股诊断。也可以先查看模型候选或同步行情。</p>
+        <div className="filter-strip">
+          <button type="button" className="button workbench-primary" disabled={!writable || !onUpdate}
+            onClick={onUpdate}>录入真实持仓</button>
+          <Link to="/recommendations" className="button">查看模型推荐</Link>
+          <Link to="/data-center" className="button">打开数据中心</Link>
+        </div>
+      </div>)}
     </Panel>
     {selected && <PositionAnalysisDrawer key={selected.symbol + selected.direction} holding={selected} close={() => selectPosition()} />}
   </div>;

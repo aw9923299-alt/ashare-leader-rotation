@@ -154,12 +154,16 @@ def stock_states(view, symbol, left, end):
     gains, losses = np.maximum(changes, 0).tolist(), np.maximum(-changes, 0).tolist()
     up = sum(gains[:14]) / 14
     down = sum(losses[:14]) / 14
-    for k, i in enumerate(sessions):
+    # Fold the prefix once without per-session indexing, preserving Wilder's operation order.
+    prior_end = max(14, start - 1)
+    for gain, loss in zip(gains[14:prior_end], losses[14:prior_end]):
+        up = (13 * up + gain) / 14
+        down = (13 * down + loss) / 14
+    for k in range(start, len(sessions)):
+        i = sessions[k]
         if k > 14:
             up = (13 * up + gains[k - 1]) / 14
             down = (13 * down + losses[k - 1]) / 14
-        if k < start:
-            continue
         name, industry = view.stock_name_at(symbol, i)
         pe, dividend = view.stock_valuation_at(symbol, i)
         price, anchor = float(close[i]), factor[i]

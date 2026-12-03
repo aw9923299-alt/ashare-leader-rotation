@@ -46,8 +46,9 @@ function mount(ready: boolean) {
   return transport;
 }
 
-it("renders extreme recommendations, five cards and the folded zero-capital comparison", async () => {
+it("renders recommendations, five cards and the zero-capital comparison in their radar tabs", async () => {
   const transport = mount(true);
+  await userEvent.click(await screen.findByText("模型持仓/推荐前 12 极值速览"));
   expect(await screen.findByText("超跌底部区")).toHaveAttribute("data-zone", "oversold");
   expect(screen.getByText("短线过热")).toHaveAttribute("data-zone", "overheated");
   expect(screen.queryByText("无极值")).not.toBeInTheDocument();
@@ -55,9 +56,10 @@ it("renders extreme recommendations, five cards and the folded zero-capital comp
   expect(screen.getByText("0.00")).toBeVisible();
   expect(screen.getAllByRole("article")).toHaveLength(5);
   expect(screen.getAllByText("+3.00%")).toHaveLength(5);
-  const title = screen.getByText("中证 800 低波价值前瞻观察");
-  expect(title.closest("details")).not.toHaveAttribute("open");
-  await userEvent.click(title);
+  expect(screen.queryByText("中证 800 低波价值前瞻观察")).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", {name: "中证 800 观察器"}));
+  const title = await screen.findByText("中证 800 低波价值前瞻观察");
+  expect(title.closest("details")).toHaveAttribute("open");
   expect(await screen.findByRole("img", {name: "CSI 800 虚拟净值与基准对比"})).toBeVisible();
   expect(screen.getByText("零实盘资金 · 只读观察")).toBeVisible();
   expect(within(screen.getByRole("region", {name: "虚拟持仓"})).getByText("600002.SH")).toBeVisible();
@@ -68,7 +70,7 @@ it("renders extreme recommendations, five cards and the folded zero-capital comp
 it("shows concise empty states without inventing quotes or a NAV", async () => {
   mount(false);
   expect(await screen.findByText("硬数据待同步。")).toBeVisible();
-  await userEvent.click(screen.getByText("中证 800 低波价值前瞻观察"));
+  await userEvent.click(screen.getByRole("button", {name: "中证 800 观察器"}));
   expect(await screen.findByText("等待首个前瞻快照。")).toBeVisible();
   expect(screen.queryByRole("img", {name: "CSI 800 虚拟净值与基准对比"})).not.toBeInTheDocument();
   expect(screen.queryByRole("region", {name: "虚拟持仓"})).not.toBeInTheDocument();
