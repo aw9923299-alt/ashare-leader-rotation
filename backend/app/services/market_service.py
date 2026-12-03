@@ -8,9 +8,10 @@ from functools import cached_property, lru_cache
 from itertools import combinations
 import json
 from math import sqrt
-from pathlib import Path
+from os import scandir
 from threading import RLock
 from types import SimpleNamespace
+from weakref import ref
 
 import numpy as np
 from fastapi import HTTPException
@@ -40,6 +41,7 @@ OHLC = ("open", "high", "low", "close")
 PRICE = (*OHLC, "pre_close", "amount", "vol", "adj_factor")
 BASIC = ("pe_ttm", "dv_ttm", "turnover_rate_f")
 LOCK = RLock()
+_view_entry = None
 
 
 def number(value):
@@ -54,8 +56,21 @@ def read_json(path):
     return json.loads(path.read_bytes())
 
 
-def stamps(paths):
-    return tuple((p.stat().st_mtime_ns, p.stat().st_size) if p.is_file() else None for p in paths)
+def file_stamp(path):
+    try:
+        info = path.stat()
+    except FileNotFoundError:
+        return None
+    return info.st_mtime_ns, info.st_size
+
+
+def directory_stamps(folder, *, suffix=""):
+    try:
+        with scandir(folder) as entries:
+            return tuple(sorted((entry.name, file_stamp(entry)) for entry in entries
+                                if entry.name.endswith(suffix) and entry.is_file()))
+    except FileNotFoundError:
+        return ()
 
 
 @lru_cache(maxsize=1)
@@ -265,36 +280,37 @@ class MarketView:
         return number(data["close"][k, j]), self.dates[k]
 
 
-@lru_cache(maxsize=1)
-def cached_view(db_path, shadow_dir, last_day, _db_identity, source_identity, _quote_identity):
-    base = panels(source_identity)
-    with read_snapshot(Path(db_path)) as db:
-        entries = [(r["day"], json.loads(r["parts"])) for r in db.execute(
-            "SELECT day,parts FROM sessions WHERE day>? AND day<=? ORDER BY day", (base[0][-1], last_day))]
-    calendar = phase15.combined_calendar(p["calendar"]["sessions"] for _, p in entries)
-    try:
-        sidecar = phase15.quote_prefix(shadow_dir, calendar)
-    except (OSError, ValueError, KeyError, RuntimeError):
-        sidecar = {}
-    return MarketView(base, entries, sidecar)
-
-
 def market_view(settings):
+    global _view_entry
     path = settings.database
     with LOCK:
-        with read_snapshot(path) as db:
-            latest = db.execute("SELECT MAX(day) FROM sessions").fetchone()[0]
-        files = [*sorted(PIT.glob("*")), *sorted(ETF.glob("*.json")), ETF / "pit_etf_panel.npz",
-                 *sorted(XASSET.glob("*")), *sorted(PILLAR.glob("*")), ROOT / "data/index.csv"]
+        stamp = (*(directory_stamps(folder) for folder in (PIT, ETF, XASSET, PILLAR)),
+                 file_stamp(ROOT / "data/index.csv"))
         folder = settings.shadow_dir / phase15.FOLDER / "xasset_quotes" / "sessions"
-        quotes = tuple((p.name, *stamps((p,))) for p in sorted(folder.glob("*.json")))
-        return cached_view(path, settings.shadow_dir, latest or "", stamps((path, Path(str(path) + "-wal"))),
-                           stamps(files), quotes)
+        quotes = directory_stamps(folder, suffix=".json")
+        base = panels(stamp)
+        with read_snapshot(path) as db:
+            last = db.execute("SELECT day,packet_sha256 FROM sessions ORDER BY day DESC LIMIT 1").fetchone()
+            count = db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
+            identity = path, settings.shadow_dir, tuple(last) if last else (), count, stamp, quotes
+            if _view_entry is not None and _view_entry[0] == identity:
+                return _view_entry[1]
+            # Keep the cache key and packet rows in the same committed read transaction.
+            packed = db.execute("SELECT day,parts FROM sessions WHERE day>? ORDER BY day", (base[0][-1],)).fetchall()
+        entries = [(day, json.loads(parts)) for day, parts in packed]
+        calendar = phase15.combined_calendar(p["calendar"]["sessions"] for _, p in entries)
+        try:
+            sidecar = phase15.quote_prefix(settings.shadow_dir, calendar)
+        except (OSError, ValueError, KeyError, RuntimeError):
+            sidecar = {}
+        view = MarketView(base, entries, sidecar)
+        _view_entry = identity, view
+        return view
 
 
-def holdings(settings, day, capital):
+def holdings(database, day, capital):
     result = defaultdict(list)
-    with read_snapshot(settings.database) as db:
+    with read_snapshot(database) as db:
         for code, account in db.execute(
             """SELECT code,account FROM holdings WHERE day=? AND capital=? AND asset IN ('stock','etf')
                AND account IN ('DEF50','E4M','V5','C3') AND shares>0 ORDER BY code,account""",
@@ -306,8 +322,14 @@ def holdings(settings, day, capital):
 
 def universe(settings, preset, industry, q, capital):
     view = market_view(settings)
+    return cached_universe(ref(view), settings.database, preset, industry, q.casefold(), int(capital))
+
+
+@lru_cache(maxsize=24)
+def cached_universe(view_ref, database, preset, industry, q, capital):
+    view = view_ref()
     i = len(view.dates) - 1
-    held = holdings(settings, view.as_of, capital)
+    held = holdings(database, view.as_of, capital)
     value, ch4, diagnostic = view.ranks(i)
     raw = view.stock
     members = {view.codes[j] for j in np.flatnonzero(view.member[i])}
@@ -322,7 +344,7 @@ def universe(settings, preset, industry, q, capital):
     items = []
     for code in candidates:
         name, sector = view.names[code]
-        if (industry and sector != industry) or (q and q.casefold() not in f"{code} {name}".casefold()):
+        if (industry and sector != industry) or (q and q not in f"{code} {name}".casefold()):
             continue
         j = view.cols[code]
         opening, prior = raw["open"][i, j], raw["pre_close"][i, j]
@@ -389,7 +411,7 @@ def kline(settings, code, limit, capital, as_of=None):
                 events=sorted((e for e in view.events[code] if e["day"] <= end), key=lambda e: e["day"], reverse=True),
                 instrument=dict(code=code, name=name, asset=asset, pool=pool, industry=industry,
                                 valuediv_rank=value.get(code, (None, None))[0], ch4_rank=ch4.get(code),
-                                held_in=holdings(settings, end, capital).get(code, [])))
+                                held_in=holdings(settings.database, end, capital).get(code, [])))
 
 
 def timing(code, dates, prices):
@@ -402,6 +424,12 @@ def timing(code, dates, prices):
 
 def radar(settings):
     view = market_view(settings)
+    return cached_radar(ref(view))
+
+
+@lru_cache(maxsize=4)
+def cached_radar(view_ref):
+    view = view_ref()
     adjusted = view.etf["close"] * view.etf["adj_factor"]
     momentum = ETFMomentum(adjusted, view.fund_opened)
     items = []
@@ -446,9 +474,15 @@ def radar(settings):
 
 def correlation(settings, lookback, capital):
     view = market_view(settings)
+    return cached_correlation(ref(view), settings.database, lookback, int(capital))
+
+
+@lru_cache(maxsize=12)
+def cached_correlation(view_ref, database, lookback, capital):
+    view = view_ref()
     idx = len(view.dates) - 1
     value, _, _ = view.ranks(idx)
-    held = holdings(settings, view.as_of, capital)
+    held = holdings(database, view.as_of, capital)
     codes = list(dict.fromkeys((*sorted(held.keys() & view.cols.keys()), *list(value)[:20])))
     names = [view.names[code][0] for code in codes]
     columns = [view.cols[c] for c in codes]

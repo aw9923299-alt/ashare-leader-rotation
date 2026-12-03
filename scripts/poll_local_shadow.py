@@ -15,7 +15,6 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from backend.app.config import ROOT, Settings
-from backend.app.db import read_snapshot
 from backend.app.services import ops_service
 from backend.app.services.auto_refresh import INTERVAL_SECONDS
 from backend.app.services.phase19_offline import forbid_http
@@ -323,19 +322,6 @@ def refresh_phase15(settings, *, allow_market_http):
         print(json.dumps(dict(sidecar="macro_forecast", state="failed", error_type=type(exc).__name__)), flush=True)
 
 
-def hard_data_days(settings):
-    from backend.app.services.hard_data_service import DATABASE
-    from backend.app.services.phase19_storage import observer_path
-
-    path = observer_path(settings, DATABASE)
-    if path.is_file():
-        with read_snapshot(path) as db:
-            if (db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='hard_data_series'").fetchone()
-                    and db.execute("SELECT 1 FROM hard_data_series LIMIT 1").fetchone()):
-                return 5
-    return 60
-
-
 def write_ops_status(settings, name, result):
     folder = settings.ops_lock.parent
     no_link(folder)
@@ -346,7 +332,7 @@ def write_ops_status(settings, name, result):
 
 def refresh_phase19(settings, latest_day, *, allow_market_http, on_progress=None):
     """Materialize the two independent Phase 19 stores through an admitted session."""
-    from backend.app.services.csi800_observer_service import cache_keys
+    from backend.app.services import csi800_observer_service as observer
     from scripts import sync_phase19_csi800_observer as csi800, sync_phase19_hard_data as hard_data
     from scripts.phase19_market import MarketDispatch
 
@@ -371,19 +357,40 @@ def refresh_phase19(settings, latest_day, *, allow_market_http, on_progress=None
             if on_progress:
                 on_progress(stage, 0, 1, "开始同步", extra)
             saved = prior.get(name)
-            if isinstance(saved, dict) and saved.get("status") == "ok":
-                summary[name] = dict(saved, reused=True, market_http_requests=0)
-                if on_progress:
-                    on_progress(stage, 1, 1, "已复用同日同步记录", extra)
-                continue
+            saved = saved if isinstance(saved, dict) else {}
             market = None
             try:
-                market = MarketDispatch(ROOT)
                 if name == "hard_data":
-                    days = hard_data_days(settings)
-                    summary[name] = dict(hard_data.synchronize(settings, stop, days, market), lookback_days=days)
+                    _, calendar = latest(settings.database)
+                    day = stop.isoformat()
+                    fs.require(day in calendar, "硬数据目标日缺少签发交易日历")
+                    begin = (stop - timedelta(days=59)).isoformat()
+                    recent_begin = (stop - timedelta(days=4)).isoformat()
+                    sessions = [session for session in calendar if begin <= session <= day]
+                    recent = {session for session in sessions if session >= recent_begin}
+                    missing = hard_data.missing_observations(settings, sessions)
+                    if saved.get("status") == "ok" and not missing:
+                        summary[name] = dict(saved, reused=True, market_http_requests=0)
+                        if on_progress:
+                            on_progress(stage, 1, 1, "已复用核验后的同日记录", extra)
+                        continue
+                    # Repair older gaps before shrinking to the normal correction window.
+                    days = 60 if missing and (saved.get("lookback_days") == 60 or
+                                               any(session not in recent for _, session in missing)) else 5
+                    market = MarketDispatch(ROOT)
+                    refresh_sessions = recent if not saved or not missing else ()
+                    summary[name] = dict(hard_data.synchronize(settings, stop, days, market, missing=missing,
+                                                              refresh_sessions=refresh_sessions), lookback_days=days)
                 else:
-                    _, _, first = cache_keys(settings)
+                    if saved.get("status") == "ok":
+                        materialized = observer.snapshot(settings)
+                        if materialized.status == "ok" and materialized.as_of == stop:
+                            summary[name] = dict(saved, reused=True, market_http_requests=0)
+                            if on_progress:
+                                on_progress(stage, 1, 1, "已复用核验后的同日记录", extra)
+                            continue
+                    market = MarketDispatch(ROOT)
+                    _, _, first = observer.cache_keys(settings)
                     seed_dir = ROOT / "data/pit_phase18b/compiled"
                     seeded = False
                     if first is None and seed_dir.is_dir():
@@ -443,9 +450,15 @@ def refresh_cycle(settings, stamp, *, max_sessions=15, skip_phase19=False, on_pr
                 execution.enter_context(ops_service.lock(settings.ops_lock))
             progress = {"on_progress": on_progress} if on_progress else {}
             result = catchup(out, stamp, max_sessions=max_sessions, **progress)
+            if result["state"] == "failed":
+                # A later collection or export failure can follow an already committed session.
+                try:
+                    result["latest_session"], _ = latest(settings.database)
+                except (OSError, sqlite3.Error, ValueError, RuntimeError, KeyError, AssertionError):
+                    pass
             checked = dict(result, checked_at=stamp.isoformat(timespec="seconds"), interval_seconds=INTERVAL_SECONDS)
             write_ops_status(settings, "docker_refresh_status.json", checked)
-            if result["state"] in ("updated", "up_to_date", "limit_reached", "pending_upstream_publication"):
+            if result.get("latest_session"):
                 try:
                     configured = TushareClient(ROOT).configured
                 except (OSError, ValueError, ConnectionError):

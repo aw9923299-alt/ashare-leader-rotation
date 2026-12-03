@@ -1,7 +1,7 @@
 """Exercise the local workbench with a socket audit guard and isolated SQLite files."""
 
 from contextlib import closing, redirect_stderr, redirect_stdout
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 from io import StringIO
 import json
@@ -14,10 +14,12 @@ from unittest import TestCase
 from unittest.mock import Mock, call, patch
 
 from backend.app.config import ROOT, Settings
+from backend.app.phase19_schemas import Csi800ObserverSnapshot
 from backend.app.services import csi800_observer_service, hard_data_service
 from backend.app.services.phase19_offline import forbid_http
 from scripts import local_workbench as cli, poll_local_shadow as poll
 from scripts import phase19_market, sync_phase19_csi800_observer as csi, sync_phase19_hard_data as hard
+from tushare_client import TushareError
 
 DAY = "2026-11-27"
 NEXT = "2026-11-30"
@@ -37,13 +39,13 @@ class Offline(TestCase):
         self.enterContext(patch.object(cli, "ROOT", self.root))
         self.enterContext(patch.object(poll, "ROOT", self.root))
 
-    def signed_fixture(self):
+    def signed_fixture(self, calendar=(DAY, NEXT, LAST)):
         path = self.root / cli.SIGNED_LEDGER
         path.parent.mkdir(parents=True)
         with closing(sqlite3.connect(path)) as db, db:
             db.execute("CREATE TABLE sessions(day TEXT PRIMARY KEY, parts TEXT)")
             db.execute("INSERT INTO sessions VALUES (?,?)",
-                       (DAY, json.dumps(dict(calendar=dict(sessions=[DAY, NEXT, LAST])))))
+                       (DAY, json.dumps(dict(calendar=dict(sessions=calendar)))))
         digest = sha256(path.read_bytes()).hexdigest()
         path.with_name("phase7a_manifest.json").write_text(
             json.dumps(dict(artifact_sha256={cli.SIGNED_LEDGER.as_posix(): digest})), encoding="utf-8")
@@ -97,31 +99,73 @@ class CatchupTests(Offline):
         self.assertNotIn("mock-test-token",
                          (settings.ops_lock.parent / "docker_refresh_status.json").read_text(encoding="utf-8"))
 
+    def test_later_failure_still_refreshes_sidecars_through_committed_session(self):
+        signed, digest = self.signed_fixture()
+        settings = cli.bind_runtime()
+
+        def refresh(out, stamp):
+            if poll.latest(settings.database)[0] == NEXT:
+                raise RuntimeError("next day unavailable")
+            with closing(sqlite3.connect(settings.database)) as db, db:
+                parts = json.dumps(dict(calendar=dict(sessions=[DAY, NEXT, LAST])))
+                db.execute("INSERT INTO sessions VALUES (?,?)", (NEXT, parts))
+            return dict(state="updated", latest_session=NEXT)
+
+        with (patch.object(poll, "refresh", side_effect=refresh),
+              patch.object(poll, "TushareClient", return_value=SimpleNamespace(configured=True)),
+              patch.object(poll, "refresh_phase15") as sidecar,
+              patch.object(poll, "refresh_phase19", return_value={}) as phase19,
+              patch.object(poll, "refresh_observer"), patch.object(poll, "refresh_accuracy")):
+            result = poll.refresh_cycle(settings, STAMP)
+        self.assertEqual((result["state"], result["latest_session"], result["updated_sessions"]),
+                         ("failed", NEXT, [NEXT]))
+        self.assertEqual(poll.latest(settings.database)[0], NEXT)
+        sidecar.assert_called_once_with(settings, allow_market_http=True)
+        phase19.assert_called_once_with(settings, NEXT, allow_market_http=True)
+        self.assertEqual(sha256(signed.read_bytes()).hexdigest(), digest)
+
 
 class Phase19ChainTests(Offline):
     def setUp(self):
         super().setUp()
-        self.signed_fixture()
+        end = date.fromisoformat(LAST)
+        days = [end - timedelta(days=offset) for offset in range(64, -1, -1)]
+        self.calendar = [day.isoformat() for day in days if day.weekday() < 5 and day != date(2026, 10, 5)]
+        self.signed_fixture(self.calendar)
         self.settings = cli.bind_runtime()
         self.seed_dir = self.root / "data/pit_phase18b/compiled"
         self.seed_dir.mkdir(parents=True)
         self.market = Mock(requests=0)
         self.enterContext(patch.object(phase19_market, "MarketDispatch", return_value=self.market))
 
-    def test_first_backfill_incremental_and_same_day_idempotence(self):
-        def hard_sync(settings, end, lookback, market):
-            hard_data_service.write_series(settings, end, [("CU_WSR", end.isoformat(), 12., "吨", {})], "ok", 0)
-            return dict(status="ok", rows=1, market_http_requests=0)
+    @staticmethod
+    def feed(api, params, fields):
+        stamp = params["trade_date"]
+        if api == "fut_wsr":
+            return [dict(trade_date=stamp, symbol=params["symbol"], warehouse="fixture", vol=12, unit="吨")]
+        if api == "fx_daily":
+            return [dict(trade_date=stamp, ts_code="USDCNH.FXCM", bid_close=7.1, ask_close=7.3)]
+        return [dict(trade_date=stamp, ts_code="AU99.99", close=650, vol=100)]
 
-        with (patch.object(hard, "synchronize", side_effect=hard_sync) as series,
-              patch.object(csi, "seed") as seed,
-              patch.object(csi800_observer_service, "cache_keys", side_effect=[(set(), set(), None), (set(), set(), DAY)]),
-              patch.object(csi, "synchronize", side_effect=lambda settings, stop, market: dict(
-                  status="ok", as_of=date.fromisoformat(stop), market_http_requests=0)) as observer):
+    @staticmethod
+    def publish_observer(settings, stop, market):
+        snapshot = Csi800ObserverSnapshot(status="ok", as_of=date.fromisoformat(stop))
+        csi800_observer_service.publish(settings, DAY, snapshot)
+        return dict(status="ok", as_of=snapshot.as_of, market_http_requests=0)
+
+    def test_first_backfill_incremental_and_same_day_idempotence(self):
+        self.market.fetch.side_effect = self.feed
+        with (patch.object(csi, "seed") as seed,
+              patch.object(csi, "synchronize", side_effect=self.publish_observer) as observer):
             first = poll.refresh_phase19(self.settings, DAY, allow_market_http=True)
+            requested_dates = {req.args[1]["trade_date"] for req in self.market.fetch.call_args_list}
+            self.market.reset_mock()
             same = poll.refresh_phase19(self.settings, DAY, allow_market_http=True)
+            self.market.fetch.assert_not_called()
             later = poll.refresh_phase19(self.settings, NEXT, allow_market_http=True)
-        self.assertEqual([item.args[2] for item in series.call_args_list], [60, 5])
+        self.assertIn("20261006", requested_dates)
+        self.assertNotIn("20261005", requested_dates)
+        self.assertEqual(first["hard_data"]["lookback_days"], 60)
         self.assertEqual([item.args[1] for item in observer.call_args_list], [DAY, NEXT])
         seed.assert_called_once_with(self.settings, self.seed_dir)
         self.assertTrue(first["csi800"]["seeded"])
@@ -129,6 +173,52 @@ class Phase19ChainTests(Offline):
         self.assertEqual(later["csi800"]["as_of"], NEXT)
         self.assertEqual(later["hard_data"]["lookback_days"], 5)
         self.assertEqual(later, json.loads((self.settings.ops_lock.parent / "phase19_refresh_status.json").read_bytes()))
+
+    def test_partial_backfill_retries_missing_history_and_target_day(self):
+        def interrupt(api, params, fields):
+            if params.get("symbol") == "AL":
+                raise TushareError("fixture unavailable")
+            return self.feed(api, params, fields)
+
+        self.market.fetch.side_effect = interrupt
+        with patch.object(csi, "synchronize", side_effect=self.publish_observer):
+            first = poll.refresh_phase19(self.settings, DAY, allow_market_http=True)["hard_data"]
+            first_completed = self.market.fetch.call_args_list[0]
+            self.market.reset_mock()
+            self.market.fetch.side_effect = self.feed
+            retry = poll.refresh_phase19(self.settings, DAY, allow_market_http=True)["hard_data"]
+
+        self.assertEqual((first["status"], first["lookback_days"], first["rows"]), ("partial", 60, 1))
+        self.assertEqual((retry["status"], retry["lookback_days"]), ("ok", 60))
+        self.assertNotIn(first_completed, self.market.fetch.call_args_list)
+        snapshot = hard_data_service.snapshot(self.settings, date.fromisoformat(DAY))
+        self.assertTrue(all(item.latest_date.isoformat() == DAY and item.chg_20d_pct is not None
+                            for item in snapshot.items))
+
+    def test_same_day_repairs_missing_feed_and_unmaterialized_observer_despite_old_ok(self):
+        def late_warehouse(api, params, fields):
+            if params.get("symbol") == "LH" and params["trade_date"] == DAY.replace("-", ""):
+                return []
+            return self.feed(api, params, fields)
+
+        self.market.fetch.side_effect = late_warehouse
+        with (patch.object(csi, "seed"),
+              patch.object(csi, "synchronize", return_value={"status": "awaiting_first_snapshot"})):
+            first = poll.refresh_phase19(self.settings, DAY, allow_market_http=True)
+        self.assertEqual(first["hard_data"]["status"], "partial")
+        # A pre-fix status file could report ok with missing rows and no materialized observer.
+        prior = dict(latest_session=DAY, hard_data={"status": "ok", "lookback_days": 60}, csi800={"status": "ok"})
+        poll.write_ops_status(self.settings, "phase19_refresh_status.json", prior)
+        self.market.reset_mock()
+        self.market.fetch.side_effect = self.feed
+        with (patch.object(csi, "seed"),
+              patch.object(csi, "synchronize", side_effect=self.publish_observer) as observer):
+            retry = poll.refresh_phase19(self.settings, DAY, allow_market_http=True)
+        observer.assert_called_once()
+        self.market.fetch.assert_called_once_with("fut_wsr", {"trade_date": DAY.replace("-", ""), "symbol": "LH"},
+                                                  hard.WSR)
+        self.assertEqual(retry["hard_data"]["status"], "ok")
+        self.assertEqual(retry["csi800"]["as_of"], DAY)
 
     def test_failure_does_not_stop_other_csi_job_or_change_ledger(self):
         digest = sha256(self.settings.database.read_bytes()).hexdigest()
