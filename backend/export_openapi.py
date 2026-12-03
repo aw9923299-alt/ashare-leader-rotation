@@ -14,7 +14,6 @@ from backend.app.main import app
 
 PHASE23 = ROOT / "backend/openapi_phase23.json"
 PHASE24 = ROOT / "backend/openapi_phase24.json"
-PHASE24_PREFIX = "/api/v1/data-center/phase24/"
 HISTORICAL_CONTRACTS = {
     "openapi.json": "f891e8073656ce3a1073fe07e4f2abadcfb2eef2bf7e1ae698eb01b8d16ba06b",
     "openapi_phase11.json": "3c264f7cd0023b4271abdc4a6ec8e952d57d0275850e681e0b8065927c7948c4",
@@ -68,39 +67,11 @@ def serialize(spec):
     return json.dumps(spec, ensure_ascii=False, indent=2) + "\n"
 
 
-def phase24_contract(spec):
-    paths = {k: v for k, v in spec["paths"].items() if k.startswith(PHASE24_PREFIX)}
-    source = spec["components"]["schemas"]
-    selected = set()
-
-    def visit(value):
-        if isinstance(value, dict):
-            ref = value.get("$ref", "")
-            if ref.startswith("#/components/schemas/"):
-                name = ref.rsplit("/", 1)[-1]
-                if name not in selected:
-                    selected.add(name)
-                    visit(source[name])
-            for item in value.values():
-                visit(item)
-        elif isinstance(value, list):
-            for item in value:
-                visit(item)
-
-    visit(paths)
-    return dict(openapi=spec["openapi"], info={"title": "Phase 24 Data Center", "version": "24.0"}, paths=paths,
-                components={"schemas": {name: value for name, value in source.items() if name in selected}})
-
-
 def contents():
     for name, expected in HISTORICAL_CONTRACTS.items():
         if sha256((ROOT / "backend" / name).read_bytes()).hexdigest() != expected:
             raise RuntimeError(f"Signed OpenAPI bytes changed: {name}")
-    live = app.openapi()
-    spec = deepcopy(live)
-    spec["paths"] = {k: v for k, v in spec["paths"].items() if not k.startswith(PHASE24_PREFIX)}
-    spec["components"]["schemas"] = {k: v for k, v in spec["components"]["schemas"].items()
-                                     if not k.startswith("Phase24")}
+    spec = app.openapi()
     if not spec["openapi"].startswith("3.1."):
         raise RuntimeError("Phase 23 requires OpenAPI 3.1")
     legacy = deepcopy(spec)
@@ -111,15 +82,18 @@ def contents():
             del schemas[name]
     if (ROOT / "backend/openapi_phase22.json").read_bytes() != serialize(legacy).encode("utf-8"):
         raise RuntimeError("Phase 22 differs beyond the additive Data Center contract")
-    return {PHASE23: serialize(spec), ROOT / "docs/api_contract_phase23.md": DOCUMENT,
-            PHASE24: serialize(phase24_contract(live))}
+    return {PHASE23: serialize(spec), ROOT / "docs/api_contract_phase23.md": DOCUMENT}
+
+
+def phase24_contents():
+    return {PHASE24: serialize(app.state.phase24_openapi())}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check",action="store_true")
     args = parser.parse_args()
-    for path, data in contents().items():
+    for path, data in (contents() | phase24_contents()).items():
         if path.is_file() and path.read_bytes() == data.encode("utf-8"):
             continue
         if args.check or path != PHASE24:

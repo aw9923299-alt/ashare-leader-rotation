@@ -21,6 +21,7 @@ from backend.app.phase23_schemas import DataCenterFuturesRequest
 from backend.app.phase24_schemas import Phase24FuturesRequest, Phase24FuturesRun
 from backend.app.services import data_center_service as runner
 from backend.app.services.phase19_offline import forbid_http
+from backend.export_openapi import phase24_contents
 from core.integrity import APPROVED_V4, verify_frozen_locks
 from research.cn_futures import cta_backtest as cta
 from research.lake import cn_futures as lake
@@ -339,12 +340,14 @@ class Phase24Tests(TestCase):
         self.assertEqual(Phase24FuturesRequest(task_type="lake_futures_sync_phase24", **payload).products, payload["products"])
         actual = verify_frozen_locks(ROOT)
         self.assertEqual({k: actual[k] for k in APPROVED_V4}, APPROVED_V4)
+        for path, expected in phase24_contents().items():
+            self.assertEqual(path.read_bytes(), expected.encode("utf-8"))
         protected = ["engine.py", "offline/engine.js", "deploy/requirements-cloud.txt", "backend/requirements-api.txt",
                      "docker-compose.yml", "reports", *[path.relative_to(ROOT).as_posix()
                          for path in (ROOT / "backend").glob("openapi*.json") if path.name != "openapi_phase24.json"]]
         status = subprocess.run(["git", "diff", "--exit-code", "HEAD",
                                  "--", *protected], cwd=ROOT, capture_output=True, check=False)
-        self.assertEqual(status.returncode, 0)
+        self.assertEqual(status.returncode, 0, status.stderr.decode("utf-8", errors="replace"))
 
 
 class Phase24ApiTests(TestCase):
@@ -367,4 +370,6 @@ class Phase24ApiTests(TestCase):
             start.assert_called_once_with(settings, request)
             self.assertEqual(client.get(path + "/runs").json(), [])
             self.assertEqual(client.get(path + "/phase24/runs").json()[0]["id"], str(job.id))
+            self.assertNotIn(path + "/phase24/runs", client.get("/openapi.json").json()["paths"])
+            self.assertIn(path + "/phase24/runs", client.get(path + "/phase24/openapi.json").json()["paths"])
         self.assertEqual(audit["market_http_requests"], 0)

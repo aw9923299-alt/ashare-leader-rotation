@@ -17,6 +17,7 @@ from starlette.exceptions import HTTPException
 from core.integrity import IntegrityError, require_runtime_guard
 
 from .config import Settings
+from .openapi_contracts import install_openapi_contracts
 from .routers import audit, data_center, health, live, market, observer, ops, research, shadow, tickets, wallet, workbench
 from .schemas import Error
 from .services.auto_refresh import lifespan
@@ -158,6 +159,7 @@ def create_app(settings=None):
     for module in (health,shadow,tickets,research,ops,market,wallet,observer,audit,live,workbench,data_center):
         app.include_router(module.router,prefix="/api/v1",
                            responses={422:{"model":Error},503:{"model":Error},500:{"model":Error}})
+    install_openapi_contracts(app)
     dist = app.state.settings.frontend_dist
     if (dist/"index.html").is_file():
         # A mount keeps the history fallback outside the OpenAPI schema.
