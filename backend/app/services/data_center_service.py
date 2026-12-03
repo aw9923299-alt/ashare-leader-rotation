@@ -31,6 +31,7 @@ STAGES = {
     "lake_us_study": ("加载 DuckDB 行情切片", "回放 4 组策略与通道摩擦",
                       "执行 200 次块配对置换检验", "写出报告与裁决"),
     "lake_futures_sync": ("核验期货交易日", "拉取 6 交易所合约主档", "按日同步期货行情与仓单",
+                          "按区间同步期货行情", "按区间同步仓单",
                           "生成无未来函数主力换月表", "聚合仓单去库指标"),
 }
 STAGES[PHASE24_FUTURES] = STAGES["lake_futures_sync"]

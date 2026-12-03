@@ -58,21 +58,32 @@ class FuturesProvider:
                          list_date=self.starts[product].isoformat(), delist_date=f"2025-0{5+index}-20",
                          quote_unit="元/吨") for product, codes in self.codes.items()
                     if lake.PRODUCT_SPECS[product].exchange == venue for index, code in enumerate(codes)]
-        d = date.fromisoformat(params["trade_date"])
+        if "trade_date" in params:
+            return self.day_rows(api, params, date.fromisoformat(params["trade_date"]))
+        first, last = (date.fromisoformat(params[key]) for key in ("start_date", "end_date"))
+        rows = [row for d in self.days if first <= d <= last for row in self.day_rows(api, params, d)]
+        return rows[:lake.WSR_LIMIT] if api == "fut_wsr" else rows
+
+    def day_rows(self, api, params, d):
+        stamp = d.strftime("%Y%m%d")
         if api == "fut_daily":
             rows = []
             for product, codes in self.codes.items():
-                if d < self.starts[product] or lake.PRODUCT_SPECS[product].exchange != params.get("exchange"):
+                if d < self.starts[product] or ("exchange" in params and
+                                               lake.PRODUCT_SPECS[product].exchange != params["exchange"]):
                     continue
                 for i, code in enumerate(codes):
+                    if params.get("ts_code", code) != code:
+                        continue
                     price = 105 if i == 0 else 100
                     oi = 200 if i == (1 if d == self.days[1] else 0) else 100
-                    rows.append(dict(ts_code=code, trade_date=params["trade_date"], open=price, high=price,
+                    rows.append(dict(ts_code=code, trade_date=stamp, open=price, high=price,
                                      low=price, close=price, settle=price, pre_settle=price, vol=100, oi=oi, amount=500))
             return rows
-        return [dict(trade_date=params["trade_date"], symbol=product, fut_name=product, warehouse="fixture",
+        return [dict(trade_date=stamp, symbol=product, fut_name=product, warehouse="fixture",
                      unit="吨", vol=100 + (d - self.days[0]).days)
-                for product in self.starts if d >= self.starts[product] and product != "EC"]
+                for product in self.starts if d >= self.starts[product] and product != "EC"
+                and params.get("symbol", product) == product]
 
 
 def tape_for(days, products=("CU",), *, price=100., multiplier=100., volatility=.10):
@@ -125,6 +136,74 @@ class Phase24Tests(TestCase):
         self.assertFalse(any(api == "fut_wsr" for api, _ in provider.calls))
         self.assertNotIn(days[0].strftime("%Y%m%d"),
                          [params["trade_date"] for api, params in provider.calls if api == "fut_daily"])
+
+    def test_range_and_daily_lakes_match_with_saturated_warehouse_parents(self):
+        days = weekdays(date(2025, 1, 6), 14)
+        first = Path(self.enterContext(TemporaryDirectory()))
+        second = Path(self.enterContext(TemporaryDirectory()))
+        provider = FuturesProvider(days)
+        audit = {}
+        with patch.object(lake, "WSR_LIMIT", 6):
+            daily = lake.synchronize(first, provider, lake.MACRO_PRODUCTS, days[0], days[-1], mode="daily")
+            provider.calls.clear()
+            ranged = lake.synchronize(second, provider, lake.MACRO_PRODUCTS, days[0], days[-1],
+                                      mode="range", audit=audit)
+            self.assertEqual(daily, ranged)
+            self.assertEqual(audit["observed_products"], sorted(lake.MACRO_PRODUCTS))
+            self.assertGreater(audit["warehouse_split_slices"], 0)
+            self.assertEqual(audit["saturated_terminal_slices"], 0)
+            self.assertTrue(all("ts_code" in params and "start_date" in params for api, params in provider.calls
+                                if api == "fut_daily"))
+            for name, order in (("v_cn_futures_daily_bars", "trade_date,contract_code"),
+                                ("v_phase21_futures_roll", "trade_date,underlying"),
+                                ("v_cn_futures_warehouse_receipts", "trade_date,underlying")):
+                with (connect(first / "meta/catalog.duckdb", read_only=True) as lhs,
+                      connect(second / "meta/catalog.duckdb", read_only=True) as rhs):
+                    sql = f"select * from {name} order by {order}"
+                    self.assertEqual(lhs.execute(sql).fetchall(), rhs.execute(sql).fetchall())
+            provider.calls.clear()
+            self.assertEqual(lake.synchronize(second, provider, lake.MACRO_PRODUCTS, days[0], days[-1],
+                                              mode="range", resume=True), ranged)
+            self.assertTrue(all(api == "fut_basic" for api, _ in provider.calls))
+
+    def test_proxy_defers_locked_and_unavailable_opens_and_official_prices_take_priority(self):
+        days = weekdays(date(2024, 7, 1), 70)
+        signals, quotes = tape_for(days)
+        d = days[65]
+        quotes[d]["CUA"] = replace(quotes[d]["CUA"], open=104., high=104., low=104., close=104.,
+                                   pre_settle=100., up_limit=None, down_limit=None)
+        quotes[days[66]]["CUA"] = replace(quotes[d]["CUA"], open=None, high=None, low=None, close=None)
+        quote = quotes[d]["CUA"]
+        self.assertTrue(cta.executable(cta.Book(450_000), quote, -1))
+        self.assertFalse(cta.executable(cta.Book(450_000), replace(
+            quote, open=96., high=96., low=96., close=96.), -1))
+        self.assertTrue(cta.executable(cta.Book(450_000), replace(
+            quote, open=103., high=103., low=103., close=103.), 10))
+        self.assertTrue(cta.executable(cta.Book(450_000), replace(quote, up_limit=105., down_limit=95.), 1))
+        book = cta.replay(days, signals, quotes, {days[64]}, start=days[0], campaign=cta.CAMPAIGNS[0],
+                          target_vol=.10, capital=2_000_000, products=("CU",))
+        self.assertEqual(book.fills[0].day, days[67])
+        self.assertEqual(book.proxy_checks, 2)
+        self.assertEqual(book.proxy_blocked_orders, 2)
+        self.assertEqual(book.unavailable_open_orders, 1)
+
+    def test_historical_baseline_adapter_covers_both_capitals_on_common_days(self):
+        days = weekdays(date(2023, 1, 20), 150)
+        signed = {(route, capital): dict(first=0, end=len(days), nav=np.arange(500_000, 500_000 + len(days)))
+                  for route in ("E4M", "THREE_PILLAR_60_40") for capital in cta.CAPITALS}
+        with patch.object(study, "rebuild_signed_baselines",
+                          return_value=([d.isoformat() for d in days], signed)) as rebuild:
+            benchmarks = study.read_benchmarks(days[-1])
+        rebuild.assert_called_once_with(study.ROOT)
+        books = {capital: cta.Book(capital) for capital in cta.CAPITALS}
+        for capital, book in books.items():
+            book.daily = [dict(day=d, equity=capital * (1 + i * .001), margin=0., bucket_pnl={})
+                          for i, d in enumerate(days)]
+        result = study.review(books, benchmarks, days[-1])
+        for capital in cta.CAPITALS:
+            for mix in result["mixes_by_capital"][str(capital)].values():
+                oos = mix["OOS"]
+                self.assertEqual((oos["draws"], oos["block_sessions"], oos["core"]["sessions"]), (200, 20, 149))
 
     def test_receipt_rank_and_opening_limit_evidence_use_only_dated_rows(self):
         days = weekdays(date(2024, 7, 1), 125)

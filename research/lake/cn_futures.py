@@ -23,6 +23,18 @@ CONTRACT = schema((S, "contract_code underlying exchange"), (F, "multiplier"),
 BASIC = ("ts_code", "exchange", "fut_code", "multiplier", "per_unit", "list_date", "delist_date", "quote_unit")
 BARS = ("ts_code", "trade_date", "open", "high", "low", "close", "settle", "pre_settle", "vol", "oi", "amount")
 DAILY_LIMIT = 2000
+SYNC_MODES = ("auto", "daily", "range")
+WSR_WINDOW_DAYS = 90
+
+
+class RangeAdmissionError(ValueError):
+    """Fixed codes for a provider range that cannot be admitted."""
+
+
+def sync_mode(mode, start, end):
+    if mode not in SYNC_MODES:
+        raise ValueError("Invalid futures sync mode")
+    return ("range" if (end - start).days + 1 > 30 else "daily") if mode == "auto" else mode
 
 
 def normalize_untraded_quotes(rows, contracts):
@@ -253,12 +265,16 @@ def register_futures(conn, root):
     """)
 
 
-def synchronize(root, client, products, start, end, *, resume=False, on_progress=None):
+def synchronize(root, client, products, start, end, *, resume=False, on_progress=None, mode="auto", audit=None):
     if not products or not set(products) <= PRODUCT_SPECS.keys() or start > end:
         raise ValueError("Invalid futures products or date window")
+    selected = sync_mode(mode, start, end)
+    diagnostics = {} if audit is None else audit
+    diagnostics["mode"] = selected
     with open_catalog(root) as conn:
         try:
-            counts = _ingest(root, client, set(products), start, end, resume, on_progress=on_progress)
+            counts = _ingest(root, client, set(products), start, end, resume, on_progress=on_progress,
+                             mode=selected, audit=diagnostics)
             register_phase20(conn, root)
             register_futures(conn, root)
         except Exception:
@@ -271,7 +287,7 @@ def synchronize(root, client, products, start, end, *, resume=False, on_progress
     return {dataset: size for dataset, (_, size) in counts.items()}
 
 
-def _ingest(root, client, products, start, end, resume, *, on_progress=None):
+def _ingest(root, client, products, start, end, resume, *, on_progress=None, mode="daily", audit=None):
     market = root / "cn_futures"
     stage = "拉取 6 交易所合约主档"
     if on_progress:
@@ -291,6 +307,55 @@ def _ingest(root, client, products, start, end, resume, *, on_progress=None):
     contracts = {row["contract_code"]: row for row in pq.ParquetFile(path).read().to_pylist()}
     requested_contracts = {code: row for code, row in contracts.items() if row["underlying"] in products}
     checkpoint = market / "checkpoints"
+    if mode == "range":
+        bar_parts, stocks = range_backfill(client, checkpoint, requested_contracts, start, end, resume,
+                                           on_progress, audit if audit is not None else {})
+    else:
+        bar_parts, stocks = daily_backfill(client, checkpoint, requested_contracts, metadata, start, end,
+                                           resume, on_progress)
+    for (exchange, year), bars in bar_parts.items():
+        if not bars:
+            continue
+        validate_daily(bars)
+        upsert(market / f"daily_bars/exchange={exchange}/year={year}/part.parquet", FUT_BARS,
+               ("trade_date", "contract_code"), bars)
+    bars = [r for path in market.glob("daily_bars/exchange=*/year=*/part.parquet")
+            for r in pq.ParquetFile(path).read().to_pylist()]
+    validate_daily(bars)
+    stage = "生成无未来函数主力换月表"
+    if on_progress:
+        on_progress(stage, 0, 1, "按上一会话持仓量计算主力")
+    rolls = list(roll_map(bars, contracts))
+    atomic_parquet(market / "dominant_map/part.parquet", pa.Table.from_pylist(rolls, schema=ROLL_PHASE21))
+    path = market / "warehouse_receipts/part.parquet"
+    if on_progress:
+        on_progress(stage, 1, 1, "主力换月表已落盘")
+    stage = "聚合仓单去库指标"
+    if on_progress:
+        on_progress(stage, 0, 1, "计算仓单跨日变动")
+    old = pq.ParquetFile(path).read().to_pylist() if path.is_file() else []
+    inventory = list(inventory_rows({(r["trade_date"],r["underlying"]): r for r in old+stocks}.values()))
+    atomic_parquet(path, pa.Table.from_pylist(inventory, schema=RECEIPTS_PHASE21))
+    if on_progress:
+        on_progress(stage, 1, 1, "仓单去库指标已落盘")
+    return {name: (max((r[field] for r in data), default=None), len(data)) for name, field, data in
+            (("contracts","list_date",metadata), ("daily_bars","trade_date",bars),
+             ("dominant_map","trade_date",rolls), ("warehouse_receipts","trade_date",inventory))}
+
+
+def warehouse_observation(product, current, rows):
+    exchange = PRODUCT_SPECS[product].exchange
+    scope = warehouse_scope(rows, product, exchange)
+    aliases = {product: "|".join(EXCHANGES[exchange])}
+    result = warehouse(scope, current.strftime("%Y%m%d"), product, products=aliases, identity=warehouse_site)
+    if result:
+        total, unit, details = result
+        return dict(trade_date=current, underlying=product, exchange=exchange,
+                    total_vol=total, unit=unit, warehouses=json.dumps(details))
+    return None
+
+
+def daily_backfill(client, checkpoint, requested_contracts, metadata, start, end, resume, on_progress):
     bar_parts = defaultdict(list)
     stocks = []
     sessions = [start + timedelta(days=offset) for offset in range((end-start).days+1)
@@ -321,8 +386,6 @@ def _ingest(root, client, products, start, end, resume, *, on_progress=None):
             dump(receipt, client.query("fut_wsr", {"trade_date": stamp}, WSR_DETAILS))
         raw = load(receipt)
         for product in sorted(receipt_products):
-            exchange = PRODUCT_SPECS[product].exchange
-            pattern = {product: "|".join(EXCHANGES[exchange])}
             product_rows = raw
             if len(raw) >= WSR_LIMIT:
                 symbol_receipt = checkpoint / "warehouse_v2" / product / f"{stamp}.json"
@@ -331,38 +394,109 @@ def _ingest(root, client, products, start, end, resume, *, on_progress=None):
                 product_rows = load(symbol_receipt)
                 if len(product_rows) >= WSR_LIMIT:
                     raise ValueError("Product warehouse response may be truncated")
-            scoped = warehouse_scope(product_rows, product, exchange)
-            if result := warehouse(scoped, stamp, product, products=pattern, identity=warehouse_site):
-                total, unit, details = result
-                stocks.append(dict(trade_date=current, underlying=product, exchange=exchange,
-                                   total_vol=total, unit=unit, warehouses=json.dumps(details)))
+            if result := warehouse_observation(product, current, product_rows):
+                stocks.append(result)
         if on_progress:
             on_progress(stage, completed, len(sessions), "已处理日线与仓单回执", {"current_item": str(current)})
-    for (exchange, year), bars in bar_parts.items():
-        if not bars:
-            continue
-        validate_daily(bars)
-        upsert(market / f"daily_bars/exchange={exchange}/year={year}/part.parquet", FUT_BARS,
-               ("trade_date", "contract_code"), bars)
-    bars = [r for path in market.glob("daily_bars/exchange=*/year=*/part.parquet")
-            for r in pq.ParquetFile(path).read().to_pylist()]
-    validate_daily(bars)
-    stage = "生成无未来函数主力换月表"
+    return bar_parts, stocks
+
+
+def range_checkpoint(client, folder, api, params, fields, left, right, resume):
+    dates = dict(start_date=left.strftime("%Y%m%d"), end_date=right.strftime("%Y%m%d"))
+    receipt = folder / f"{dates['start_date']}_{dates['end_date']}.json"
+    if not resume or not receipt.is_file():
+        dump(receipt, client.query(api, params | dates, fields))
+    return load(receipt)
+
+
+def window_slices(left, right, size):
+    while left <= right:
+        stop = min(right, left + timedelta(days=size - 1))
+        yield left, stop
+        left = stop + timedelta(days=1)
+
+
+def active_contracts(contracts, start, end):
+    return [(code, max(start, row["list_date"]), min(end, row["delist_date"]))
+            for code, row in sorted(contracts.items()) if row["list_date"] <= end and row["delist_date"] >= start]
+
+
+def range_backfill(client, checkpoint, contracts, start, end, resume, on_progress, audit):
+    plan = active_contracts(contracts, start, end)
+    audit.update(planned_contract_ranges=len(plan), completed_contract_ranges=0, warehouse_root_slices=0,
+                 warehouse_leaf_slices=0, warehouse_split_slices=0, saturated_terminal_slices=0)
+    bars = defaultdict(list)
+    observed = defaultdict(set)
+    stage = "按区间同步期货行情"
+    for index, (code, left, right) in enumerate(plan):
+        if on_progress:
+            on_progress(stage, index, len(plan), "读取存续期合约日线", {"current_item": code})
+        exchange = contracts[code]["exchange"]
+        dates = dict(start_date=left.strftime("%Y%m%d"), end_date=right.strftime("%Y%m%d"))
+        receipt = checkpoint / "range_daily" / f"{code}_{dates['start_date']}_{dates['end_date']}.json"
+        if not resume or not receipt.is_file():
+            dump(receipt, client.query("fut_daily", {"ts_code": code, **dates}, BARS))
+        rows = load(receipt)
+        if len(rows) >= DAILY_LIMIT:
+            audit["saturated_terminal_slices"] += 1
+            raise RangeAdmissionError("daily_contract_slice_saturated")
+        for raw in normalize_untraded_quotes(rows, contracts):
+            current = day(raw["trade_date"])
+            if raw["ts_code"].upper() != code or not left <= current <= right or current.weekday() >= 5:
+                raise RangeAdmissionError("daily_contract_range_identity_mismatch")
+            row, = daily_rows([raw], current, exchange, contracts)
+            observed[current].add(row["underlying"])
+            bars[exchange, current.year].append(row)
+        audit["completed_contract_ranges"] += 1
     if on_progress:
-        on_progress(stage, 0, 1, "按上一会话持仓量计算主力")
-    rolls = list(roll_map(bars, contracts))
-    atomic_parquet(market / "dominant_map/part.parquet", pa.Table.from_pylist(rolls, schema=ROLL_PHASE21))
-    path = market / "warehouse_receipts/part.parquet"
+        on_progress(stage, len(plan), len(plan), "合约区间日线已处理")
+    if plan and not observed:
+        raise RangeAdmissionError("no_daily_bars_in_active_range")
+    receipt_days = defaultdict(set)
+    for current, products in observed.items():
+        active = {row["underlying"] for row in contracts.values() if row["list_date"] <= current <= row["delist_date"]}
+        if active - products:
+            raise RangeAdmissionError("incomplete_daily_product_coverage")
+        for product in sorted(products):
+            if not PRODUCT_SPECS[product].cash_settled:
+                receipt_days[product].add(current)
+    work = [(product, left, right) for product, days in sorted(receipt_days.items())
+            for left, right in window_slices(min(days), max(days), WSR_WINDOW_DAYS)]
+    audit["warehouse_root_slices"] = len(work)
+    stocks = []
+    stage = "按区间同步仓单"
+
+    def collect(product, left, right, completed):
+        if on_progress:
+            on_progress(stage, completed, len(work), "读取仓单日期切片",
+                        {"current_item": f"{product} {left}–{right}"})
+        rows = range_checkpoint(client, checkpoint / "range_wsr" / product, "fut_wsr",
+                                {"symbol": product}, WSR_DETAILS, left, right, resume)
+        if len(rows) >= WSR_LIMIT:
+            if left == right:
+                audit["saturated_terminal_slices"] += 1
+                raise RangeAdmissionError("warehouse_single_day_saturated")
+            audit["warehouse_split_slices"] += 1
+            split = left + (right - left) // 2
+            collect(product, left, split, completed)
+            collect(product, split + timedelta(days=1), right, completed)
+            return
+        audit["warehouse_leaf_slices"] += 1
+        groups = defaultdict(list)
+        for row in rows:
+            current = day(row["trade_date"])
+            if not left <= current <= right:
+                raise RangeAdmissionError("warehouse_range_identity_mismatch")
+            if current in receipt_days[product]:
+                groups[current].append(row)
+        for current, items in sorted(groups.items()):
+            if result := warehouse_observation(product, current, items):
+                stocks.append(result)
+
+    for index, (product, left, right) in enumerate(work):
+        collect(product, left, right, index)
     if on_progress:
-        on_progress(stage, 1, 1, "主力换月表已落盘")
-    stage = "聚合仓单去库指标"
-    if on_progress:
-        on_progress(stage, 0, 1, "计算仓单跨日变动")
-    old = pq.ParquetFile(path).read().to_pylist() if path.is_file() else []
-    inventory = list(inventory_rows({(r["trade_date"],r["underlying"]): r for r in old+stocks}.values()))
-    atomic_parquet(path, pa.Table.from_pylist(inventory, schema=RECEIPTS_PHASE21))
-    if on_progress:
-        on_progress(stage, 1, 1, "仓单去库指标已落盘")
-    return {name: (max((r[field] for r in data), default=None), len(data)) for name, field, data in
-            (("contracts","list_date",metadata), ("daily_bars","trade_date",bars),
-             ("dominant_map","trade_date",rolls), ("warehouse_receipts","trade_date",inventory))}
+        on_progress(stage, len(work), len(work), "仓单区间切片已处理")
+    audit["observed_products"] = sorted(set().union(*observed.values()))
+    audit["observed_sessions"] = len(observed)
+    return bars, stocks

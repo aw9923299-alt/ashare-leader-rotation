@@ -282,7 +282,7 @@ def lake_futures(args):
         raise WorkbenchError("期货起始日晚于结束日。")
     products = args.products or ",".join(PRESETS[args.preset])
     code = python_module("scripts.sync_cn_futures_lake", "--products", products, "--start-date",
-                         args.start_date, "--end-date", end, "--resume")
+                         args.start_date, "--end-date", end, "--mode", args.mode, "--resume")
     if not code:
         with forbid_http(), connect(root / "meta/catalog.duckdb", read_only=True) as conn:
             for dataset, day, details in conn.execute(
@@ -339,6 +339,7 @@ def parser():
     futures.add_argument("--products", help="覆盖预设的逗号分隔品种代码")
     futures.add_argument("--start-date", type=date.fromisoformat, default=date(2019, 12, 25))
     futures.add_argument("--end-date", type=date.fromisoformat)
+    futures.add_argument("--mode", choices=("auto", "daily", "range"), default="auto")
     futures.set_defaults(handler=lake_futures)
     return cli
 
