@@ -94,7 +94,7 @@ class FuturesTests(Sandbox):
                          (None,None,None,raw["settle"]))
         with self.assertRaisesRegex(ValueError,"Invalid futures open"):
             list(fut.daily_rows([sentinel],date(2025,1,6),"DCE",dce_contracts))
-        for malformed in (dict(sentinel,vol=1),dict(sentinel,amount=1),dict(sentinel,close=101)):
+        for malformed in (dict(sentinel,vol=1,close=None),dict(sentinel,amount=1),dict(sentinel,close=101)):
             self.assertEqual(fut.normalize_untraded_quotes([malformed],dce_contracts),[malformed])
         from research.lake.schemas import FUT_BARS, ROLL_PHASE21
 

@@ -147,13 +147,48 @@ class Phase24Tests(TestCase):
         raw = dict(ts_code=code, trade_date="20260116", open=None, high=None, low=None, close=943.,
                    settle=943., pre_settle=943., vol=240., oi=0., amount=452.64)
         row, = lake.daily_rows([raw], expiry, "CZCE", {code: contract})
-        lake.validate_daily([row], {code: contract})
+        lake.validate_daily([row])
         self.assertEqual((row["open"], row["settle"], row["vol"], row["amount"]), (None, 943., 240., 452.64))
-        for invalid in (dict(raw, oi=1), dict(raw, close=942.), dict(raw, high=943.)):
-            with self.assertRaises(ValueError):
-                list(lake.daily_rows([invalid], expiry, "CZCE", {code: contract}))
-        with self.assertRaises(ValueError):
-            lake.validate_daily([dict(row, trade_date=date(2026, 1, 15))], {code: contract})
+
+    def test_delivery_month_trade_without_auction_prices_is_admitted_and_defers_fill(self):
+        current, expiry = date(2025, 12, 4), date(2025, 12, 12)
+        code = "I2512.DCE"
+        contract = dict(exchange="DCE", underlying="I", list_date=date(2024, 12, 13),
+                        delist_date=expiry, multiplier=100.)
+        contracts = {code: contract}
+        raw = dict(ts_code=code, trade_date="20251204", open=None, high=None, low=None, close=795.,
+                   settle=795., pre_settle=795., vol=73., oi=503., amount=580.35)
+        for prices in ((None, None, None), ("", None, " "), (0, "0.0", 0)):
+            with self.subTest(prices=prices):
+                supplied = dict(raw, **dict(zip(lake.OHL, prices)))
+                expected, = lake.normalize_untraded_quotes([supplied], contracts)
+                self.assertEqual(expected, raw)
+                row, = lake.daily_rows([supplied], current, "DCE", contracts)
+                lake.validate_daily([row], contracts)
+                self.assertEqual((row["open"], row["high"], row["low"], row["close"], row["vol"]),
+                                 (None, None, None, 795., 73.))
+        for change in (dict(close=None), dict(close=0), dict(open=795., low=794.),
+                       dict(settle=0), dict(pre_settle=0),
+                       dict(open=795., high=794., low=793.), dict(open=795., high=800., low=796.)):
+            with self.subTest(change=change):
+                with self.assertRaises(ValueError):
+                    list(lake.daily_rows([dict(raw, **change)], current, "DCE", contracts))
+                with self.assertRaises(ValueError):
+                    lake.validate_daily([dict(row, **change)])
+        with self.assertRaisesRegex(ValueError, "listing interval"):
+            lake.validate_daily([dict(row, trade_date=expiry+timedelta(days=1))], contracts)
+
+        days = weekdays(current-timedelta(weeks=13), 70)
+        self.assertEqual(days[65], current)
+        signals, quotes = tape_for(days, ("I",), price=795.)
+        for session in days:
+            signals[session]["I"] = replace(signals[session]["I"], contract=code)
+            quotes[session][code] = replace(quotes[session].pop("IA"), expiry=expiry)
+        quotes[current][code] = replace(quotes[current][code], open=row["open"])
+        book = cta.replay(days, signals, quotes, {days[64]}, start=days[0], campaign=cta.CAMPAIGNS[0],
+                          target_vol=.10, capital=2_000_000, products=("I",))
+        self.assertEqual(book.fills[0].day, days[66])
+        self.assertEqual(book.unavailable_open_orders, 1)
 
     def test_range_and_daily_lakes_match_with_saturated_warehouse_parents(self):
         days = weekdays(date(2025, 1, 6), 14)
