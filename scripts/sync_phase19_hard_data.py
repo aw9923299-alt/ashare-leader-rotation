@@ -16,7 +16,6 @@ if not __package__:
 
 from backend.app.config import ROOT, Settings
 from backend.app.db import read_snapshot
-from backend.app.services.hard_data_service import DATABASE, FEEDS, write_series
 from backend.app.services.phase19_storage import observer_path
 from scripts.phase19_market import MarketDispatch
 from tushare_client import TushareError
@@ -90,6 +89,8 @@ def gold(rows, day):
 
 
 def missing_observations(settings, sessions):
+    from backend.app.services.hard_data_service import DATABASE, FEEDS
+
     expected = {(feed, day) for day in sessions for feed in FEEDS}
     path = observer_path(settings, DATABASE)
     if expected and path.is_file():
@@ -111,6 +112,8 @@ def fetch_observation(market, feed, stamp):
 
 
 def synchronize(settings, end, days, market, *, missing=None, refresh_sessions=()):
+    from backend.app.services.hard_data_service import FEEDS, write_series
+
     if missing is None:
         window = (end - timedelta(days=offset) for offset in range(days))
         refresh_sessions = (day.isoformat() for day in window if day.weekday() < 5)
