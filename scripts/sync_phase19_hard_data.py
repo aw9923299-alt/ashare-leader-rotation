@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import sqlite3
 import sys
+from unicodedata import normalize
 from zoneinfo import ZoneInfo
 
 if not __package__:
@@ -35,6 +36,14 @@ def warehouse_site(row, name):
     site = str(row.get("wh_id") or "").strip() or name
     qualifiers = tuple("" if row.get(key) is None else str(row[key]).strip() for key in WSR_CLASSIFIERS)
     return site, str(row.get("area") or "").strip(), qualifiers
+
+
+def warehouse_scope(rows, product, exchange):
+    if product != "CU" or exchange not in {"SHF", "SHFE"}:
+        return rows
+    # Some Tushare responses use CU for both SHFE copper and INE bonded copper.
+    international = re.compile(r"国际|保税|(?<![A-Z])BC(?![A-Z])")
+    return [row for row in rows if not international.search(normalize("NFKC", row.get("fut_name") or "").upper())]
 
 
 class WarehouseLimit(ValueError):
@@ -120,7 +129,9 @@ def fetch_observation(market, feed, stamp):
     if feed.endswith("_WSR"):
         code = feed.removesuffix("_WSR")
         rows = market.fetch("fut_wsr", {"trade_date": stamp, "symbol": code}, WSR_DETAILS)
-        return warehouse(rows, stamp, code, identity=warehouse_site)
+        if len(rows) >= WSR_LIMIT:
+            raise WarehouseLimit("Warehouse response may be truncated")
+        return warehouse(warehouse_scope(rows, code, PRODUCTS[code]), stamp, code, identity=warehouse_site)
     if feed == "USDCNH":
         return fx(market.fetch("fx_daily", {"ts_code": "USDCNH.FXCM", "trade_date": stamp}, FX), stamp)
     return gold(market.fetch("sge_daily", {"trade_date": stamp}, GOLD), stamp)
