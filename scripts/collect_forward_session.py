@@ -7,6 +7,7 @@ import sqlite3
 import sys
 from datetime import date, datetime, timedelta, timezone
 from http.client import HTTPException
+from math import isfinite
 from pathlib import Path
 from time import monotonic, sleep
 from urllib.error import HTTPError
@@ -256,9 +257,36 @@ def delisting(c, code, day, previous):
                 announced=iso(min(r["ann_date"] for r in notices)),last_open=iso(last["trade_date"]),last_close=float(last["close"]))
 
 
+def official_dividend(evidence, code, day, index):
+    message = f"{code}: 官方分红公告或条款不符"
+    try:
+        notice = fs.load(evidence)
+        pdf = evidence.with_suffix(".pdf").read_bytes()
+        announced, record, ex, pay = (iso(notice[k]) for k in
+                                     ("announcement_date", "record_date", "ex_date", "pay_date"))
+        holder, ref, bonus = notice["holder_cash"], notice["ref_cash"], notice.get("bonus", 0)
+        source = notice["source_url"]
+        share = iso(notice.get("share_date"))
+        need(pdf.startswith(b"%PDF-") and fs.digest(pdf) == notice["announcement_sha256"]
+             and notice["ts_code"] == code and announced < record < ex == day <= pay
+             and all(type(v) in (float, int) and isfinite(v) for v in (holder, ref, bonus))
+             and 0 <= ref <= holder and 0 <= bonus and (holder > 0 or bonus > 0)
+             and (not bonus or share is not None and share >= day)
+             and re.fullmatch(r"https://(?:www\.sse\.com\.cn|static\.sse\.com\.cn|big5\.sse\.com\.cn|"
+                              r"www\.hkexnews\.hk|disc\.static\.szse\.cn|www\.szse\.cn|static\.cninfo\.com\.cn)"
+                              r"/[A-Za-z0-9_./%-]+\.pdf", source, re.IGNORECASE), message)
+    except (OSError, KeyError, TypeError, ValueError):
+        raise Invalid(message) from None
+    return dict(type="ex", id=f"{code}/{day}/{index}", code=code, date=day, announced=announced,
+                holder_cash=holder, ref_cash=ref, bonus=bonus, pay_date=pay, share_date=share,
+                source="verified_official_notice", reference_evidence=dict(
+                    source_url=source, announcement_sha256=notice["announcement_sha256"]))
+
+
 def security_events(c, day, targets, prior, current):
     terms = c.get("dividend", dict(ex_date=compact(day)), APIS["dividend"], day)
     out, seen = [], set()
+    evidence_dir = fs.ROOT / "data/verified/forward_dividends" / day
     for row in terms:
         code = row["ts_code"]
         if code not in targets:
@@ -282,7 +310,7 @@ def security_events(c, day, targets, prior, current):
                      announced=iso(row["imp_ann_date"]), holder_cash=float(cash), ref_cash=ref,
                      bonus=float(bonus + convert), pay_date=iso(pay), share_date=iso(share))
         need(fs.CODE.fullmatch(code), "权益事件证券代码无效")
-        evidence = fs.ROOT / "data/verified/forward_dividends" / day / f"{code}.json"
+        evidence = evidence_dir / f"{code}.json"
         if evidence.is_file():
             notice = fs.load(evidence)
             pdf = evidence.with_suffix(".pdf")
@@ -297,6 +325,13 @@ def security_events(c, day, targets, prior, current):
             event["reference_evidence"] = dict(source_url=notice["source_url"],
                                                announcement_sha256=notice["announcement_sha256"])
         out.append(event)
+    covered = {event["code"] for event in out}
+    for evidence in sorted(evidence_dir.glob("*.json")):
+        code = evidence.stem
+        if code in targets and code not in covered:
+            need(fs.CODE.fullmatch(code) and code in prior and code in current,
+                 f"{code}: 缺可核销的除权前后行情")
+            out.append(official_dividend(evidence, code, day, len(out)))
     for code in current.keys() & prior.keys() & targets:
         items = [event for event in out if event["code"] == code]
         expected = (float(prior[code]["close"]) - sum(e["ref_cash"] for e in items)) / (1 + sum(e["bonus"] for e in items))
