@@ -46,8 +46,10 @@ function AssetScopeSwitcher() {
 }
 
 function NavigationLinks({items}: {items: typeof personalNavigation | typeof researchNavigation}) {
-  return <>{items.map(({to, title, icon: Icon}) => <NavLink to={to} key={to} title={title} end>
-    <Icon size={18} strokeWidth={1.75} aria-hidden="true" /><span>{title}</span>
+  return <>{items.map(({to, title, icon: Icon}) => <NavLink to={to} key={to}
+    title={to === "/data-center" ? "数据中心 · 日常一键同步与湖仓" : title} end>
+    <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+    <span>{title}{to === "/data-center" && <small className="nav-description" aria-hidden="true">日常一键同步与湖仓</small>}</span>
   </NavLink>)}</>;
 }
 
@@ -136,7 +138,7 @@ export default function App() {
           <Suspense fallback={<Loading />}>
             <Routes>
               <Route path="/" element={<DashboardPage />} />
-              <Route path="/positions" element={<PositionsPage key={scope} />} />
+              <Route path="/positions" element={<PositionsPage key={scope} onUpdate={() => setQuick(true)} />} />
               <Route path="/recommendations" element={<RecommendationsPage selected={security} />} />
               <Route path="/plans" element={<PlansPage />} />
               <Route path="/accuracy" element={<AccuracyPage />} />

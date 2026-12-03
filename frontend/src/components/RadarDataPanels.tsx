@@ -156,12 +156,12 @@ function ObserverNav({points}: {points: Schema["Csi800NavPoint"][]}) {
   return <EChartBox label="CSI 800 虚拟净值与基准对比" className="observer-chart" option={option} />;
 }
 
-export function Csi800ObserverPanel() {
+export function Csi800ObserverPanel({initiallyOpen = false}: {initiallyOpen?: boolean} = {}) {
   const query = useQuery({queryKey: ["workbench", "csi800-lvv"], queryFn: ({signal}) => api.csi800Observer(signal)});
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(initiallyOpen);
   const data = query.data;
   const hasNav = data?.nav != null;
-  return <details className="panel csi-observer" onToggle={(event) => setExpanded(event.currentTarget.open)}>
+  return <details className="panel csi-observer" open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
     <summary><span>中证 800 低波价值前瞻观察</span>
       <strong className="extremes-tag" data-zone="oversold">零实盘资金 · 只读观察</strong>
       {hasNav && <span className="mono">{decimal(data.nav, 4)}</span>}</summary>

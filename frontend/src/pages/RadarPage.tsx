@@ -1,27 +1,54 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import GlossaryTerm from "../components/GlossaryTerm";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import { walletQuery } from "../api/queries";
 import CorrelationHeatmap from "../components/CorrelationHeatmap";
 import { Csi800ObserverPanel, HardDataPanel, PoolExtremesPanel, RecommendationExtremes } from "../components/RadarDataPanels";
 import SecurityCode from "../components/SecurityCode";
-import { DataTable, Empty, PageHeading, Panel, QueryNotice } from "../components/ui";
+import { DataTable, Empty, PageHeading, Panel, QueryNotice, Segmented } from "../components/ui";
 import { useCapital } from "../state";
 import { decimal, pct, pp, text } from "../utils/format";
 
+const tabs = [["extremes", "双侧极值与硬数据"], ["etf", "ETF 动量与相关性"], ["csi800", "中证 800 观察器"]] as const;
+
 export default function RadarPage() {
+  const [params, setParams] = useSearchParams();
+  const [showRecommendations, setShowRecommendations] = useState(false);
+  const requested = params.get("tab");
+  const tab = requested === "etf" || requested === "csi800" ? requested : "extremes";
+  return <>
+    <PageHeading title="ETF 雷达与相关性" description="查看全池双侧极值、跨资产动量与影子组合观察。" />
+    <div className="filter-strip"><Segmented label="雷达视图" options={tabs} value={tab} onChange={(value) => {
+      setParams((previous) => {
+        const next = new URLSearchParams(previous);
+        if (value === "extremes") next.delete("tab");
+        else next.set("tab", value);
+        return next;
+      });
+    }} /></div>
+    {tab === "extremes" && <>
+      <PoolExtremesPanel />
+      <HardDataPanel />
+      <details className="inline-details" open={showRecommendations}
+        onToggle={(event) => setShowRecommendations(event.currentTarget.open)}>
+        <summary>模型持仓/推荐前 12 极值速览</summary>
+        {showRecommendations && <RecommendationExtremes />}
+      </details>
+    </>}
+    {tab === "etf" && <EtfRadar />}
+    {tab === "csi800" && <Csi800ObserverPanel initiallyOpen />}
+  </>;
+}
+
+function EtfRadar() {
   const capital = useCapital();
   const radar = useQuery({queryKey: ["market", "radar"], queryFn: ({signal}) => api.radar(signal)});
   const corr = useQuery({queryKey: ["market", "correlation", capital],
     queryFn: ({signal}) => api.correlation({capital_rmb: capital, lookback: 120, scope: "held_and_top20"}, signal)});
   const wallet = useQuery(walletQuery("E4M", capital));
   return <>
-    <PageHeading title="ETF 雷达与相关性" description="查看跨资产动量、实体硬数据与影子组合观察。" />
-    <PoolExtremesPanel />
-    <RecommendationExtremes />
-    <HardDataPanel />
-    <Csi800ObserverPanel />
     <Panel title={`跨大类资产 ETF 动量雷达${radar.data ? `（${radar.data.items.length} 只核销标的）` : ""}`}>
       <QueryNotice query={radar} />
       {radar.data && <>

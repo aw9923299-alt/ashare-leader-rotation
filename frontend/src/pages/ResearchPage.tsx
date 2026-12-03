@@ -190,20 +190,42 @@ function FactorArchive() {
   const [pool, setPool] = useState<NonNullable<FactorQuery["pool"]>>("PIT300_ex688");
   const [window, setWindow] = useState<NonNullable<FactorQuery["window"]>>("IS");
   const [series, setSeries] = useState("");
+  const [factor, setFactor] = useState("");
+  const [frequency, setFrequency] = useState("");
+  const [page, setPage] = useState(0);
   const query = useQuery({queryKey: ["research", "factors", pool, window],
     queryFn: ({signal}) => api.factors({pool, window}, signal)});
-  const options = query.data?.map((row) => [factorKey(row), `${row.factor} · ${row.freq} · ${row.horizon}`] as const) ?? [];
-  const row = query.data?.find((row) => factorKey(row) === series) ?? query.data?.[0];
+  const factors = [...new Set(query.data?.map((row) => row.factor))].sort();
+  const frequencies = [...new Set(query.data?.map((row) => row.freq))].sort();
+  const rows = (query.data ?? []).filter((row) => (!factor || row.factor === factor) && (!frequency || row.freq === frequency));
+  const options = rows.map((row) => [factorKey(row), `${row.factor} · ${row.freq} · ${row.horizon}`] as const);
+  const row = rows.find((row) => factorKey(row) === series) ?? rows[0];
+  const limit = 25;
+  const pageCount = Math.max(1, Math.ceil(rows.length / limit));
+  const activePage = Math.min(page, pageCount - 1);
   return <Panel title="Phase 4A 因子法庭" description="信息系数和五分组收益均取自签发档案">
     <div className="filters panel-filters">
-      <Select label="股票池" value={pool} options={[["PIT300_ex688", "PIT300_ex688"], ["PIT300", "PIT300"]]} onChange={setPool} />
-      <Select label="因子窗口" value={window} options={[["IS", "IS · 样本内"], ["OOS", "OOS · 样本外"]]} onChange={setWindow} />
+      <Select label="股票池" value={pool} options={[["PIT300_ex688", "PIT300_ex688"], ["PIT300", "PIT300"]]}
+        onChange={(value) => {setPool(value); setPage(0);}} />
+      <Select label="因子窗口" value={window} options={[["IS", "IS · 样本内"], ["OOS", "OOS · 样本外"]]}
+        onChange={(value) => {setWindow(value); setPage(0);}} />
+      <Select label="因子筛选" value={factor} options={[["", "全部因子"], ...factors.map((value) => [value, value] as const)]}
+        onChange={(value) => {setFactor(value); setPage(0);}} />
+      <Select label="频率筛选" value={frequency} options={[["", "全部频率"], ...frequencies.map((value) => [value, value] as const)]}
+        onChange={(value) => {setFrequency(value); setPage(0);}} />
       {row && <Select label="五分组序列" value={factorKey(row)} options={options} onChange={setSeries} />}
     </div>
     <QueryNotice query={query} />
     {row && <EChartBox label="五分组收益" option={bars(["Q1", "Q2", "Q3", "Q4", "Q5"],
       [row.q1_pct ?? null, row.q2_pct ?? null, row.q3_pct ?? null, row.q4_pct ?? null, row.q5_pct ?? null])} />}
-    {query.data && <DataTable label="因子法庭明细" rows={query.data} columns={factorColumns} rowKey={factorKey} />}
+    {query.data && <>
+      <DataTable label="因子法庭明细" rows={rows.slice(activePage * limit, (activePage + 1) * limit)} columns={factorColumns} rowKey={factorKey} />
+      {pageCount > 1 && <div className="pagination">
+        <button className="button compact" type="button" disabled={activePage === 0} onClick={() => setPage(activePage - 1)}>上一页</button>
+        <span className="mono">第 {activePage + 1} / {pageCount} 页 · {rows.length} 条</span>
+        <button className="button compact" type="button" disabled={activePage + 1 === pageCount} onClick={() => setPage(activePage + 1)}>下一页</button>
+      </div>}
+    </>}
   </Panel>;
 }
 

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Search } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { api, type Schema } from "../api/client";
 import GlossaryTerm from "../components/GlossaryTerm";
 import SecurityCode from "../components/SecurityCode";
@@ -54,7 +55,8 @@ export default function UniversePage({selected, embedded = false}: {selected: st
   const activePage = Math.min(page, pageCount);
   const pageItems = items.slice((activePage - 1) * limit, activePage * limit);
   return <>
-    {!embedded && <PageHeading title="股票池与因子矩阵" description="查看当时纳入股票池的标的、选股排名和影子持仓。点击代码查看成交与分红。" />}
+    {!embedded && <PageHeading title="股票池与因子矩阵" description="全市场矩阵独立视图，与模型推荐页共用同一全池数据源。"
+      actions={<Link to="/recommendations" className="button">返回模型推荐</Link>} />}
     <div className="workbench-filters">
       <Segmented<Preset> label="股票池筛选" value={preset} onChange={(choice) => { setPreset(choice); setSort(null); setPage(1); }}
         options={[["all", data ? `全部成分（${data.pool_size}）` : "全部成分"], ["valuediv50", "低估高息前 50"],

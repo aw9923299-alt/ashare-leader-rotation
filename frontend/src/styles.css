@@ -637,6 +637,13 @@ button, input, select, a { outline-offset: 4px; }
   background: var(--canvas); color: var(--text); font-size: 12px; line-height: 1.6; }
 .data-center-result { display: grid; gap: 10px; margin-top: 16px; min-width: 0; }
 .data-center-result h3 { margin: 4px 0 0; font-size: 14px; }
+.data-center-attribution { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.data-center-attribution p { margin: 0; }
+.nav-description { display: block; color: var(--muted); font-size: 10px; white-space: normal; }
+.position-empty { padding: 4px 16px 16px; }
+.research-history { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.research-history summary { cursor: pointer; color: var(--mint); }
+.research-history .panel { margin-top: 10px; }
 .data-center-result-heading { justify-content: space-between; }
 .data-center-result-heading a { color: var(--mint); }
 .data-center-values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));

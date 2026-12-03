@@ -4,7 +4,7 @@ import type { Schema } from "../api/client";
 import EChartBox from "../components/EChartBox";
 import type { ChartOption } from "../components/EChartBox";
 import { DataTable, Empty, Panel, Segmented } from "../components/ui";
-import { changeClass, decimal, integer, pct, text } from "../utils/format";
+import { changeClass, decimal, integer, pct, pp, text } from "../utils/format";
 
 type Overview = Schema["DataCenterOverview"];
 const tabs = [["ashare", "A 股最新简报"], ["us", "美股回测与湖仓"], ["futures", "国内期货湖仓与景气信号"]] as const;
@@ -77,6 +77,37 @@ function modelLabel(key: string) {
   return models[key as keyof typeof models] ?? key;
 }
 
+function difference(value?: number | null, baseline?: number | null) {
+  return value == null || baseline == null ? null : value - baseline;
+}
+
+function UsAttribution({study}: {study: Overview["us_etf_study"]}) {
+  const oos = new Map(study.metrics?.filter((row) => row.window === "OOS").map((row) => [row.model, row]));
+  const binance = oos.get("binance_dual_momentum");
+  const tests = new Map(study.comparisons?.map((row) => [row.baseline, row.p_upper]));
+  const rows = ["zero_cost_dual_momentum", "spy_buy_hold", "eight_etf_equal_weight"].map((key) => {
+    const baseline = oos.get(key);
+    const depth = difference(binance?.max_drawdown == null ? null : Math.abs(binance.max_drawdown),
+      baseline?.max_drawdown == null ? null : Math.abs(baseline.max_drawdown));
+    return {key, cagr: difference(binance?.cagr, baseline?.cagr), depth,
+      calmar: difference(binance?.calmar, baseline?.calmar), p: tests.get(key)};
+  });
+  return <section className="data-center-attribution" aria-label="样本外归因诊断">
+    <h3>样本外归因诊断</h3>
+    <p className="muted">差值按币安策略减对照计算。通道摩擦合计平台费、滑点与本次回测的股息预扣税。回撤深度差为正表示币安回撤更深。</p>
+    <DataTable label="样本外归因对照" rows={rows} rowKey={(row) => row.key} columns={[
+      {title: "对照", render: (row) => row.key === "zero_cost_dual_momentum" ? "币安通道摩擦 · 零成本双动量" : modelLabel(row.key)},
+      {title: "年化差", numeric: true, render: (row) => pp(row.cagr == null ? null : 100 * row.cagr, true)},
+      {title: "最大回撤深度差", numeric: true, render: (row) => pp(row.depth == null ? null : 100 * row.depth, true)},
+      {title: "Calmar 差", numeric: true, render: (row) => decimal(row.calmar)},
+      {title: "置换 p 值", numeric: true, render: (row) => decimal(row.p, 3)},
+    ]} />
+    {study.verdict === "OOS_INCONCLUSIVE" && <div className="notice readonly-notice" role="note">
+      样本外未显著战胜基准，当前仅作观察归因，暂不建议实盘投入 1 万 USDT。
+    </div>}
+  </section>;
+}
+
 function EquityCurves({rows}: {rows: NonNullable<Schema["DataCenterStudy"]["equity"]>}) {
   const keys = Object.keys(models) as (keyof typeof models)[];
   const option: ChartOption = {
@@ -104,6 +135,7 @@ function UsResult({study, watermarks}: {study: Overview["us_etf_study"]; waterma
         <span>观察会话 <strong className="mono">{integer(study.observations)}</strong></span>
       </div>
       {study.report_summary && <p className="muted">{study.report_summary}</p>}
+      <UsAttribution study={study} />
       <h3>IS / OOS 绩效与置换检验</h3>
       <DataTable label="美股回测绩效" rows={study.metrics ?? []} rowKey={(row) => row.model + row.window} columns={[
         {title: "模型", render: (row) => modelLabel(row.model)},

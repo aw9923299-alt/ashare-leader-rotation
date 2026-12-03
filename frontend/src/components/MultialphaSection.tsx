@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { api, type Schema } from "../api/client";
 import { useCapital } from "../state";
 import { decimal, integer, pct, pp, rmb } from "../utils/format";
@@ -125,6 +125,14 @@ function Phase14Section({archive}: {archive?: Schema["Phase14Archive"] | null}) 
   </Panel>;
 }
 
+function ResearchHistory({title, children}: {title: string; children: ReactNode}) {
+  const [open, setOpen] = useState(false);
+  return <details className="research-history" onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <summary>{title}</summary>
+    {open && children}
+  </details>;
+}
+
 export default function MultialphaSection() {
   const capital = useCapital();
   const [window, setWindow] = useState<typeof windows[number][0]>("OOS");
@@ -152,6 +160,8 @@ export default function MultialphaSection() {
     <div className="filter-strip"><Segmented label="多引擎研究窗口" options={windows} value={window} onChange={setWindow} /></div>
     <QueryNotice query={query} />
     {d && <>
+      <Phase14Section archive={d.phase14_three_pillar} />
+      <ResearchHistory title="Phase 12 · 行业限仓与置换检验">
       <BlendPlaceboSection archive={d.phase12_blend_placebo} />
       <Panel title="Phase 12 · 防御股单行业限仓" description="11 年真实交易摩擦回放。行业分类使用签发目录的静态标签。"
         actions={<div className="filter-strip">
@@ -162,6 +172,8 @@ export default function MultialphaSection() {
           r.window === (style || window) && String(r.capital) === capital && String(r.level) === level)}
           columns={indcapColumns} rowKey={(r) => `${r.key}-${r.cap_mode}`} />
       </Panel>
+      </ResearchHistory>
+      <ResearchHistory title="Phase 9A / 9B · 摩擦消融与跨资产">
       <Panel title="Phase 9A · E4M 真实交易摩擦" description="年度再平衡，按 L0 到 L4 展示年化收益变化">
         {waterfall.length > 0 && <EChartBox label="E4M L0 到 L4 摩擦消融瀑布" option={options} />}
         <DataTable rows={waterfall} rowKey={(r) => r.key} columns={columns} label="真实交易摩擦消融" />
@@ -170,6 +182,8 @@ export default function MultialphaSection() {
         <DataTable rows={d.phase9b.filter((r) => sameWindow(r) && r.level === 3 && r.clock === "ANN")}
           rowKey={(r) => r.key} columns={columns} label="跨资产组合比较" />
       </Panel>
+      </ResearchHistory>
+      <ResearchHistory title="Phase 10 · 组合、CH-4 与 VPB">
       <Panel title="Phase 10 · 组合与引擎相关性">
         <DataTable rows={d.blends.filter((r) => sameWindow(r) && r.level === 3 && r.key in labels)}
           rowKey={(r) => r.key} columns={columns} label="多引擎组合比较" />
@@ -194,8 +208,10 @@ export default function MultialphaSection() {
           rowKey={(r) => r.key} columns={columns} label="量价形态比较" />
         <p className="panel-caption">签发裁决权重 {pct(d.vpb_verdict.live_weight)}。</p>
       </Panel>
-      <Phase13Section archive={d.phase13_winrate_and_abr} />
-      <Phase14Section archive={d.phase14_three_pillar} />
+      </ResearchHistory>
+      <ResearchHistory title="Phase 13 · 样本外对照与 ABR 排雷">
+        <Phase13Section archive={d.phase13_winrate_and_abr} />
+      </ResearchHistory>
     </>}
   </>;
 }
