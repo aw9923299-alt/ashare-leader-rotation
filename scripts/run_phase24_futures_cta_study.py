@@ -1,0 +1,343 @@
+"""Run the Phase 24 CTA study from a local futures lake and admitted NAVs."""
+
+import argparse
+from collections import defaultdict
+from contextlib import closing
+import csv
+from datetime import date
+import json
+from math import isfinite
+from pathlib import Path
+import sqlite3
+import sys
+
+import numpy as np
+from duckdb import Error as DuckDBError
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from backend.app.db import read_snapshot
+from backend.app.services.phase19_offline import forbid_http
+from core.integrity import require_runtime_guard, verify_frozen_locks
+from research.cn_futures.cta_backtest import BUCKET, CAMPAIGNS, CAPITALS, TARGET_VOLS, Quote, Signal, replay
+from research.lake.catalog import connect, literal
+from research.lake.cn_futures import register_futures
+from research.lake.offline import digest, dump
+from research.lake.phase21_storage import register_phase20
+from research.lake.schemas import lake_root
+
+ROOT = Path(__file__).resolve().parents[1]
+START, IS_END, OOS_START = map(date.fromisoformat, ("2016-01-04", "2023-01-20", "2023-01-21"))
+BEAR = (date(2021, 3, 1), date(2023, 11, 19))
+DRAWS, BLOCK = 200, 20
+SIGNED = ROOT / "reports/phase7a_service_shadow"
+PILLAR_DB = Path(".docker_runtime/shadow/observer_v15/observer_v15.sqlite3")
+PROTOCOL = {
+    "start": START.isoformat(), "is_end": IS_END.isoformat(), "oos_start": OOS_START.isoformat(),
+    "rule": "IS Calmar at RMB 2m, then net return, then predefined candidate order",
+    "candidates": [[signal, vol] for signal in CAMPAIGNS for vol in TARGET_VOLS],
+    "contracts": list(BUCKET), "capitals": list(CAPITALS), "draws": DRAWS, "block_sessions": BLOCK,
+    "verdict": {"positive_oos_cta_both_capitals": True, "both_oos_drawdowns_improve": True, "p_upper_max": .05},
+}
+
+
+def load_segment(db, begin, end, limit_file):
+    products = tuple(BUCKET)
+    where = "trade_date BETWEEN ? AND ? AND underlying IN (" + ",".join("?" for _ in products) + ")"
+    parameters = [begin, end, *products]
+    panel = defaultdict(dict)
+    for d, product, contract, settle, lot, r20, r60, v20, v60, carry, destock, roll in db.execute(f"""
+        SELECT trade_date, underlying, dominant_contract, settle, multiplier, ret_20d, ret_60d,
+               vol_20d, vol_60d, carry_ann, destock_20d, is_roll_day
+        FROM v_cn_futures_cta_panel WHERE {where} ORDER BY trade_date, underlying
+    """, parameters).fetchall():
+        panel[d][product] = Signal(contract, settle, lot, r20, r60, v20, v60, carry, destock, roll)
+    relation = f"read_parquet({literal(limit_file.as_posix())})"
+    if db.execute(f"""
+        SELECT count(*) FROM (
+            SELECT trade_date,contract_code FROM {relation}
+            WHERE trade_date BETWEEN ? AND ?
+            GROUP BY trade_date,contract_code
+            HAVING count(*)<>1 OR NOT coalesce(bool_and(
+                isfinite(up_limit) AND isfinite(down_limit) AND up_limit>down_limit AND down_limit>0
+            ), false))
+    """, [begin, end]).fetchone()[0]:
+        raise ValueError("Invalid or duplicate opening-limit evidence")
+    tape = defaultdict(dict)
+    for d, code, opened, settle, lot, expiry, up, down in db.execute(f"""
+        SELECT b.trade_date,b.contract_code,b.open,b.settle,b.multiplier,c.delist_date,l.up_limit,l.down_limit
+        FROM (SELECT * FROM v_cn_futures_daily_bars WHERE {where}) b
+        JOIN v_cn_futures_contracts c USING (contract_code)
+        LEFT JOIN {relation} l ON (b.trade_date,b.contract_code)=(l.trade_date,l.contract_code)
+    """, parameters).fetchall():
+        tape[d][code] = Quote(opened, settle, lot, expiry, up, down)
+    return panel, tape
+
+
+def metrics(days, returns):
+    if not days:
+        return dict(sessions=0, first=None, last=None, net=None, max_drawdown=None, calmar=None)
+    nav = np.r_[1., np.cumprod(1. + np.asarray(returns, dtype=float))]
+    drawdown = float(np.min(nav / np.maximum.accumulate(nav) - 1))
+    years = max(1, (days[-1] - days[0]).days + 1) / 365.25
+    annual = float(nav[-1] ** (1 / years) - 1)
+    return dict(sessions=len(days), first=days[0].isoformat(), last=days[-1].isoformat(), net=float(nav[-1] - 1),
+                max_drawdown=drawdown, calmar=annual / abs(drawdown) if drawdown < 0 else None)
+
+
+def daily_returns(book):
+    previous = book.capital
+    result = {}
+    for row in book.daily:
+        result[row["day"]] = row["equity"] / previous - 1
+        previous = row["equity"]
+    return result
+
+
+def summarize(series, begin, end):
+    days = [d for d in sorted(series) if begin <= d <= end]
+    return metrics(days, [series[d] for d in days])
+
+
+def lock_candidates(days, panel, tape, weekly):
+    prefix = [d for d in days if d <= IS_END]
+    if not prefix or prefix[-1] != IS_END:
+        raise ValueError("The lake does not cover the complete IS window")
+    rows = []
+    for model, target in PROTOCOL["candidates"]:
+        try:
+            book = replay(prefix, panel, tape, weekly, start=START, campaign=model, target_vol=target, capital=CAPITALS[0])
+        except ValueError as exc:
+            rows.append(dict(model=model, target_vol=target, status="ineligible", reason=str(exc)))
+            continue
+        status = "ok" if book.fills and not book.missing_limit_orders else "ineligible"
+        rows.append(dict(model=model, target_vol=target, status=status, fills=len(book.fills),
+                         missing_limit_orders=book.missing_limit_orders,
+                         **summarize(daily_returns(book), START, IS_END)))
+    eligible = [row for row in rows if row["status"] == "ok"]
+    if not eligible:
+        raise ValueError("There are no executable candidates with complete opening-limit evidence in IS")
+    winner = max(eligible, key=lambda row: (row["calmar"] if row["calmar"] is not None else
+                                           float("inf") if row["net"] > 0 else float("-inf"), row["net"]))
+    return dict(protocol=PROTOCOL, winner={k: winner[k] for k in ("model", "target_vol")}, candidates=rows)
+
+
+def read_benchmarks(pillar, end, signed_export=None, expected_sha=None):
+    if signed_export is not None:
+        if expected_sha is None or digest(signed_export) != expected_sha.lower():
+            raise ValueError("Signed benchmark NAV export digest differs")
+        books = {"E4M": {}, "THREE_PILLAR_60_40": {}}
+        with signed_export.open(encoding="utf-8-sig", newline="") as stream:
+            for row in csv.DictReader(stream):
+                day = date.fromisoformat(row["trade_date"])
+                if day > end:
+                    continue
+                for name, nav in books.items():
+                    if value := row[name].strip():
+                        number = float(value)
+                        if not isfinite(number) or number <= 0 or day in nav:
+                            raise ValueError("Invalid or duplicate signed benchmark NAV")
+                        nav[day] = number
+        return books
+    key = "reports/phase7a_service_shadow/shadow_v7a.sqlite3"
+    raw = json.loads((SIGNED / "phase7a_manifest.json").read_bytes())
+    e4m = SIGNED / "shadow_v7a.sqlite3"
+    if digest(e4m) != raw["artifact_sha256"][key]:
+        raise ValueError("E4M signed database digest differs")
+    with closing(sqlite3.connect(e4m.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+        anchor = db.execute("SELECT day,nav_cents FROM daily WHERE account='E4M' AND capital=? AND day<=? ORDER BY day",
+                            (CAPITALS[1], end.isoformat())).fetchall()
+    with read_snapshot(pillar) as db:
+        three = db.execute("SELECT day,nav_cents FROM daily WHERE route='THREE_PILLAR_60_40' AND capital=? AND day<=? ORDER BY day",
+                           (CAPITALS[1], end.isoformat())).fetchall()
+    return {"E4M": {date.fromisoformat(d): v for d,v in anchor},
+            "THREE_PILLAR_60_40": {date.fromisoformat(d): v for d,v in three}}
+
+
+def rebalance(days, core, cta, core_weight):
+    weights = np.asarray([core_weight, 1-core_weight])
+    balance = weights.copy()
+    merged = []
+    for i, day in enumerate(days):
+        opening = balance.sum()
+        if i and days[i-1].year != day.year:
+            turnover = np.abs(weights * opening - balance).sum()
+            balance = weights * (opening - turnover * .001)
+        balance *= 1 + np.asarray([core[i], cta[i]])
+        merged.append(float(balance.sum() / opening - 1))
+    return np.asarray(merged)
+
+
+def paired_test(core, mixed, seed=24020):
+    if len(core) < 5 * BLOCK:
+        return dict(p_upper=None, draws=0, block_sessions=BLOCK)
+    delta = np.log1p(mixed) - np.log1p(core)
+    block_sums = np.add.reduceat(delta, np.arange(0, len(delta), BLOCK))
+    null = np.random.default_rng(seed).choice((-1, 1), size=(DRAWS, len(block_sums))) @ block_sums
+    return dict(p_upper=float((1 + np.count_nonzero(null >= delta.sum() - 1e-12)) / (DRAWS + 1)),
+                draws=DRAWS, block_sessions=BLOCK, blocks=len(block_sums), paired_log_return=float(delta.sum()))
+
+
+def compare(core_nav, cta_nav, weight, begin, end):
+    common = sorted(core_nav.keys() & cta_nav.keys())
+    days, core, cta = [], [], []
+    for previous, day in zip(common, common[1:]):
+        if begin <= day <= end:
+            days.append(day)
+            core.append(core_nav[day] / core_nav[previous] - 1)
+            cta.append(cta_nav[day] / cta_nav[previous] - 1)
+    core, cta = np.asarray(core), np.asarray(cta)
+    mixed = rebalance(days, core, cta, weight)
+    corr = float(np.corrcoef(core, cta)[0, 1]) if len(days) > 1 and np.std(core) > 0 and np.std(cta) > 0 else None
+    return dict(correlation=corr, core=metrics(days, core), blended=metrics(days, mixed),
+                **(paired_test(core, mixed) if begin == OOS_START else {}))
+
+
+def review(books, benchmarks, end):
+    spans = {"W1": (START, end), "IS": (START, IS_END), "OOS": (OOS_START, end), "W_Bear": BEAR}
+    book_summary = {}
+    for capital, book in books.items():
+        outcomes = daily_returns(book)
+        attribution = defaultdict(float, dict.fromkeys(set(BUCKET.values()), 0.))
+        for row in book.daily:
+            for bucket, value in row["bucket_pnl"].items():
+                attribution[bucket] += value
+        book_summary[str(capital)] = dict(
+            windows={name: summarize(outcomes, *span) for name, span in spans.items()},
+            years={str(year): summarize(outcomes, date(year, 1, 1), date(year, 12, 31))
+                   for year in sorted({d.year for d in outcomes})},
+            bucket_pnl_rmb=dict(sorted(attribution.items())), fills=len(book.fills),
+            friction_rmb=sum(fill.fee + fill.slippage for fill in book.fills),
+            peak_margin=max((row["margin"] / row["equity"] for row in book.daily), default=0.),
+            blocked_orders=book.blocked_orders, missing_limit_orders=book.missing_limit_orders)
+    ice = books[CAPITALS[0]]
+    cta_nav = {row["day"]: row["equity"] for row in ice.daily}
+    mixes = {name: {window: compare(nav, cta_nav, weight, *span) for window, span in spans.items()}
+             for (name, weight), nav in zip((("E4M", .8), ("THREE_PILLAR_60_40", .75)),
+                                            (benchmarks["E4M"], benchmarks["THREE_PILLAR_60_40"]), strict=True)}
+    for mixed in mixes.values():
+        oos = mixed["OOS"]
+        oos["drawdown_improved"] = (oos["blended"]["max_drawdown"] is not None
+                                     and oos["blended"]["max_drawdown"] > oos["core"]["max_drawdown"])
+    sums = [item["windows"]["OOS"] for item in book_summary.values()]
+    gates = dict(
+        both_cta_positive=all(summary["net"] is not None and summary["net"] > 0 for summary in sums),
+        both_drawdowns_improve=all(mix["OOS"]["drawdown_improved"] for mix in mixes.values()),
+        both_p_at_most_005=all(mix["OOS"]["p_upper"] is not None and mix["OOS"]["p_upper"] <= .05 for mix in mixes.values()),
+        opening_limit_evidence=all(not book.missing_limit_orders for book in books.values()))
+    return dict(verdict="PASS_CTA_OBSERVER_CANDIDATE" if all(gates.values()) else "ARCHIVE_ONLY",
+                gates=gates, books=book_summary, mixes=mixes)
+
+
+def report_text(result, lock):
+    lines = ["# Phase 24 国内商品 CTA 离线研究", "",
+             f"裁决 **{result['verdict']}**。全研究过程市场请求数为 0。",
+             f"IS 锁定 **{lock['winner']['model']}**，年化目标波动率 **{lock['winner']['target_vol']:.0%}**。", "",
+             "按真实合约开盘成交、结算价盯市。每侧扣除 2 ticks 滑点和万分之 1.5 手续费。",
+             "组合年度首个共同交易日调回目标权重，两侧各扣 10 bp。OOS 使用 200 次 20 日配对块符号置换。",
+             "", "| 资金 | 窗口 | 首日 | 末日 | 会话 | 净收益 | 最大回撤 |",
+             "| --- | --- | --- | --- | ---: | ---: | ---: |"]
+    def percent(value):
+        return f"{value:.2%}" if value is not None else "—"
+    for capital, book in result["books"].items():
+        for span, row in (book["windows"] | book["years"]).items():
+            lines.append(f"| {capital} | {span} | {row['first'] or '—'} | {row['last'] or '—'} | {row['sessions']} | {percent(row['net'])} | {percent(row['max_drawdown'])} |")
+    lines += ["", "## OOS 跨资产混编", "", "| 核心策略 | 共同首日 | 共同末日 | 会话 | 日收益相关性 | 核心最大回撤 | 混编最大回撤 | 单侧 p |",
+              "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |"]
+    for name, mixed in result["mixes"].items():
+        oos = mixed["OOS"]
+        core, blend = oos["core"], oos["blended"]
+        corr = f"{oos['correlation']:.3f}" if oos["correlation"] is not None else "—"
+        pvalue = f"{oos['p_upper']:.4f}" if oos["p_upper"] is not None else "—"
+        lines.append(f"| {name} | {core['first'] or '—'} | {core['last'] or '—'} | {core['sessions']} | {corr} | {percent(core['max_drawdown'])} | {percent(blend['max_drawdown'])} | {pvalue} |")
+    lines += ["", "## 分桶归因（元）", "", "| 资金 | 宏观桶 | 扣费后盯市盈亏 |", "| --- | --- | ---: |"]
+    for capital, book in result["books"].items():
+        for bucket, pnl in book["bucket_pnl_rmb"].items():
+            lines.append(f"| {capital} | {bucket} | {pnl:,.2f} |")
+    return "\n".join(lines) + "\n"
+
+
+def run(args):
+    require_runtime_guard()
+    protected = verify_frozen_locks(ROOT)
+    root = lake_root(ROOT)
+    if (args.out / "phase24_verdict.json").exists():
+        raise ValueError("This study output already contains a completed OOS verdict")
+    limits = (args.opening_limits or root / "cn_futures/opening_limits/part.parquet").resolve()
+    if not limits.is_file():
+        raise ValueError("The local lake lacks opening-limit Parquet evidence")
+    with args.calendar.open(encoding="utf-8", newline="") as stream:
+        calendar = {date.fromisoformat(row["date"]): row["week_end"] == "1" for row in csv.DictReader(stream)}
+    weekly = {day for day, flag in calendar.items() if flag}
+    with connect(":memory:") as db:
+        register_phase20(db, root)
+        register_futures(db, root)
+        begin = date(2015, 12, 15)
+        earlier_panel, earlier_tape = load_segment(db, begin, IS_END, limits)
+        days = sorted(set(earlier_tape) | {d for d in calendar if begin <= d <= IS_END})
+        lock = lock_candidates(days, earlier_panel, earlier_tape, weekly)
+        lock_path = args.out / "phase24_is_lock.json"
+        if lock_path.exists() and json.loads(lock_path.read_bytes()) != lock:
+            raise ValueError("Existing IS lock differs. Use a new report directory to retain both versions.")
+        if not lock_path.exists():
+            dump(lock_path, lock)
+        later_panel, later_tape = load_segment(db, OOS_START, args.end, limits)
+    days = sorted(set(days) | set(later_tape) | {d for d in calendar if OOS_START <= d <= args.end})
+    weekly.update(d for d in later_tape if d not in calendar and d.weekday() == 4)
+    if not later_panel:
+        raise ValueError("The local lake has no OOS futures signals")
+    panel, tape = earlier_panel | later_panel, earlier_tape | later_tape
+    winner = lock["winner"]
+    books = {capital: replay(days, panel, tape, weekly, start=START, capital=capital,
+                             campaign=winner["model"], target_vol=winner["target_vol"]) for capital in CAPITALS}
+    benchmarks = read_benchmarks(args.three_pillar_db, args.end, args.benchmark_nav, args.benchmark_sha256)
+    review_data = review(books, benchmarks, args.end)
+    review_data["benchmark_coverage"] = {
+        name: dict(observations=len(nav), first=min(nav).isoformat() if nav else None,
+                   last=max(nav).isoformat() if nav else None) for name, nav in benchmarks.items()
+    }
+    review_data["market_http_requests"] = 0
+    if protected != verify_frozen_locks(ROOT):
+        raise ValueError("A frozen file changed during the study")
+    (args.out / "phase24_report.md").write_text(report_text(review_data, lock), encoding="utf-8")
+    dump(args.out / "phase24_verdict.json", review_data)
+    return review_data
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--end", type=date.fromisoformat, required=True)
+    parser.add_argument("--calendar", type=Path, default=ROOT / "data/calendar.csv")
+    parser.add_argument("--opening-limits", type=Path,
+                        help="Local Parquet with trade_date, contract_code, up_limit and down_limit known at the open")
+    sibling_pillar = ROOT.with_name("ashare-leader-rotation") / PILLAR_DB
+    parser.add_argument("--three-pillar-db", type=Path,
+                        default=sibling_pillar if sibling_pillar.is_file() else ROOT / PILLAR_DB)
+    parser.add_argument("--benchmark-nav", type=Path,
+                        help="Signed historical CSV with trade_date, E4M and THREE_PILLAR_60_40 columns")
+    parser.add_argument("--benchmark-sha256", help="Expected SHA-256 from the benchmark export sign-off")
+    parser.add_argument("--out", type=Path, default=ROOT / "reports/phase24_futures_cta")
+    args = parser.parse_args()
+    if args.end < OOS_START:
+        parser.error("The study end must enter the OOS window")
+    if bool(args.benchmark_nav) != bool(args.benchmark_sha256):
+        parser.error("Supply the benchmark export together with its signed SHA-256")
+    default_out = ROOT / "reports/phase24_futures_cta"
+    args.out = args.out.resolve()
+    if "reports" in {part.casefold() for part in args.out.parts} and not args.out.is_relative_to(default_out):
+        parser.error("Use the Phase 24 output directory or a path outside historical reports")
+    with forbid_http() as audit:
+        try:
+            result = run(args)
+        except (OSError, RuntimeError, ValueError, KeyError, sqlite3.Error, DuckDBError) as exc:
+            print(json.dumps(dict(status="failed", error_type=type(exc).__name__, **audit)))
+            return 1
+        if audit["market_http_requests"] != 0:
+            raise RuntimeError("The Phase 24 study made an unexpected network request")
+    print(json.dumps(dict(status="ok", verdict=result["verdict"], **audit)))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

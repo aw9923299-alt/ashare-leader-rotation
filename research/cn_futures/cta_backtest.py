@@ -1,0 +1,302 @@
+"""Phase 24 paper CTA. Signals use the continuous series and fills use the contract tape."""
+
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import date
+from math import ceil, floor, isfinite, sqrt
+
+from research.cn_futures.products import MACRO_CTA_BUCKETS, PRODUCT_SPECS
+
+CAMPAIGNS = ("C1_TSMOM", "C2_TSMOM_CARRY", "C3_WSR_RESONANCE_HALF", "C4_WSR_RESONANCE_VETO")
+TARGET_VOLS = (.10, .12)
+BUCKET = {product: name for name, products in MACRO_CTA_BUCKETS.items() for product in products}
+BUCKET_CAP, MARGIN_CAP, LIGHT_CAP = .30, .40, .45
+WARMUP = 65
+CAPITALS = (2_000_000, 450_000)
+
+
+@dataclass(frozen=True)
+class Signal:
+    contract: str
+    settle: float | None
+    multiplier: float | None
+    ret20: float | None = None
+    ret60: float | None = None
+    vol20: float | None = None
+    vol60: float | None = None
+    carry: float | None = None
+    destock: float | None = None
+    roll: bool = False
+
+
+@dataclass(frozen=True)
+class Quote:
+    open: float | None
+    settle: float
+    multiplier: float
+    expiry: date
+    up_limit: float | None
+    down_limit: float | None
+
+
+@dataclass(frozen=True)
+class Target:
+    risk: float
+    volatility: float
+
+    def lots(self, equity, quote):
+        size = floor(equity * abs(self.risk) / (quote.open * quote.multiplier * self.volatility))
+        return size if self.risk >= 0 else -size
+
+
+FLAT = Target(0, 1)
+
+
+@dataclass
+class Position:
+    contract: str
+    lots: int
+    mark: float
+    multiplier: float
+    volatility: float
+
+
+@dataclass(frozen=True)
+class Fill:
+    day: date
+    product: str
+    contract: str
+    lots: int
+    open: float
+    price: float
+    fee: float
+    slippage: float
+    reason: str
+
+
+@dataclass
+class Book:
+    capital: int
+    equity: float = field(init=False)
+    positions: dict = field(default_factory=dict)
+    fills: list = field(default_factory=list)
+    daily: list = field(default_factory=list)
+    blocked_orders: int = 0
+    missing_limit_orders: int = 0
+
+    def __post_init__(self):
+        self.equity = float(self.capital)
+
+    def mark_to(self, quotes, pnl, *, at_open):
+        for product, holding in self.positions.items():
+            quote = quotes.get(holding.contract)
+            price = quote.open if quote and at_open else quote.settle if quote else None
+            if price is None and at_open:
+                continue
+            if price is None or not isfinite(price) or price <= 0 or quote.multiplier != holding.multiplier:
+                raise ValueError("Invalid or missing settlement on a held real contract")
+            change = round(holding.lots * (price - holding.mark) * holding.multiplier, 2)
+            pnl[BUCKET[product]] = round(pnl[BUCKET[product]] + change, 2)
+            self.equity = round(self.equity + change, 2)
+            holding.mark = price
+
+    def exposure(self):
+        margin = 0.
+        bucket_risk = defaultdict(float)
+        for product, holding in self.positions.items():
+            notional = abs(holding.lots) * holding.mark * holding.multiplier
+            margin += notional * PRODUCT_SPECS[product].margin_rate
+            bucket_risk[BUCKET[product]] += notional * holding.volatility
+        return margin, bucket_risk
+
+    def fill(self, day, product, contract, quote, lots, volatility, reason, pnl):
+        fee, slippage, price = transaction(product, quote, lots)
+        self.fills.append(Fill(day, product, contract, lots, quote.open, price, fee, slippage, reason))
+        cost = fee + slippage
+        self.equity = round(self.equity - cost, 2)
+        pnl[BUCKET[product]] = round(pnl[BUCKET[product]] - cost, 2)
+        new_lots = lots + (self.positions[product].lots if product in self.positions else 0)
+        if new_lots:
+            self.positions[product] = Position(contract, new_lots, quote.open, quote.multiplier, volatility)
+        else:
+            self.positions.pop(product)
+
+
+def clip(value):
+    return min(2., max(-2., value))
+
+
+def score(signal, campaign, *, cash_settled=False):
+    if any(value is None or not isfinite(value) for value in
+           (signal.ret20, signal.ret60, signal.vol20, signal.vol60)) or min(signal.vol20, signal.vol60) <= 0:
+        return None
+    momentum = .5 * clip(signal.ret20 / (signal.vol20 * sqrt(20))) + .5 * clip(signal.ret60 / (signal.vol60 * sqrt(60)))
+    if campaign == CAMPAIGNS[0]:
+        return momentum
+    carry = signal.carry
+    combined = .65 * momentum + .35 * clip(carry / .15) if carry is not None and isfinite(carry) else momentum
+    destock = signal.destock
+    if not cash_settled and destock is not None and isfinite(destock) and combined * destock < 0:
+        if campaign == CAMPAIGNS[2]:
+            return combined * .5
+        if campaign == CAMPAIGNS[3] and abs(destock) >= .10:
+            return 0.
+    return combined
+
+
+def allocate(signals, streak, campaign, target_vol, capital, equity, products):
+    scores = {}
+    for product in products:
+        signal = signals.get(product)
+        if signal is None or streak[product] < WARMUP or not signal.settle or not signal.multiplier:
+            continue
+        if capital == CAPITALS[1] and signal.settle * signal.multiplier > equity * LIGHT_CAP:
+            continue
+        composite = score(signal, campaign, cash_settled=PRODUCT_SPECS[product].cash_settled)
+        if composite is not None:
+            scores[product] = (target_vol * composite / 2, signal.vol60)
+    budgets = defaultdict(float)
+    for product, (risk, _) in scores.items():
+        budgets[BUCKET[product]] += abs(risk) / len(scores)
+    targets = {}
+    for product, (risk, vol) in scores.items():
+        bucket_budget = budgets[BUCKET[product]]
+        scale = min(1., BUCKET_CAP * target_vol / bucket_budget) if bucket_budget else 1.
+        targets[product] = Target(risk * scale / len(scores), vol)
+    return targets
+
+
+def transaction(product, quote, lots):
+    spec = PRODUCT_SPECS[product]
+    offset = 2 * spec.tick_size
+    price = quote.open + (offset if lots > 0 else -offset)
+    if price <= 0:
+        raise ValueError("Invalid real fill price after slippage")
+    return (round(abs(lots) * price * quote.multiplier * spec.fee_rate, 2),
+            round(abs(lots) * quote.multiplier * offset, 2), price)
+
+
+def executable(book, quote, side):
+    if quote and quote.open is not None and 0 < quote.open and isfinite(quote.open):
+        if quote.up_limit is None or quote.down_limit is None:
+            book.missing_limit_orders += 1
+        elif (isfinite(quote.up_limit) and isfinite(quote.down_limit)
+              and 0 < quote.down_limit < quote.up_limit
+              and quote.down_limit <= quote.open <= quote.up_limit
+              and (quote.open < quote.up_limit if side > 0 else quote.open > quote.down_limit)):
+            return True
+    book.blocked_orders += 1
+    return False
+
+
+def max_addition(book, product, quote, direction, volatility, target_vol):
+    margin, risk = book.exposure()
+    fee, slip, _ = transaction(product, quote, direction)
+    per_lot = quote.open * quote.multiplier
+    margin_room = (MARGIN_CAP * book.equity - margin) / (per_lot * PRODUCT_SPECS[product].margin_rate + MARGIN_CAP * (fee + slip))
+    bucket_limit = BUCKET_CAP * target_vol
+    bucket_room = (bucket_limit * book.equity - risk[BUCKET[product]]) / (per_lot * volatility + bucket_limit * (fee + slip))
+    return max(0, floor(min(margin_room, bucket_room) + 1e-12))
+
+
+def execute_open(book, day, signals, quotes, pending, rolls, target_vol, pnl):
+    entries = []
+    for product in sorted(pending):
+        target = pending[product]
+        signal = signals.get(product)
+        holding = book.positions.get(product)
+        if not holding and not target.risk:
+            pending.pop(product)
+            continue
+        contract = rolls.get(product) or (signal.contract if signal else None)
+        if not contract:
+            continue
+        new_quote = quotes.get(contract)
+        if holding and holding.contract != contract and product not in rolls:
+            continue
+        if target.risk and (not new_quote or new_quote.open is None or not isfinite(new_quote.open) or new_quote.open <= 0):
+            book.blocked_orders += 1
+            continue
+        desired = target.lots(book.equity, new_quote) if target.risk else 0
+        if book.capital == CAPITALS[1] and desired and new_quote.open * new_quote.multiplier > book.equity * LIGHT_CAP:
+            desired = 0
+        old_lots = holding.lots if holding else 0
+        same_side = holding and holding.contract == contract and old_lots * desired > 0
+        retained = (min(abs(old_lots), abs(desired)) * (1 if old_lots > 0 else -1)) if same_side else 0
+        close_lots, open_lots = retained - old_lots, desired - retained
+        reason = "roll" if product in rolls else "weekly"
+        old_quote = quotes.get(holding.contract) if holding else None
+        if close_lots and not executable(book, old_quote, close_lots):
+            continue
+        if open_lots and not executable(book, new_quote, open_lots):
+            continue
+        if close_lots:
+            book.fill(day, product, holding.contract, old_quote, close_lots, holding.volatility, reason, pnl)
+        if open_lots:
+            entries.append((product, contract, new_quote, open_lots, target.volatility, reason))
+        pending.pop(product)
+        rolls.pop(product, None)
+    for product, contract, quote, lots, vol, reason in entries:
+        sign = 1 if lots > 0 else -1
+        add = min(abs(lots), max_addition(book, product, quote, sign, vol, target_vol))
+        if add:
+            book.fill(day, product, contract, quote, sign * add, vol, reason, pnl)
+
+
+def enforce_open_margin(book, day, quotes, pnl):
+    margin, _ = book.exposure()
+    if margin <= MARGIN_CAP * book.equity:
+        return
+    for product, position in sorted(book.positions.items(), key=lambda item: -abs(item[1].lots) * item[1].mark * item[1].multiplier):
+        quote = quotes.get(position.contract)
+        direction = -1 if position.lots > 0 else 1
+        if not executable(book, quote, direction):
+            continue
+        fee, slip, _ = transaction(product, quote, direction)
+        capacity = quote.open * position.multiplier * PRODUCT_SPECS[product].margin_rate - MARGIN_CAP * (fee + slip)
+        if capacity > 0:
+            trim = min(abs(position.lots), ceil((margin - MARGIN_CAP * book.equity) / capacity))
+            book.fill(day, product, position.contract, quote, direction * trim, position.volatility, "margin", pnl)
+            margin, _ = book.exposure()
+            if margin <= MARGIN_CAP * book.equity + 1e-8:
+                return
+    raise ValueError("The hard 40% margin constraint cannot be met at the open")
+
+
+def replay(days, signals, tape, weekly, *, start, campaign, target_vol, capital, products=tuple(BUCKET)):
+    """Use pre-start history solely for warm-up. Never schedule from the tape's future."""
+    if campaign not in CAMPAIGNS or target_vol not in TARGET_VOLS or capital <= 0:
+        raise ValueError("Invalid CTA candidate")
+    book = Book(capital)
+    prior_target, pending, rolls = {}, {}, {}
+    streak = dict.fromkeys(products, 0)
+    for day in days:
+        today = signals.get(day, {})
+        for product in products:
+            observed = today.get(product)
+            streak[product] = streak[product] + 1 if observed and observed.settle is not None else 0
+        if day < start:
+            continue
+        pnl = defaultdict(float)
+        quotes = tape.get(day, {})
+        book.mark_to(quotes, pnl, at_open=True)
+        execute_open(book, day, today, quotes, pending, rolls, target_vol, pnl)
+        enforce_open_margin(book, day, quotes, pnl)
+        book.mark_to(quotes, pnl, at_open=False)
+        if any(quotes[holding.contract].expiry <= day for holding in book.positions.values()):
+            raise ValueError("A held real contract reached expiry before an executable exit")
+        margin, risk = book.exposure()
+        if book.equity <= 0 or margin > MARGIN_CAP * book.equity + 1e-8:
+            raise ValueError("The hard 40% margin constraint cannot be met at settlement")
+        book.daily.append(dict(day=day, equity=book.equity, margin=margin,
+                               bucket_risk=dict(risk), bucket_pnl=dict(pnl)))
+        if day in weekly:
+            prior_target = allocate(today, streak, campaign, target_vol, capital, book.equity, products)
+            pending.update({product: prior_target.get(product, FLAT) for product in
+                            prior_target.keys() | book.positions.keys() | pending.keys()})
+        for product, holding in book.positions.items():
+            current = today.get(product)
+            if current and current.roll and current.contract != holding.contract:
+                rolls[product] = current.contract
+                pending.setdefault(product, prior_target.get(product, FLAT))
+    return book
