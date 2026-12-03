@@ -17,14 +17,28 @@ if not __package__:
 from backend.app.config import ROOT, Settings
 from backend.app.db import read_snapshot
 from backend.app.services.phase19_storage import observer_path
-from scripts.phase19_market import MarketDispatch
+from scripts.phase19_market import MarketDispatch, MarketRequestError
 from tushare_client import TushareError
 
 WSR = ("trade_date", "symbol", "fut_name", "warehouse", "pre_vol", "vol", "vol_chg", "unit")
+WSR_CLASSIFIERS = ("year", "grade", "brand", "place", "is_ct")
+WSR_DETAILS = (*WSR, "wh_id", "area", *WSR_CLASSIFIERS)
+WSR_LIMIT = 1000
 FX = ("ts_code", "trade_date", "bid_close", "ask_close")
 GOLD = ("ts_code", "trade_date", "close", "vol")
 PRODUCTS = {"CU": "SHF", "AL": "SHF", "LH": "DCE"}
 GOLD_CODES = {"AU99.99", "AU99.95", "AU100G", "AU50G", "AU99.5"}
+
+
+def warehouse_site(row, name):
+    """Identify a published site and the separately reported receipt categories."""
+    site = str(row.get("wh_id") or "").strip() or name
+    qualifiers = tuple("" if row.get(key) is None else str(row[key]).strip() for key in WSR_CLASSIFIERS)
+    return site, str(row.get("area") or "").strip(), qualifiers
+
+
+class WarehouseLimit(ValueError):
+    pass
 
 
 def numeric(value):
@@ -36,8 +50,8 @@ def numeric(value):
 
 
 def warehouse(rows, day, code, *, products=PRODUCTS, identity=None):
-    if len(rows) >= 1500:
-        raise ValueError("Warehouse response may be truncated")
+    if len(rows) >= WSR_LIMIT:
+        raise WarehouseLimit("Warehouse response may be truncated")
     exchange = products[code]
     product = code + r"(?:\.(?:" + exchange + ("|SHFE" if exchange == "SHF" else "") + r"))?"
     distinct = {}
@@ -105,7 +119,8 @@ def missing_observations(settings, sessions):
 def fetch_observation(market, feed, stamp):
     if feed.endswith("_WSR"):
         code = feed.removesuffix("_WSR")
-        return warehouse(market.fetch("fut_wsr", {"trade_date": stamp, "symbol": code}, WSR), stamp, code)
+        rows = market.fetch("fut_wsr", {"trade_date": stamp, "symbol": code}, WSR_DETAILS)
+        return warehouse(rows, stamp, code, identity=warehouse_site)
     if feed == "USDCNH":
         return fx(market.fetch("fx_daily", {"ts_code": "USDCNH.FXCM", "trade_date": stamp}, FX), stamp)
     return gold(market.fetch("sge_daily", {"trade_date": stamp}, GOLD), stamp)
@@ -120,23 +135,33 @@ def synchronize(settings, end, days, market, *, missing=None, refresh_sessions=(
     observations = set(missing or ()) | {(feed, day) for day in refresh_sessions for feed in FEEDS}
     feed_order = {feed: index for index, feed in enumerate(FEEDS)}
 
-    records, failed = [], False
-    try:
-        for feed, day in sorted(observations, key=lambda item: (item[1], feed_order[item[0]])):
-            if result := fetch_observation(market, feed, day.replace("-", "")):
+    records, failed_feeds = [], {}
+    had_error = False
+    for feed, day in sorted(observations, key=lambda item: (item[1], feed_order[item[0]])):
+        detail = dict(trade_date=day)
+        try:
+            result = fetch_observation(market, feed, day.replace("-", ""))
+        except WarehouseLimit:
+            had_error = True
+            detail.update(reason="warehouse_response_may_be_truncated", row_limit=WSR_LIMIT)
+        except MarketRequestError as exc:
+            had_error = True
+            detail.update(reason="market_request_failed", **exc.diagnostic)
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            had_error = True
+            detail.update(reason="feed_unavailable_or_invalid", error_type=type(exc).__name__)
+        else:
+            if result is not None:
                 records.append((feed, day, *result))
-    except (TushareError, ValueError):
-        failed = True
-    if missing is None:
-        incomplete = bool(FEEDS.keys() - {row[0] for row in records})
-    else:
-        incomplete = bool(missing - {(row[0], row[1]) for row in records})
+                continue
+            detail.update(reason="no_admissible_observation")
+        failed_feeds.setdefault(feed, []).append(detail)
     if records:
-        status = "partial" if failed or incomplete else "ok"
+        status = "partial" if failed_feeds else "ok"
     else:
-        status = "failed" if failed else "empty" if incomplete else "ok"
+        status = "failed" if had_error else "empty" if failed_feeds else "ok"
     write_series(settings, end, records, status, market.requests)
-    return dict(status=status, rows=len(records), market_http_requests=market.requests)
+    return dict(status=status, rows=len(records), failed_feeds=failed_feeds, market_http_requests=market.requests)
 
 
 def main():

@@ -4,12 +4,14 @@ from contextlib import closing, nullcontext
 from dataclasses import replace
 from datetime import date, timedelta
 from hashlib import sha256
+from io import BytesIO
 from math import sin
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
+from urllib.error import HTTPError
 import json
 import os
 import sqlite3
@@ -218,15 +220,63 @@ class Phase19Tests(TestCase):
     def test_market_dispatch_redacts_mock_provider_failure(self):
         settings = self.runtime()
         secret = "mock-" + "redaction-witness"
+        endpoint = "https://unit.invalid"
         def fake_transport(*_args, **_kwargs):
-            raise OSError(secret)
-        with patch.dict(os.environ, {"TUSHARE_HTTP_URL": "https://unit.invalid", "TUSHARE_TOKEN": secret}):
-            dispatcher = MarketDispatch(settings.shadow_dir, transport=fake_transport)
+            raise HTTPError(endpoint, 403, secret, {}, BytesIO(secret.encode()))
+        with patch.dict(os.environ, {"TUSHARE_HTTP_URL": endpoint, "TUSHARE_TOKEN": secret}):
+            dispatcher = MarketDispatch(settings.shadow_dir, transport=fake_transport, pause=lambda _: None)
             with self.assertRaises(TushareError) as caught:
                 dispatcher.fetch("fut_wsr", {"symbol": "CU"}, ("symbol",))
         self.assertNotIn(secret, str(caught.exception))
+        self.assertNotIn(endpoint, str(caught.exception))
+        self.assertEqual(caught.exception.diagnostic, dict(api="fut_wsr", error_type="HTTPError", http_status=403))
         self.assertEqual(dispatcher.requests, 0)
         self.assertEqual(dispatcher.client._interval, 2)
+
+    def test_market_dispatch_retries_timeout_and_provider_throttling_with_bounded_backoff(self):
+        responses = iter((TimeoutError(), {"code": 429}, {"code": 0, "data": {"fields": ["symbol"], "items": [["CU"]]}}))
+        pauses = []
+
+        def transport(*_args, **_kwargs):
+            response = next(responses)
+            if isinstance(response, TimeoutError):
+                raise response
+            return BytesIO(json.dumps(response).encode())
+
+        with patch.dict(os.environ, {"TUSHARE_HTTP_URL": "https://unit.invalid", "TUSHARE_TOKEN": "fixture-only"}):
+            dispatcher = MarketDispatch(self.settings.shadow_dir, transport=transport, pause=pauses.append)
+            dispatcher.client._interval = 0
+            self.assertEqual(dispatcher.fetch("fut_wsr", {}, ("symbol",)), [{"symbol": "CU"}])
+        self.assertEqual(pauses, [2, 4])
+        self.assertEqual(dispatcher.requests, 0)
+
+    def test_hard_data_keeps_other_feeds_and_days_when_warehouse_is_missing_or_at_cap(self):
+        def respond(api, params):
+            rows = warehouse_feed(api, params)
+            if params.get("symbol") == "CU":
+                first = dict(rows[0], wh_id="013", area="上海", grade="一等")
+                second = dict(first, grade="二等", vol=5)
+                return [first, second, first, *rows[1:]]
+            if params.get("symbol") == "AL" and params["trade_date"] == "20261104":
+                return rows[:1] * hard_sync.WSR_LIMIT
+            if params.get("symbol") == "LH" and params["trade_date"] == "20261105":
+                return []
+            return rows
+
+        market = MockMarket(respond)
+        stop = date(2026, 11, 5)
+        result = hard_sync.synchronize(self.settings, stop, 2, market)
+        self.assertEqual((result["status"], result["rows"], result["market_http_requests"]), ("partial", 8, 0))
+        self.assertEqual(result["failed_feeds"], {
+            "AL_WSR": [{"trade_date": "2026-11-04", "reason": "warehouse_response_may_be_truncated",
+                        "row_limit": hard_sync.WSR_LIMIT}],
+            "LH_WSR": [{"trade_date": "2026-11-05", "reason": "no_admissible_observation"}],
+        })
+        self.assertEqual(market.calls[0][2], hard_sync.WSR_DETAILS)
+        with read_snapshot(self.settings.shadow_dir / "observer/hard_data.sqlite3") as db:
+            row = db.execute("SELECT value FROM hard_data_series WHERE feed_key='CU_WSR' AND trade_date=?",
+                             (stop.isoformat(),)).fetchone()
+            self.assertEqual(row[0], 115)
 
     def test_read_routes_absent_and_existing_do_not_write_main_database(self):
         settings = self.settings
@@ -355,6 +405,41 @@ class Phase19Tests(TestCase):
         self.assertEqual(len(snapshot.nav_series), 1)
         self.assertEqual(snapshot.real_capital_rmb, 0.)
         self.assertFalse(settings.database.exists())
+
+    def test_csi_worker_reuses_committed_days_and_months_after_interruption(self):
+        settings = self.runtime()
+        days, codes, bars, members, index = observer_inputs()
+        stop = "2026-12-01"
+        earlier = days[days.index(stop) - 1]
+        observer.put_market(settings, {day: bars[day] for day in days if day < earlier},
+                            {month: values for month, values in members.items() if month < "2026-12"})
+        witness = "https://fixture.invalid/" + "redaction-witness"
+        interrupted = True
+
+        def respond(api, params):
+            if interrupted and params["trade_date"] == "20261201":
+                raise TushareError(witness)
+            fields = {"daily": dict(open=10, close=10, pre_close=10, amount=500000),
+                      "daily_basic": dict(pe_ttm=5, dv_ttm=3, turnover_rate_f=1),
+                      "adj_factor": dict(adj_factor=1),
+                      "moneyflow": dict.fromkeys(csi_sync.FLOW_FIELDS, 10)}[api]
+            return [dict(fields, trade_date=params["trade_date"], ts_code=code) for code in codes]
+
+        market = MockMarket(respond)
+        with (patch.object(csi_sync, "signed_inputs", return_value=({d: index[d] for d in days if d <= stop}, {}, {}, {}, {})),
+              patch.object(csi_sync, "collect_month", return_value=codes) as month):
+            failed = csi_sync.synchronize(settings, stop, market)
+            self.assertEqual(failed, dict(status="failed", stage="collect_day", failed_api="daily",
+                                          error_type="TushareError", market_http_requests=0))
+            self.assertNotIn(witness, json.dumps(failed))
+            self.assertIn(earlier, observer.cache_keys(settings)[0])
+            self.assertIn("2026-12", observer.cache_keys(settings)[1])
+            market.calls.clear()
+            interrupted = False
+            result = csi_sync.synchronize(settings, stop, market)
+            self.assertEqual((result["status"], result["market_http_requests"]), ("ok", 0))
+            self.assertEqual({params["trade_date"] for _, params, _ in market.calls}, {"20261201"})
+            month.assert_called_once()
 
     def test_seed_refuses_unknown_manifest_without_creating_storage(self):
         settings = self.runtime()

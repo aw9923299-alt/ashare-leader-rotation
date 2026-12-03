@@ -13,7 +13,7 @@ from research.lake.offline import dump, load
 from research.lake.phase21_storage import (atomic_parquet, day, open_catalog, parquet_view,
                                            register_phase20, require_unique, upsert, watermark)
 from research.lake.schemas import D, F, S, FUT_BARS, RECEIPTS_PHASE21, ROLL_PHASE21, schema, validate_market
-from scripts.sync_phase19_hard_data import WSR, warehouse
+from scripts.sync_phase19_hard_data import WSR_DETAILS, WSR_LIMIT, warehouse, warehouse_site
 
 EXCHANGES = {"SHFE": ("SHFE", "SHF"), "DCE": ("DCE",), "CZCE": ("CZCE", "ZCE"),
              "INE": ("INE",), "GFEX": ("GFEX", "GFE"), "CFFEX": ("CFFEX", "CFX")}
@@ -23,16 +23,6 @@ CONTRACT = schema((S, "contract_code underlying exchange"), (F, "multiplier"),
 BASIC = ("ts_code", "exchange", "fut_code", "multiplier", "per_unit", "list_date", "delist_date", "quote_unit")
 BARS = ("ts_code", "trade_date", "open", "high", "low", "close", "settle", "pre_settle", "vol", "oi", "amount")
 DAILY_LIMIT = 2000
-WSR_CLASSIFIERS = ("year", "grade", "brand", "place", "is_ct")
-WSR_DETAILS = (*WSR, "wh_id", "area", *WSR_CLASSIFIERS)
-WSR_LIMIT = 1000
-
-
-def warehouse_site(row, name):
-    """Identify a published site and the separately reported receipt categories."""
-    site = str(row.get("wh_id") or "").strip() or name
-    qualifiers = tuple("" if row.get(key) is None else str(row[key]).strip() for key in WSR_CLASSIFIERS)
-    return site, str(row.get("area") or "").strip(), qualifiers
 
 
 def warehouse_scope(rows, product, exchange):

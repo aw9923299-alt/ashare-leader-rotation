@@ -23,7 +23,7 @@ from backend.app.db import read_snapshot
 from backend.app.services.csi800_observer_service import cache_keys, publish, put_market, replay_inputs
 from backend.app.services.phase19_offline import forbid_http
 from research.v2.phase19_csi800_observer import FIELDS, FLOW_FIELDS, NOMINAL_RMB, big_net, observe
-from scripts.phase19_market import MarketDispatch
+from scripts.phase19_market import MarketDispatch, MarketRequestError
 from tushare_client import TushareError
 
 FREEZE = "2026-11-20"
@@ -36,6 +36,7 @@ APIS = {
     "daily": QUOTES, "daily_basic": BASIC, "adj_factor": ("adj_factor",),
     "moneyflow": (*FLOW_FIELDS, "net_mf_amount"),
 }
+SYNC_ERRORS = (TushareError, ValueError, OSError, sqlite3.Error, KeyError, TypeError, IndexError)
 
 
 def numeric(value):
@@ -46,10 +47,8 @@ def iso(text):
     return date.fromisoformat(str(text)).isoformat()
 
 
-def collect_day(market, day):
-    stamp = day.replace("-", "")
-    feeds = {}
-    for name, fields in APIS.items():
+def collect_daily_feed(market, name, fields, stamp):
+    try:
         rows = market.fetch(name, {"trade_date": stamp}, ("ts_code", "trade_date", *fields))
         if not rows or len(rows) >= 6000:
             raise ValueError("Bulk market section empty or potentially truncated")
@@ -59,7 +58,16 @@ def collect_day(market, day):
             if row["trade_date"] != stamp or code in accepted:
                 raise ValueError("Bulk market section crossed the requested identity")
             accepted[code] = row
-        feeds[name] = accepted
+        return accepted
+    except MarketRequestError:
+        raise
+    except SYNC_ERRORS as exc:
+        raise MarketRequestError(name, type(exc).__name__) from None
+
+
+def collect_day(market, day):
+    stamp = day.replace("-", "")
+    feeds = {name: collect_daily_feed(market, name, fields, stamp) for name, fields in APIS.items()}
     result = {}
     for code in feeds["daily"].keys() | feeds["adj_factor"].keys():
         if not CODE.fullmatch(code):
@@ -163,37 +171,51 @@ def signed_inputs(settings, stop):
     return index, actions, limits, e4m, etf
 
 
+def failure(exc, stage, market, failed_api=None):
+    diagnostic = dict(exc.diagnostic) if isinstance(exc, MarketRequestError) else {"error_type": type(exc).__name__}
+    return dict(status="failed", stage=stage, failed_api=diagnostic.pop("api", failed_api),
+                market_http_requests=market.requests if market else 0, **diagnostic)
+
+
 def synchronize(settings, stop, market):
-    with forbid_http():
-        index, actions, limits, e4m, etf = signed_inputs(settings, stop)
-        calendar = sorted(index)
-        cached_days, cached_months, first = cache_keys(settings)
-    if len(calendar) < HISTORY or calendar[-1] <= FREEZE or (first and first > calendar[-1]):
-        return dict(status="awaiting_first_snapshot", market_http_requests=market.requests)
-    first = first or calendar[-1]
-    start = bisect_left(calendar, first)
-    if start < HISTORY - 1 or calendar[start] != first:
-        raise ValueError("Incomplete admitted history before observer enrollment")
-    days = calendar[start - HISTORY + 1:]
-    for month in sorted({day[:7] for day in calendar[start - 1:]} - cached_months):
-        members = collect_month(market, calendar, month)
+    stage = "load_inputs"
+    failed_api = None
+    try:
         with forbid_http():
-            put_market(settings, {}, {month: members})
-    for day in days:
-        if day not in cached_days:
-            rows = collect_day(market, day)
+            index, actions, limits, e4m, etf = signed_inputs(settings, stop)
+            calendar = sorted(index)
+            cached_days, cached_months, first = cache_keys(settings)
+        if len(calendar) < HISTORY or calendar[-1] <= FREEZE or (first and first > calendar[-1]):
+            return dict(status="awaiting_first_snapshot", market_http_requests=market.requests)
+        first = first or calendar[-1]
+        start = bisect_left(calendar, first)
+        if start < HISTORY - 1 or calendar[start] != first:
+            raise ValueError("Incomplete admitted history before observer enrollment")
+        days = calendar[start - HISTORY + 1:]
+        stage, failed_api = "collect_month", "index_weight"
+        for month in sorted({day[:7] for day in calendar[start - 1:]} - cached_months):
+            members = collect_month(market, calendar, month)
             with forbid_http():
-                put_market(settings, {day: rows}, {})
-    with forbid_http():
-        bars, members = replay_inputs(settings, days[0], days[-1])
-        for day, evidence in limits.items():
-            for code, pair in evidence.items():
-                if code in bars.get(day, {}):
-                    bars[day][code][-2:] = pair
-        result = observe(days, bars, members, index, actions, e4m, etf, first)
-        publish(settings, first, result)
-    return dict(status=result.status, as_of=result.as_of, holdings=len(result.holdings),
-                market_http_requests=market.requests)
+                put_market(settings, {}, {month: members})
+        stage, failed_api = "collect_day", None
+        for day in days:
+            if day not in cached_days:
+                rows = collect_day(market, day)
+                with forbid_http():
+                    put_market(settings, {day: rows}, {})
+        stage = "observe"
+        with forbid_http():
+            bars, members = replay_inputs(settings, days[0], days[-1])
+            for day, evidence in limits.items():
+                for code, pair in evidence.items():
+                    if code in bars.get(day, {}):
+                        bars[day][code][-2:] = pair
+            result = observe(days, bars, members, index, actions, e4m, etf, first)
+            publish(settings, first, result)
+        return dict(status=result.status, as_of=result.as_of, holdings=len(result.holdings),
+                    market_http_requests=market.requests)
+    except SYNC_ERRORS as exc:
+        return failure(exc, stage, market, failed_api)
 
 
 def main():
@@ -202,18 +224,20 @@ def main():
     parser.add_argument("--seed-from-compiled", nargs="?", type=Path, const=ROOT / "data/pit_phase18b/compiled")
     args = parser.parse_args()
     market = None
+    stage = "configure"
     try:
         if not os.environ.get("PHASE7A_DIR"):
             raise ValueError("Explicit observer runtime required")
         settings = Settings.from_env()
         if args.seed_from_compiled:
+            stage = "seed"
             with forbid_http():
                 result = seed(settings, args.seed_from_compiled)
         else:
             market = MarketDispatch(ROOT)
             result = synchronize(settings, (args.date or date.today()).isoformat(), market)
-    except (TushareError, ValueError, OSError, sqlite3.Error, KeyError, TypeError, IndexError):
-        result = dict(status="failed", market_http_requests=market.requests if market else 0)
+    except SYNC_ERRORS as exc:
+        result = failure(exc, stage, market)
     print(json.dumps(result, default=str, ensure_ascii=False))
     return int(result["status"] in {"failed", "awaiting_evidence"})
 

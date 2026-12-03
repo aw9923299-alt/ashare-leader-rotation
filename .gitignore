@@ -74,3 +74,13 @@ Thumbs.db
 *.duckdb
 *.duckdb.wal
 *.parquet
+
+# Temporary phase logs, exit codes and raw provider caches.
+/reports/phase*/*.log
+/reports/phase*/*.exit
+/reports/phase*/**/*.log
+/reports/phase*/**/*.exit
+!/reports/phase*/**/evidence/**/*.log
+!/reports/phase*/**/evidence/**/*.exit
+/data/pit_phase*/raw/
+/data/pit_etf/raw/
