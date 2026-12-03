@@ -63,7 +63,7 @@ it("shows all trigger cards, credentials and a read-only guard", async () => {
   });
   expect(await screen.findByRole("heading", {name: "A 股日更追平"})).toBeVisible();
   expect(screen.getByRole("heading", {name: "美股同步与 1 万 USDT 回测"})).toBeVisible();
-  expect(screen.getByRole("heading", {name: "国内期货 8 品种同步"})).toBeVisible();
+  expect(screen.getByRole("heading", {name: "国内期货同步"})).toBeVisible();
   expect(screen.getByText("当前容器为只读保护模式")).toBeVisible();
   const user = userEvent.setup();
   for (const box of screen.getAllByRole("checkbox")) await user.click(box);
@@ -117,6 +117,32 @@ it("polls structured progress and the log tail, then refreshes the shared caches
   }
   expect(logReads).toBeGreaterThanOrEqual(2);
 }, 10000);
+
+it("fills and submits the macro futures preset through the Phase 24 endpoint", async () => {
+  const submitted = vi.fn();
+  mount(async (request) => {
+    const path = new URL(request.url).pathname;
+    if (path.endsWith("/overview")) return Response.json(summary);
+    if (request.method === "POST") {
+      expect(path).toBe("/api/v1/data-center/phase24/runs");
+      expect(request.headers.get("X-Shadow-Ops")).toBe("1");
+      const body = await request.json();
+      submitted(body);
+      return Response.json({...running, request: body, task_type: body.task_type}, {status: 202});
+    }
+    if (path.endsWith("/logs")) return Response.json({id: runId, text: "", truncated: false});
+    return Response.json(path.endsWith(runId) ? running : []);
+  });
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", {name: "宏观 17 商品"}));
+  expect(screen.getByRole("textbox", {name: "期货品种（逗号分隔）"})).toHaveValue("CU,AL,SN,NI,RB,I,FG,LC,PS,SC,MA,EC,AU,AG,LH,M,P");
+  await user.click(screen.getByRole("checkbox", {name: "允许 期货 行情网络请求"}));
+  await user.click(screen.getByRole("button", {name: "断点续采期货"}));
+  await waitFor(() => expect(submitted).toHaveBeenCalledWith(expect.objectContaining({
+    task_type: "lake_futures_sync_phase24", allow_market_http: true,
+    products: ["CU", "AL", "SN", "NI", "RB", "I", "FG", "LC", "PS", "SC", "MA", "EC", "AU", "AG", "LH", "M", "P"],
+  })));
+});
 
 it("displays A-share, US study and futures results in their tabs", async () => {
   mount(async (request) => Response.json(new URL(request.url).pathname.endsWith("/overview") ? summary : []));
