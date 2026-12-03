@@ -24,6 +24,7 @@ from backend.app.config import Settings
 from backend.app.main import create_app
 from backend.app.phase23_schemas import DataCenterFuturesRequest
 from backend.app.phase24_schemas import Phase24FuturesRequest, Phase24FuturesRun
+from backend.app.services.data_center_read import lake_snapshot
 from backend.app.services import data_center_service as runner
 from backend.app.services.phase19_offline import forbid_http
 from backend.export_openapi import phase24_contents
@@ -128,6 +129,8 @@ class Phase24Tests(TestCase):
         self.assertEqual((len(lake.PRESETS["legacy8"]), len(lake.PRESETS["macro17"]), len(lake.PRESETS["all18"])),
                          (8, 17, 18))
         lake.synchronize(root, provider, lake.MACRO_PRODUCTS, days[0], days[-1])
+        _, _, snapshot = lake_snapshot(root.resolve())
+        self.assertEqual({record["underlying"] for record in snapshot},set(lake.MACRO_PRODUCTS))
         with connect(root / "meta/catalog.duckdb", read_only=True) as db:
             counts = db.execute("SELECT count(distinct underlying) FROM v_cn_futures_daily_bars").fetchone()
             self.assertEqual(counts, (17,))
