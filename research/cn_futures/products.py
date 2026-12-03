@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 
 LEGACY_PRODUCTS = ("CU", "AL", "AU", "AG", "RB", "LH", "LC", "IF")
+# P is the seventeenth commodity in this basket, adding palm oil to the
+# agricultural sleeve alongside livestock and soybean meal.
 MACRO_CTA_BUCKETS = {
     "ai_export_metals": ("CU", "AL", "SN", "NI"),
     "property_anti_involution": ("RB", "I", "FG", "LC", "PS"),

@@ -26,16 +26,16 @@ STRESS = {"STRESS_2018": ("2018-02-05", "2018-10-18"), "STRESS_2026": ("2026-06-
 CAP_FIELDS = tuple("cap_hits_" + code for code in (NASDAQ, GOLD, BOND))
 
 
-def load_compiled():
-    manifest = read(COMPILED / DATA_MANIFEST)
-    if not all(digest(COMPILED / k) == sha for k, sha in manifest["compiled_sha256"].items()):
+def load_compiled(compiled=COMPILED):
+    manifest = read(compiled / DATA_MANIFEST)
+    if not all(digest(compiled / k) == sha for k, sha in manifest["compiled_sha256"].items()):
         raise ValueError("Phase 14 ETF compiled input hash differs")
-    with np.load(COMPILED / PANEL, allow_pickle=False) as data:
+    with np.load(compiled / PANEL, allow_pickle=False) as data:
         panel = dict(data.items())
     all_codes = list(map(str, panel["codes"]))
     codes = manifest["eligible_etfs"]
     cols = [all_codes.index(code) for code in codes]
-    actions = read(COMPILED / ACTIONS)
+    actions = read(compiled / ACTIONS)
     assert set(actions) == set(codes) and (NASDAQ in codes) == (manifest["nasdaq_status"] == "verified")
     return manifest, {k: v[:, cols] if v.ndim == 2 else np.array(codes) if k == "codes" else v
                       for k, v in panel.items()}, actions

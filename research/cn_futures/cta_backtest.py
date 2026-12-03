@@ -37,6 +37,10 @@ class Quote:
     expiry: date
     up_limit: float | None
     down_limit: float | None
+    high: float | None = None
+    low: float | None = None
+    close: float | None = None
+    pre_settle: float | None = None
 
 
 @dataclass(frozen=True)
@@ -83,6 +87,10 @@ class Book:
     daily: list = field(default_factory=list)
     blocked_orders: int = 0
     missing_limit_orders: int = 0
+    proxy_checks: int = 0
+    proxy_blocked_orders: int = 0
+    official_lock_orders: int = 0
+    unavailable_open_orders: int = 0
 
     def __post_init__(self):
         self.equity = float(self.capital)
@@ -177,14 +185,32 @@ def transaction(product, quote, lots):
 
 
 def executable(book, quote, side):
-    if quote and quote.open is not None and 0 < quote.open and isfinite(quote.open):
-        if quote.up_limit is None or quote.down_limit is None:
+    proxy = quote is not None and quote.up_limit is None and quote.down_limit is None
+    if proxy:
+        book.proxy_checks += 1
+    if not quote or quote.open is None or not isfinite(quote.open) or quote.open <= 0:
+        book.unavailable_open_orders += 1
+        book.proxy_blocked_orders += int(proxy)
+    elif proxy:
+        # The completed session tape identifies a lock in historical execution.
+        # None of these same-session fields is used to choose the order or its size.
+        if any(value is None or not isfinite(value) or value <= 0
+               for value in (quote.high, quote.low, quote.close, quote.pre_settle)):
             book.missing_limit_orders += 1
-        elif (isfinite(quote.up_limit) and isfinite(quote.down_limit)
-              and 0 < quote.down_limit < quote.up_limit
-              and quote.down_limit <= quote.open <= quote.up_limit
-              and (quote.open < quote.up_limit if side > 0 else quote.open > quote.down_limit)):
+        elif quote.open == quote.high == quote.low == quote.close and (
+                (1 if side > 0 else -1) * (quote.close / quote.pre_settle - 1) >= .04 - 1e-12):
+            book.proxy_blocked_orders += 1
+        else:
             return True
+    elif (quote.up_limit is not None and quote.down_limit is not None
+          and isfinite(quote.up_limit) and isfinite(quote.down_limit)
+          and 0 < quote.down_limit < quote.up_limit
+          and quote.down_limit <= quote.open <= quote.up_limit):
+        if (quote.open < quote.up_limit if side > 0 else quote.open > quote.down_limit):
+            return True
+        book.official_lock_orders += 1
+    else:
+        book.missing_limit_orders += 1
     book.blocked_orders += 1
     return False
 
@@ -215,7 +241,7 @@ def execute_open(book, day, signals, quotes, pending, rolls, target_vol, pnl):
         if holding and holding.contract != contract and product not in rolls:
             continue
         if target.risk and (not new_quote or new_quote.open is None or not isfinite(new_quote.open) or new_quote.open <= 0):
-            book.blocked_orders += 1
+            executable(book, new_quote, 1 if target.risk > 0 else -1)
             continue
         desired = target.lots(book.equity, new_quote) if target.risk else 0
         if book.capital == CAPITALS[1] and desired and new_quote.open * new_quote.multiplier > book.equity * LIGHT_CAP:

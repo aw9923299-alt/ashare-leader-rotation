@@ -2,13 +2,11 @@
 
 import argparse
 from collections import defaultdict
-from contextlib import closing
 import csv
 from datetime import date
 import json
 from math import isfinite
 from pathlib import Path
-import sqlite3
 import sys
 
 import numpy as np
@@ -17,27 +15,27 @@ from duckdb import Error as DuckDBError
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from backend.app.db import read_snapshot
 from backend.app.services.phase19_offline import forbid_http
 from core.integrity import require_runtime_guard, verify_frozen_locks
 from research.cn_futures.cta_backtest import BUCKET, CAMPAIGNS, CAPITALS, TARGET_VOLS, Quote, Signal, replay
+from research.cn_futures.products import MACRO_CTA_BUCKETS
 from research.lake.catalog import connect, literal
 from research.lake.cn_futures import register_futures
 from research.lake.offline import digest, dump
 from research.lake.phase21_storage import register_phase20
 from research.lake.schemas import lake_root
+from research.v2.signed_baselines import rebuild_signed_baselines
 
 ROOT = Path(__file__).resolve().parents[1]
 START, IS_END, OOS_START = map(date.fromisoformat, ("2016-01-04", "2023-01-20", "2023-01-21"))
 BEAR = (date(2021, 3, 1), date(2023, 11, 19))
 DRAWS, BLOCK = 200, 20
-SIGNED = ROOT / "reports/phase7a_service_shadow"
-PILLAR_DB = Path(".docker_runtime/shadow/observer_v15/observer_v15.sqlite3")
 PROTOCOL = {
     "start": START.isoformat(), "is_end": IS_END.isoformat(), "oos_start": OOS_START.isoformat(),
     "rule": "IS Calmar at RMB 2m, then net return, then predefined candidate order",
     "candidates": [[signal, vol] for signal in CAMPAIGNS for vol in TARGET_VOLS],
     "contracts": list(BUCKET), "capitals": list(CAPITALS), "draws": DRAWS, "block_sessions": BLOCK,
+    "limit_guard": "official_prices_else_one_line_lock_proxy_4pct",
     "verdict": {"positive_oos_cta_both_capitals": True, "both_oos_drawdowns_improve": True, "p_upper_max": .05},
 }
 
@@ -53,8 +51,10 @@ def load_segment(db, begin, end, limit_file):
         FROM v_cn_futures_cta_panel WHERE {where} ORDER BY trade_date, underlying
     """, parameters).fetchall():
         panel[d][product] = Signal(contract, settle, lot, r20, r60, v20, v60, carry, destock, roll)
-    relation = f"read_parquet({literal(limit_file.as_posix())})"
-    if db.execute(f"""
+    relation = (f"read_parquet({literal(limit_file.as_posix())})" if limit_file else
+                "(SELECT NULL::DATE AS trade_date, NULL::VARCHAR AS contract_code, "
+                "NULL::DOUBLE AS up_limit, NULL::DOUBLE AS down_limit WHERE false)")
+    if limit_file and db.execute(f"""
         SELECT count(*) FROM (
             SELECT trade_date,contract_code FROM {relation}
             WHERE trade_date BETWEEN ? AND ?
@@ -65,13 +65,14 @@ def load_segment(db, begin, end, limit_file):
     """, [begin, end]).fetchone()[0]:
         raise ValueError("Invalid or duplicate opening-limit evidence")
     tape = defaultdict(dict)
-    for d, code, opened, settle, lot, expiry, up, down in db.execute(f"""
-        SELECT b.trade_date,b.contract_code,b.open,b.settle,b.multiplier,c.delist_date,l.up_limit,l.down_limit
+    for d, code, opened, settle, lot, expiry, up, down, high, low, close, pre in db.execute(f"""
+        SELECT b.trade_date,b.contract_code,b.open,b.settle,b.multiplier,c.delist_date,l.up_limit,l.down_limit,
+               b.high,b.low,b.close,b.pre_settle
         FROM (SELECT * FROM v_cn_futures_daily_bars WHERE {where}) b
         JOIN v_cn_futures_contracts c USING (contract_code)
         LEFT JOIN {relation} l ON (b.trade_date,b.contract_code)=(l.trade_date,l.contract_code)
     """, parameters).fetchall():
-        tape[d][code] = Quote(opened, settle, lot, expiry, up, down)
+        tape[d][code] = Quote(opened, settle, lot, expiry, up, down, high, low, close, pre)
     return panel, tape
 
 
@@ -123,7 +124,7 @@ def lock_candidates(days, panel, tape, weekly):
     return dict(protocol=PROTOCOL, winner={k: winner[k] for k in ("model", "target_vol")}, candidates=rows)
 
 
-def read_benchmarks(pillar, end, signed_export=None, expected_sha=None):
+def read_benchmarks(end, signed_export=None, expected_sha=None):
     if signed_export is not None:
         if expected_sha is None or digest(signed_export) != expected_sha.lower():
             raise ValueError("Signed benchmark NAV export digest differs")
@@ -139,20 +140,15 @@ def read_benchmarks(pillar, end, signed_export=None, expected_sha=None):
                         if not isfinite(number) or number <= 0 or day in nav:
                             raise ValueError("Invalid or duplicate signed benchmark NAV")
                         nav[day] = number
-        return books
-    key = "reports/phase7a_service_shadow/shadow_v7a.sqlite3"
-    raw = json.loads((SIGNED / "phase7a_manifest.json").read_bytes())
-    e4m = SIGNED / "shadow_v7a.sqlite3"
-    if digest(e4m) != raw["artifact_sha256"][key]:
-        raise ValueError("E4M signed database digest differs")
-    with closing(sqlite3.connect(e4m.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
-        anchor = db.execute("SELECT day,nav_cents FROM daily WHERE account='E4M' AND capital=? AND day<=? ORDER BY day",
-                            (CAPITALS[1], end.isoformat())).fetchall()
-    with read_snapshot(pillar) as db:
-        three = db.execute("SELECT day,nav_cents FROM daily WHERE route='THREE_PILLAR_60_40' AND capital=? AND day<=? ORDER BY day",
-                           (CAPITALS[1], end.isoformat())).fetchall()
-    return {"E4M": {date.fromisoformat(d): v for d,v in anchor},
-            "THREE_PILLAR_60_40": {date.fromisoformat(d): v for d,v in three}}
+        return {CAPITALS[1]: books}
+    days, rebuilt = rebuild_signed_baselines(ROOT)
+    result = {capital: {} for capital in CAPITALS}
+    for (name, capital), book in rebuilt.items():
+        if capital in result:
+            result[capital][name] = {date.fromisoformat(d): int(nav) for d, nav in
+                                     zip(days[book["first"]:book["end"]], book["nav"], strict=True)
+                                     if d <= end.isoformat()}
+    return result
 
 
 def rebalance(days, core, cta, core_weight):
@@ -210,12 +206,17 @@ def review(books, benchmarks, end):
             bucket_pnl_rmb=dict(sorted(attribution.items())), fills=len(book.fills),
             friction_rmb=sum(fill.fee + fill.slippage for fill in book.fills),
             peak_margin=max((row["margin"] / row["equity"] for row in book.daily), default=0.),
-            blocked_orders=book.blocked_orders, missing_limit_orders=book.missing_limit_orders)
-    ice = books[CAPITALS[0]]
-    cta_nav = {row["day"]: row["equity"] for row in ice.daily}
-    mixes = {name: {window: compare(nav, cta_nav, weight, *span) for window, span in spans.items()}
-             for (name, weight), nav in zip((("E4M", .8), ("THREE_PILLAR_60_40", .75)),
-                                            (benchmarks["E4M"], benchmarks["THREE_PILLAR_60_40"]), strict=True)}
+            blocked_orders=book.blocked_orders, missing_limit_orders=book.missing_limit_orders,
+            proxy_checks=book.proxy_checks, proxy_blocked_orders=book.proxy_blocked_orders,
+            official_lock_orders=book.official_lock_orders, unavailable_open_orders=book.unavailable_open_orders)
+    mixes_by_capital = {}
+    for capital, baselines in benchmarks.items():
+        cta_nav = {row["day"]: row["equity"] for row in books[capital].daily}
+        mixes_by_capital[str(capital)] = {
+            name: {window: compare(baselines[name], cta_nav, weight, *span) for window, span in spans.items()}
+            for name, weight in (("E4M", .8), ("THREE_PILLAR_60_40", .75))}
+    primary = max(benchmarks)
+    mixes = mixes_by_capital[str(primary)]
     for mixed in mixes.values():
         oos = mixed["OOS"]
         oos["drawdown_improved"] = (oos["blended"]["max_drawdown"] is not None
@@ -227,7 +228,13 @@ def review(books, benchmarks, end):
         both_p_at_most_005=all(mix["OOS"]["p_upper"] is not None and mix["OOS"]["p_upper"] <= .05 for mix in mixes.values()),
         opening_limit_evidence=all(not book.missing_limit_orders for book in books.values()))
     return dict(verdict="PASS_CTA_OBSERVER_CANDIDATE" if all(gates.values()) else "ARCHIVE_ONLY",
-                gates=gates, books=book_summary, mixes=mixes)
+                gates=gates, books=book_summary, mixes=mixes, mixes_by_capital=mixes_by_capital,
+                verdict_benchmark_capital=primary,
+                limit_guard_mode="one_line_lock_proxy" if any(b.proxy_checks for b in books.values()) else "official_prices",
+                proxy_blocked_orders=sum(b.proxy_blocked_orders for b in books.values()),
+                official_lock_orders=sum(b.official_lock_orders for b in books.values()),
+                unavailable_open_orders=sum(b.unavailable_open_orders for b in books.values()),
+                macro17={name: list(products) for name, products in MACRO_CTA_BUCKETS.items()})
 
 
 def report_text(result, lock):
@@ -236,6 +243,13 @@ def report_text(result, lock):
              f"IS 锁定 **{lock['winner']['model']}**，年化目标波动率 **{lock['winner']['target_vol']:.0%}**。", "",
              "按真实合约开盘成交、结算价盯市。每侧扣除 2 ticks 滑点和万分之 1.5 手续费。",
              "组合年度首个共同交易日调回目标权重，两侧各扣 10 bp。OOS 使用 200 次 20 日配对块符号置换。",
+             f"开盘护栏 `{result['limit_guard_mode']}`，一字板代理拦截 {result['proxy_blocked_orders']} 笔，"
+             f"官方板价拦截 {result['official_lock_orders']} 笔。",
+             "缺官方板价时，用当日完整行情识别同向封死的一字板。开盘价为空时顺延。"
+             "当日最高、最低和收盘价只用于回测成交核验。",
+             "", "## macro17 商品池", "",
+             *(f"- {name}：{'、'.join(products)}" for name, products in result["macro17"].items()),
+             "", "第 17 个商品 P 为棕榈油，补足农产品桶的油脂敞口。",
              "", "| 资金 | 窗口 | 首日 | 末日 | 会话 | 净收益 | 最大回撤 |",
              "| --- | --- | --- | --- | ---: | ---: | ---: |"]
     def percent(value):
@@ -243,14 +257,15 @@ def report_text(result, lock):
     for capital, book in result["books"].items():
         for span, row in (book["windows"] | book["years"]).items():
             lines.append(f"| {capital} | {span} | {row['first'] or '—'} | {row['last'] or '—'} | {row['sessions']} | {percent(row['net'])} | {percent(row['max_drawdown'])} |")
-    lines += ["", "## OOS 跨资产混编", "", "| 核心策略 | 共同首日 | 共同末日 | 会话 | 日收益相关性 | 核心最大回撤 | 混编最大回撤 | 单侧 p |",
-              "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |"]
-    for name, mixed in result["mixes"].items():
-        oos = mixed["OOS"]
-        core, blend = oos["core"], oos["blended"]
-        corr = f"{oos['correlation']:.3f}" if oos["correlation"] is not None else "—"
-        pvalue = f"{oos['p_upper']:.4f}" if oos["p_upper"] is not None else "—"
-        lines.append(f"| {name} | {core['first'] or '—'} | {core['last'] or '—'} | {core['sessions']} | {corr} | {percent(core['max_drawdown'])} | {percent(blend['max_drawdown'])} | {pvalue} |")
+    lines += ["", "## OOS 跨资产混编", "", "| 资金 | 核心策略 | 共同首日 | 共同末日 | 会话 | 日收益相关性 | 核心最大回撤 | 混编最大回撤 | 单侧 p |",
+              "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |"]
+    for capital, comparison in result["mixes_by_capital"].items():
+        for name, mixed in comparison.items():
+            oos = mixed["OOS"]
+            core, blend = oos["core"], oos["blended"]
+            corr = f"{oos['correlation']:.3f}" if oos["correlation"] is not None else "—"
+            pvalue = f"{oos['p_upper']:.4f}" if oos["p_upper"] is not None else "—"
+            lines.append(f"| {capital} | {name} | {core['first'] or '—'} | {core['last'] or '—'} | {core['sessions']} | {corr} | {percent(core['max_drawdown'])} | {percent(blend['max_drawdown'])} | {pvalue} |")
     lines += ["", "## 分桶归因（元）", "", "| 资金 | 宏观桶 | 扣费后盯市盈亏 |", "| --- | --- | ---: |"]
     for capital, book in result["books"].items():
         for bucket, pnl in book["bucket_pnl_rmb"].items():
@@ -266,7 +281,9 @@ def run(args):
         raise ValueError("This study output already contains a completed OOS verdict")
     limits = (args.opening_limits or root / "cn_futures/opening_limits/part.parquet").resolve()
     if not limits.is_file():
-        raise ValueError("The local lake lacks opening-limit Parquet evidence")
+        if args.opening_limits is not None:
+            raise ValueError("Specified opening-limit Parquet does not exist")
+        limits = None
     with args.calendar.open(encoding="utf-8", newline="") as stream:
         calendar = {date.fromisoformat(row["date"]): row["week_end"] == "1" for row in csv.DictReader(stream)}
     weekly = {day for day, flag in calendar.items() if flag}
@@ -291,11 +308,11 @@ def run(args):
     winner = lock["winner"]
     books = {capital: replay(days, panel, tape, weekly, start=START, capital=capital,
                              campaign=winner["model"], target_vol=winner["target_vol"]) for capital in CAPITALS}
-    benchmarks = read_benchmarks(args.three_pillar_db, args.end, args.benchmark_nav, args.benchmark_sha256)
+    benchmarks = read_benchmarks(args.end, args.benchmark_nav, args.benchmark_sha256)
     review_data = review(books, benchmarks, args.end)
     review_data["benchmark_coverage"] = {
         name: dict(observations=len(nav), first=min(nav).isoformat() if nav else None,
-                   last=max(nav).isoformat() if nav else None) for name, nav in benchmarks.items()
+                   last=max(nav).isoformat() if nav else None) for name, nav in benchmarks[max(benchmarks)].items()
     }
     review_data["market_http_requests"] = 0
     if protected != verify_frozen_locks(ROOT):
@@ -311,9 +328,6 @@ def main():
     parser.add_argument("--calendar", type=Path, default=ROOT / "data/calendar.csv")
     parser.add_argument("--opening-limits", type=Path,
                         help="Local Parquet with trade_date, contract_code, up_limit and down_limit known at the open")
-    sibling_pillar = ROOT.with_name("ashare-leader-rotation") / PILLAR_DB
-    parser.add_argument("--three-pillar-db", type=Path,
-                        default=sibling_pillar if sibling_pillar.is_file() else ROOT / PILLAR_DB)
     parser.add_argument("--benchmark-nav", type=Path,
                         help="Signed historical CSV with trade_date, E4M and THREE_PILLAR_60_40 columns")
     parser.add_argument("--benchmark-sha256", help="Expected SHA-256 from the benchmark export sign-off")
@@ -330,7 +344,7 @@ def main():
     with forbid_http() as audit:
         try:
             result = run(args)
-        except (OSError, RuntimeError, ValueError, KeyError, sqlite3.Error, DuckDBError) as exc:
+        except (OSError, RuntimeError, ValueError, KeyError, DuckDBError) as exc:
             print(json.dumps(dict(status="failed", error_type=type(exc).__name__, **audit)))
             return 1
         if audit["market_http_requests"] != 0:
