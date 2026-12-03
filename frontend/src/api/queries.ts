@@ -1,6 +1,6 @@
 import { queryOptions, useQueryClient } from "@tanstack/react-query";
 import { api } from "./client";
-import type { QueryOf, Schema } from "./client";
+import type { DataCenterRun, QueryOf, Schema } from "./client";
 
 export const healthQuery = queryOptions({
   queryKey: ["health"],
@@ -74,7 +74,7 @@ export const dataCenterOverviewQuery = queryOptions({
   refetchInterval: 15_000,
 });
 
-export function isActiveDataRun(run: Schema["DataCenterRun"] | undefined) {
+export function isActiveDataRun(run: DataCenterRun | undefined) {
   return run?.state === "queued" || run?.state === "running";
 }
 

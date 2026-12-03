@@ -9,14 +9,15 @@ from urllib.request import build_opener
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from research.lake.cn_futures import PRODUCTS, synchronize
+from research.lake.cn_futures import PRESETS, synchronize
 from research.lake.schemas import lake_root
 from tushare_client import NoRedirect, TushareClient
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--products", default=",".join(PRODUCTS))
+    parser.add_argument("--preset", choices=PRESETS, default="legacy8")
+    parser.add_argument("--products", help="Comma-separated product codes overriding the preset")
     parser.add_argument("--start-date", type=date.fromisoformat, required=True)
     parser.add_argument("--end-date", type=date.fromisoformat, required=True)
     parser.add_argument("--resume", action="store_true")
@@ -37,7 +38,8 @@ def main():
         client.cache = lake_root(repo) / "cn_futures/provider_cache"
         if not client.configured:
             raise ValueError("Missing Tushare configuration")
-        rows = synchronize(lake_root(repo), client, args.products.upper().split(","),
+        products = tuple(code.strip().upper() for code in args.products.split(",")) if args.products else PRESETS[args.preset]
+        rows = synchronize(lake_root(repo), client, products,
                            args.start_date, args.end_date, resume=args.resume)
     except Exception as exc:
         print(json.dumps(dict(status="failed", error=type(exc).__name__, market_http_requests=requests)))

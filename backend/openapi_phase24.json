@@ -1,0 +1,1061 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Phase 24 Data Center",
+    "version": "24.0"
+  },
+  "paths": {
+    "/api/v1/data-center/phase24/runs": {
+      "post": {
+        "tags": [
+          "Data Center"
+        ],
+        "summary": "Start Phase24",
+        "operationId": "startPhase24FuturesRun",
+        "parameters": [
+          {
+            "name": "x-shadow-ops",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Shadow-Ops"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Phase24FuturesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Phase24FuturesRun"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Data Center"
+        ],
+        "summary": "Phase24 Runs",
+        "operationId": "listPhase24DataRuns",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/DataCenterRun"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Phase24FuturesRun"
+                      }
+                    ]
+                  },
+                  "title": "Response Listphase24Dataruns"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/v1/data-center/phase24/runs/{run_id}": {
+      "get": {
+        "tags": [
+          "Data Center"
+        ],
+        "summary": "Phase24 Run",
+        "operationId": "getPhase24DataRun",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/DataCenterRun"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Phase24FuturesRun"
+                    }
+                  ],
+                  "title": "Response Getphase24Datarun"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/data-center/phase24/runs/{run_id}/cancel": {
+      "post": {
+        "tags": [
+          "Data Center"
+        ],
+        "summary": "Cancel Phase24",
+        "operationId": "cancelPhase24DataRun",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "x-shadow-ops",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Shadow-Ops"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/DataCenterRun"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Phase24FuturesRun"
+                    }
+                  ],
+                  "title": "Response Cancelphase24Datarun"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DataCenterAshareRequest": {
+        "properties": {
+          "task_type": {
+            "type": "string",
+            "const": "ashare_sync",
+            "title": "Task Type"
+          },
+          "max_sessions": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Max Sessions",
+            "default": 15
+          },
+          "skip_phase19": {
+            "type": "boolean",
+            "title": "Skip Phase19",
+            "default": false
+          },
+          "allow_market_http": {
+            "type": "boolean",
+            "const": true,
+            "title": "Allow Market Http"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "task_type",
+          "allow_market_http"
+        ],
+        "title": "DataCenterAshareRequest"
+      },
+      "DataCenterFuturesRequest": {
+        "properties": {
+          "task_type": {
+            "type": "string",
+            "const": "lake_futures_sync",
+            "title": "Task Type"
+          },
+          "products": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z]{1,3}$"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Products"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date",
+            "default": "2019-12-25"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "allow_market_http": {
+            "type": "boolean",
+            "const": true,
+            "title": "Allow Market Http"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "task_type",
+          "allow_market_http"
+        ],
+        "title": "DataCenterFuturesRequest"
+      },
+      "DataCenterRun": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "request": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DataCenterAshareRequest"
+              },
+              {
+                "$ref": "#/components/schemas/DataCenterUsSyncRequest"
+              },
+              {
+                "$ref": "#/components/schemas/DataCenterUsStudyRequest"
+              },
+              {
+                "$ref": "#/components/schemas/DataCenterFuturesRequest"
+              }
+            ],
+            "title": "Request",
+            "discriminator": {
+              "propertyName": "task_type",
+              "mapping": {
+                "ashare_sync": "#/components/schemas/DataCenterAshareRequest",
+                "lake_futures_sync": "#/components/schemas/DataCenterFuturesRequest",
+                "lake_us_study": "#/components/schemas/DataCenterUsStudyRequest",
+                "lake_us_sync": "#/components/schemas/DataCenterUsSyncRequest"
+              }
+            }
+          },
+          "task_type": {
+            "type": "string",
+            "enum": [
+              "ashare_sync",
+              "lake_us_sync",
+              "lake_us_study",
+              "lake_futures_sync"
+            ],
+            "title": "Task Type"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "interrupted",
+              "cancelled"
+            ],
+            "title": "State"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "pid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pid"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "progress_pct": {
+            "type": "number",
+            "title": "Progress Pct",
+            "default": 0
+          },
+          "completed_units": {
+            "type": "integer",
+            "title": "Completed Units",
+            "default": 0
+          },
+          "total_units": {
+            "type": "integer",
+            "title": "Total Units",
+            "default": 0
+          },
+          "current_item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Item"
+          },
+          "elapsed_seconds": {
+            "type": "number",
+            "title": "Elapsed Seconds",
+            "default": 0
+          },
+          "exit_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exit Code"
+          },
+          "result_summary": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Summary"
+          },
+          "market_http_requests": {
+            "type": "integer",
+            "const": 0,
+            "title": "Market Http Requests",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "request",
+          "task_type",
+          "state",
+          "created_at",
+          "stage",
+          "message"
+        ],
+        "title": "DataCenterRun"
+      },
+      "DataCenterUsStudyRequest": {
+        "properties": {
+          "task_type": {
+            "type": "string",
+            "const": "lake_us_study",
+            "title": "Task Type"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date",
+            "default": "2020-01-02"
+          },
+          "is_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Is End",
+            "default": "2024-06-28"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "execution": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "minute",
+              "daily_proxy"
+            ],
+            "title": "Execution",
+            "default": "auto"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "monthly",
+              "biweekly"
+            ],
+            "title": "Frequency",
+            "default": "monthly"
+          },
+          "dividend_tax": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Dividend Tax",
+            "default": 0.3
+          },
+          "allow_market_http": {
+            "type": "boolean",
+            "const": false,
+            "title": "Allow Market Http",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "task_type"
+        ],
+        "title": "DataCenterUsStudyRequest"
+      },
+      "DataCenterUsSyncRequest": {
+        "properties": {
+          "task_type": {
+            "type": "string",
+            "const": "lake_us_sync",
+            "title": "Task Type"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "alpaca",
+              "massive"
+            ],
+            "title": "Provider",
+            "default": "alpaca"
+          },
+          "symbols": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9.-]{1,10}$"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Symbols"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date",
+            "default": "2020-01-02"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "timeframe": {
+            "type": "string",
+            "enum": [
+              "1m",
+              "1d",
+              "both"
+            ],
+            "title": "Timeframe",
+            "default": "1m"
+          },
+          "probe_days": {
+            "type": "integer",
+            "maximum": 90.0,
+            "minimum": 0.0,
+            "title": "Probe Days",
+            "default": 60
+          },
+          "run_study": {
+            "type": "boolean",
+            "title": "Run Study",
+            "default": true
+          },
+          "is_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Is End",
+            "default": "2024-06-28"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "monthly",
+              "biweekly"
+            ],
+            "title": "Frequency",
+            "default": "monthly"
+          },
+          "dividend_tax": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Dividend Tax",
+            "default": 0.3
+          },
+          "allow_market_http": {
+            "type": "boolean",
+            "const": true,
+            "title": "Allow Market Http"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "task_type",
+          "allow_market_http"
+        ],
+        "title": "DataCenterUsSyncRequest"
+      },
+      "Error": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "Error"
+      },
+      "Phase24FuturesRequest": {
+        "properties": {
+          "task_type": {
+            "type": "string",
+            "const": "lake_futures_sync_phase24",
+            "title": "Task Type"
+          },
+          "products": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z]{1,3}$"
+            },
+            "type": "array",
+            "maxItems": 18,
+            "minItems": 1,
+            "title": "Products"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date",
+            "default": "2019-12-25"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "allow_market_http": {
+            "type": "boolean",
+            "const": true,
+            "title": "Allow Market Http"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "task_type",
+          "products",
+          "allow_market_http"
+        ],
+        "title": "Phase24FuturesRequest"
+      },
+      "Phase24FuturesRun": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "request": {
+            "$ref": "#/components/schemas/Phase24FuturesRequest"
+          },
+          "task_type": {
+            "type": "string",
+            "const": "lake_futures_sync_phase24",
+            "title": "Task Type"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "interrupted",
+              "cancelled"
+            ],
+            "title": "State"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "pid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pid"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "progress_pct": {
+            "type": "number",
+            "title": "Progress Pct",
+            "default": 0
+          },
+          "completed_units": {
+            "type": "integer",
+            "title": "Completed Units",
+            "default": 0
+          },
+          "total_units": {
+            "type": "integer",
+            "title": "Total Units",
+            "default": 0
+          },
+          "current_item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Item"
+          },
+          "elapsed_seconds": {
+            "type": "number",
+            "title": "Elapsed Seconds",
+            "default": 0
+          },
+          "exit_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exit Code"
+          },
+          "result_summary": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Summary"
+          },
+          "market_http_requests": {
+            "type": "integer",
+            "const": 0,
+            "title": "Market Http Requests",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "request",
+          "task_type",
+          "state",
+          "created_at",
+          "stage",
+          "message"
+        ],
+        "title": "Phase24FuturesRun"
+      }
+    }
+  }
+}

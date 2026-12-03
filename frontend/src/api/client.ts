@@ -1,10 +1,15 @@
 import createClient from "openapi-fetch";
 import type { components, operations, paths } from "./schema";
+import type { components as Phase24Components, paths as Phase24Paths } from "./phase24-schema";
 
 export type Schema = components["schemas"];
 export type QueryOf<Id extends keyof operations> = NonNullable<operations[Id]["parameters"]["query"]>;
 
 const http = createClient<paths>({
+  baseUrl: window.location.origin,
+  fetch: (request) => globalThis.fetch(request),
+});
+const http24 = createClient<Phase24Paths>({
   baseUrl: window.location.origin,
   fetch: (request) => globalThis.fetch(request),
 });
@@ -43,19 +48,23 @@ async function read<T>(request: Promise<{data?: T; error?: unknown; response: Re
   return data;
 }
 
-export type DataCenterRunRequest = NonNullable<operations["startDataCenterRun"]["requestBody"]>["content"]["application/json"];
+export type DataCenterRunRequest = NonNullable<operations["startDataCenterRun"]["requestBody"]>["content"]["application/json"]
+  | Phase24Components["schemas"]["Phase24FuturesRequest"];
+export type DataCenterRun = Schema["DataCenterRun"] | Phase24Components["schemas"]["Phase24FuturesRun"];
 
 export const api = {
   dataCenterOverview: (signal?: AbortSignal) => read(http.GET("/api/v1/data-center/overview", {signal})),
-  dataCenterRuns: (signal?: AbortSignal) => read(http.GET("/api/v1/data-center/runs", {signal})),
+  dataCenterRuns: (signal?: AbortSignal) => read(http24.GET("/api/v1/data-center/phase24/runs", {signal})),
   dataCenterRun: (run_id: string, signal?: AbortSignal) =>
-    read(http.GET("/api/v1/data-center/runs/{run_id}", {params: {path: {run_id}}, signal})),
+    read(http24.GET("/api/v1/data-center/phase24/runs/{run_id}", {params: {path: {run_id}}, signal})),
   dataCenterLogs: (run_id: string, signal?: AbortSignal) =>
     read(http.GET("/api/v1/data-center/runs/{run_id}/logs", {params: {path: {run_id}}, signal})),
-  startDataCenterRun: (body: DataCenterRunRequest) =>
-    read(http.POST("/api/v1/data-center/runs", {body, headers: {"X-Shadow-Ops": "1"}})),
+  startDataCenterRun: (body: DataCenterRunRequest): Promise<DataCenterRun> =>
+    body.task_type === "lake_futures_sync_phase24"
+      ? read(http24.POST("/api/v1/data-center/phase24/runs", {body, headers: {"X-Shadow-Ops": "1"}}))
+      : read(http.POST("/api/v1/data-center/runs", {body, headers: {"X-Shadow-Ops": "1"}})),
   cancelDataCenterRun: (run_id: string) =>
-    read(http.POST("/api/v1/data-center/runs/{run_id}/cancel", {params: {path: {run_id}}, headers: {"X-Shadow-Ops": "1"}})),
+    read(http24.POST("/api/v1/data-center/phase24/runs/{run_id}/cancel", {params: {path: {run_id}}, headers: {"X-Shadow-Ops": "1"}})),
 
   health: (signal?: AbortSignal) => read(http.GET("/api/v1/health", {signal})),
   integrity: (signal?: AbortSignal) => read(http.GET("/api/v1/health/integrity", {signal})),
