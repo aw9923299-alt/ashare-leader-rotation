@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+VOL_SESSIONS = 242
 LEGACY_PRODUCTS = ("CU", "AL", "AU", "AG", "RB", "LH", "LC", "IF")
 # P is the seventeenth commodity in this basket, adding palm oil to the
 # agricultural sleeve alongside livestock and soybean meal.

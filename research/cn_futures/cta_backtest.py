@@ -5,10 +5,17 @@ from dataclasses import dataclass, field
 from datetime import date
 from math import ceil, floor, isfinite, sqrt
 
-from research.cn_futures.products import MACRO_CTA_BUCKETS, PRODUCT_SPECS
+from research.cn_futures.products import MACRO_CTA_BUCKETS, PRODUCT_SPECS, VOL_SESSIONS
 
 CAMPAIGNS = ("C1_TSMOM", "C2_TSMOM_CARRY", "C3_WSR_RESONANCE_HALF", "C4_WSR_RESONANCE_VETO")
+DECOMPOSITION = {
+    "LONG_FIXED": ("long", "fixed"),
+    "LONG_SCALED": ("long", "scaled"),
+    "TSMOM_FIXED": ("tsmom", "fixed"),
+    "TSMOM_SCALED": ("tsmom", "scaled"),
+}
 TARGET_VOLS = (.10, .12)
+CARRY_SCALE = .15
 BUCKET = {product: name for name, products in MACRO_CTA_BUCKETS.items() for product in products}
 BUCKET_CAP, MARGIN_CAP, LIGHT_CAP = .30, .40, .45
 WARMUP = 65
@@ -134,15 +141,31 @@ def clip(value):
     return min(2., max(-2., value))
 
 
-def score(signal, campaign, *, cash_settled=False):
+def trend_score(signal):
     if any(value is None or not isfinite(value) for value in
            (signal.ret20, signal.ret60, signal.vol20, signal.vol60)) or min(signal.vol20, signal.vol60) <= 0:
         return None
-    momentum = .5 * clip(signal.ret20 / (signal.vol20 * sqrt(20))) + .5 * clip(signal.ret60 / (signal.vol60 * sqrt(60)))
+    # The panel annualizes daily volatility on 242 sessions. Convert it to
+    # each return horizon before taking the dimensionless ratio.
+    trend20 = clip(signal.ret20 / (signal.vol20 * sqrt(20 / VOL_SESSIONS)))
+    trend60 = clip(signal.ret60 / (signal.vol60 * sqrt(60 / VOL_SESSIONS)))
+    return .5 * (trend20 + trend60)
+
+
+def carry_score(annual_carry):
+    # An annual spread of 15% is one score unit. Both inputs to the blend
+    # are dimensionless and clipped to [-2, 2].
+    return clip(annual_carry / CARRY_SCALE) if annual_carry is not None and isfinite(annual_carry) else None
+
+
+def score(signal, campaign, *, cash_settled=False):
+    momentum = trend_score(signal)
+    if momentum is None:
+        return None
     if campaign == CAMPAIGNS[0]:
         return momentum
-    carry = signal.carry
-    combined = .65 * momentum + .35 * clip(carry / .15) if carry is not None and isfinite(carry) else momentum
+    carry = carry_score(signal.carry)
+    combined = .65 * momentum + .35 * carry if carry is not None else momentum
     destock = signal.destock
     if not cash_settled and destock is not None and isfinite(destock) and combined * destock < 0:
         if campaign == CAMPAIGNS[2]:
@@ -154,15 +177,28 @@ def score(signal, campaign, *, cash_settled=False):
 
 def allocate(signals, streak, campaign, target_vol, capital, equity, products):
     scores = {}
+    comparison = DECOMPOSITION.get(campaign)
     for product in products:
         signal = signals.get(product)
         if signal is None or streak[product] < WARMUP or not signal.settle or not signal.multiplier:
             continue
         if capital == CAPITALS[1] and signal.settle * signal.multiplier > equity * LIGHT_CAP:
             continue
-        composite = score(signal, campaign, cash_settled=PRODUCT_SPECS[product].cash_settled)
-        if composite is not None:
-            scores[product] = (target_vol * composite / 2, signal.vol60)
+        if comparison:
+            momentum = trend_score(signal)
+            if momentum is None:
+                continue
+            direction, sizing = comparison
+            side = 1 if direction == "long" else (momentum > 0) - (momentum < 0)
+            # Express a unit notional target as annualized risk for the shared
+            # sizing and bucket caps. The scaled cell instead targets equal risk.
+            risk = side * (signal.vol60 if sizing == "fixed" else target_vol)
+        else:
+            composite = score(signal, campaign, cash_settled=PRODUCT_SPECS[product].cash_settled)
+            if composite is None:
+                continue
+            risk = target_vol * composite / 2
+        scores[product] = (risk, signal.vol60)
     budgets = defaultdict(float)
     for product, (risk, _) in scores.items():
         budgets[BUCKET[product]] += abs(risk) / len(scores)
@@ -291,7 +327,7 @@ def enforce_open_margin(book, day, quotes, pnl):
 
 def replay(days, signals, tape, weekly, *, start, campaign, target_vol, capital, products=tuple(BUCKET)):
     """Use pre-start history solely for warm-up. Never schedule from the tape's future."""
-    if campaign not in CAMPAIGNS or target_vol not in TARGET_VOLS or capital <= 0:
+    if campaign not in (*CAMPAIGNS, *DECOMPOSITION) or target_vol not in TARGET_VOLS or capital <= 0:
         raise ValueError("Invalid CTA candidate")
     book = Book(capital)
     prior_target, pending, rolls = {}, {}, {}

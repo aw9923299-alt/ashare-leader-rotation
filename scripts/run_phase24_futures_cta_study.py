@@ -17,8 +17,9 @@ if not __package__:
 
 from backend.app.services.phase19_offline import forbid_http
 from core.integrity import require_runtime_guard, verify_frozen_locks
-from research.cn_futures.cta_backtest import BUCKET, CAMPAIGNS, CAPITALS, TARGET_VOLS, Quote, Signal, replay
-from research.cn_futures.products import MACRO_CTA_BUCKETS
+from research.cn_futures.cta_backtest import (BUCKET, CAMPAIGNS, CAPITALS, CARRY_SCALE, DECOMPOSITION,
+                                             TARGET_VOLS, Quote, Signal, carry_score, replay, trend_score)
+from research.cn_futures.products import MACRO_CTA_BUCKETS, VOL_SESSIONS
 from research.lake.catalog import connect, literal
 from research.lake.cn_futures import register_futures
 from research.lake.offline import digest, dump
@@ -34,6 +35,12 @@ PROTOCOL = {
     "start": START.isoformat(), "is_end": IS_END.isoformat(), "oos_start": OOS_START.isoformat(),
     "rule": "IS Calmar at RMB 2m, then net return, then predefined candidate order",
     "candidates": [[signal, vol] for signal in CAMPAIGNS for vol in TARGET_VOLS],
+    "volatility_sessions": VOL_SESSIONS, "carry_score_scale": CARRY_SCALE,
+    "decomposition": [
+        dict(cell=cell, direction=direction, sizing=sizing)
+        for cell, (direction, sizing) in DECOMPOSITION.items()
+    ],
+    "decomposition_budget": "100% gross fixed notional or the IS-locked volatility target, before common caps",
     "contracts": list(BUCKET), "capitals": list(CAPITALS), "draws": DRAWS, "block_sessions": BLOCK,
     "limit_guard": "official_prices_else_one_line_lock_proxy_4pct",
     "verdict": {"positive_oos_cta_both_capitals": True, "both_oos_drawdowns_improve": True, "p_upper_max": .05},
@@ -78,13 +85,16 @@ def load_segment(db, begin, end, limit_file):
 
 def metrics(days, returns):
     if not days:
-        return dict(sessions=0, first=None, last=None, net=None, max_drawdown=None, calmar=None)
-    nav = np.r_[1., np.cumprod(1. + np.asarray(returns, dtype=float))]
+        return dict(sessions=0, first=None, last=None, net=None, max_drawdown=None, calmar=None,
+                    annual_volatility=None)
+    values = np.asarray(returns, dtype=float)
+    nav = np.r_[1., np.cumprod(1. + values)]
     drawdown = float(np.min(nav / np.maximum.accumulate(nav) - 1))
     years = max(1, (days[-1] - days[0]).days + 1) / 365.25
     annual = float(nav[-1] ** (1 / years) - 1)
     return dict(sessions=len(days), first=days[0].isoformat(), last=days[-1].isoformat(), net=float(nav[-1] - 1),
-                max_drawdown=drawdown, calmar=annual / abs(drawdown) if drawdown < 0 else None)
+                max_drawdown=drawdown, calmar=annual / abs(drawdown) if drawdown < 0 else None,
+                annual_volatility=float(values.std(ddof=1) * np.sqrt(VOL_SESSIONS)) if len(values) > 1 else None)
 
 
 def daily_returns(book):
@@ -237,6 +247,63 @@ def review(books, benchmarks, end):
                 macro17={name: list(products) for name, products in MACRO_CTA_BUCKETS.items()})
 
 
+def contribution_decomposition(days, panel, tape, weekly, end, target_vol):
+    spans = {"W1": (START, end), "IS": (START, IS_END), "OOS": (OOS_START, end), "W_Bear": BEAR}
+    result = {}
+    for capital in CAPITALS:
+        cells = {}
+        for model in DECOMPOSITION:
+            try:
+                book = replay(days, panel, tape, weekly, start=START, campaign=model,
+                              target_vol=target_vol, capital=capital)
+            except ValueError as exc:
+                cells[model] = dict(status="ineligible", reason=str(exc))
+                continue
+            status = "ok" if book.fills and not book.missing_limit_orders else "ineligible"
+            returns = daily_returns(book)
+            cells[model] = dict(status=status, fills=len(book.fills), missing_limit_orders=book.missing_limit_orders,
+                                friction_rmb=sum(fill.fee + fill.slippage for fill in book.fills),
+                                windows={window: summarize(returns, *span) for window, span in spans.items()})
+        effects = {}
+        if all(cell["status"] == "ok" for cell in cells.values()):
+            for window in spans:
+                rows = [cells[model]["windows"][window] for model in DECOMPOSITION]
+                comparisons = {}
+                for metric in ("net", "calmar"):
+                    if any(row[metric] is None for row in rows):
+                        continue
+                    long_fixed, long_scaled, trend_fixed, trend_scaled = (row[metric] for row in rows)
+                    comparisons[metric] = dict(
+                        direction_fixed=trend_fixed - long_fixed, direction_scaled=trend_scaled - long_scaled,
+                        sizing_long=long_scaled - long_fixed, sizing_trend=trend_scaled - trend_fixed,
+                        interaction=(trend_scaled - trend_fixed) - (long_scaled - long_fixed))
+                effects[window] = comparisons
+        result[str(capital)] = dict(cells=cells, effects=effects)
+    return result
+
+
+def score_distribution(panel, end):
+    values = {"tsmom": [], "carry": []}
+    for day, products in panel.items():
+        if not START <= day <= end:
+            continue
+        for signal in products.values():
+            trend = trend_score(signal)
+            if trend is None:
+                continue
+            values["tsmom"].append(trend)
+            carry = carry_score(signal.carry)
+            if carry is not None:
+                values["carry"].append(carry)
+    result = {}
+    for name, scores in values.items():
+        distribution = {"observations": len(scores)}
+        if scores:
+            distribution.update(zip(("p10", "p50", "p90"), map(float, np.quantile(scores, (.1, .5, .9))), strict=True))
+        result[name] = distribution
+    return result
+
+
 def report_text(result, lock):
     lines = ["# Phase 24 国内商品 CTA 离线研究", "",
              f"裁决 **{result['verdict']}**。全研究过程市场请求数为 0。",
@@ -257,6 +324,40 @@ def report_text(result, lock):
     for capital, book in result["books"].items():
         for span, row in (book["windows"] | book["years"]).items():
             lines.append(f"| {capital} | {span} | {row['first'] or '—'} | {row['last'] or '—'} | {row['sessions']} | {percent(row['net'])} | {percent(row['max_drawdown'])} |")
+    lines += ["", "## 信号量纲与典型分布", "",
+              "面板波动率为日收益样本标准差乘 √242。TSMOM 将 20/60 日累计收益分别除以"
+              " `Vol_ann × √(horizon / 242)`，各截在 [-2, 2] 后等权。旧分母多乘 √242，约 15.56 倍。",
+              "Carry 为近远月结算价比差按到期日差折年化，再除以 0.15 并截在 [-2, 2]。"
+              "两项均无量纲，C2 分别赋予 65% 和 35% 权重。", "",
+              "| 分量 | 有效品种日 | P10 | P50 | P90 |",
+              "| --- | ---: | ---: | ---: | ---: |"]
+    def number(value):
+        return f"{value:.4f}" if value is not None else "—"
+    for name, distribution in result["score_distribution"].items():
+        quantiles = [number(distribution.get(key)) for key in ("p10", "p50", "p90")]
+        lines.append(f"| {name} | {distribution['observations']} | {' | '.join(quantiles)} |")
+    lines += ["", "## Kim–Tse–Wald 2×2 趋势方向与波动率缩放", "",
+              "四组共用合约、周频信号、整手、摩擦和风险上限。方向取恒定多头或 TSMOM 正负号，"
+              "固定名义组在风险上限前将账户权益等分为各品种名义头寸，缩放组按 IS 落锁目标等分风险。",
+              "[Kim、Tse 和 Wald 原文](https://doi.org/10.1016/j.finmar.2016.05.003)", "",
+              "| 资金 | 对照 | 窗口 | 状态 | 会话 | 净收益 | 最大回撤 | 年化波动率 | Calmar |",
+              "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |"]
+    for capital, comparison in result["decomposition_2x2"].items():
+        for name, cell in comparison["cells"].items():
+            if "windows" not in cell:
+                lines.append(f"| {capital} | {name} | — | {cell['reason']} | — | — | — | — | — |")
+            for span, row in cell.get("windows", {}).items():
+                lines.append(f"| {capital} | {name} | {span} | {cell['status']} | {row['sessions']} | "
+                             f"{percent(row['net'])} | {percent(row['max_drawdown'])} | "
+                             f"{percent(row['annual_volatility'])} | {number(row['calmar'])} |")
+    lines += ["", "| 资金 | 窗口 | 度量 | 固定名义下趋势增量 | 缩放下趋势增量 | 多头下缩放增量 | 趋势下缩放增量 | 交互差 |",
+              "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |"]
+    for capital, comparison in result["decomposition_2x2"].items():
+        for span, effects in comparison["effects"].items():
+            for metric, deltas in effects.items():
+                fmt = percent if metric == "net" else number
+                values = [fmt(value) for value in deltas.values()]
+                lines.append(f"| {capital} | {span} | {metric} | {' | '.join(values)} |")
     lines += ["", "## OOS 跨资产混编", "", "| 资金 | 核心策略 | 共同首日 | 共同末日 | 会话 | 日收益相关性 | 核心最大回撤 | 混编最大回撤 | 单侧 p |",
               "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |"]
     for capital, comparison in result["mixes_by_capital"].items():
@@ -310,6 +411,9 @@ def run(args):
                              campaign=winner["model"], target_vol=winner["target_vol"]) for capital in CAPITALS}
     benchmarks = read_benchmarks(args.end, args.benchmark_nav, args.benchmark_sha256)
     review_data = review(books, benchmarks, args.end)
+    review_data["score_distribution"] = score_distribution(panel, args.end)
+    review_data["decomposition_2x2"] = contribution_decomposition(
+        days, panel, tape, weekly, args.end, winner["target_vol"])
     review_data["benchmark_coverage"] = {
         name: dict(observations=len(nav), first=min(nav).isoformat() if nav else None,
                    last=max(nav).isoformat() if nav else None) for name, nav in benchmarks[max(benchmarks)].items()

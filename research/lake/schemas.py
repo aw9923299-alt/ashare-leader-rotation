@@ -114,12 +114,18 @@ def validate_market(name, table):
         if nullable_ohlc:
             unpriced = pc.and_(pc.is_null(table["open"]), pc.and_(pc.is_null(table["high"]), pc.is_null(table["low"])))
             with_settlement = pc.and_(unpriced, pc.and_(pc.greater(table["close"], 0), pc.greater(table["settle"], 0)))
+            # Contract dates are checked by the futures adapter with its contract metadata.
+            expiry_only = pc.fill_null(pc.and_(pc.and_(unpriced, pc.is_null(table["close"])),
+                pc.and_(pc.equal(table["oi"], 0),
+                        pc.and_(pc.greater(table["settle"], 0), pc.greater(table["pre_settle"], 0)))), False)
         for field in OHLC.split():
             if nullable_ohlc:
                 column = table[field]
                 valid = pc.fill_null(pc.and_(pc.is_finite(column), pc.greater(column, 0)), False)
                 missing_untraded = pc.and_(pc.is_null(column), pc.equal(table["vol"], 0))
-                acceptable_missing = pc.or_(missing_untraded, pc.fill_null(with_settlement, False)) if field != "close" else missing_untraded
+                acceptable_missing = pc.or_(missing_untraded, expiry_only)
+                if field != "close":
+                    acceptable_missing = pc.or_(acceptable_missing, pc.fill_null(with_settlement, False))
                 require(pc.or_(valid, acceptable_missing), field)
             else:
                 positive(field)

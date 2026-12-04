@@ -213,6 +213,34 @@ class Phase24Tests(TestCase):
         lake.validate_daily([row])
         self.assertEqual((row["open"], row["settle"], row["vol"], row["amount"]), (None, 943., 240., 452.64))
 
+    def test_fg1901_settlement_only_requires_delist_date_and_zero_oi(self):
+        expiry = date(2019, 1, 15)
+        code = "FG1901.ZCE"
+        contracts = {code: dict(exchange="CZCE", underlying="FG", list_date=date(2018, 1, 16),
+                                delist_date=expiry, multiplier=20.)}
+        raw = dict(ts_code=code, trade_date="20190115", open=None, high=None, low=None, close=None,
+                   settle=1353., pre_settle=1360., vol=116., oi=0., amount=313.9)
+        row, = lake.daily_rows([raw], expiry, "CZCE", contracts)
+        zero = dict(raw, open=0, high="0.0", low=0, close=0)
+        self.assertEqual(list(lake.daily_rows([zero], expiry, "CZCE", contracts)), [row])
+        lake.validate_daily([row], contracts)
+        self.assertEqual(tuple(row[key] for key in ("open", "high", "low", "close", "vol", "oi", "amount")),
+                         (None, None, None, None, 116., 0., 313.9))
+        for change in (dict(oi=1.), dict(open=1353.), dict(close=0.), dict(settle=0.), dict(pre_settle=0.)):
+            with self.subTest(change=change):
+                with self.assertRaises(ValueError):
+                    list(lake.daily_rows([dict(raw, **change)], expiry, "CZCE", contracts))
+                with self.assertRaises(ValueError):
+                    lake.validate_daily([dict(row, **change)])
+        prior = expiry - timedelta(days=1)
+        with self.assertRaises(ValueError):
+            list(lake.daily_rows([dict(raw, trade_date="20190114")], prior, "CZCE", contracts))
+        with self.assertRaisesRegex(ValueError, "last trading day"):
+            lake.validate_daily([dict(row, trade_date=prior)], contracts)
+        book = cta.Book(450_000)
+        self.assertFalse(cta.executable(book, cta.Quote(None, 1353., 20., expiry, None, None), -1))
+        self.assertEqual(book.unavailable_open_orders, 1)
+
     def test_delivery_month_trade_without_auction_prices_is_admitted_and_defers_fill(self):
         current, expiry = date(2025, 12, 4), date(2025, 12, 12)
         code = "I2512.DCE"
@@ -338,6 +366,61 @@ class Phase24Tests(TestCase):
             self.assertEqual(quotes[days[1]]["CU2505.SHFE"].up_limit, 120.)
             self.assertIsNone(quotes[days[2]]["CU2505.SHFE"].up_limit)
 
+    def test_annualized_panel_volatility_matches_tsmom_horizons(self):
+        days = weekdays(date(2025, 1, 6), 67)
+        provider = FuturesProvider(days)
+        root = Path(self.enterContext(TemporaryDirectory()))
+        read = provider.day_rows
+
+        def priced_rows(api, params, day):
+            rows = read(api, params, day)
+            if api == "fut_daily":
+                for row in rows:
+                    for field in ("open", "high", "low", "close", "settle"):
+                        row[field] += (day - days[0]).days % 7
+            return rows
+
+        with patch.object(provider, "day_rows", side_effect=priced_rows):
+            lake.synchronize(root, provider, ["CU"], days[0], days[-1])
+        with connect(root / "meta/catalog.duckdb", read_only=True) as db:
+            v20, v60 = db.execute("""
+                SELECT vol_20d, vol_60d FROM v_cn_futures_cta_panel
+                WHERE underlying='CU' AND trade_date=?
+            """, [days[-1]]).fetchone()
+            daily_returns = [row[0] for row in db.execute("""
+                SELECT cont_ret FROM v_cn_futures_dominant_bars
+                WHERE underlying='CU' ORDER BY trade_date DESC LIMIT 60
+            """).fetchall()]
+        self.assertAlmostEqual(v20, np.std(daily_returns[:20], ddof=1) * np.sqrt(242), places=12)
+        self.assertAlmostEqual(v60, np.std(daily_returns, ddof=1) * np.sqrt(242), places=12)
+        daily_risk = np.sqrt(1 / 242)
+        annual_sharpe = 1.5
+        base = cta.Signal("CUA", 100., 5., 0., 0., v20, v60)
+        trend20 = replace(base, ret20=annual_sharpe * v20 * 20 / 242)
+        trend60 = replace(base, ret60=annual_sharpe * v60 * 60 / 242)
+        for horizon, signal in ((20, trend20), (60, trend60)):
+            expected = .5 * annual_sharpe * daily_risk * np.sqrt(horizon)
+            self.assertAlmostEqual(cta.trend_score(signal), expected, places=12)
+        same_scale = replace(base, ret20=v20 * np.sqrt(20 / 242), ret60=v60 * np.sqrt(60 / 242))
+        self.assertAlmostEqual(cta.trend_score(same_scale), 1.0, places=12)
+        self.assertAlmostEqual(cta.score(replace(same_scale, carry=.15), cta.CAMPAIGNS[1]), 1.0, places=12)
+
+    def test_decomposition_changes_only_direction_and_sizing_targets(self):
+        day = date(2025, 4, 2)
+        products = ("CU", "FG")
+        signals, quotes = tape_for([day], products, price=100., multiplier=20., volatility=.04)
+        signals[day]["FG"] = replace(signals[day]["FG"], ret20=-2., ret60=-3., vol60=.05)
+        streak = dict.fromkeys(products, cta.WARMUP)
+        positions = {}
+        equity = 2_000_000
+        for cell in cta.DECOMPOSITION:
+            targets = cta.allocate(signals[day], streak, cell, .10, equity, equity, products)
+            positions[cell] = tuple(targets[p].lots(equity, quotes[day][p + "A"]) for p in products)
+        self.assertEqual(positions["LONG_FIXED"], (500, 500))
+        self.assertEqual(positions["TSMOM_FIXED"], (500, -500))
+        self.assertEqual(positions["LONG_SCALED"], (750, 600))
+        self.assertEqual(positions["TSMOM_SCALED"], (750, -600))
+
     def test_wsr_resonance_and_missing_factor_fallback(self):
         original = cta.Signal("CUA", 100., 5., .5, .7, .15, .18, carry=.30, destock=.15)
         first, second, half, veto = cta.CAMPAIGNS
@@ -442,6 +525,12 @@ class Phase24Tests(TestCase):
             self.assertEqual(result["verdict"], "ARCHIVE_ONLY")
             self.assertEqual(result["benchmark_coverage"]["E4M"]["observations"], len(days))
             self.assertEqual(result["mixes"]["E4M"]["OOS"]["draws"], 200)
+            self.assertEqual(set(result["decomposition_2x2"]), {"2000000", "450000"})
+            for comparison in result["decomposition_2x2"].values():
+                self.assertEqual(tuple(comparison["cells"]), tuple(cta.DECOMPOSITION))
+                for cell in comparison["cells"].values():
+                    self.assertIn("OOS", cell["windows"])
+            self.assertGreater(result["score_distribution"]["tsmom"]["observations"], 0)
             self.assertTrue((out / "phase24_report.md").is_file())
             self.assertTrue((out / "phase24_verdict.json").is_file())
             with self.assertRaisesRegex(ValueError, "already contains"):

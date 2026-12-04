@@ -8,11 +8,12 @@ import re
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from research.cn_futures.products import ALL_PRODUCTS, LEGACY_PRODUCTS, MACRO_CTA_BUCKETS, MACRO_PRODUCTS, PRESETS, PRODUCT_SPECS
+from research.cn_futures.products import (ALL_PRODUCTS, LEGACY_PRODUCTS, MACRO_CTA_BUCKETS,
+                                          MACRO_PRODUCTS, PRESETS, PRODUCT_SPECS, VOL_SESSIONS)
 from research.lake.offline import dump, load
 from research.lake.phase21_storage import (atomic_parquet, day, open_catalog, parquet_view,
                                            register_phase20, require_unique, upsert, watermark)
-from research.lake.schemas import D, F, S, FUT_BARS, RECEIPTS_PHASE21, ROLL_PHASE21, schema, validate_market
+from research.lake.schemas import D, F, S, FUT_BARS, OHLC, RECEIPTS_PHASE21, ROLL_PHASE21, schema, validate_market
 from scripts.sync_phase19_hard_data import (WSR_DETAILS, WSR_LIMIT, WarehouseEvidenceError, warehouse, warehouse_scope,
                                            warehouse_site)
 
@@ -107,11 +108,14 @@ def daily_rows(rows, current, exchange, contracts):
                 or values["vol"] < 0 or values["oi"] < 0):
             raise ValueError("Invalid futures settlement, volume or open interest")
         inactive = values["vol"] == 0
+        ohlc = tuple(optional_price(row[k]) for k in OHLC.split())
+        expiry_unpriced = (current == contract["delist_date"] and values["oi"] == 0
+                           and ohlc in ((None,) * 4, (0,) * 4))
         # Delivery-month volume can have a close and settlement without an auction price.
-        unpriced_open = not inactive and tuple(optional_price(row[k]) for k in OHL) in ((None,)*3, (0,)*3)
+        unpriced_open = not inactive and ohlc[:3] in ((None,) * 3, (0,) * 3)
         for field in ("open", "high", "low", "close", "amount"):
             raw = row[field]
-            if unpriced_open and field in OHL:
+            if (expiry_unpriced and field != "amount") or (unpriced_open and field in OHL):
                 values[field] = None
             elif raw is None or isinstance(raw, str) and not raw.strip():
                 if not inactive:
@@ -161,6 +165,8 @@ def validate_daily(rows, contracts=None):
                 contract = contracts.get(row["contract_code"])
                 if contract is None or not contract["list_date"] <= row["trade_date"] <= contract["delist_date"]:
                     raise ValueError("Unpriced futures bar outside confirmed listing interval")
+                if row["close"] is None and row["trade_date"] != contract["delist_date"]:
+                    raise ValueError("Settlement-only traded bar is outside the last trading day")
     validate_market("cn_futures_daily_bars", pa.Table.from_pylist(rows, schema=FUT_BARS))
 
 
@@ -227,7 +233,7 @@ def register_futures(conn, root):
     else:
         conn.execute("CREATE OR REPLACE VIEW v_phase21_futures_roll AS SELECT *, false AS is_roll_day, "
                      "NULL::DATE AS oi_as_of FROM v_cn_futures_dominant_map WHERE false")
-    conn.execute("""
+    conn.execute(f"""
         CREATE OR REPLACE VIEW v_cn_futures_dominant_bars AS
         WITH adjusted AS (
             SELECT r.*, d.* EXCLUDE (trade_date, underlying),
@@ -271,8 +277,9 @@ def register_futures(conn, root):
         CREATE OR REPLACE VIEW v_cn_futures_cta_panel AS
         WITH risk AS (
             SELECT trade_date,underlying,dominant_contract,is_roll_day,oi_as_of,settle,multiplier,
-                CASE WHEN count(cont_ret) OVER w20=20 THEN stddev_samp(cont_ret) OVER w20 * sqrt(242.0) END AS vol_20d,
-                CASE WHEN count(cont_ret) OVER w60=60 THEN stddev_samp(cont_ret) OVER w60 * sqrt(242.0) END AS vol_60d
+                -- Both columns are annualized decimals on a 242-session year.
+                CASE WHEN count(cont_ret) OVER w20=20 THEN stddev_samp(cont_ret) OVER w20 * sqrt({float(VOL_SESSIONS)}) END AS vol_20d,
+                CASE WHEN count(cont_ret) OVER w60=60 THEN stddev_samp(cont_ret) OVER w60 * sqrt({float(VOL_SESSIONS)}) END AS vol_60d
             FROM v_cn_futures_dominant_bars
             WINDOW w20 AS (PARTITION BY underlying ORDER BY trade_date ROWS BETWEEN 19 PRECEDING AND CURRENT ROW),
                    w60 AS (PARTITION BY underlying ORDER BY trade_date ROWS BETWEEN 59 PRECEDING AND CURRENT ROW)
@@ -470,7 +477,11 @@ def range_backfill(client, checkpoint, contracts, start, end, resume, on_progres
             current = day(raw["trade_date"])
             if raw["ts_code"].upper() != code or not left <= current <= right or current.weekday() >= 5:
                 raise RangeAdmissionError("daily_contract_range_identity_mismatch")
-            row, = daily_rows([raw], current, exchange, contracts)
+            try:
+                row, = daily_rows([raw], current, exchange, contracts)
+            except (ValueError, TypeError, KeyError) as exc:
+                audit.update(failed_contract_code=code, failed_trade_date=current.isoformat())
+                raise RangeAdmissionError("invalid_daily_contract_bar") from exc
             observed[current].add(row["underlying"])
             bars[exchange, current.year].append(row)
         audit["completed_contract_ranges"] += 1
