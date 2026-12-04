@@ -33,8 +33,16 @@ def read_legacy_rows(raw):
                 raise ValueError("Unexpected sheet count in CZCE legacy workbook")
             sheet = book.sheet_by_index(0)
             for index in range(sheet.nrows):
-                yield {col: (format(value, ".15g") if isinstance(value, float) else str(value)).strip()
-                       for col, value in zip("ABCDEFGH", sheet.row_values(index)) if value != ""}
+                row = {}
+                for col, value, kind in zip("ABCDEFGH", sheet.row_values(index), sheet.row_types(index)):
+                    if value == "":
+                        continue
+                    if kind == xlrd.XL_CELL_ERROR:
+                        value = xlrd.error_text_from_code.get(value, "#ERROR")
+                    elif isinstance(value, float):
+                        value = format(value, ".15g")
+                    row[col] = str(value).strip()
+                yield row
         finally:
             book.release_resources()
     except xlrd.XLRDError as exc:

@@ -218,7 +218,8 @@ class Phase24Tests(TestCase):
             ["小计", "", "", 700., 50., 0.],
             ["总计", "", "", 700., 50., 0.],
         ]
-        sheet = SimpleNamespace(nrows=len(cells), row_values=cells.__getitem__)
+        sheet = SimpleNamespace(nrows=len(cells), row_values=cells.__getitem__,
+                                row_types=lambda index: [0] * len(cells[index]))
         book = SimpleNamespace(nsheets=1, sheet_by_index=lambda _: sheet, release_resources=lambda: None)
         rows = [dict(trade_date="20240604", symbol="MA", wh_id="0841", warehouse="厂库",
                      unit="张", vol=volume, vol_chg=0) for volume in (250, 500)]
@@ -229,6 +230,14 @@ class Phase24Tests(TestCase):
         evidence = json.loads(observed["warehouses"])["pickup_evidence"]
         self.assertTrue(evidence["source_url"].endswith(".xls"))
         self.assertEqual(len(calls), 2)
+
+        from xlrd import XL_CELL_ERROR
+        kinds = [[0] * len(row) for row in cells]
+        kinds[-1][3], cells[-1][3] = XL_CELL_ERROR, 15
+        sheet.row_types = kinds.__getitem__
+        with patch("xlrd.open_workbook", return_value=book):
+            with self.assertRaises(ValueError):
+                czce.official_pickups(workbook, current, "MA")
 
     def test_czce_glass_pickups_require_matching_official_rows_and_totals(self):
         current = date(2026, 9, 29)
