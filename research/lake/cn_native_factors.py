@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 import hashlib
+import json
 from math import isfinite
 from pathlib import Path
 import re
@@ -247,9 +248,73 @@ def report_peak_current(root, receipt):
             and receipt.get("signal_universe_sha256") == digest(path))
 
 
+HOLDER_RECONCILIATIONS = Path(__file__).resolve().parents[2] / "data/verified/phase25_holdertrade_reconciliations.json"
+HOLDER_NUMBERS = ("change_vol", "change_ratio", "after_share")
+HOLDER_CASE_METRICS = ("excluded_holder_cases", "corrected_holder_cases")
+
+
+def holder_case_digest(case):
+    return hashlib.sha256(json.dumps(case, ensure_ascii=False, sort_keys=True,
+                                      separators=(",", ":")).encode()).hexdigest()
+
+
+def verify_holder_evidence(root, case_id, case):
+    folder = root / "evidence/holdertrade" / case_id
+    for source in case["official_disclosures"]:
+        file = folder / source["file"]
+        if not file.is_file() or digest(file) != source["sha256"]:
+            raise NativeAdmissionError("holder_exclusion_evidence_missing_or_changed", case=case_id,
+                                       source_url=source["url"])
+
+
+def verify_holder_reconciliation(root, receipt, cases):
+    groups = {key: receipt[key] for key in HOLDER_CASE_METRICS if receipt.get(key)}
+    matched = {case_id for counts in groups.values() for case_id in counts}
+    if not matched:
+        return groups
+    expected = {case_id: holder_case_digest(cases[case_id]) for case_id in matched}
+    if receipt.get("holder_reconciliation_sha256") != expected:
+        raise NativeAdmissionError("holder_reconciliation_changed", **receipt.get("bounds", {}))
+    for case_id in matched:
+        verify_holder_evidence(root, case_id, cases[case_id])
+    return groups
+
+
+def reconcile_holder_rows(root, raw, stamps, cases):
+    kept, dates, groups = [], [], {}
+    for row, stamp in zip(raw, stamps, strict=True):
+        for case_id, case in cases.items():
+            expected = case["provider_row"]
+            if row.get("ts_code") != expected["ts_code"] or stamp != day(expected["ann_date"]):
+                continue
+            try:
+                same = all((optional_number(row[key]) == expected[key] if key in HOLDER_NUMBERS
+                            else str(row[key]) == expected[key]) for key in expected if key != "ann_date")
+            except (KeyError, ValueError, TypeError):
+                same = False
+            if same:
+                verify_holder_evidence(root, case_id, case)
+                if changes := case.get("corrected_fields"):
+                    if not changes.keys() <= set(HOLDER_NUMBERS):
+                        raise NativeAdmissionError("unsupported_holder_correction", case=case_id)
+                    kept.append(row | changes)
+                    dates.append(stamp)
+                    metric = "corrected_holder_cases"
+                else:
+                    metric = "excluded_holder_cases"
+                amounts = groups.setdefault(metric, {})
+                amounts[case_id] = amounts.get(case_id, 0) + 1
+                break
+        else:
+            kept.append(row)
+            dates.append(stamp)
+    return kept, dates, groups
+
+
 def collect_windows(root, dataset, start, end, fetch, *, resume, audit):
     spec = SOURCES[dataset]
     base = root / NATIVE / dataset
+    cases = load(HOLDER_RECONCILIATIONS) if dataset == HOLDERS else {}
     count = 0
     earliest, latest = None, None
     receipts = []
@@ -283,6 +348,16 @@ def collect_windows(root, dataset, start, end, fetch, *, resume, audit):
                            first=first.isoformat() if first else None, last=last.isoformat() if last else None,
                            captured_at_utc=datetime.now(timezone.utc).isoformat())
             if not split:
+                if dataset == HOLDERS:
+                    raw, stamps, groups = reconcile_holder_rows(root, raw, stamps, cases)
+                    if groups:
+                        first, last = (min(stamps), max(stamps)) if stamps else (None, None)
+                        receipt.update(**groups, rows=len(raw),
+                                       first=first.isoformat() if first else None,
+                                       last=last.isoformat() if last else None,
+                                       holder_reconciliation_sha256={
+                                           case_id: holder_case_digest(cases[case_id])
+                                           for counts in groups.values() for case_id in counts})
                 rows = checked_rows(dataset, raw, stamps, bounds)
                 if dataset == CONSENSUS:
                     rows = list(unique_reports(rows).values())
@@ -336,6 +411,12 @@ def collect_windows(root, dataset, start, end, fetch, *, resume, audit):
             for metric in ("non_forecast_rows", "nonstandard_quarter_rows"):
                 entry[metric] = receipt.get(metric, 0)
                 audit[metric] += entry[metric]
+        if groups := verify_holder_reconciliation(root, receipt, cases):
+            entry.update(**groups, holder_reconciliation_sha256=receipt["holder_reconciliation_sha256"])
+            for metric, counts in groups.items():
+                recorded = audit.setdefault(metric, {})
+                for case_id, amount in counts.items():
+                    recorded[case_id] = recorded.get(case_id, 0) + amount
         if mode := receipt.get("peak_mode"):
             audit["peak_days_handled"][left.isoformat()] = mode
             entry.update({field: receipt[field] for field in ("peak_mode", "report_peak_version",

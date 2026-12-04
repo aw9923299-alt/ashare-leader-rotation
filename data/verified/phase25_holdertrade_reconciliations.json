@@ -1,0 +1,508 @@
+{
+  "600760_20180104": {
+    "reason": "issuer_confirmed_corporatization_without_control_change",
+    "provider_row": {
+      "ts_code": "600760.SH",
+      "ann_date": "20180104",
+      "holder_name": "中国航空工业集团公司",
+      "holder_type": "C",
+      "in_de": "DE",
+      "change_vol": 1011326269.0,
+      "change_ratio": 293.1847,
+      "after_share": 30559136.0
+    },
+    "official_disclosures": [
+      {
+        "file": "2018-004.pdf",
+        "sha256": "5753fded764bb87359761365813085d6753872857e0b22f861cb5d3c59d82f99",
+        "url": "https://static.cninfo.com.cn/finalpage/2018-01-04/1204301924.PDF",
+        "disclosed": "2018-01-04"
+      },
+      {
+        "file": "2017-12-23-acquisition.pdf",
+        "sha256": "88424f65b5e97b630e5bcd0fd017da00f238a657a8050ba7054ab3180395d3a0",
+        "url": "https://static.cninfo.com.cn/finalpage/2017-12-23/1204251596.PDF",
+        "disclosed": "2017-12-23",
+        "page": 26
+      },
+      {
+        "file": "2017-082.pdf",
+        "sha256": "25453c586ccb31120ef31e059967b9583437c250229c9099c8c135bc8d376442",
+        "url": "https://static.cninfo.com.cn/finalpage/2017-12-14/1204219957.PDF",
+        "disclosed": "2017-12-14"
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20180103",
+      "provider_close_date": "20180103",
+      "pre_restructuring_total_shares": 344945098,
+      "post_restructuring_total_shares": 1397218285,
+      "pre_restructuring_holder_shares": 30559136,
+      "post_restructuring_holder_shares": 1011326269,
+      "method": "provider change_vol divided by pre-restructuring total shares reproduces 293.1847%; initial and ending holding fields are inconsistent with the issuer table. The January 4 disclosure states the change was the parent's corporatization with no change in ownership control structure or ratio. Exclude this exact observation from market holder-trade factors."
+    }
+  },
+  "000553_20180103": {
+    "reason": "issuer_confirmed_corporatization_without_control_change",
+    "provider_row": {
+      "ts_code": "000553.SZ",
+      "ann_date": "20180103",
+      "holder_name": "中国化工农化总公司",
+      "holder_type": "C",
+      "in_de": "DE",
+      "change_vol": 1810883039.0,
+      "change_ratio": 741.5265,
+      "after_share": null
+    },
+    "official_disclosures": [
+      {
+        "file": "2018-001.pdf",
+        "sha256": "0409ba0e824afac7776ba50045fe449b0dadae0de0ecd39cee35e0f4ea196bde",
+        "url": "https://static.cninfo.com.cn/finalpage/2018-01-03/1204298277.PDF",
+        "disclosed": "2018-01-03"
+      },
+      {
+        "file": "2018-q1.pdf",
+        "sha256": "b9d40e43d3983e9f67be80ad90396fb76d47aafbc995cb83ab08e24e6a9a6620",
+        "url": "https://static.cninfo.com.cn/finalpage/2018-04-27/1204805205.PDF",
+        "disclosed": "2018-04-27",
+        "page": 5
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20180102",
+      "provider_close_date": "20180102",
+      "post_rename_holder_shares": 1810883039,
+      "post_rename_restricted_shares": 1810883039,
+      "post_rename_holder_pct_in_q1": 74.02,
+      "method": "The January 3 announcement confirms corporatization and registration of the renamed shareholder account at CSDC, with no change in largest shareholder or control. The Q1 report shows the same number of shares, all restricted, under the renamed account."
+    }
+  },
+  "600021_20180118": {
+    "reason": "issuer_confirmed_corporatization_without_control_change",
+    "provider_row": {
+      "ts_code": "600021.SH",
+      "ann_date": "20180118",
+      "holder_name": "国家电力投资集团公司",
+      "holder_type": "C",
+      "in_de": "DE",
+      "change_vol": 1190518219.0,
+      "change_ratio": 139.1041,
+      "after_share": 920600327.0
+    },
+    "official_disclosures": [
+      {
+        "file": "2018-02.pdf",
+        "sha256": "d6449295d72d0c82bbd3e4df794b84dfc03b385eea94a2f5df1725e0795f3d88",
+        "url": "https://static.cninfo.com.cn/finalpage/2018-01-18/1204338637.PDF",
+        "disclosed": "2018-01-18",
+        "page": 2
+      },
+      {
+        "file": "2015-44.pdf",
+        "sha256": "60cf8a2bdfd08a3f12574fa50c4c1ba6f505d76d4d44a56d235ac3fdc9077961",
+        "url": "https://static.cninfo.com.cn/finalpage/2015-10-13/1201684536.PDF",
+        "disclosed": "2015-10-13",
+        "page": 1
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20180118",
+      "provider_close_date": "20180118",
+      "previously_disclosed_holder_shares": 920600327,
+      "method": "The January 18 announcement confirms corporatization and renaming with no shareholding or control change. The provider's after_share was already disclosed as the group's direct holding in the 2015 purchase announcement."
+    }
+  },
+  "688097_20220118": {
+    "reason": "issuer_confirmed_name_and_business_scope_change_without_ownership_change",
+    "provider_row": {
+      "ts_code": "688097.SH",
+      "ann_date": "20220118",
+      "holder_name": "乔岳投资有限公司",
+      "holder_type": "C",
+      "in_de": "DE",
+      "change_vol": 129672000.0,
+      "change_ratio": 329.7319,
+      "after_share": null
+    },
+    "official_disclosures": [
+      {
+        "file": "2022-rename.pdf",
+        "sha256": "fc5ccafda1a0e3dd34e09c3c4fde03a62b6618fe6afdc475585b79af27426339",
+        "url": "https://static.cninfo.com.cn/finalpage/2022-01-18/1212201420.PDF",
+        "disclosed": "2022-01-18"
+      },
+      {
+        "file": "2021-h1.pdf",
+        "sha256": "1dfb21d370092f8604475f8bf740065c7fb55bf01882e33c3a479bb19146db36",
+        "url": "https://static.cninfo.com.cn/finalpage/2021-08-31/1210928054.PDF",
+        "disclosed": "2021-08-31",
+        "page": 4
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20220118",
+      "provider_close_date": "20220118",
+      "previously_disclosed_holder_shares": 129672000,
+      "method": "The January 18 announcement confirms a name and business scope change with unchanged ownership. The provider's change_vol matches the pre-existing position in the issuer's half-year report."
+    }
+  },
+  "300863_20220221": {
+    "reason": "issuer_confirmed_registration_change_without_ownership_change",
+    "provider_row": {
+      "ts_code": "300863.SZ",
+      "ann_date": "20220221",
+      "holder_name": "宁波新协投资管理有限公司",
+      "holder_type": "C",
+      "in_de": "DE",
+      "change_vol": 33600000.0,
+      "change_ratio": 179.4872,
+      "after_share": null
+    },
+    "official_disclosures": [
+      {
+        "file": "2022-rename.pdf",
+        "sha256": "fb1bb7e96417d0e95fb87c72754f524d1a2c131369ae8cbea093d8d8c3a800a4",
+        "url": "https://static.cninfo.com.cn/finalpage/2022-02-21/1212412848.PDF",
+        "disclosed": "2022-02-21"
+      },
+      {
+        "file": "2021-h1.pdf",
+        "sha256": "6d506d9e4f3b2d5afdd160d774a0ef62db36ffd4556407ce542f7c52570a3d4c",
+        "url": "https://static.cninfo.com.cn/finalpage/2021-08-27/1210875238.PDF",
+        "disclosed": "2021-08-27",
+        "page": 33
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20220221",
+      "provider_close_date": "20220221",
+      "previously_disclosed_holder_shares": 33600000,
+      "method": "The issuer confirmed that the holder's name, registered address and business scope changed with no ownership change. The provider's change_vol matches the existing position in the issuer's half-year report."
+    }
+  },
+  "001219_20220302": {
+    "reason": "issuer_confirmed_registration_change_without_ownership_change",
+    "provider_row": {
+      "ts_code": "001219.SZ",
+      "ann_date": "20220302",
+      "holder_name": "青岛华通国有资本运营(集团)有限责任公司",
+      "holder_type": "C",
+      "in_de": "DE",
+      "change_vol": 41481522.0,
+      "change_ratio": 186.8537,
+      "after_share": null
+    },
+    "official_disclosures": [
+      {
+        "file": "2022-rename.pdf",
+        "sha256": "4c54a42a059a0b9896e1cdfea10d122b237d38610f68b80278722a0d7033c8c1",
+        "url": "https://static.cninfo.com.cn/finalpage/2022-03-02/1212479288.PDF",
+        "disclosed": "2022-03-02"
+      },
+      {
+        "file": "2022-q1.pdf",
+        "sha256": "6bb9ecd4bd1eac8ff0011cabaf59a9f0abc7203f1f2ce66c605e7e28eb42c1ed",
+        "url": "https://www.qdfood.com/template/style/pc/2022bg-02.PDF",
+        "disclosed": "2022-04-18",
+        "page": 3
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20220302",
+      "provider_close_date": "20220302",
+      "post_rename_holder_shares": 41481522,
+      "method": "The issuer confirmed that the holder registration changes did not change ownership. The post-rename Q1 report lists the same share count as the provider's change_vol."
+    }
+  },
+  "605006_20230211": {
+    "reason": "issuer_confirmed_gratuitous_state_equity_transfer",
+    "provider_row": {
+      "ts_code": "605006.SH",
+      "ann_date": "20230211",
+      "holder_name": "临沂矿业集团有限责任公司",
+      "holder_type": "C",
+      "in_de": "DE",
+      "change_vol": 316441633.0,
+      "change_ratio": 111.5944,
+      "after_share": 316441633.0
+    },
+    "official_disclosures": [
+      {
+        "file": "issuer-notice.pdf",
+        "sha256": "ae68c570f712c70390eb71beb5b102841ece81036331fa5bc6d8ad5c1799af15",
+        "url": "https://static.cninfo.com.cn/finalpage/2023-02-11/1215828412.PDF",
+        "disclosed": "2023-02-11"
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20230209",
+      "provider_close_date": "20230209",
+      "method": "The issuer confirmed a free intragroup transfer of 316,441,633 restricted shares (52.74% of total shares), with zero holding remaining for the transferor."
+    }
+  },
+  "001213_20230207": {
+    "reason": "issuer_confirmed_name_change_without_ownership_change",
+    "provider_row": {
+      "ts_code": "001213.SZ",
+      "ann_date": "20230207",
+      "holder_name": "中国铁路投资有限公司",
+      "holder_type": "C",
+      "in_de": "DE",
+      "change_vol": 3400000000.0,
+      "change_ratio": 325.5319,
+      "after_share": null
+    },
+    "official_disclosures": [
+      {
+        "file": "issuer-notice.pdf",
+        "sha256": "a476f353f991b8065599178d47fc99474478611300d0aca4966dc16be1027339",
+        "url": "https://static.cninfo.com.cn/finalpage/2023-02-07/1215776838.PDF",
+        "disclosed": "2023-02-07"
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20230207",
+      "provider_close_date": "20230207",
+      "method": "The issuer confirmed a name change from 中国铁路投资有限公司 to 中国铁路投资集团有限公司 with no change in equity ownership."
+    }
+  },
+  "605011_20230315": {
+    "reason": "issuer_confirmed_gratuitous_state_equity_transfer",
+    "provider_row": {
+      "ts_code": "605011.SH",
+      "ann_date": "20230315",
+      "holder_name": "杭州市城市建设投资集团有限公司",
+      "holder_type": "C",
+      "in_de": "DE",
+      "change_vol": 246600000.0,
+      "change_ratio": 203.6334,
+      "after_share": null
+    },
+    "official_disclosures": [
+      {
+        "file": "issuer-notice.pdf",
+        "sha256": "4f3d5d0438e081f3fe4b8b923e2e8ab3a39c46145b736a458184a17d207af041",
+        "url": "https://static.cninfo.com.cn/finalpage/2023-03-15/1216113820.PDF",
+        "disclosed": "2023-03-15"
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20230310",
+      "provider_close_date": "20230310",
+      "method": "The issuer's registration confirmation documents a free transfer of 246,600,000 restricted shares (61.63% of total shares) to a wholly owned subsidiary."
+    }
+  },
+  "002724_20230511": {
+    "reason": "issuer_confirmed_nontrade_inheritance_transfer",
+    "provider_row": {
+      "ts_code": "002724.SZ",
+      "ann_date": "20230511",
+      "holder_name": "周明杰",
+      "holder_type": "P",
+      "in_de": "DE",
+      "change_vol": 253524869.0,
+      "change_ratio": 104.3777,
+      "after_share": 274029734.0
+    },
+    "official_disclosures": [
+      {
+        "file": "issuer-notice.pdf",
+        "sha256": "0888b822d2ae89e08a57e9e4cad7b42aedc172e15efb93bc885875636a8fdb61",
+        "url": "https://static.cninfo.com.cn/finalpage/2023-05-11/1216789596.PDF",
+        "disclosed": "2023-05-11"
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20230511",
+      "provider_close_date": "20230511",
+      "method": "The issuer documents a CSDC non-trade transfer. Each beneficiary acquired 253,524,869 shares and 274,029,734 was the spouse's post-transfer holding, not the decedent's position."
+    }
+  },
+  "300942_20240112": {
+    "reason": "issuer_confirmed_registration_change_without_ownership_change",
+    "provider_row": {
+      "ts_code": "300942.SZ",
+      "ann_date": "20240112",
+      "holder_name": "深圳市易瑞控股有限公司",
+      "holder_type": "C",
+      "in_de": "DE",
+      "change_vol": 151001310.0,
+      "change_ratio": 138.2694,
+      "after_share": null
+    },
+    "official_disclosures": [
+      {
+        "file": "issuer-notice.pdf",
+        "sha256": "1520c0f953e081eb08c4df141d8f4bb7a5e802f13793445642557cc4f483bba9",
+        "url": "https://static.cninfo.com.cn/finalpage/2024-01-12/1218868085.PDF",
+        "disclosed": "2024-01-12"
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20240112",
+      "provider_close_date": "20240112",
+      "method": "The issuer confirmed a change in name and other registration information with no equity ownership or control change."
+    }
+  },
+  "300999_20231219": {
+    "reason": "issuer_confirmed_name_change_without_ownership_change",
+    "provider_row": {
+      "ts_code": "300999.SZ",
+      "ann_date": "20231219",
+      "holder_name": "Bathos Company Limited",
+      "holder_type": "P",
+      "in_de": "DE",
+      "change_vol": 4878944439.0,
+      "change_ratio": 899.1008,
+      "after_share": null
+    },
+    "official_disclosures": [
+      {
+        "file": "issuer-notice.pdf",
+        "sha256": "fba95302cc0012929a2e1d66f43eda0813e46afa7be3fab4ea03427ccefff9d5",
+        "url": "https://static.cninfo.com.cn/finalpage/2023-12-19/1218665271.PDF",
+        "disclosed": "2023-12-19"
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20231219",
+      "provider_close_date": "20231219",
+      "method": "The issuer confirmed the same controlling shareholder Bathos adopted the registered name Wilmar Distribution (Hong Kong) Limited, with other basic information unchanged."
+    }
+  },
+  "688429_20240618_huzhou": {
+    "reason": "issuer_confirmed_registration_change_without_ownership_change",
+    "provider_row": {
+      "ts_code": "688429.SH",
+      "ann_date": "20240618",
+      "holder_name": "湖州思成投资管理合伙企业(有限合伙)",
+      "holder_type": "C",
+      "in_de": "DE",
+      "change_vol": 137231879.0,
+      "change_ratio": 428.841,
+      "after_share": 137231879.0
+    },
+    "official_disclosures": [
+      {
+        "file": "issuer-notice.pdf",
+        "sha256": "6121bbd7856bae3a14961f7ddc823a58a978676465b8ba8035841502df0e2e93",
+        "url": "https://static.cninfo.com.cn/finalpage/2024-06-18/1220377199.PDF",
+        "disclosed": "2024-06-18"
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20240618",
+      "provider_close_date": "20240618",
+      "method": "The issuer confirmed that the two shareholders' new names and updated registrations did not change equity ownership."
+    }
+  },
+  "688429_20240618_changzhou": {
+    "reason": "issuer_confirmed_registration_change_without_ownership_change",
+    "provider_row": {
+      "ts_code": "688429.SH",
+      "ann_date": "20240618",
+      "holder_name": "常州时创投资有限公司",
+      "holder_type": "C",
+      "in_de": "DE",
+      "change_vol": 142941654.0,
+      "change_ratio": 446.6837,
+      "after_share": 142941654.0
+    },
+    "official_disclosures": [
+      {
+        "file": "issuer-notice.pdf",
+        "sha256": "6121bbd7856bae3a14961f7ddc823a58a978676465b8ba8035841502df0e2e93",
+        "url": "https://static.cninfo.com.cn/finalpage/2024-06-18/1220377199.PDF",
+        "disclosed": "2024-06-18"
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20240618",
+      "provider_close_date": "20240618",
+      "method": "The issuer confirmed that the two shareholders' new names and updated registrations did not change equity ownership."
+    }
+  },
+  "301102_20240720": {
+    "reason": "issuer_confirmed_paid_agreement_transfer_with_incorrect_provider_ratio",
+    "provider_row": {
+      "ts_code": "301102.SZ",
+      "ann_date": "20240720",
+      "holder_name": "联美量子股份有限公司",
+      "holder_type": "C",
+      "in_de": "DE",
+      "change_vol": 215325000.0,
+      "change_ratio": 212.1429,
+      "after_share": null
+    },
+    "official_disclosures": [
+      {
+        "file": "issuer-notice.pdf",
+        "sha256": "d9c77b45eab62431e33ddc64df13d5da4afa6c783ead27f35e33190498c67625",
+        "url": "https://static.cninfo.com.cn/finalpage/2024-07-20/1220690211.PDF",
+        "disclosed": "2024-07-20"
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20240718",
+      "provider_close_date": "20240718",
+      "method": "The issuer confirmed a paid transfer at CNY 10.55 per share, involving exactly 215,325,000 shares or 74.25% of share capital and leaving the named shareholder with zero direct shares."
+    },
+    "corrected_fields": {
+      "change_ratio": 74.25,
+      "after_share": 0.0
+    }
+  },
+  "688750_20250910": {
+    "reason": "issuer_confirmed_name_change_without_ownership_change",
+    "provider_row": {
+      "ts_code": "688750.SH",
+      "ann_date": "20250910",
+      "holder_name": "湖南湘投金天科技集团有限责任公司",
+      "holder_type": "C",
+      "in_de": "DE",
+      "change_vol": 173879820.0,
+      "change_ratio": 208.8646,
+      "after_share": null
+    },
+    "official_disclosures": [
+      {
+        "file": "issuer-notice.pdf",
+        "sha256": "6965035e4977c9c0301b1c6a40765d5b1e1798ac23bc003c662a5004227135b9",
+        "url": "https://static.cninfo.com.cn/finalpage/2025-09-10/1224647230.PDF",
+        "disclosed": "2025-09-10"
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20250910",
+      "provider_close_date": "20250910",
+      "method": "The issuer confirmed registration of the same controlling shareholder's new name, 湖南能源集团金天科技有限公司, with no change to its holdings."
+    }
+  },
+  "301682_20260610": {
+    "reason": "issuer_confirmed_name_change_without_ownership_change",
+    "provider_row": {
+      "ts_code": "301682.SZ",
+      "ann_date": "20260610",
+      "holder_name": "川投信息产业集团有限公司",
+      "holder_type": "C",
+      "in_de": "DE",
+      "change_vol": 51508415.0,
+      "change_ratio": 200.5247,
+      "after_share": null
+    },
+    "official_disclosures": [
+      {
+        "file": "issuer-notice.pdf",
+        "sha256": "cc1725e424a5f889a077610f774fd3aa8f6a724f37c641eaeae19935a1331edd",
+        "url": "https://static.cninfo.com.cn/finalpage/2026-06-10/1225359873.PDF",
+        "disclosed": "2026-06-10"
+      }
+    ],
+    "reconciliation": {
+      "provider_begin_date": "20260610",
+      "provider_close_date": "20260610",
+      "method": "The issuer confirmed that the controlling shareholder changed its registered name to 四川能源电子信息产业集团有限公司 while shareholding and control were unchanged."
+    }
+  }
+}

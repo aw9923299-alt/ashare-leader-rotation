@@ -301,6 +301,43 @@ class NativeArenaTests(TestCase):
                              [(f"2026Q{q}",) for q in (4, 5, 6, 7)])
             self.assertEqual(db.execute("SELECT analyst_cov_90d FROM v_cn_pit_consensus_60d").fetchone(), (1,))
 
+    def test_verified_name_change_cannot_be_counted_as_holder_sale(self):
+        stamp = date(2018, 1, 4)
+        row = dict(ts_code="600760.SH", ann_date="20180104", holder_name="中国航空工业集团公司",
+                   holder_type="C", in_de="DE", change_vol="1011326269.0",
+                   change_ratio="293.1847", after_share="30559136.0")
+        sale = dict(row, ts_code="000001.SZ", change_vol=100, change_ratio=.1)
+        with patch.object(lake, "verify_holder_evidence"):
+            result = lake.collect_windows(self.root, lake.HOLDERS, stamp, stamp,
+                                          lambda *_: [row, sale], resume=False, audit={})
+            self.assertEqual(result["rows"], 1)
+            self.assertEqual(result["excluded_holder_cases"], {"600760_20180104": 1})
+            resumed = lake.collect_windows(self.root, lake.HOLDERS, stamp, stamp,
+                                           lambda *_: self.fail("unexpected refetch"), resume=True, audit={})
+            self.assertEqual(resumed["excluded_holder_cases"], result["excluded_holder_cases"])
+            with self.assertRaisesRegex(lake.NativeAdmissionError, "invalid_native_row"):
+                lake.collect_windows(self.root, lake.HOLDERS, stamp, stamp,
+                                     lambda *_: [dict(row, change_ratio="293.1848"), sale],
+                                     resume=False, audit={})
+
+    def test_verified_paid_transfer_preserves_the_sale_with_official_fields(self):
+        stamp = date(2024, 7, 20)
+        case_id = "301102_20240720"
+        case = lake.load(lake.HOLDER_RECONCILIATIONS)[case_id]
+        row = case["provider_row"]
+        with self.assertRaisesRegex(lake.NativeAdmissionError, "holder_exclusion_evidence_missing_or_changed"):
+            lake.collect_windows(self.root, lake.HOLDERS, stamp, stamp, lambda *_: [row], resume=False, audit={})
+        with patch.object(lake, "verify_holder_evidence"):
+            result = lake.collect_windows(self.root, lake.HOLDERS, stamp, stamp,
+                                          lambda *_: [row], resume=False, audit={})
+            self.assertEqual(result["rows"], 1)
+            self.assertEqual(result["corrected_holder_cases"], {case_id: 1})
+            path = self.root / lake.NATIVE / lake.HOLDERS / "slices/20240720_20240720.parquet"
+            admitted, = pq.ParquetFile(path).read().to_pylist()
+            self.assertEqual((admitted["in_de"], admitted["change_vol"], admitted["after_share"]),
+                             ("DE", 215325000.0, 0.0))
+            self.assertAlmostEqual(admitted["change_ratio"], 0.7425)
+
     def test_restructuring_increase_keeps_raw_ratio_and_clips_factors(self):
         stamp = date(2018,1,4)
         record = dict(ts_code="600760.SH",holder_name="Example",holder_type="C",in_de="IN",

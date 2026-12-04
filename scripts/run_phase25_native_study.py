@@ -16,8 +16,9 @@ from backend.app.services.phase19_offline import forbid_http
 from core.integrity import require_runtime_guard
 from research.lake.build import CN300_MANIFEST, ETF5_MANIFEST, ETF9_MANIFEST
 from research.lake.catalog import connect, literal
-from research.lake.cn_native_factors import (CONSENSUS, END, NATIVE, REPORT_NORMALIZATION_VERSION, SOURCES, START,
-                                            register_native, report_peak_current, signal_universe_current)
+from research.lake.cn_native_factors import (CONSENSUS, END, HOLDERS, HOLDER_RECONCILIATIONS, NATIVE, REPORT_NORMALIZATION_VERSION, SOURCES, START,
+                                            register_native, report_peak_current, signal_universe_current,
+                                            verify_holder_reconciliation)
 from research.lake.offline import digest, dump, load
 from research.v2.phase14_books import BASE, defense_replay
 from research.v2.phase20_extremes_resonance import windows
@@ -50,6 +51,7 @@ PROTOCOL = dict(windows=SPANS, labels=(20,60), alpha_grid=ALPHAS, alpha_validati
 
 
 def native_coverage():
+    cases = load(HOLDER_RECONCILIATIONS)
     results = {}
     for name in SOURCES:
         base = LAKE/NATIVE/name
@@ -74,6 +76,8 @@ def native_coverage():
                     raise ValueError(f"Report peak coverage requires resync: {stamp}")
                 if row.get("normalization_version") != REPORT_NORMALIZATION_VERSION:
                     raise ValueError(f"Report partition requires primary-key normalization: {stamp}")
+            if name == HOLDERS:
+                verify_holder_reconciliation(LAKE, row, cases)
             if digest(base/"slices"/f"{stamp}.parquet") != row["sha256"]:
                 raise ValueError("A native partition fails its coverage digest")
         results[name] = {k:v for k,v in metadata.items() if k != "partitions"} | {"coverage_sha256": digest(receipt)}
