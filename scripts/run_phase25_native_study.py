@@ -85,13 +85,15 @@ def is_lock(paths, days, native):
 def allocation_trace(book, span):
     lo, hi = span
     decisions = [d for d in book.get("decisions", []) if lo <= d["day"] <= hi]
-    fills = [f for f in book.get("fills", []) if lo <= f["day"] <= hi]
+    fills = [f for f in book["fills"] if lo <= f["day"] <= hi] if book.get("fills") is not None else None
     switches = [pair for row in decisions for pair in row["swaps"]]
     changed_targets = sum(len(set(old["target"]) ^ set(new["target"])) for old,new in zip(decisions,decisions[1:]))
     return dict(scored_candidates=sum(d["forecast_count"] for d in decisions), signal_dates=len(decisions),
-                target_slot_changes=changed_targets, order_intents=sum(len(d["order_intents"]) for d in decisions),
+                target_slot_changes=changed_targets if "decisions" in book else None,
+                order_intents=sum(len(d["order_intents"]) for d in decisions) if "decisions" in book else None,
                 proposed_replacements=len(switches), replacements_allowed=sum(s["swap"] for s in switches),
-                fills=len(fills), traded_rmb=sum(f["gross_cents"] for f in fills)/100,
+                fills=len(fills) if fills is not None else None,
+                traded_rmb=sum(f["gross_cents"] for f in fills)/100 if fills is not None else None,
                 full_window_costs_cents=book.get("costs",{}))
 
 
@@ -252,7 +254,7 @@ def report(result, lock):
             row, execution = summary["OOS"], summary["execution"]
             numbers = [fmt(row[k]) for k in ("net_return_pct","cagr_pct","max_dd_pct","calmar")]
             text.append(f"| {capital} | {key} | {row['sessions']} | {' | '.join(numbers)} | "
-                        f"{execution['target_slot_changes']} | {execution['fills']} |")
+                        f"{fmt(execution['target_slot_changes'],0)} | {fmt(execution['fills'],0)} |")
     text += ["", "| 资金 | OOS 度量 | 缓冲下 Ridge | 成本下 Ridge | 固定分下成本规则 | Ridge 下成本规则 | 交互差 |",
              "| ---: | --- | ---: | ---: | ---: | ---: | ---: |"]
     for capital, table in result["cost_2x2"].items():
