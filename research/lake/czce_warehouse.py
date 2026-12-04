@@ -112,10 +112,19 @@ def reconcile_pickups(rows, current, product, read_official):
                 and not str(row.get("place") or "").strip()
                 and re.fullmatch(rf"{product}(?:\.(?:CZCE|ZCE))?",row["symbol"] or "",re.IGNORECASE)):
             indexes[warehouse_site(row,row["warehouse"])].append(index)
-    ambiguous = {key: idx for key,idx in indexes.items()
-                 if len(idx)>1 and any(numeric(rows[i]["vol"]) for i in idx)}
+    ambiguous, dropped = {}, set()
+    for key, group in indexes.items():
+        if len(group) < 2:
+            continue
+        volumes = [numeric(rows[i]["vol"]) for i in group]
+        if None in volumes or sum(volume > 0 for volume in volumes) > 1:
+            ambiguous[key] = group
+            continue
+        # Zero-volume rows add nothing to the warehouse total.
+        keep = group[volumes.index(max(volumes))]
+        dropped.update(i for i in group if i != keep)
     if not ambiguous:
-        return rows, None
+        return [row for i, row in enumerate(rows) if i not in dropped], None
     raw = read_official(current)
     official, total = official_pickups(raw,current,product)
     updated = list(rows)
@@ -131,7 +140,8 @@ def reconcile_pickups(rows, current, product, read_official):
             pick[qty].append(point)
         for index, qty in zip(indexes,got,strict=True):
             updated[index] = dict(rows[index], place=pick[qty].pop())
-    return updated, dict(source_url=official_url(current),sha256=sha256(raw).hexdigest(),verified_total=total)
+    return ([row for i, row in enumerate(updated) if i not in dropped],
+            dict(source_url=official_url(current), sha256=sha256(raw).hexdigest(), verified_total=total))
 
 
 def local_workbook(root, current, download):

@@ -162,6 +162,30 @@ class Phase24Tests(TestCase):
         self.assertNotIn(days[0].strftime("%Y%m%d"),
                          [params["trade_date"] for api, params in provider.calls if api == "fut_daily"])
 
+    def test_czce_one_positive_pickup_clears_locally_but_two_require_evidence(self):
+        current = date(2024, 5, 27)
+        template = dict(trade_date="20240527", symbol="MA", wh_id="0841",
+                        warehouse="甲醇厂库", unit="张", vol_chg=0)
+        calls = []
+
+        def unavailable(day):
+            calls.append(day)
+            raise OSError("Offline official workbook")
+
+        for volumes, expected in (((0, 0, 0, 0, 3000), 3000), ((0, 0), 0)):
+            rows = [dict(template, vol=vol) for vol in volumes]
+            record = lake.warehouse_observation("MA", current, rows, czce_workbook=unavailable)
+            self.assertEqual(record["total_vol"], expected)
+        exchange_http_requests = len(calls)
+        self.assertEqual(exchange_http_requests, 0)
+        rows = [dict(template, vol=vol) for vol in (500, 250)]
+        with self.assertRaisesRegex(lake.RangeAdmissionError, "czce_pickup_evidence_rejected"):
+            lake.warehouse_observation("MA", current, rows, czce_workbook=unavailable)
+        self.assertEqual(calls, [current])
+        with self.assertRaisesRegex(lake.RangeAdmissionError, "czce_pickup_evidence_rejected"):
+            lake.warehouse_observation("MA", current, [dict(rows[0], vol=None), rows[1]],
+                                       czce_workbook=unavailable)
+
     def test_czce_glass_pickups_require_matching_official_rows_and_totals(self):
         current = date(2026, 9, 29)
         rows = [
