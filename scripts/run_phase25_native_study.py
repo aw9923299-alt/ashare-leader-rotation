@@ -37,6 +37,7 @@ EXISTING_OUT = NATIVE_OUT/"price_only"
 RIDGE, FIXED, MONTHLY, WEEKLY = ("RIDGE_EXISTING", "FIXED_EXISTING_EQ", "VALUEDIV_MONTHLY", "VALUEDIV_WEEKLY")
 PROTOCOL = dict(windows=SPANS, labels=(20,60), alpha_grid=ALPHAS, alpha_validation_years=VALIDATION_YEARS,
                 purge="entry+20 and actual availability both strictly before the signal",
+                label_exit="unlocked shares sold at the first admissible open from the horizon; locked shares settle separately",
                 fit_model="expanding Ridge with intercept, MSE on chronological IS-only split",
                 native_alpha="fixed to existing-feature winner", slots=3, retain=5,
                 cost_rule="expected advantage strictly above full two-sided fees and one tick each side",

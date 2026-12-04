@@ -15,6 +15,7 @@ from research.lake import cn_native_factors as lake
 from research.lake.catalog import connect
 from research.lake.phase21_storage import atomic_parquet
 from research.v2 import phase25_arena as arena
+from research.v2.unified_book import STOCK, Account, Settings
 from scripts.run_phase25_native_study import allocation_trace, report
 
 
@@ -42,13 +43,56 @@ class NativeArenaTests(TestCase):
             buyable=opened,sellable=sellable,star=[False]*4,marks=marks,
             panel={"open":price,"corporate_actions":{"C":{"delisting":{"last_open":days[3]}}}},
             terminal={5:[2]},session=days.index,
-            events={5:{0:[{"holder_cash":1.,"bonus":.5}]}},transfer_credit={},transfer_records={})
+            events={5:{0:[{"holder_cash":1.,"bonus":.5,"div_listdate":days[5]}]}},transfer_credit={},transfer_records={})
         y = arena.tail_preserving_horizon_returns(tape,2,horizon=2)
         np.testing.assert_allclose(y.returns,[-.15,-.60,-.80,np.nan])
         self.assertEqual(tuple(y.reason),("delayed_open","window_end_mark","delisting_terminal_value","not_entered"))
         self.assertEqual(tuple(y.available_session),(6,9,5,-1))
         self.assertEqual(tuple(y.exit_constrained),(True,True,True,False))
         self.assertTrue(np.isnan(arena.tail_preserving_horizon_returns(tape,2,2,end=4).returns).all())
+
+    def delayed_bonus_tape(self):
+        days = [(date(2025, 1, 2) + timedelta(days=i)).isoformat() for i in range(10)]
+        opens = np.full((10, 2), 10.)
+        opens[3:, 0] = [5., 5., 100., 1., 15., 20., 25.]
+        tradeable = np.ones_like(opens, dtype=bool)
+        sellable = tradeable.copy()
+        sellable[6, 0] = False
+        return SimpleNamespace(days=days, codes=("A", "B"), member=tradeable, opened=tradeable,
+                               buyable=tradeable, sellable=sellable, star=(False, False),
+                               marks=np.rint(100 * opens).astype(int), panel={"open": opens}, terminal={},
+                               session=days.index, transfer_credit={}, transfer_records={},
+                               events={3: {0: [{"holder_cash": 0., "bonus": 1., "div_listdate": days[6]}]}})
+
+    def test_bonus_labels_split_exit_like_unified_book(self):
+        stock = self.delayed_bonus_tape()
+        dates = stock.days
+        market = SimpleNamespace(days=dates, ordinals=[date.fromisoformat(d).toordinal() for d in dates],
+                                 stock=stock, etf=SimpleNamespace(events={}), open_ticks=(stock.marks,))
+        book = Account(1_000_000, Settings("C3"), detail=True)
+        book.trade(market, 2, STOCK, 0, 100, 1000, sell=False)
+        for day in range(3, 8):
+            book.corporate_actions(market, day)
+            if day >= 4 and stock.sellable[day, 0]:
+                holding = book.positions[STOCK][0]
+                if holding.shares > holding.locked:
+                    book.trade(market, day, STOCK, 0, holding.shares - holding.locked,
+                               int(stock.marks[day, 0]), sell=True)
+        buys, original, bonus = book.fills
+        self.assertEqual([f["day"] for f in (original, bonus)], [dates[4], dates[7]])
+        expected = (original["gross_cents"] + bonus["gross_cents"]) / buys["gross_cents"] - 1
+        labels = arena.tail_preserving_horizon_returns(stock, 2, 2)
+        self.assertAlmostEqual(labels.returns[0], expected, places=14)
+        self.assertEqual(labels.exit_session[0], 7)
+        self.assertTrue(labels.exit_constrained[0])
+
+    def test_locked_bonus_label_is_unavailable_at_same_session_signal(self):
+        labels = arena.tail_preserving_horizon_returns(self.delayed_bonus_tape(), 2, 2)
+        samples = {1: (np.array([[1.], [2.]]), labels.returns, labels.available_session)}
+        self.assertEqual(labels.returns[1], 0.)
+        with patch.object(arena, "MIN_TRAIN_MONTHS", 1):
+            np.testing.assert_array_equal(arena.purged_training(samples, 7, horizon=2)[0], [[2.]])
+            np.testing.assert_array_equal(arena.purged_training(samples, 8, horizon=2)[0], [[1.], [2.]])
 
     def test_purge_and_cost_trigger_boundaries(self):
         samples = {
