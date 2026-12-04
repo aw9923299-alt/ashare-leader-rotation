@@ -77,7 +77,7 @@ def exact_tick(opening, limit, *, sell):
     return min(limit or opening + 1, opening + 1)
 
 
-def replay(market, span, capital, picks, exits, time_limit, industries):
+def replay(market, span, capital, picks, exits, time_limit, industries, *, funnel=None):
     first, end = windows(market.days, span)
     account = Account(capital * 100, Settings("SATELLITE", slip=SLIP_TICK, real=True), detail=False)
     stock = market.stock
@@ -86,6 +86,14 @@ def replay(market, span, capital, picks, exits, time_limit, industries):
     held, sell_orders, buy_orders = {}, {}, {}
     nav, cash, gross, costs, exposure, closes, wins = ([] for _ in range(7))
     prior_totals = np.zeros(2, dtype=np.int64)
+    entry_events, held_events = {}, {}
+
+    def closed_lot(c, base, tax):
+        profit = account.pnl[STOCK,c] - base - tax
+        if funnel is not None:
+            event = held_events.pop(c)
+            event.update(net_exit_rmb=profit / 100, net_exit_return=profit / event["entry_cents"])
+        return profit > 0
 
     def sell(i, c, quantity):
         pos = positions[c]
@@ -118,7 +126,7 @@ def replay(market, span, capital, picks, exits, time_limit, industries):
             if c not in positions:
                 _, _, base, tax, _ = held.pop(c)
                 closed += 1
-                won += account.pnl[STOCK,c] - base - tax - terminal_tax > 0
+                won += closed_lot(c, base, tax + terminal_tax)
                 sell_orders.pop(c, None)
 
         opening = stock.openmark[i]
@@ -138,7 +146,7 @@ def replay(market, span, capital, picks, exits, time_limit, industries):
             if c not in positions:
                 del held[c]
                 closed += 1
-                won += account.pnl[STOCK,c] - base - prior_tax - tax > 0
+                won += closed_lot(c, base, prior_tax + tax)
             else:
                 held[c] = started, factor_price, base, prior_tax + tax, trend
             if target is not None and shares-filled <= target:
@@ -153,6 +161,13 @@ def replay(market, span, capital, picks, exits, time_limit, industries):
                 continue
             if len(positions) >= 5 or counts[industry] >= 2:
                 continue
+            if funnel is not None:
+                audit = entry_events[c]
+                audit["slot"] = True
+                if opening[c] > 0:
+                    quote = exact_tick(int(opening[c]), int(stock.upper[i,c]), sell=False)
+                    audit["funded"] |= bool(affordable(quote, min(limit, account.cash), limit // quote,
+                                                        market.days[i], etf=False, transfer=True))
             if not stock.buyable[i,c]:
                 account.stats["blocked_buy"] += 1
                 continue
@@ -163,6 +178,9 @@ def replay(market, span, capital, picks, exits, time_limit, industries):
             size, clipped = clip_order(quantity,p,cap,etf=False)
             account.stats["liquidity_cap_hits"] += clipped
             if size:
+                if funnel is not None:
+                    audit.update(funded=True, executed=True, entry_cents=size*p)
+                    held_events[c] = audit
                 held[c] = (i, p/100*stock.panel["adj_factor"][i,c], account.pnl[STOCK,c], 0, False)
                 account.trade(market, i, STOCK, c, size, p, sell=False)
                 counts[industry] += 1
@@ -185,6 +203,8 @@ def replay(market, span, capital, picks, exits, time_limit, industries):
         for code in picks.get(i, ()):
             c = code_index[code]
             if c not in positions:
+                if funnel is not None and c not in buy_orders:
+                    entry_events[c] = funnel[i, code] = dict(slot=False, funded=False, executed=False)
                 buy_orders.setdefault(c,i+ORDER_TTL)
         assert len(positions) <= 5 and account.cash >= 0
         marked = sum(int(stock.marks[i,c])*p.shares for c,p in positions.items())
@@ -238,10 +258,10 @@ def is_grid(market, orders, exits, industries):
     return rows
 
 
-def annual_path(core, sat, days, initial):
+def annual_path(core, sat, days, initial, *, core_weight=.8):
     first = np.asarray(core)
     second = np.asarray(sat)
-    weights = np.array([.8,.2])
+    weights = np.array([core_weight, 1-core_weight])
     balances = weights * initial
     nav = np.empty(len(days))
     fees = np.zeros(len(days))
@@ -254,12 +274,12 @@ def annual_path(core, sat, days, initial):
     return nav, fees
 
 
-def blend_book(core, sat, days, capital):
+def blend_book(core, sat, days, capital, *, core_weight=.8):
     lo,hi = core["first"],core["end"]
     assert (lo,hi)==(sat["first"],sat["end"])
-    nav,fee = annual_path(returns(core),returns(sat),days[lo:hi],capital*100)
+    nav,fee = annual_path(returns(core),returns(sat),days[lo:hi],capital*100,core_weight=core_weight)
     # Blends are return-path overlays. Turnover and cash use mark-to-market sleeve weights.
-    weights = np.array([.8,.2])
+    weights = np.array([core_weight, 1-core_weight])
     balances = weights * capital*100
     cash, gross = [], []
     for j,(a,b) in enumerate(zip(returns(core),returns(sat),strict=True)):
@@ -297,12 +317,11 @@ def paired_placebo(core, blend, days, seed):
     return p, [dict(row,p_upper=p,first=days[lo],last=days[hi-1],sessions=hi-lo) for row in rows]
 
 
-def baselines(repo, paths, days):
+def baseline_context(repo, paths, days, end=None):
     from research.pit.etf_ledger import Signal
     from research.v2.factors import OpenSessionMomentum, stock_order
     from research.v2.inputs import Market
-    from research.v2.phase14_books import BASE, join_etfs, macro_replay, macro_schedule, defense_replay
-    from research.v2.phase14_study import blend
+    from research.v2.phase14_books import BASE, join_etfs, macro_schedule
     from research.v2.phase15_three_pillar_observer import MACRO
     from research.v2.unified_book import ANN
     from research.v2.phase13_study import make_settings
@@ -320,15 +339,25 @@ def baselines(repo, paths, days):
     momentum = OpenSessionMomentum(mi.adjusted, mi.opened)
     columns = tuple(range(len(mi.codes)))
     spec = Signal(240,20)
-    attack = {i:momentum.rank(i,columns,spec) for i in sorted(market.month_end) if i}
-    defense = {i:stock_order(market.stock,market.member,i,composite=False) for i in market.weeks if i}
+    stop = len(days) if end is None else windows(days, (days[0], end))[1]
+    attack = {i:momentum.rank(i,columns,spec) for i in sorted(market.month_end) if 0 < i < stop}
+    defense = {i:stock_order(market.stock,market.member,i,composite=False) for i in market.weeks if 0 < i < stop}
     from research.v2.phase14_study import load_compiled as load_etf9
     _, panel, events = load_etf9(paths["ETF9"]) if "ETF9" in paths else load_etf9()
     cross = join_etfs(market,panel,events)
-    schedule = macro_schedule(cross,MACRO,len(days))
+    schedule = macro_schedule(cross,MACRO,stop)
     settings = make_settings(BASE,ANN,3)
     catalog = {r["ts_code"]:r["industry_clean"] for r in read_rows(paths["PIT300"]/"pit_universe_catalog.csv")}
     industries = tuple(catalog[c] for c in market.stock.codes)
+    return cross, settings, defense, attack, industries, schedule
+
+
+def baselines(repo, paths, days):
+    from research.v2.phase14_books import BASE, macro_replay, defense_replay
+    from research.v2.phase14_study import blend
+    from research.v2.phase15_three_pillar_observer import MACRO
+
+    cross, settings, defense, attack, industries, schedule = baseline_context(repo, paths, days)
     span=SPANS["W1"]
     def e4m(capital):
         return defense_replay(cross,span,capital,settings,BASE,defense,attack,industries)
