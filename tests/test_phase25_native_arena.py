@@ -15,6 +15,7 @@ from research.lake import cn_native_factors as lake
 from research.lake.catalog import connect
 from research.lake.phase21_storage import atomic_parquet
 from research.v2 import phase25_arena as arena
+from scripts.run_phase25_native_study import allocation_trace
 
 
 class NativeArenaTests(TestCase):
@@ -63,6 +64,7 @@ class NativeArenaTests(TestCase):
         self.assertFalse(arena.allows_swap(cost,0.,cost))
         self.assertTrue(arena.allows_swap(cost+1e-8,0.,cost))
         self.assertFalse(arena.allows_swap(np.nan,0.,cost))
+        self.assertIs(arena.allows_swap(np.float64(cost+1e-8),np.float64(0.),cost),True)
 
     def test_forecast_provenance_supplies_next_open_and_chain(self):
         market = SimpleNamespace(days=["2025-01-02","2025-01-03","2025-01-06"], stock=SimpleNamespace(codes=["000001.SZ"]))
@@ -74,6 +76,12 @@ class NativeArenaTests(TestCase):
         self.assertEqual(rows[1]["first_executable_date"],"2025-01-06")
         self.assertEqual(rows[1]["previous_sha256"],rows[0]["record_sha256"])
         self.assertNotEqual(rows[0]["signal_id"],rows[1]["signal_id"])
+
+    def test_composite_without_order_log_reports_unavailable_fill_count(self):
+        trace = allocation_trace({"daily_gross":np.asarray([900])}, ("2025-01-02","2025-01-03"))
+        self.assertIsNone(trace["target_slot_changes"])
+        self.assertIsNone(trace["fills"])
+        self.assertIsNone(trace["traded_rmb"])
 
     def test_saturated_windows_bisect_and_resume_without_refetch(self):
         first, end = date(2025,1,1), date(2025,1,7)
