@@ -295,7 +295,7 @@ def register_futures(conn, root):
 
 
 def synchronize(root, client, products, start, end, *, resume=False, on_progress=None, mode="auto", audit=None,
-                czce_workbook=None):
+                czce_workbook=None, ine_report=None):
     if not products or not set(products) <= PRODUCT_SPECS.keys() or start > end:
         raise ValueError("Invalid futures products or date window")
     selected = sync_mode(mode, start, end)
@@ -304,7 +304,7 @@ def synchronize(root, client, products, start, end, *, resume=False, on_progress
     with open_catalog(root) as conn:
         try:
             counts = _ingest(root, client, set(products), start, end, resume, on_progress=on_progress,
-                             mode=selected, audit=diagnostics, czce_workbook=czce_workbook)
+                             mode=selected, audit=diagnostics, czce_workbook=czce_workbook, ine_report=ine_report)
             register_phase20(conn, root)
             register_futures(conn, root)
         except Exception:
@@ -318,7 +318,7 @@ def synchronize(root, client, products, start, end, *, resume=False, on_progress
 
 
 def _ingest(root, client, products, start, end, resume, *, on_progress=None, mode="daily", audit=None,
-            czce_workbook=None):
+            czce_workbook=None, ine_report=None):
     market = root / "cn_futures"
     stage = "拉取 6 交易所合约主档"
     if on_progress:
@@ -340,10 +340,11 @@ def _ingest(root, client, products, start, end, resume, *, on_progress=None, mod
     checkpoint = market / "checkpoints"
     if mode == "range":
         bar_parts, stocks = range_backfill(client, checkpoint, requested_contracts, start, end, resume,
-                                           on_progress, audit if audit is not None else {}, czce_workbook=czce_workbook)
+                                           on_progress, audit if audit is not None else {},
+                                           czce_workbook=czce_workbook, ine_report=ine_report)
     else:
         bar_parts, stocks = daily_backfill(client, checkpoint, requested_contracts, metadata, start, end,
-                                           resume, on_progress, czce_workbook=czce_workbook)
+                                           resume, on_progress, czce_workbook=czce_workbook, ine_report=ine_report)
     for (exchange, year), bars in bar_parts.items():
         if not bars:
             continue
@@ -374,13 +375,13 @@ def _ingest(root, client, products, start, end, resume, *, on_progress=None, mod
              ("dominant_map","trade_date",rolls), ("warehouse_receipts","trade_date",inventory))}
 
 
-def warehouse_observation(product, current, rows, *, czce_workbook=None):
+def warehouse_observation(product, current, rows, *, czce_workbook=None, ine_report=None):
     exchange = PRODUCT_SPECS[product].exchange
     scope = warehouse_scope(rows, product, exchange)
     aliases = {product: "|".join(EXCHANGES[exchange])}
     try:
         result = warehouse(scope, current.strftime("%Y%m%d"), product, products=aliases, identity=warehouse_site,
-                           czce_workbook=czce_workbook)
+                           czce_workbook=czce_workbook, ine_report=ine_report)
     except WarehouseEvidenceError as exc:
         raise RangeAdmissionError(str(exc)) from None
     if result:
@@ -391,7 +392,7 @@ def warehouse_observation(product, current, rows, *, czce_workbook=None):
 
 
 def daily_backfill(client, checkpoint, requested_contracts, metadata, start, end, resume, on_progress, *,
-                   czce_workbook=None):
+                   czce_workbook=None, ine_report=None):
     bar_parts = defaultdict(list)
     stocks = []
     sessions = [start + timedelta(days=offset) for offset in range((end-start).days+1)
@@ -430,7 +431,8 @@ def daily_backfill(client, checkpoint, requested_contracts, metadata, start, end
                 product_rows = load(symbol_receipt)
                 if len(product_rows) >= WSR_LIMIT:
                     raise ValueError("Product warehouse response may be truncated")
-            if result := warehouse_observation(product, current, product_rows, czce_workbook=czce_workbook):
+            if result := warehouse_observation(product, current, product_rows,
+                                               czce_workbook=czce_workbook, ine_report=ine_report):
                 stocks.append(result)
         if on_progress:
             on_progress(stage, completed, len(sessions), "已处理日线与仓单回执", {"current_item": str(current)})
@@ -457,7 +459,8 @@ def active_contracts(contracts, start, end):
             for code, row in sorted(contracts.items()) if row["list_date"] <= end and row["delist_date"] >= start]
 
 
-def range_backfill(client, checkpoint, contracts, start, end, resume, on_progress, audit, *, czce_workbook=None):
+def range_backfill(client, checkpoint, contracts, start, end, resume, on_progress, audit, *,
+                   czce_workbook=None, ine_report=None):
     plan = active_contracts(contracts, start, end)
     audit.update(planned_contract_ranges=len(plan), completed_contract_ranges=0, warehouse_root_slices=0,
                  warehouse_leaf_slices=0, warehouse_split_slices=0, saturated_terminal_slices=0)
@@ -541,7 +544,8 @@ def range_backfill(client, checkpoint, contracts, start, end, resume, on_progres
             if current in receipt_days[product]:
                 groups[current].append(row)
         for current, items in sorted(groups.items()):
-            if result := warehouse_observation(product, current, items, czce_workbook=czce_workbook):
+            if result := warehouse_observation(product, current, items,
+                                               czce_workbook=czce_workbook, ine_report=ine_report):
                 stocks.append(result)
 
     for index, (product, left, right) in enumerate(work):
