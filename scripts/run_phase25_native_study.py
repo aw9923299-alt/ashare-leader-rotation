@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+from datetime import date
 import json
 from pathlib import Path
 import sys
@@ -15,7 +16,8 @@ from backend.app.services.phase19_offline import forbid_http
 from core.integrity import require_runtime_guard
 from research.lake.build import CN300_MANIFEST, ETF5_MANIFEST, ETF9_MANIFEST
 from research.lake.catalog import connect, literal
-from research.lake.cn_native_factors import END, NATIVE, SOURCES, START
+from research.lake.cn_native_factors import (CONSENSUS, END, NATIVE, REPORT_NORMALIZATION_VERSION, SOURCES, START,
+                                            register_native, report_peak_current, signal_universe_current)
 from research.lake.offline import digest, dump, load
 from research.v2.phase14_books import BASE, defense_replay
 from research.v2.phase20_extremes_resonance import windows
@@ -52,15 +54,26 @@ def native_coverage():
     for name in SOURCES:
         base = LAKE/NATIVE/name
         receipt = base/"coverage.json"
+        if not receipt.is_file():
+            raise ValueError(f"{name} requires a completed native coverage receipt: {receipt}")
         metadata = load(receipt)
         if (metadata["start"] != START.isoformat() or metadata["requested_through"] != END.isoformat()
                 or not metadata["rows"] or metadata["saturated_terminal_slices"]):
             raise ValueError("A native dataset lacks full coverage receipts")
+        expected = {row["key"] for row in metadata["partitions"]}
+        actual = {part.stem for part in (base/"slices").glob("*.parquet")}
+        if expected != actual or len(expected) != len(metadata["partitions"]):
+            raise ValueError(f"Unreceipted or missing native partitions: {name}")
         for row in metadata["partitions"]:
             stamp = row["key"]
             fields = stamp.split("_")
             if len(fields) != 2 or any(len(k) != 8 or not k.isascii() or not k.isdecimal() for k in fields):
                 raise ValueError("Invalid native partition identifier")
+            if name == CONSENSUS:
+                if row.get("peak_mode") and not report_peak_current(LAKE, row):
+                    raise ValueError(f"Report peak coverage requires resync: {stamp}")
+                if row.get("normalization_version") != REPORT_NORMALIZATION_VERSION:
+                    raise ValueError(f"Report partition requires primary-key normalization: {stamp}")
             if digest(base/"slices"/f"{stamp}.parquet") != row["sha256"]:
                 raise ValueError("A native partition fails its coverage digest")
         results[name] = {k:v for k,v in metadata.items() if k != "partitions"} | {"coverage_sha256": digest(receipt)}
@@ -203,10 +216,15 @@ def evaluate(paths, days, lock, use_native):
         print("Reading locked PIT native observations and applying N1–N5", flush=True)
         scratch = LAKE/"phase25_native_queries"
         scratch.mkdir(parents=True,exist_ok=True)
-        with connect(LAKE/"meta/catalog.duckdb",read_only=True) as db:
+        with connect() as db:
             db.execute("SET temp_directory="+literal(str(scratch)))
+            db.execute("SET threads=2")
+            db.execute("SET preserve_insertion_order=false")
+            register_native(db, LAKE, signal_days=[date.fromisoformat(days[i]) for i in frames])
             results["native_sample_counts"] = attach_native(db, market, frames)
         results["native_court"], results["rank_correlation"] = factor_court(market, frames, end)
+        if not any(row["labels"] for row in results["native_court"] if row["factor"] != "ValueDiv_v2"):
+            raise ValueError("The native factor court has no labelled native observations")
 
     trained = None
     matched = dict(zip(NATIVE_MODELS, ("E4M", MONTHLY, "THREE_PILLAR_60_40", MONTHLY, RIDGE+"_COST"),strict=True))
@@ -262,7 +280,7 @@ def report(result, lock):
             f"{state}。研究市场请求为 0，IS 锁定 Ridge α = {lock['ridge']['alpha']}。",
             f"可训练模型与月频基准的共同首个信号为 {result['first_common_monthly_signal']}。",
             "月频 ValueDiv、固定秩与 Ridge 共用同一撮合账本和信号时钟。换仓成本含佣金、印花税、过户费及双边一跳。",
-            "样本由事前成分与开盘买入资格决定。无法在目标日卖出时顺延，窗末受限时采用期末估值或签发退市终值。",
+            "样本由事前成分与开盘买入资格决定。无法在目标日卖出时顺延，窗末受限时采用期末估值或签发退市终值。送转股按上市日解锁后单独卖出，标签以最后一批退出会话计可用时点。",
             "预测文件记录实际生成时间并标为历史回放，逐记录哈希可核对，签发摘要保存在裁决 JSON。", ""]
 
     def fmt(value, digits=3):
@@ -341,6 +359,8 @@ def run(out, *, use_native, is_only, audit):
     require_runtime_guard()
     before = protected_paths()
     paths, days = signed_inputs(ROOT)
+    if use_native and not signal_universe_current(LAKE, paths["PIT300"]):
+        raise ValueError("Native signal universe requires regeneration by the native collector")
     native = native_coverage() if use_native else {}
     out.mkdir(parents=True,exist_ok=True)
     receipt = out/"phase25_verdict.json"
@@ -355,7 +375,7 @@ def run(out, *, use_native, is_only, audit):
         dump(file, lock)
     if not is_only:
         identity = digest(file)
-        with marker.open("x",encoding="utf-8") as stream:
+        with marker.open("x", encoding="utf-8", newline="\n") as stream:
             stream.write(identity+"\n")
         result, market, forecasts = evaluate(paths, days, lock, use_native)
         cfg = hashlib.sha256(json.dumps(lock,sort_keys=True).encode()).hexdigest()
