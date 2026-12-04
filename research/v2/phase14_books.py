@@ -249,7 +249,8 @@ def macro_replay(market, span, capital, settings, model, schedule):
     return book
 
 
-def defense_replay(market, span, capital, settings, model, defense, attack, industries, scores=None, *, legacy_x3=False):
+def defense_replay(market, span, capital, settings, model, defense, attack, industries, scores=None, *,
+                   legacy_x3=False, attack_override=None):
     """Signed E4M timing with the registered defense selection and sleeve budget."""
     first, end = bisect_left(market.days, span[0]), bisect_right(market.days, span[1])
     hybrid = model == HYBRID
@@ -259,6 +260,7 @@ def defense_replay(market, span, capital, settings, model, defense, attack, indu
     interest = CashInterest(settings.cash_yield)
     pending, cap_hits = (set(), set()), Counter()
     chosen, attack_picks = (), ()
+    scheduled_picks = ()
     slots = SLOTS.get(model, (3, 5))[0]
     prior_week = bisect_left(market.weeks, first) - 1
     active = .5 if not legacy_x3 and prior_week >= 0 and market.weak[market.weeks[prior_week]] else 1.
@@ -285,7 +287,11 @@ def defense_replay(market, span, capital, settings, model, defense, attack, indu
         if monthly:
             if legacy_x3:
                 x3_weights = attack[prev]
-            attack_picks = tuple(attack[prev])
+            scheduled_picks = tuple(attack[prev])
+        if monthly or (attack_override is not None and weekly):
+            picks = scheduled_picks if attack_override is None else attack_override(prev, active, scheduled_picks)
+            flip = flip or picks != attack_picks
+            attack_picks = picks
         sleeve = account.sleeve_equity(opening)
         div_value = div_mark + account.dividend_cash + account.dividend_receivable if hybrid else 0
         caps = ((max(0, sleeve[STOCK]), floor(max(0, sleeve[ETF] - div_value) * active))
