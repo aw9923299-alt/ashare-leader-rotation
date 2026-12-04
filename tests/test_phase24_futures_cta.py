@@ -312,6 +312,20 @@ class Phase24Tests(TestCase):
         self.assertEqual(book.fills[0].day, days[66])
         self.assertEqual(book.unavailable_open_orders, 1)
 
+    def test_existing_close_only_admission_outside_delivery_window(self):
+        current = date(2020,11,6)
+        code = "I2107.DCE"
+        contracts = {code:dict(exchange="DCE",underlying="I",list_date=date(2020,7,15),
+                               delist_date=date(2021,7,14),multiplier=100.)}
+        raw = dict(ts_code=code,trade_date="20201106",open=None,high=None,low=None,
+                   close=700.5,settle=700.5,pre_settle=700.5,vol=19.,oi=377.,amount=133.78)
+        row, = lake.daily_rows([raw],current,"DCE",contracts)
+        self.assertEqual(row["close"],700.5)
+        self.assertIsNone(row["open"])
+        lake.validate_daily([row],contracts)
+        with self.assertRaises(ValueError):
+            list(lake.daily_rows([dict(raw,close=None)],current,"DCE",contracts))
+
     def test_range_and_daily_lakes_match_with_saturated_warehouse_parents(self):
         days = weekdays(date(2025, 1, 6), 14)
         first = Path(self.enterContext(TemporaryDirectory()))
