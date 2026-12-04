@@ -112,8 +112,10 @@ def daily_rows(rows, current, exchange, contracts):
         ohlc = tuple(optional_price(row[k]) for k in OHLC.split())
         in_delivery_window = (contract["delist_date"] - current).days <= DELIVERY_WINDOW_DAYS
         delivery_unpriced = in_delivery_window and ohlc in ((None,) * 4, (0,) * 4)
-        # Delivery-month volume can have a close and settlement without an auction price.
-        unpriced_open = in_delivery_window and not inactive and ohlc[:3] in ((None,) * 3, (0,) * 3)
+        # The existing close-only tape keeps its reported close even when all
+        # continuous-auction prices are missing. The 31-day gate applies when
+        # the close is also absent.
+        unpriced_open = not inactive and ohlc[:3] in ((None,) * 3, (0,) * 3)
         for field in ("open", "high", "low", "close", "amount"):
             raw = row[field]
             if (delivery_unpriced and field != "amount") or (unpriced_open and field in OHL):
@@ -166,7 +168,7 @@ def validate_daily(rows, contracts=None):
                 contract = contracts.get(row["contract_code"])
                 if contract is None or not contract["list_date"] <= row["trade_date"] <= contract["delist_date"]:
                     raise ValueError("Unpriced futures bar outside confirmed listing interval")
-                if (contract["delist_date"] - row["trade_date"]).days > DELIVERY_WINDOW_DAYS:
+                if row["close"] is None and (contract["delist_date"] - row["trade_date"]).days > DELIVERY_WINDOW_DAYS:
                     raise ValueError("Unpriced traded bar is outside the delivery window")
     validate_market("cn_futures_daily_bars", pa.Table.from_pylist(rows, schema=FUT_BARS))
 
