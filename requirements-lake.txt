@@ -1,3 +1,4 @@
 duckdb==1.4.4
 pyarrow==23.0.1
 tzdata==2026.6; platform_system == "Windows"
+xlrd==2.0.2

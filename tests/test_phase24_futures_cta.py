@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
+from urllib.error import HTTPError
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
@@ -32,6 +33,7 @@ from backend.export_openapi import phase24_contents
 from core.integrity import APPROVED_V4, verify_frozen_locks
 from research.cn_futures import cta_backtest as cta
 from research.lake import cn_futures as lake
+from research.lake import czce_warehouse as czce
 from research.lake.catalog import connect
 from research.lake.offline import ROOT, digest
 from scripts import run_phase24_futures_cta_study as study
@@ -185,6 +187,57 @@ class Phase24Tests(TestCase):
         with self.assertRaisesRegex(lake.RangeAdmissionError, "czce_pickup_evidence_rejected"):
             lake.warehouse_observation("MA", current, [dict(rows[0], vol=None), rows[1]],
                                        czce_workbook=unavailable)
+
+    def test_czce_official_xls_only_after_xlsx_404_and_cached(self):
+        current = date(2024, 6, 4)
+        root = Path(self.enterContext(TemporaryDirectory()))
+        workbook = czce.XLS_MAGIC + b"offline fixture"
+        calls = []
+
+        def download(url):
+            calls.append(url)
+            if url.endswith(".xlsx"):
+                raise HTTPError(url, 404, "Missing", None, None)
+            return workbook
+
+        def forbidden(url):
+            raise HTTPError(url, 403, "Forbidden", None, None)
+
+        with self.assertRaises(HTTPError) as rejected:
+            czce.local_workbook(root, current, forbidden)
+        self.assertEqual(rejected.exception.code, 403)
+        self.assertEqual(czce.local_workbook(root, current, download), workbook)
+        self.assertEqual(czce.local_workbook(root, current, download), workbook)
+        self.assertEqual(calls, [czce.official_url(current), czce.official_url(current, czce.LEGACY_WORKBOOK)])
+
+        cells = [
+            ["品种：甲醇MA 单位：张 日期：2024-06-04"],
+            ["仓库编号", "仓库简称", "提货地点", "仓单数量(完税)", "仓单数量(保税)", "当日增减"],
+            ["0841", "厂库", "第一提货点", 450., 50., 0.],
+            ["", "", "第二提货点", 250., 0., 0.],
+            ["小计", "", "", 700., 50., 0.],
+            ["总计", "", "", 700., 50., 0.],
+        ]
+        sheet = SimpleNamespace(nrows=len(cells), row_values=cells.__getitem__,
+                                row_types=lambda index: [0] * len(cells[index]))
+        book = SimpleNamespace(nsheets=1, sheet_by_index=lambda _: sheet, release_resources=lambda: None)
+        rows = [dict(trade_date="20240604", symbol="MA", wh_id="0841", warehouse="厂库",
+                     unit="张", vol=volume, vol_chg=0) for volume in (250, 500)]
+        with patch("xlrd.open_workbook", return_value=book):
+            observed = lake.warehouse_observation("MA", current, rows,
+                                                   czce_workbook=lambda day: czce.local_workbook(root, day, download))
+        self.assertEqual(observed["total_vol"], 750)
+        evidence = json.loads(observed["warehouses"])["pickup_evidence"]
+        self.assertTrue(evidence["source_url"].endswith(".xls"))
+        self.assertEqual(len(calls), 2)
+
+        from xlrd import XL_CELL_ERROR
+        kinds = [[0] * len(row) for row in cells]
+        kinds[-1][3], cells[-1][3] = XL_CELL_ERROR, 15
+        sheet.row_types = kinds.__getitem__
+        with patch("xlrd.open_workbook", return_value=book):
+            with self.assertRaises(ValueError):
+                czce.official_pickups(workbook, current, "MA")
 
     def test_czce_glass_pickups_require_matching_official_rows_and_totals(self):
         current = date(2026, 9, 29)
