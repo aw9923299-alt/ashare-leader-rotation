@@ -34,6 +34,7 @@ from core.integrity import APPROVED_V4, verify_frozen_locks
 from research.cn_futures import cta_backtest as cta
 from research.lake import cn_futures as lake
 from research.lake import czce_warehouse as czce
+from research.lake.ine_warehouse import verify_sc_units
 from research.lake.catalog import connect
 from research.lake.offline import ROOT, digest
 from scripts import run_phase24_futures_cta_study as study
@@ -91,7 +92,8 @@ class FuturesProvider:
                                      low=price, close=price, settle=price, pre_settle=price, vol=100, oi=oi, amount=500))
             return rows
         return [dict(trade_date=stamp, symbol=product, fut_name=product, warehouse="fixture",
-                     unit="吨", vol=100 + (d - self.days[0]).days)
+                     unit={"SC": "桶", "AG": "千克", "AU": "千克"}.get(product, "吨"),
+                     vol=100 + (d - self.days[0]).days)
                 for product in self.starts if d >= self.starts[product] and product != "EC"
                 and params.get("symbol", product) == product]
 
@@ -124,6 +126,30 @@ class Phase24Tests(TestCase):
     def setUp(self):
         self.audit = self.enterContext(forbid_http())
         self.addCleanup(lambda: self.assertEqual(self.audit["market_http_requests"], 0))
+
+    def test_sc_new_exchange_schema_preserves_subtotal_and_detail_checks(self):
+        stamp = date(2024, 3, 21)
+        common = dict(VARNAME="中质含硫原油", WGHTUNIT="3")
+        lines = [
+            dict(common, ROWSTATUS="0", REGNAME="辽宁$$Liaoning", WHABBRNAME="中油大连保税",
+                 WRTWGHTS=2738000),
+            dict(common, ROWSTATUS="0", REGNAME="辽宁$$Liaoning", WHABBRNAME="中油大连国际",
+                 WRTWGHTS=1101000),
+            dict(common, ROWSTATUS="1", REGNAME="辽宁$$Liaoning", WRTWGHTS=3839000),
+            dict(common, ROWSTATUS="2", REGNAME="", WRTWGHTS=3839000),
+        ]
+        observed = [("中油大连保税", 2738000), ("中油大连国际", 1101000)]
+
+        def payload():
+            return json.dumps(dict(o_tradingday="20240321", o_cursor=lines)).encode()
+
+        self.assertEqual(verify_sc_units(payload(), stamp, observed)["verified_total"], 3839000)
+        lines[2]["WRTWGHTS"] = 3838999
+        with self.assertRaisesRegex(ValueError, "subtotal"):
+            verify_sc_units(payload(), stamp, observed)
+        lines[2]["WRTWGHTS"] = 3839000
+        with self.assertRaisesRegex(ValueError, "detail"):
+            verify_sc_units(payload(), stamp, observed[:-1])
 
     def test_presets_late_listings_cash_settlement_czce_and_carry(self):
         days = weekdays(date(2025, 1, 6), 5)
@@ -195,6 +221,28 @@ class Phase24Tests(TestCase):
         official["o_cursor"][-1]["WRTWGHTS"] = "3001"
         with self.assertRaisesRegex(lake.RangeAdmissionError, "ine_warehouse_evidence_rejected"):
             lake.warehouse_observation("SC", current, rows, ine_report=report)
+
+    def test_single_mislabeled_stock_unit_requires_official_quantity_match(self):
+        stamp = date(2019, 2, 22)
+        for product, name, product_name, reported, expected, exchange_unit, include_total in (
+                ("SC", "洋山石油", "中质含硫原油", 650000, "桶", "3", True),
+                ("AG", "外运华东虹桥", "白银", 998271, "千克", "1", False),
+                ("AU", "上期所交割库", "黄金", 2760, "千克", "1", False)):
+            with self.subTest(product=product):
+                row = dict(trade_date="20190222", symbol=product, warehouse=name, unit="吨", vol=reported)
+                detail = dict(VARNAME=product_name, WGHTUNIT=exchange_unit, ROWSTATUS="0", REGSORT="0",
+                              WHABBRNAME=name, WRTWGHTS=str(reported))
+                lines = [detail]
+                if product == "AG":
+                    lines.append(dict(detail, ROWSTATUS="1", WHABBRNAME="合计"))
+                if include_total:
+                    lines.append(dict(detail, ROWSTATUS="2", REGSORT="999999999", WHABBRNAME="总计"))
+                payload = lambda _: json.dumps(dict(o_tradingday="20190222", o_cursor=lines)).encode()
+                record = lake.warehouse_observation(product, stamp, [row], ine_report=payload)
+                self.assertEqual((record["total_vol"], record["unit"]), (reported, expected))
+                self.assertIn("unit_evidence", json.loads(record["warehouses"]))
+                with self.assertRaisesRegex(lake.RangeAdmissionError, "warehouse_evidence_rejected"):
+                    lake.warehouse_observation(product, stamp, [dict(row, vol=reported+1)], ine_report=payload)
 
     def test_czce_one_positive_pickup_clears_locally_but_two_require_evidence(self):
         current = date(2024, 5, 27)
