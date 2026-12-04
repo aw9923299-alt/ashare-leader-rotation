@@ -6,21 +6,47 @@ from io import BytesIO
 from pathlib import Path
 import re
 from unicodedata import normalize
+from urllib.error import HTTPError
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 from scripts.sync_phase19_hard_data import numeric, warehouse_site
 
 WORKBOOK = "FutureDataWhsheet.xlsx"
+LEGACY_WORKBOOK = "FutureDataWhsheet.xls"
+XLS_MAGIC = bytes.fromhex("d0cf11e0a1b11ae1")
 MAX_WORKBOOK_BYTES = 2_000_000
 PICKUP_PRODUCTS = {"FG": "玻璃", "MA": "甲醇"}
 
 
-def official_url(current):
-    return f"https://www.czce.com.cn/cn/DFSStaticFiles/Future/{current:%Y/%Y%m%d}/{WORKBOOK}"
+def official_url(current, filename=WORKBOOK):
+    return f"https://www.czce.com.cn/cn/DFSStaticFiles/Future/{current:%Y/%Y%m%d}/{filename}"
+
+
+def read_legacy_rows(raw):
+    import xlrd
+
+    try:
+        book = xlrd.open_workbook(file_contents=raw, on_demand=True)
+        try:
+            if book.nsheets != 1:
+                raise ValueError("Unexpected sheet count in CZCE legacy workbook")
+            sheet = book.sheet_by_index(0)
+            for index in range(sheet.nrows):
+                yield {col: (format(value, ".15g") if isinstance(value, float) else str(value)).strip()
+                       for col, value in zip("ABCDEFGH", sheet.row_values(index)) if value != ""}
+        finally:
+            book.release_resources()
+    except xlrd.XLRDError as exc:
+        raise ValueError("Invalid CZCE legacy workbook") from exc
 
 
 def read_rows(raw):
+    if len(raw) > MAX_WORKBOOK_BYTES:
+        raise ValueError("CZCE workbook exceeds size limit")
+    if raw.startswith(XLS_MAGIC):
+        yield from read_legacy_rows(raw)
+        return
     with ZipFile(BytesIO(raw)) as book:
         names = book.namelist()
 
@@ -140,17 +166,27 @@ def reconcile_pickups(rows, current, product, read_official):
             pick[qty].append(point)
         for index, qty in zip(indexes,got,strict=True):
             updated[index] = dict(rows[index], place=pick[qty].pop())
+    filename = LEGACY_WORKBOOK if raw.startswith(XLS_MAGIC) else WORKBOOK
     return ([row for i, row in enumerate(updated) if i not in dropped],
-            dict(source_url=official_url(current), sha256=sha256(raw).hexdigest(), verified_total=total))
+            dict(source_url=official_url(current, filename), sha256=sha256(raw).hexdigest(), verified_total=total))
 
 
 def local_workbook(root, current, download):
-    path = Path(root)/"cn_futures/evidence/czce"/current.strftime("%Y%m%d")/WORKBOOK
-    if path.is_file():
-        return path.read_bytes()
-    raw = download(official_url(current))
-    if len(raw)>MAX_WORKBOOK_BYTES or not raw.startswith(b"PK"):
-        raise ValueError("CZCE workbook exceeds size limit")
+    base = Path(root)/"cn_futures/evidence/czce"/current.strftime("%Y%m%d")
+    path = base/WORKBOOK
+    for cached in (path, base/LEGACY_WORKBOOK):
+        if cached.is_file():
+            return cached.read_bytes()
+    try:
+        raw = download(official_url(current))
+    except HTTPError as exc:
+        if exc.code != 404:
+            raise
+        path = base/LEGACY_WORKBOOK
+        raw = download(official_url(current, path.name))
+    magic = XLS_MAGIC if path.name == LEGACY_WORKBOOK else b"PK"
+    if len(raw) > MAX_WORKBOOK_BYTES or not raw.startswith(magic):
+        raise ValueError("Unexpected CZCE workbook format or size")
     path.parent.mkdir(parents=True,exist_ok=True)
     partial = path.with_suffix(".tmp")
     partial.write_bytes(raw)
