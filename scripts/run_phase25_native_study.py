@@ -33,13 +33,14 @@ from scripts.run_phase25a_audit_study import add_contrast, protected_paths
 ROOT = Path(__file__).resolve().parents[1]
 LAKE = ROOT/"data/lake"
 NATIVE_OUT = ROOT/"reports/phase25_native_factors"
-EXISTING_OUT = ROOT/"reports/phase25_existing_arena"
+EXISTING_OUT = NATIVE_OUT/"price_only"
 RIDGE, FIXED, MONTHLY, WEEKLY = ("RIDGE_EXISTING", "FIXED_EXISTING_EQ", "VALUEDIV_MONTHLY", "VALUEDIV_WEEKLY")
 PROTOCOL = dict(windows=SPANS, labels=(20,60), alpha_grid=ALPHAS, alpha_validation_years=VALIDATION_YEARS,
                 purge="entry+20 and actual availability both strictly before the signal",
                 fit_model="expanding Ridge with intercept, MSE on chronological IS-only split",
                 native_alpha="fixed to existing-feature winner", slots=3, retain=5,
                 cost_rule="expected advantage strictly above full two-sided fees and one tick each side",
+                valuediv_cost_calibration="expanding positive slope on ValueDiv cross-sectional rank using purged 20D labels",
                 native_candidates=NATIVE_MODELS, native_features=NATIVE_COLUMNS, existing_features=EXISTING,
                 capital=CAPITALS, causal_date="report_date and ann_date strictly earlier than signal session",
                 significance=dict(draws=200, block_sessions=20, correction="Holm by family and metric"))
@@ -87,11 +88,15 @@ def allocation_trace(book, span):
     decisions = [d for d in book.get("decisions", []) if lo <= d["day"] <= hi]
     fills = [f for f in book["fills"] if lo <= f["day"] <= hi] if book.get("fills") is not None else None
     switches = [pair for row in decisions for pair in row["swaps"]]
+    margins = [s["advantage"] for s in switches if s["advantage"] is not None]
+    costs = [s["cost"] for s in switches if s["cost"] is not None]
     changed_targets = sum(len(set(old["target"]) ^ set(new["target"])) for old,new in zip(decisions,decisions[1:]))
     return dict(scored_candidates=sum(d["forecast_count"] for d in decisions), signal_dates=len(decisions),
                 target_slot_changes=changed_targets if "decisions" in book else None,
                 order_intents=sum(len(d["order_intents"]) for d in decisions) if "decisions" in book else None,
                 proposed_replacements=len(switches), replacements_allowed=sum(s["swap"] for s in switches),
+                median_predicted_advantage=float(np.median(margins)) if margins else None,
+                median_swap_cost=float(np.median(costs)) if costs else None,
                 fills=len(fills) if fills is not None else None,
                 traded_rmb=sum(f["gross_cents"] for f in fills)/100 if fills is not None else None,
                 full_window_costs_cents=book.get("costs",{}))
@@ -111,6 +116,22 @@ def cost_effects(paths):
     return effects
 
 
+def ridge_weight_stability(weights, days):
+    result = {}
+    for label in ("IS","OOS"):
+        lo, hi = SPANS[label]
+        series = np.asarray([v for i,v in sorted(weights.items()) if lo <= days[i] <= hi])
+        if not len(series):
+            continue
+        p25, median, p75 = np.quantile(series, (.25,.50,.75), axis=0)
+        delta = np.linalg.norm(np.diff(series,axis=0),axis=1)
+        result[label] = dict(fits=len(series), monthly_l2_change_median=float(np.median(delta)) if len(delta) else None,
+            factors={key:dict(median=float(mid), iqr=float(high-low),
+                              positive_fraction=float(np.mean(series[:,j] > 0)))
+                     for j,(key,low,mid,high) in enumerate(zip(EXISTING,p25,median,p75,strict=True))})
+    return result
+
+
 def contrasts_for(books, days, matched, native):
     tests = {key: [] for key in ("SCORING", "COST_2X2", "NATIVE")}
     put = lambda family, a, b: add_contrast(tests,family,books[a],books[b],f"{a} vs {b}",days)
@@ -120,6 +141,8 @@ def contrasts_for(books, days, matched, native):
     put("COST_2X2", FIXED+"_COST", FIXED)
     put("COST_2X2", RIDGE+"_COST", RIDGE)
     put("COST_2X2", RIDGE+"_COST", FIXED+"_COST")
+    for reference in (MONTHLY, WEEKLY, FIXED+"_COST", RIDGE, RIDGE+"_COST"):
+        put("COST_2X2", MONTHLY+"_COST", reference)
     if native:
         for label, reference in matched.items():
             put("NATIVE", label, reference)
@@ -155,8 +178,10 @@ def evaluate(paths, days, lock, use_native):
     frames, feature_source = feature_frames(market, industries, end)
     labels, tails = tail_audit(market.stock, frames, market.month_end, end)
     samples = training_samples(market.stock, frames, market.month_end, end, labels=labels)
+    value_samples = training_samples(market.stock, frames, market.month_end, end, keys=("ValueDiv_v2",), labels=labels)
     alpha = lock["ridge"]["alpha"]
-    scores, expected = score_forecasts(frames, samples, alpha, market.month_end)
+    weights = {}
+    scores, expected = score_forecasts(frames, samples, alpha, market.month_end, value_samples=value_samples, weights=weights)
     scored_months = scores[RIDGE]
     if not scored_months:
         raise ValueError("No eligible monthly Ridge forecasts")
@@ -171,8 +196,8 @@ def evaluate(paths, days, lock, use_native):
     signed = baselines(ROOT, paths, days)
     results = dict(tail_labels=tails, arena={}, style_attribution={}, native_court=[], rank_correlation=[],
                    native_sample_counts={}, multiple_testing={}, paired_oos={}, verdict={}, cost_2x2={},
-                   first_common_monthly_signal=days[from_session])
-    all_forecasts = {RIDGE: expected[RIDGE]}
+                   ridge_weight_stability=ridge_weight_stability(weights,days), first_common_monthly_signal=days[from_session])
+    all_forecasts = {RIDGE: expected[RIDGE], MONTHLY+"_COST": expected[MONTHLY]}
     if use_native:
         print("Reading locked PIT native observations and applying N1–N5", flush=True)
         scratch = LAKE/"phase25_native_queries"
@@ -187,7 +212,7 @@ def evaluate(paths, days, lock, use_native):
     tests = {key: [] for key in ("SCORING", "COST_2X2", "NATIVE")}
     for capital in CAPITALS:
         books = {name: arena_replay(market,span,capital,rank,industries=industries) for name,rank in scores.items()}
-        for model in (FIXED, RIDGE):
+        for model in (MONTHLY, FIXED, RIDGE):
             books[model+"_COST"] = arena_replay(market,span,capital,scores[model],
                                                expected=expected[model],industries=industries)
         books.update({name: signed[name,capital] for name in ("E4M","THREE_PILLAR_60_40")})
@@ -195,8 +220,10 @@ def evaluate(paths, days, lock, use_native):
             native, trained = native_books(ctx, frames, alpha, labels, capital, trained=trained)
             books.update(native)
             all_forecasts[NATIVE_MODELS[-1]] = trained[1]
-        attributed = {WEEKLY:books[WEEKLY],MONTHLY:books[MONTHLY],RIDGE:books[RIDGE],
+        attributed = {key: books[key] for key in (WEEKLY, MONTHLY, MONTHLY+"_COST", FIXED+"_COST", RIDGE, RIDGE+"_COST")}
+        attributed.update({
                       "E4M_STOCK_DEFENSE": defense_replay(market,span,capital,settings,BASE,defense,{},industries)}
+        )
         if use_native:
             attributed[NATIVE_MODELS[-1]] = books[NATIVE_MODELS[-1]]
         styles = {}
@@ -211,6 +238,8 @@ def evaluate(paths, days, lock, use_native):
         for name, book in books.items():
             stats = summarize_book(book,days)
             stats["execution"] = allocation_trace(book, SPANS["OOS"])
+            if name.endswith("_COST"):
+                stats["swap_diagnostics"] = {label:allocation_trace(book,SPANS[label]) for label in ("IS","OOS")}
             results["arena"][str(capital)][name] = stats
         results["cost_2x2"][str(capital)] = cost_effects(results["arena"][str(capital)])
         for family, rows in contrasts_for(books,days,matched,use_native).items():
@@ -246,15 +275,35 @@ def report(result, lock):
         percent = [fmt(v*100) if v is not None else "—" for v in
                    (full.get("mean"),prior.get("mean"),tail.get("mean"),tail.get("p10"))]
         text.append(f"| {horizon} | {full['count']} | {prior['count']} | {tail['count']} | {' | '.join(percent)} |")
-    text += ["", "## OOS 两档资金与换仓执行", "",
-             "| 资金 | 路径 | 会话 | 净收益 % | 年化 % | 最大回撤 % | Calmar | 目标位变化 | 成交笔数 |",
-             "| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    text += ["", "## IS / OOS 两档资金与换仓执行", "",
+             "| 资金 | 路径 | 窗口 | 会话 | 净收益 % | 年化 % | 最大回撤 % | Calmar | 目标位变化 | 成交笔数 |",
+             "| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for capital, paths in result["arena"].items():
         for key, summary in paths.items():
-            row, execution = summary["OOS"], summary["execution"]
-            numbers = [fmt(row[k]) for k in ("net_return_pct","cagr_pct","max_dd_pct","calmar")]
-            text.append(f"| {capital} | {key} | {row['sessions']} | {' | '.join(numbers)} | "
-                        f"{fmt(execution['target_slot_changes'],0)} | {fmt(execution['fills'],0)} |")
+            for label in ("IS","OOS"):
+                row = summary[label]
+                execution = summary["execution"] if label == "OOS" else summary.get("swap_diagnostics",{}).get(label,{})
+                numbers = [fmt(row[k]) for k in ("net_return_pct","cagr_pct","max_dd_pct","calmar")]
+                text.append(f"| {capital} | {key} | {label} | {row['sessions']} | {' | '.join(numbers)} | "
+                            f"{fmt(execution.get('target_slot_changes'),0)} | {fmt(execution.get('fills'),0)} |")
+    text += ["", "### 成本门槛诊断", "",
+             "中位预测优势及成本以预估 20 日收益基点表示。建议换仓统计预算与缓冲带之后进入成本门槛的替换。",
+             "", "| 资金 | 路径 | 窗口 | 建议换仓 | 放行换仓 | 中位预测优势 bp | 中位成本 bp |",
+             "| ---: | --- | --- | ---: | ---: | ---: | ---: |"]
+    for capital, paths in result["arena"].items():
+        for model, summary in paths.items():
+            for label, row in summary.get("swap_diagnostics",{}).items():
+                advantage, cost = (row[key] for key in ("median_predicted_advantage","median_swap_cost"))
+                text.append(f"| {capital} | {model} | {label} | {row['proposed_replacements']} | "
+                            f"{row['replacements_allowed']} | {fmt(advantage*10000 if advantage is not None else None)} | "
+                            f"{fmt(cost*10000 if cost is not None else None)} |")
+    text += ["", "### Ridge 权重稳定性", "",
+             "| 窗口 | 特征 | 月拟合次数 | 系数中位数 | 四分位距 | 正系数比例 | 月间 L2 变动中位数 |",
+             "| --- | --- | ---: | ---: | ---: | ---: | ---: |"]
+    for label, stability in result["ridge_weight_stability"].items():
+        for factor, row in stability["factors"].items():
+            text.append(f"| {label} | {factor} | {stability['fits']} | {row['median']:.6g} | {row['iqr']:.6g} | "
+                        f"{row['positive_fraction']:.1%} | {stability['monthly_l2_change_median'] or 0:.6g} |")
     text += ["", "| 资金 | OOS 度量 | 缓冲下 Ridge | 成本下 Ridge | 固定分下成本规则 | Ridge 下成本规则 | 交互差 |",
              "| ---: | --- | ---: | ---: | ---: | ---: | ---: |"]
     for capital, table in result["cost_2x2"].items():
@@ -315,8 +364,13 @@ def run(out, *, use_native, is_only, audit):
     if audit["market_http_requests"] or protected_paths() != before:
         raise RuntimeError("Unexpected outbound access or protected asset change")
     if not is_only:
-        (out/"phase25_report.md").write_text(report(result,lock),encoding="utf-8",newline="\n")
+        report_path = out/"phase25_report.md"
+        report_path.write_text(report(result,lock),encoding="utf-8",newline="\n")
         dump(receipt,result)
+        dump(out/"phase25_publication_receipt.json", dict(status="published", market_http_requests=0,
+             scope="native_dual_source" if use_native else "price_only",
+             is_lock_sha256=identity, forecast_provenance=result["forecast_provenance"],
+             files_sha256={path.name:digest(path) for path in (file,marker,report_path,receipt)}))
 
 
 def main():

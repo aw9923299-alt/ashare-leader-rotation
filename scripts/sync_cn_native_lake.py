@@ -12,8 +12,9 @@ if not __package__:
 
 from backend.app.services.phase19_offline import forbid_http
 from core.integrity import require_runtime_guard
-from research.lake.cn_native_factors import (SOURCES, NativeAdmissionError, materialize_signal_universe,
+from research.lake.cn_native_factors import (NATIVE, SOURCES, NativeAdmissionError, PaginationUnsupported, materialize_signal_universe,
                                             synchronize_native)
+from research.lake.offline import dump
 from research.v2.signed_baselines import signed_inputs
 from scripts.phase19_market import MarketDispatch, MarketRequestError
 
@@ -41,18 +42,33 @@ def main():
             if source_audit["market_http_requests"]:
                 raise RuntimeError("Unexpected market access while reading the signed price tape")
         dispatch = MarketDispatch(ROOT)
+
+        def fetch(dataset, params, fields):
+            try:
+                return dispatch.fetch(dataset, params, fields)
+            except MarketRequestError as exc:
+                status = exc.diagnostic.get("http_status")
+                code = exc.diagnostic.get("provider_code")
+                if "offset" in params and (status in (400, 422) or code in (-1, 400, 422)):
+                    raise PaginationUnsupported from None
+                raise
+
         result = synchronize_native(root, args.dataset, args.start_date, args.end_date,
-                                    dispatch.fetch, resume=args.resume, audit=audit)
+                                    fetch, resume=args.resume, audit=audit)
     except (OSError, ValueError, RuntimeError, KeyError) as exc:
         diagnostic = exc.diagnostic if isinstance(exc, (MarketRequestError, NativeAdmissionError)) else {}
-        print(json.dumps(dict(status="failed", dataset=args.dataset, error_type=type(exc).__name__,
-                              market_http_requests=dispatch.requests if dispatch else 0,
-                              elapsed_seconds=round(perf_counter()-started, 2), audit=audit,
-                              evidence=diagnostic), ensure_ascii=False))
+        result = dict(status="failed", dataset=args.dataset, error_type=type(exc).__name__,
+                      market_http_requests=dispatch.requests if dispatch else 0,
+                      elapsed_seconds=round(perf_counter()-started, 2), audit=audit, evidence=diagnostic)
+        path = root / NATIVE / args.dataset / "last_blocker.json"
+        dump(path, result)
+        print(json.dumps(result, ensure_ascii=False))
         return 1
     aggregate = {key: value for key, value in result.items() if key != "partitions"}
-    print(json.dumps(dict(status="ok", dataset=args.dataset, market_http_requests=dispatch.requests,
-                          elapsed_seconds=round(perf_counter()-started, 2), **aggregate), ensure_ascii=False))
+    receipt = dict(status="ok", dataset=args.dataset, market_http_requests=dispatch.requests,
+                   elapsed_seconds=round(perf_counter()-started, 2), **aggregate)
+    dump(root / NATIVE / args.dataset / "last_sync.json", receipt)
+    print(json.dumps(receipt, ensure_ascii=False))
     return 0
 
 

@@ -28,6 +28,7 @@ DAILY_LIMIT = 2000
 SYNC_MODES = ("auto", "daily", "range")
 WSR_WINDOW_DAYS = 90
 OHL = ("open", "high", "low")
+DELIVERY_WINDOW_DAYS = 31
 
 
 class RangeAdmissionError(ValueError):
@@ -109,13 +110,13 @@ def daily_rows(rows, current, exchange, contracts):
             raise ValueError("Invalid futures settlement, volume or open interest")
         inactive = values["vol"] == 0
         ohlc = tuple(optional_price(row[k]) for k in OHLC.split())
-        expiry_unpriced = (current == contract["delist_date"] and values["oi"] == 0
-                           and ohlc in ((None,) * 4, (0,) * 4))
+        in_delivery_window = (contract["delist_date"] - current).days <= DELIVERY_WINDOW_DAYS
+        delivery_unpriced = in_delivery_window and ohlc in ((None,) * 4, (0,) * 4)
         # Delivery-month volume can have a close and settlement without an auction price.
-        unpriced_open = not inactive and ohlc[:3] in ((None,) * 3, (0,) * 3)
+        unpriced_open = in_delivery_window and not inactive and ohlc[:3] in ((None,) * 3, (0,) * 3)
         for field in ("open", "high", "low", "close", "amount"):
             raw = row[field]
-            if (expiry_unpriced and field != "amount") or (unpriced_open and field in OHL):
+            if (delivery_unpriced and field != "amount") or (unpriced_open and field in OHL):
                 values[field] = None
             elif raw is None or isinstance(raw, str) and not raw.strip():
                 if not inactive:
@@ -165,8 +166,8 @@ def validate_daily(rows, contracts=None):
                 contract = contracts.get(row["contract_code"])
                 if contract is None or not contract["list_date"] <= row["trade_date"] <= contract["delist_date"]:
                     raise ValueError("Unpriced futures bar outside confirmed listing interval")
-                if row["close"] is None and row["trade_date"] != contract["delist_date"]:
-                    raise ValueError("Settlement-only traded bar is outside the last trading day")
+                if (contract["delist_date"] - row["trade_date"]).days > DELIVERY_WINDOW_DAYS:
+                    raise ValueError("Unpriced traded bar is outside the delivery window")
     validate_market("cn_futures_daily_bars", pa.Table.from_pylist(rows, schema=FUT_BARS))
 
 
@@ -473,14 +474,25 @@ def range_backfill(client, checkpoint, contracts, start, end, resume, on_progres
         if len(rows) >= DAILY_LIMIT:
             audit["saturated_terminal_slices"] += 1
             raise RangeAdmissionError("daily_contract_slice_saturated")
-        for raw in normalize_untraded_quotes(rows, contracts):
-            current = day(raw["trade_date"])
-            if raw["ts_code"].upper() != code or not left <= current <= right or current.weekday() >= 5:
-                raise RangeAdmissionError("daily_contract_range_identity_mismatch")
+        for raw in rows:
+            current = None
             try:
-                row, = daily_rows([raw], current, exchange, contracts)
+                current = day(raw["trade_date"])
+                if raw["ts_code"].upper() != code or not left <= current <= right or current.weekday() >= 5:
+                    raise RangeAdmissionError("daily_contract_range_identity_mismatch")
+                row, = daily_rows(normalize_untraded_quotes([raw], contracts), current, exchange, contracts)
             except (ValueError, TypeError, KeyError) as exc:
-                audit.update(failed_contract_code=code, failed_trade_date=current.isoformat())
+                sample = {}
+                for field in BARS[2:]:
+                    try:
+                        value = optional_price(raw.get(field))
+                        sample[field] = value if value is None or isfinite(value) else "nonfinite"
+                    except (ValueError, TypeError):
+                        sample[field] = "nonnumeric"
+                audit.update(failed_contract_code=code, failed_trade_date=current.isoformat() if current else None,
+                             failed_delist_date=contracts[code]["delist_date"].isoformat(), numeric_sample=sample)
+                if isinstance(exc, RangeAdmissionError):
+                    raise
                 raise RangeAdmissionError("invalid_daily_contract_bar") from exc
             observed[current].add(row["underlying"])
             bars[exchange, current.year].append(row)
@@ -535,5 +547,6 @@ def range_backfill(client, checkpoint, contracts, start, end, resume, on_progres
     if on_progress:
         on_progress(stage, len(work), len(work), "仓单区间切片已处理")
     audit["observed_products"] = sorted(set().union(*observed.values()))
+    audit["warehouse_products"] = sorted({row["underlying"] for row in stocks})
     audit["observed_sessions"] = len(observed)
     return bars, stocks
