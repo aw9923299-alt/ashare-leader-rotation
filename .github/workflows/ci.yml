@@ -160,6 +160,7 @@ jobs:
           python -B -X utf8 -m unittest -v tests/test_docker_auto_refresh.py tests/test_phase22_1_local_workbench.py tests/test_phase22_top_regimes_and_pool_scan.py tests/test_phase23_data_center.py tests/test_phase23_1_perf_and_ui.py
           python -B -X utf8 -m unittest -v tests/test_phase24_futures_cta.py
           python -B -X utf8 -m unittest -v tests/test_phase25a_zero_http_audit.py
+          python -B -X utf8 -m unittest -v tests/test_phase25_native_arena.py
 
       - name: Verify and build the frontend
         working-directory: frontend
