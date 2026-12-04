@@ -464,7 +464,58 @@ class Phase24Tests(TestCase):
                                               mode="range", resume=True), ranged)
             self.assertTrue(all(api == "fut_basic" for api, _ in provider.calls))
 
-    def test_proxy_defers_locked_and_unavailable_opens_and_official_prices_take_priority(self):
+    def test_missing_limits_cannot_use_intraday_unlock(self):
+        quote = cta.Quote(96., 96., 100., date(2025, 5, 1), None, None,
+                          96., 96., 96., 100.)
+        decisions, audits = [], []
+        for bar in (quote, replace(quote, high=100., low=95., close=99.)):
+            book = cta.Book(2_000_000)
+            decisions.append(cta.executable(book, bar, -1))
+            audits.append((book.blocked_orders, book.missing_limit_orders))
+        self.assertEqual(decisions, [False, False])
+        self.assertEqual(audits, [(1, 1), (1, 1)])
+
+    def test_weekly_reprices_unchanged_trimmed_and_increased_exposure(self):
+        day = date(2025, 4, 2)
+        signals, tape = tape_for([day], ("CU", "AL"), price=1000., multiplier=100.)
+        for old_lots, desired in ((1, 1), (2, 1), (1, 2)):
+            with self.subTest(old=old_lots, desired=desired):
+                book = cta.Book(2_000_000)
+                book.positions["CU"] = cta.Position("CUA", old_lots, 1000., 100., .10)
+                pending = {"CU": cta.Target(.021 * desired, .40), "AL": cta.Target(.012, .20)}
+                cta.execute_open(book, day, signals[day], tape[day], pending, {}, .10, defaultdict(float))
+                self.assertEqual(book.positions["CU"].lots, 1)
+                self.assertNotIn("AL", book.positions)
+                self.assertEqual(book.exposure()[1][cta.BUCKET["CU"]], 40_000.)
+
+    def test_coverage_rejects_tail_only_and_names_in_sample_gap(self):
+        late = date(2025, 11, 3)
+        days = [study.START, study.IS_END, late]
+        panel, tape = tape_for([late], products=tuple(cta.BUCKET))
+        root = Path(self.enterContext(TemporaryDirectory()))
+        calendar = root / "calendar.csv"
+        calendar.write_text("date,week_end\n" + "".join(f"{day},0\n" for day in days), encoding="utf8")
+        args = SimpleNamespace(out=root / "out", calendar=calendar, opening_limits=None,
+                               end=late, coverage_only=True)
+        with (patch.object(study, "load_segment", return_value=(panel, tape)),
+              patch.object(study, "connect") as db, patch.object(study, "register_phase20"),
+              patch.object(study, "register_futures"), patch.object(study, "lock_candidates", side_effect=AssertionError("IS reached lock with a tail-only tape")) as lock):
+            db.return_value.__enter__.return_value.execute.return_value.fetchall.return_value = [
+                (product, study.START) for product in cta.BUCKET]
+            with self.assertRaisesRegex(ValueError, r"IS.*CU.*missing_signal=2"):
+                study.run(args)
+        lock.assert_not_called()
+
+    def test_coverage_rejects_missing_official_price_and_oos_session(self):
+        days = weekdays(date(2025, 11, 3), 3)
+        panel, tape = tape_for(days, products=tuple(cta.BUCKET))
+        tape[days[0]]["CUA"] = replace(tape[days[0]]["CUA"], down_limit=None)
+        del panel[days[1]]["CU"]
+        with self.assertRaisesRegex(ValueError, r"OOS.*CU.*missing_signal=1.*invalid_limits=1"):
+            study.validate_coverage(days, panel, tape, dict.fromkeys(cta.BUCKET, days[0]),
+                                    days[0], days[-1], "OOS")
+
+    def test_official_guard_defers_locks_missing_limits_and_unavailable_opens(self):
         days = weekdays(date(2024, 7, 1), 70)
         signals, quotes = tape_for(days)
         d = days[65]
@@ -472,17 +523,18 @@ class Phase24Tests(TestCase):
                                    pre_settle=100., up_limit=None, down_limit=None)
         quotes[days[66]]["CUA"] = replace(quotes[d]["CUA"], open=None, high=None, low=None, close=None)
         quote = quotes[d]["CUA"]
-        self.assertTrue(cta.executable(cta.Book(450_000), quote, -1))
+        self.assertFalse(cta.executable(cta.Book(450_000), quote, -1))
         self.assertFalse(cta.executable(cta.Book(450_000), replace(
             quote, open=96., high=96., low=96., close=96.), -1))
-        self.assertTrue(cta.executable(cta.Book(450_000), replace(
+        self.assertFalse(cta.executable(cta.Book(450_000), replace(
             quote, open=103., high=103., low=103., close=103.), 10))
+        self.assertFalse(cta.executable(cta.Book(450_000), replace(
+            quote, up_limit=104., down_limit=95.), 1))
         self.assertTrue(cta.executable(cta.Book(450_000), replace(quote, up_limit=105., down_limit=95.), 1))
         book = cta.replay(days, signals, quotes, {days[64]}, start=days[0], campaign=cta.CAMPAIGNS[0],
                           target_vol=.10, capital=2_000_000, products=("CU",))
         self.assertEqual(book.fills[0].day, days[67])
-        self.assertEqual(book.proxy_checks, 2)
-        self.assertEqual(book.proxy_blocked_orders, 2)
+        self.assertEqual(book.missing_limit_orders, 2)
         self.assertEqual(book.unavailable_open_orders, 1)
 
     def test_historical_baseline_adapter_covers_both_capitals_on_common_days(self):
@@ -652,7 +704,7 @@ class Phase24Tests(TestCase):
         self.assertLessEqual(measured["p_upper"], .05)
 
     def test_study_writes_the_lock_before_loading_oos_and_uses_signed_benchmark_columns(self):
-        days = weekdays(date(2022, 8, 1), 240)
+        days = weekdays(study.START, 2080)
         signals, quotes = tape_for(days, products=tuple(cta.BUCKET), price=1_000., multiplier=10.)
         root = Path(self.enterContext(TemporaryDirectory()))
         calendar = root / "calendar.csv"
@@ -673,7 +725,11 @@ class Phase24Tests(TestCase):
             return ({d: signals[d] for d in days if begin <= d <= end},
                     {d: quotes[d] for d in days if begin <= d <= end})
 
-        with patch.object(study, "load_segment", side_effect=load):
+        with (patch.object(study, "load_segment", side_effect=load),
+              patch.object(study, "connect") as db, patch.object(study, "register_phase20"),
+              patch.object(study, "register_futures")):
+            db.return_value.__enter__.return_value.execute.return_value.fetchall.return_value = [
+                (product, study.START) for product in cta.BUCKET]
             result = study.run(args)
             self.assertEqual(result["market_http_requests"], 0)
             self.assertEqual(result["verdict"], "ARCHIVE_ONLY")

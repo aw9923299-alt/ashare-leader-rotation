@@ -18,7 +18,8 @@ if not __package__:
 from backend.app.services.phase19_offline import forbid_http
 from core.integrity import require_runtime_guard, verify_frozen_locks
 from research.cn_futures.cta_backtest import (BUCKET, CAMPAIGNS, CAPITALS, CARRY_SCALE, DECOMPOSITION,
-                                             TARGET_VOLS, Quote, Signal, carry_score, replay, trend_score)
+                                             TARGET_VOLS, Quote, Signal, carry_score, has_opening_limits,
+                                             replay, trend_score)
 from research.cn_futures.products import MACRO_CTA_BUCKETS, VOL_SESSIONS
 from research.lake.catalog import connect, literal
 from research.lake.cn_futures import register_futures
@@ -42,7 +43,7 @@ PROTOCOL = {
     ],
     "decomposition_budget": "100% gross fixed notional or the IS-locked volatility target, before common caps",
     "contracts": list(BUCKET), "capitals": list(CAPITALS), "draws": DRAWS, "block_sessions": BLOCK,
-    "limit_guard": "official_prices_else_one_line_lock_proxy_4pct",
+    "limit_guard": "official_prices_required",
     "verdict": {"positive_oos_cta_both_capitals": True, "both_oos_drawdowns_improve": True, "p_upper_max": .05},
 }
 
@@ -57,6 +58,8 @@ def load_segment(db, begin, end, limit_file):
                vol_20d, vol_60d, carry_ann, destock_20d, is_roll_day
         FROM v_cn_futures_cta_panel WHERE {where} ORDER BY trade_date, underlying
     """, parameters).fetchall():
+        if product in panel[d]:
+            raise ValueError(f"Duplicate futures signal: {d} {product}")
         panel[d][product] = Signal(contract, settle, lot, r20, r60, v20, v60, carry, destock, roll)
     relation = (f"read_parquet({literal(limit_file.as_posix())})" if limit_file else
                 "(SELECT NULL::DATE AS trade_date, NULL::VARCHAR AS contract_code, "
@@ -72,15 +75,49 @@ def load_segment(db, begin, end, limit_file):
     """, [begin, end]).fetchone()[0]:
         raise ValueError("Invalid or duplicate opening-limit evidence")
     tape = defaultdict(dict)
-    for d, code, opened, settle, lot, expiry, up, down, high, low, close, pre in db.execute(f"""
-        SELECT b.trade_date,b.contract_code,b.open,b.settle,b.multiplier,c.delist_date,l.up_limit,l.down_limit,
-               b.high,b.low,b.close,b.pre_settle
+    for d, code, opened, settle, lot, expiry, up, down in db.execute(f"""
+        SELECT b.trade_date,b.contract_code,b.open,b.settle,b.multiplier,c.delist_date,l.up_limit,l.down_limit
         FROM (SELECT * FROM v_cn_futures_daily_bars WHERE {where}) b
         JOIN v_cn_futures_contracts c USING (contract_code)
         LEFT JOIN {relation} l ON (b.trade_date,b.contract_code)=(l.trade_date,l.contract_code)
     """, parameters).fetchall():
-        tape[d][code] = Quote(opened, settle, lot, expiry, up, down, high, low, close, pre)
+        if code in tape[d]:
+            raise ValueError(f"Duplicate futures quote: {d} {code}")
+        tape[d][code] = Quote(opened, settle, lot, expiry, up, down)
     return panel, tape
+
+
+def validate_coverage(calendar, panel, tape, listed, begin, end, window):
+    days = sorted(day for day in calendar if begin <= day <= end)
+    if not days:
+        raise ValueError(f"{window} coverage failed: no expected exchange sessions")
+    errors, coverage = [], {}
+    for product in BUCKET:
+        first_listed = listed.get(product)
+        if first_listed is None:
+            errors.append(f"{product} missing listing metadata")
+            continue
+        eligible = [day for day in days if day >= first_listed]
+        missing, invalid_limits = [], []
+        for day in eligible:
+            signal = panel.get(day, {}).get(product)
+            quote = tape.get(day, {}).get(signal.contract) if signal else None
+            if (signal is None or quote is None or quote.expiry is None or quote.expiry < day
+                    or any(value is None or not isfinite(value) or value <= 0
+                           for value in (signal.settle, signal.multiplier, quote.settle, quote.multiplier))):
+                missing.append(day)
+            elif (not has_opening_limits(quote) or
+                  quote.open is not None and not quote.down_limit <= quote.open <= quote.up_limit):
+                invalid_limits.append(day)
+        coverage[product] = dict(expected_sessions=len(eligible), missing_signal=len(missing),
+                                 invalid_limits=len(invalid_limits), listed=first_listed.isoformat())
+        if missing or invalid_limits:
+            first_missing = min(missing + invalid_limits)
+            errors.append(f"{product} missing_signal={len(missing)} invalid_limits={len(invalid_limits)}"
+                          f" expected={len(eligible)} first_gap={first_missing}")
+    if errors:
+        raise ValueError(f"{window} coverage failed: " + "; ".join(errors))
+    return coverage
 
 
 def metrics(days, returns):
@@ -217,7 +254,6 @@ def review(books, benchmarks, end):
             friction_rmb=sum(fill.fee + fill.slippage for fill in book.fills),
             peak_margin=max((row["margin"] / row["equity"] for row in book.daily), default=0.),
             blocked_orders=book.blocked_orders, missing_limit_orders=book.missing_limit_orders,
-            proxy_checks=book.proxy_checks, proxy_blocked_orders=book.proxy_blocked_orders,
             official_lock_orders=book.official_lock_orders, unavailable_open_orders=book.unavailable_open_orders)
     mixes_by_capital = {}
     for capital, baselines in benchmarks.items():
@@ -240,8 +276,8 @@ def review(books, benchmarks, end):
     return dict(verdict="PASS_CTA_OBSERVER_CANDIDATE" if all(gates.values()) else "ARCHIVE_ONLY",
                 gates=gates, books=book_summary, mixes=mixes, mixes_by_capital=mixes_by_capital,
                 verdict_benchmark_capital=primary,
-                limit_guard_mode="one_line_lock_proxy" if any(b.proxy_checks for b in books.values()) else "official_prices",
-                proxy_blocked_orders=sum(b.proxy_blocked_orders for b in books.values()),
+                limit_guard_mode="official_prices_required",
+                missing_limit_orders=sum(b.missing_limit_orders for b in books.values()),
                 official_lock_orders=sum(b.official_lock_orders for b in books.values()),
                 unavailable_open_orders=sum(b.unavailable_open_orders for b in books.values()),
                 macro17={name: list(products) for name, products in MACRO_CTA_BUCKETS.items()})
@@ -310,10 +346,8 @@ def report_text(result, lock):
              f"IS 锁定 **{lock['winner']['model']}**，年化目标波动率 **{lock['winner']['target_vol']:.0%}**。", "",
              "按真实合约开盘成交、结算价盯市。每侧扣除 2 ticks 滑点和万分之 1.5 手续费。",
              "组合年度首个共同交易日调回目标权重，两侧各扣 10 bp。OOS 使用 200 次 20 日配对块符号置换。",
-             f"开盘护栏 `{result['limit_guard_mode']}`，一字板代理拦截 {result['proxy_blocked_orders']} 笔，"
-             f"官方板价拦截 {result['official_lock_orders']} 笔。",
-             "缺官方板价时，用当日完整行情识别同向封死的一字板。开盘价为空时顺延。"
-             "当日最高、最低和收盘价只用于回测成交核验。",
+             f"缺失或无效官方板价拒单 {result['missing_limit_orders']} 笔，"
+             f"官方板价拦截 {result['official_lock_orders']} 笔。开盘价为空时顺延。",
              "", "## macro17 商品池", "",
              *(f"- {name}：{'、'.join(products)}" for name, products in result["macro17"].items()),
              "", "第 17 个商品 P 为棕榈油，补足农产品桶的油脂敞口。",
@@ -389,24 +423,46 @@ def run(args):
         limits = None
     with args.calendar.open(encoding="utf-8", newline="") as stream:
         calendar = {date.fromisoformat(row["date"]): row["week_end"] == "1" for row in csv.DictReader(stream)}
+    if not calendar or min(calendar) > START or max(calendar) < args.end or IS_END not in calendar:
+        raise ValueError(f"Exchange calendar must cover {START} through {args.end}, including {IS_END}")
     weekly = {day for day, flag in calendar.items() if flag}
+    coverage_only = getattr(args, "coverage_only", False)
+    coverage, failures = {}, []
     with connect(":memory:") as db:
         register_phase20(db, root)
         register_futures(db, root)
+        listed = dict(db.execute("""
+            SELECT underlying, min(list_date) FROM v_cn_futures_contracts GROUP BY underlying
+        """).fetchall())
         begin = date(2015, 12, 15)
         earlier_panel, earlier_tape = load_segment(db, begin, IS_END, limits)
-        days = sorted(set(earlier_tape) | {d for d in calendar if begin <= d <= IS_END})
-        lock = lock_candidates(days, earlier_panel, earlier_tape, weekly)
-        lock_path = args.out / "phase24_is_lock.json"
-        if lock_path.exists() and json.loads(lock_path.read_bytes()) != lock:
-            raise ValueError("Existing IS lock differs. Use a new report directory to retain both versions.")
-        if not lock_path.exists():
-            dump(lock_path, lock)
+        days = sorted(d for d in calendar if begin <= d <= IS_END)
+        try:
+            coverage["IS"] = validate_coverage(days, earlier_panel, earlier_tape, listed, START, IS_END, "IS")
+        except ValueError as exc:
+            if not coverage_only:
+                raise
+            failures.append(str(exc))
+        if not coverage_only:
+            lock = lock_candidates(days, earlier_panel, earlier_tape, weekly)
+            lock_path = args.out / "phase24_is_lock.json"
+            if lock_path.exists() and json.loads(lock_path.read_bytes()) != lock:
+                raise ValueError("Existing IS lock differs. Use a new report directory to retain both versions.")
+            if not lock_path.exists():
+                dump(lock_path, lock)
         later_panel, later_tape = load_segment(db, OOS_START, args.end, limits)
-    days = sorted(set(days) | set(later_tape) | {d for d in calendar if OOS_START <= d <= args.end})
-    weekly.update(d for d in later_tape if d not in calendar and d.weekday() == 4)
-    if not later_panel:
-        raise ValueError("The local lake has no OOS futures signals")
+        later_days = sorted(d for d in calendar if OOS_START <= d <= args.end)
+        try:
+            coverage["OOS"] = validate_coverage(later_days, later_panel, later_tape, listed, OOS_START, args.end, "OOS")
+        except ValueError as exc:
+            if not coverage_only:
+                raise
+            failures.append(str(exc))
+    if failures:
+        raise ValueError(" | ".join(failures))
+    if coverage_only:
+        return dict(status="coverage_ok", coverage=coverage)
+    days.extend(later_days)
     panel, tape = earlier_panel | later_panel, earlier_tape | later_tape
     winner = lock["winner"]
     books = {capital: replay(days, panel, tape, weekly, start=START, capital=capital,
@@ -421,6 +477,7 @@ def run(args):
                    last=max(nav).isoformat() if nav else None) for name, nav in benchmarks[max(benchmarks)].items()
     }
     review_data["market_http_requests"] = 0
+    review_data["coverage"] = coverage
     if protected != verify_frozen_locks(ROOT):
         raise ValueError("A frozen file changed during the study")
     (args.out / "phase24_report.md").write_text(report_text(review_data, lock), encoding="utf-8")
@@ -432,6 +489,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--end", type=date.fromisoformat, default=date(2026, 12, 3))
     parser.add_argument("--calendar", type=Path, default=ROOT / "data/calendar.csv")
+    parser.add_argument("--coverage-only", action="store_true", help="Validate both segments without writing a lock")
     parser.add_argument("--opening-limits", type=Path,
                         help="Local Parquet with trade_date, contract_code, up_limit and down_limit known at the open")
     parser.add_argument("--benchmark-nav", type=Path,
@@ -451,11 +509,12 @@ def main():
         try:
             result = run(args)
         except (OSError, RuntimeError, ValueError, KeyError, DuckDBError) as exc:
-            print(json.dumps(dict(status="failed", error_type=type(exc).__name__, **audit)))
+            print(json.dumps(dict(status="failed", error_type=type(exc).__name__,
+                                  reason=str(exc), **audit)))
             return 1
         if audit["market_http_requests"] != 0:
             raise RuntimeError("The Phase 24 study made an unexpected network request")
-    print(json.dumps(dict(status="ok", verdict=result["verdict"], **audit)))
+    print(json.dumps((result if args.coverage_only else dict(status="ok", verdict=result["verdict"])) | audit))
     return 0
 
 

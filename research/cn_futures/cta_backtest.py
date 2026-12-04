@@ -94,8 +94,6 @@ class Book:
     daily: list = field(default_factory=list)
     blocked_orders: int = 0
     missing_limit_orders: int = 0
-    proxy_checks: int = 0
-    proxy_blocked_orders: int = 0
     official_lock_orders: int = 0
     unavailable_open_orders: int = 0
 
@@ -220,32 +218,23 @@ def transaction(product, quote, lots):
             round(abs(lots) * quote.multiplier * offset, 2), price)
 
 
+def has_opening_limits(quote):
+    return quote is not None and all(
+        value is not None and isfinite(value) for value in (quote.up_limit, quote.down_limit)
+    ) and 0 < quote.down_limit < quote.up_limit
+
+
 def executable(book, quote, side):
-    proxy = quote is not None and quote.up_limit is None and quote.down_limit is None
-    if proxy:
-        book.proxy_checks += 1
+    has_limits = has_opening_limits(quote)
+    if not has_limits:
+        book.missing_limit_orders += 1
     if not quote or quote.open is None or not isfinite(quote.open) or quote.open <= 0:
         book.unavailable_open_orders += 1
-        book.proxy_blocked_orders += int(proxy)
-    elif proxy:
-        # The completed session tape identifies a lock in historical execution.
-        # None of these same-session fields is used to choose the order or its size.
-        if any(value is None or not isfinite(value) or value <= 0
-               for value in (quote.high, quote.low, quote.close, quote.pre_settle)):
-            book.missing_limit_orders += 1
-        elif quote.open == quote.high == quote.low == quote.close and (
-                (1 if side > 0 else -1) * (quote.close / quote.pre_settle - 1) >= .04 - 1e-12):
-            book.proxy_blocked_orders += 1
-        else:
-            return True
-    elif (quote.up_limit is not None and quote.down_limit is not None
-          and isfinite(quote.up_limit) and isfinite(quote.down_limit)
-          and 0 < quote.down_limit < quote.up_limit
-          and quote.down_limit <= quote.open <= quote.up_limit):
-        if (quote.open < quote.up_limit if side > 0 else quote.open > quote.down_limit):
+    elif has_limits and quote.down_limit <= quote.open <= quote.up_limit:
+        if quote.open < quote.up_limit if side > 0 else quote.open > quote.down_limit:
             return True
         book.official_lock_orders += 1
-    else:
+    elif has_limits:
         book.missing_limit_orders += 1
     book.blocked_orders += 1
     return False
@@ -258,7 +247,9 @@ def max_addition(book, product, quote, direction, volatility, target_vol):
     margin_room = (MARGIN_CAP * book.equity - margin) / (per_lot * PRODUCT_SPECS[product].margin_rate + MARGIN_CAP * (fee + slip))
     bucket_limit = BUCKET_CAP * target_vol
     bucket_room = (bucket_limit * book.equity - risk[BUCKET[product]]) / (per_lot * volatility + bucket_limit * (fee + slip))
-    return max(0, floor(min(margin_room, bucket_room) + 1e-12))
+    total_room = (target_vol * book.equity - sum(risk.values())) / (
+        per_lot * volatility + target_vol * (fee + slip))
+    return max(0, floor(min(margin_room, bucket_room, total_room) + 1e-12))
 
 
 def execute_open(book, day, signals, quotes, pending, rolls, target_vol, pnl):
@@ -267,6 +258,8 @@ def execute_open(book, day, signals, quotes, pending, rolls, target_vol, pnl):
         target = pending[product]
         signal = signals.get(product)
         holding = book.positions.get(product)
+        if holding and target is not FLAT:
+            holding.volatility = target.volatility
         if not holding and not target.risk:
             pending.pop(product)
             continue
@@ -354,8 +347,13 @@ def replay(days, signals, tape, weekly, *, start, campaign, target_vol, capital,
                                bucket_risk=dict(risk), bucket_pnl=dict(pnl)))
         if day in weekly:
             prior_target = allocate(today, streak, campaign, target_vol, capital, book.equity, products)
-            pending.update({product: prior_target.get(product, FLAT) for product in
-                            prior_target.keys() | book.positions.keys() | pending.keys()})
+            for product in prior_target.keys() | book.positions.keys() | pending.keys():
+                target = prior_target.get(product, FLAT)
+                observed = today.get(product)
+                if target is FLAT and observed and observed.vol60 is not None and (
+                        isfinite(observed.vol60) and observed.vol60 > 0):
+                    target = Target(0, observed.vol60)
+                pending[product] = target
         for product, holding in book.positions.items():
             current = today.get(product)
             if current and current.roll and current.contract != holding.contract:
