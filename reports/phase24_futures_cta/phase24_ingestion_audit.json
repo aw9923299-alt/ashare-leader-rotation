@@ -1,0 +1,128 @@
+{
+  "admission_status": "blocked_with_checkpoint",
+  "attempts": [
+    {
+      "completed_contract_ranges": 808,
+      "elapsed_seconds": 281.77,
+      "error": "RangeAdmissionError",
+      "exchange_http_requests": 0,
+      "exit_code": 1,
+      "failed_contract_code": "I2107.DCE",
+      "failed_delist_date": "2021-07-14",
+      "failed_trade_date": "2020-11-06",
+      "market_http_requests": 121,
+      "numeric_sample": {
+        "amount": 133.78,
+        "close": 700.5,
+        "high": null,
+        "low": null,
+        "oi": 377.0,
+        "open": null,
+        "pre_settle": 700.5,
+        "settle": 700.5,
+        "vol": 19.0
+      },
+      "planned_contract_ranges": 1933,
+      "reason": "invalid_daily_contract_bar",
+      "saturated_terminal_slices": 0,
+      "status": "failed",
+      "warehouse_leaf_slices": 0,
+      "warehouse_root_slices": 0,
+      "warehouse_split_slices": 0
+    },
+    {
+      "completed_contract_ranges": 1933,
+      "elapsed_seconds": 4616.5,
+      "error": "TushareError",
+      "exchange_http_requests": 0,
+      "exit_code": 1,
+      "market_http_requests": 1666,
+      "planned_contract_ranges": 1933,
+      "reason": null,
+      "saturated_terminal_slices": 0,
+      "status": "failed",
+      "warehouse_leaf_slices": 402,
+      "warehouse_root_slices": 622,
+      "warehouse_split_slices": 206
+    },
+    {
+      "completed_contract_ranges": 1933,
+      "elapsed_seconds": 984.97,
+      "error": "TushareError",
+      "exchange_http_requests": 0,
+      "exit_code": 1,
+      "market_http_requests": 243,
+      "planned_contract_ranges": 1933,
+      "reason": null,
+      "saturated_terminal_slices": 0,
+      "status": "failed",
+      "warehouse_leaf_slices": 566,
+      "warehouse_root_slices": 622,
+      "warehouse_split_slices": 231
+    },
+    {
+      "completed_contract_ranges": 1933,
+      "elapsed_seconds": 336.9,
+      "error": "TushareError",
+      "exchange_http_requests": 0,
+      "exit_code": 1,
+      "market_http_requests": 75,
+      "planned_contract_ranges": 1933,
+      "reason": null,
+      "saturated_terminal_slices": 0,
+      "status": "failed",
+      "warehouse_leaf_slices": 609,
+      "warehouse_root_slices": 622,
+      "warehouse_split_slices": 244
+    },
+    {
+      "completed_contract_ranges": 1933,
+      "elapsed_seconds": 666.21,
+      "error": "RangeAdmissionError",
+      "exchange_http_requests": 1,
+      "exit_code": 1,
+      "market_http_requests": 140,
+      "planned_contract_ranges": 1933,
+      "reason": "czce_pickup_evidence_rejected:MA:2024-05-27:HTTPError",
+      "saturated_terminal_slices": 0,
+      "status": "failed",
+      "warehouse_leaf_slices": 672,
+      "warehouse_root_slices": 622,
+      "warehouse_split_slices": 286
+    }
+  ],
+  "formal_cta_study": "not_evaluated_incomplete_lake",
+  "preset": "macro17",
+  "scope": "checkpoint_resume_this_round",
+  "totals": {
+    "elapsed_seconds": 6886.35,
+    "exchange_http_requests": 1,
+    "market_http_requests": 2245
+  },
+  "warehouse_blocker_evidence": {
+    "ambiguous_site_groups": [
+      {
+        "distinct_source_rows": 5,
+        "receipt_counts": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          3000.0
+        ]
+      }
+    ],
+    "market_http_requests": 0,
+    "product": "MA",
+    "reason": "czce_pickup_workbook_http_error",
+    "rows_on_day": 87,
+    "trade_date": "2024-05-27",
+    "window_end": "2024-06-03",
+    "window_rows": 555,
+    "window_start": "2024-05-24"
+  },
+  "window": {
+    "end": "2026-12-03",
+    "start": "2015-12-15"
+  }
+}
