@@ -1,0 +1,26 @@
+{
+  "status": "published",
+  "market_http_requests": 0,
+  "scope": "price_only",
+  "is_lock_sha256": "c7c8b1672cac47c48e0044967dcf4a6a26fe0c0c8b1f4609a6671e9954daa575",
+  "forecast_provenance": {
+    "RIDGE_EXISTING": {
+      "records": 35092,
+      "file": "RIDGE_EXISTING.jsonl",
+      "sha256": "c7d6c52604c9d958124aeb7bbe1e301a88fbdc1caef05e382b959216b9793688",
+      "chain_tail_sha256": "c540136245382fe1ce6d4c546503786f52ff8b06d7dc8bfa091279700c8dc43d"
+    },
+    "VALUEDIV_MONTHLY_COST": {
+      "records": 35092,
+      "file": "VALUEDIV_MONTHLY_COST.jsonl",
+      "sha256": "8b428ec453ca3fe5324ce82238fe94e6b28a73c1cc2eeea9b8e3c87b2a73ca6c",
+      "chain_tail_sha256": "a32a550bf580a77177ce9fc9d7a91585b20ceba481306e8abc4f4ab6ab07b9c1"
+    }
+  },
+  "files_sha256": {
+    "phase25_is_lock.json": "c7c8b1672cac47c48e0044967dcf4a6a26fe0c0c8b1f4609a6671e9954daa575",
+    ".oos_started": "c8901179ad7bf689e0924cdcd0e69190a421013cb4eab94d14c2961a8900151e",
+    "phase25_report.md": "ade9bb06aef125e9346d962adbbe094e40eb56e2c32b9fc6199ccbe786f60fe6",
+    "phase25_verdict.json": "ac71219afbe36f2149502a1f1bbda0d908abdf61ebedc17ccfc51bd60bb79939"
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "protocol": {
+    "windows": {
+      "W1": [
+        "2016-01-04",
+        "2026-11-20"
+      ],
+      "IS": [
+        "2016-01-04",
+        "2023-01-20"
+      ],
+      "OOS": [
+        "2023-01-21",
+        "2026-11-20"
+      ],
+      "W_Bear": [
+        "2021-03-01",
+        "2023-11-19"
+      ],
+      "Y2026": [
+        "2026-01-05",
+        "2026-11-20"
+      ]
+    },
+    "labels": [
+      20,
+      60
+    ],
+    "alpha_grid": [
+      1.0,
+      10.0,
+      100.0,
+      1000.0,
+      10000.0,
+      100000.0
+    ],
+    "alpha_validation_years": [
+      "2019",
+      "2020",
+      "2021",
+      "2022"
+    ],
+    "purge": "entry+20 and actual availability both strictly before the signal",
+    "fit_model": "expanding Ridge with intercept, MSE on chronological IS-only split",
+    "native_alpha": "fixed to existing-feature winner",
+    "slots": 3,
+    "retain": 5,
+    "cost_rule": "expected advantage strictly above full two-sided fees and one tick each side",
+    "valuediv_cost_calibration": "expanding positive slope on ValueDiv cross-sectional rank using purged 20D labels",
+    "native_candidates": [
+      "N1_HOLDER_SELL_VETO",
+      "N2_CONSENSUS_OFFENSE",
+      "N3_NATIVE_THREE_LEG",
+      "N4_VALUEDIV_CONSENSUS_BLEND",
+      "N5_RIDGE_PLUS_NATIVE"
+    ],
+    "native_features": [
+      "de_ratio_90d",
+      "net_insider_90d",
+      "eps_rev_60d",
+      "upgrade_ratio_90d"
+    ],
+    "existing_features": [
+      "EP",
+      "dv_ttm",
+      "LOW_TURNOVER_20D",
+      "AB_TURN_20_240",
+      "ILLIQ_20D",
+      "IVOL_60D",
+      "NEG_MAX_20D",
+      "LOW_VOL_60D",
+      "MOM_240_EX20",
+      "IND_X_MOM240",
+      "log_float_mv"
+    ],
+    "capital": [
+      450000,
+      2000000
+    ],
+    "causal_date": "report_date and ann_date strictly earlier than signal session",
+    "significance": {
+      "draws": 200,
+      "block_sessions": 20,
+      "correction": "Holm by family and metric"
+    }
+  },
+  "ridge": {
+    "alpha": 100000.0,
+    "trials": [
+      {
+        "alpha": 1.0,
+        "validation_months": 47,
+        "mse": 0.013643742843825649
+      },
+      {
+        "alpha": 10.0,
+        "validation_months": 47,
+        "mse": 0.01362870850465482
+      },
+      {
+        "alpha": 100.0,
+        "validation_months": 47,
+        "mse": 0.01362559916970662
+      },
+      {
+        "alpha": 1000.0,
+        "validation_months": 47,
+        "mse": 0.013625254094297665
+      },
+      {
+        "alpha": 10000.0,
+        "validation_months": 47,
+        "mse": 0.013625219207968496
+      },
+      {
+        "alpha": 100000.0,
+        "validation_months": 47,
+        "mse": 0.013625215715506454
+      }
+    ]
+  },
+  "first": "2016-01-04",
+  "last": "2023-01-20",
+  "sessions": 1717,
+  "native_coverage": {},
+  "source_sha256": {
+    "PIT300": "464e9172fce255ec3037193af2c77d0124d594770f789e0cb3b5d107c7d05a8e",
+    "ETF5": "33801184f8d9b5b44b8357804eb06c4ebd34c44709300a6df40eb63eba13de69",
+    "ETF9": "2d5d5e0655cb4c1f71ba9ff02a59c65b5b95ffb0021d134e63a8693aee48770f"
+  },
+  "study_sha256": {
+    "research/v2/phase25_arena.py": "5c0985ac91ebeedf1a640be0e8608fe15530fd47123fa3531ea138924e767fc3",
+    "research/v2/phase25_native_factors.py": "b1528caba25dd8d4c0700856042c012f7dbe1424b025a5f7d19e616c719a4360",
+    "research/lake/cn_native_factors.py": "239861da8cdcdfe161e6b66bd4c446851c951c06527e0db841c55c0c6788bba4",
+    "scripts/run_phase25_native_study.py": "23ebb4a21ca5b39b0ea57d324e57dde2791018e676d866223578f45414b08bbe"
+  }
+}

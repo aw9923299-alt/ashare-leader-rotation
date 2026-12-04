@@ -1,0 +1,123 @@
+{
+  "calibrated_price_only_study": "published_under_price_only",
+  "datasets": {
+    "report_rc": {
+      "attempts": [
+        {
+          "audit": {
+            "completed_leaf_slices": 473,
+            "peak_days_handled": {
+              "2020-04-29": "offset_paginated",
+              "2022-04-28": "offset_paginated"
+            },
+            "pending_slice": {
+              "end_date": "2022-08-17",
+              "start_date": "2022-08-14"
+            },
+            "reused_peak_symbols": 0,
+            "reused_slices": 361,
+            "saturated_terminal_slices": 0,
+            "split_slices": 117
+          },
+          "elapsed_seconds": 623.58,
+          "evidence": {
+            "date": "2022-08-17",
+            "end_date": "2022-08-17",
+            "null_fields": [
+              "eps"
+            ],
+            "numeric_sample": {
+              "eps": null
+            },
+            "reason": "invalid_native_row",
+            "rows": 4273,
+            "start_date": "2022-08-14",
+            "ts_code": "002027.SZ"
+          },
+          "exit_code": 1,
+          "market_http_requests": 234,
+          "status": "failed"
+        }
+      ],
+      "first_date": "2015-10-01",
+      "last_date": "2022-08-13",
+      "leaves": 473,
+      "peak_days_handled": {
+        "2020-04-29": {
+          "accepted_rows": 4975,
+          "initial_rows": 4975,
+          "mode": "offset_paginated"
+        },
+        "2022-04-28": {
+          "accepted_rows": 5206,
+          "initial_rows": 5000,
+          "mode": "offset_paginated"
+        }
+      },
+      "rows": 1193647,
+      "totals": {
+        "elapsed_seconds": 623.58,
+        "exchange_http_requests": 0,
+        "market_http_requests": 234
+      }
+    },
+    "stk_holdertrade": {
+      "attempts": [
+        {
+          "audit": {
+            "completed_leaf_slices": 28,
+            "peak_days_handled": {},
+            "pending_slice": {
+              "end_date": "2018-01-09",
+              "start_date": "2018-01-03"
+            },
+            "reused_peak_symbols": 0,
+            "reused_slices": 30,
+            "saturated_terminal_slices": 0,
+            "split_slices": 2
+          },
+          "elapsed_seconds": 5.17,
+          "evidence": {
+            "date": "2018-01-04",
+            "end_date": "2018-01-09",
+            "null_fields": [],
+            "numeric_sample": {
+              "after_share": 30559136.0,
+              "change_ratio": 293.1847,
+              "change_vol": 1011326269.0
+            },
+            "reason": "invalid_native_row",
+            "rows": 1467,
+            "start_date": "2018-01-03",
+            "ts_code": "600760.SH"
+          },
+          "exit_code": 1,
+          "market_http_requests": 1,
+          "status": "failed"
+        }
+      ],
+      "direction_recheck": {
+        "date": "2018-01-04",
+        "in_de": "DE",
+        "market_http_requests": 1,
+        "ts_code": "600760.SH"
+      },
+      "first_date": "2015-10-01",
+      "last_date": "2018-01-02",
+      "leaves": 28,
+      "peak_days_handled": {},
+      "rows": 18468,
+      "totals": {
+        "elapsed_seconds": 5.17,
+        "exchange_http_requests": 0,
+        "market_http_requests": 1
+      }
+    }
+  },
+  "formal_native_study": "not_evaluated_incomplete_sources",
+  "scope": "checkpoint_resume_this_round",
+  "window": {
+    "end": "2026-12-03",
+    "start": "2015-10-01"
+  }
+}
