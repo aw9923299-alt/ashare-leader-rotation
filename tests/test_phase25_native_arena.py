@@ -63,6 +63,7 @@ class NativeArenaTests(TestCase):
         self.assertFalse(arena.allows_swap(cost,0.,cost))
         self.assertTrue(arena.allows_swap(cost+1e-8,0.,cost))
         self.assertFalse(arena.allows_swap(np.nan,0.,cost))
+        self.assertIs(arena.allows_swap(np.float64(cost+1e-8),np.float64(0.),cost),True)
 
     def test_forecast_provenance_supplies_next_open_and_chain(self):
         market = SimpleNamespace(days=["2025-01-02","2025-01-03","2025-01-06"], stock=SimpleNamespace(codes=["000001.SZ"]))

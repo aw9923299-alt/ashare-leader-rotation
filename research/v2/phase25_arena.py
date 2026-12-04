@@ -242,7 +242,7 @@ def swap_cost(old_price, new_price, old_quantity, budget, day):
 
 
 def allows_swap(new, old, cost):
-    return np.isfinite(new) and np.isfinite(old) and new - old > cost
+    return bool(np.isfinite(new) and np.isfinite(old) and new - old > cost)
 
 
 def arena_replay(market, span, capital, scores, *, slots=3, retain=5, expected=None,
