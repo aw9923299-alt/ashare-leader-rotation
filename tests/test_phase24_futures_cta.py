@@ -164,6 +164,38 @@ class Phase24Tests(TestCase):
         self.assertNotIn(days[0].strftime("%Y%m%d"),
                          [params["trade_date"] for api, params in provider.calls if api == "fut_daily"])
 
+    def test_sc_zero_tonne_detail_does_not_mix_positive_units(self):
+        current = date(2020, 4, 27)
+        template = dict(trade_date="20200427", symbol="SC", vol_chg=0)
+        rows = [dict(template, warehouse="原油库", unit="桶", vol=743000),
+                dict(template, warehouse="空库点", unit="吨", vol=0),
+                dict(template, warehouse="合计", unit="吨", vol=743000)]
+        record = lake.warehouse_observation("SC", current, rows)
+        self.assertEqual((record["total_vol"], record["unit"]), (743000, "桶"))
+        with self.assertRaisesRegex(ValueError, "Mixed warehouse units"):
+            lake.warehouse_observation("SC", current, [rows[0], dict(rows[1], vol=1), rows[2]])
+
+    def test_sc_positive_unit_conflict_requires_matching_exchange_details(self):
+        current = date(2020, 6, 12)
+        template = dict(trade_date="20200612", symbol="SC", vol_chg=0)
+        rows = [dict(template, warehouse="第一库", unit="桶", vol=1000),
+                dict(template, warehouse="第二库", unit="吨", vol=2000)]
+        official = dict(o_tradingday="20200612", o_cursor=[
+            dict(VARNAME="中质含硫原油$$Crude", WHABBRNAME=name, WGHTUNIT="3", WRTWGHTS=str(size),
+                 ROWSTATUS=kind, REGSORT="1")
+            for name, size, kind in (("第一库", 1000, "0"), ("第二库", 2000, "0"),
+                                     ("合计", 3000, "1"), ("总计", 3000, "2"))
+        ])
+        report = lambda _: json.dumps(official, ensure_ascii=False).encode("utf-8")
+        record = lake.warehouse_observation("SC", current, rows, ine_report=report)
+        self.assertEqual((record["total_vol"], record["unit"]), (3000, "桶"))
+        self.assertEqual(json.loads(record["warehouses"])["unit_evidence"]["verified_total"], 3000)
+        with self.assertRaisesRegex(lake.RangeAdmissionError, "ine_warehouse_evidence_rejected"):
+            lake.warehouse_observation("SC", current, [rows[0], dict(rows[1], vol=2001)], ine_report=report)
+        official["o_cursor"][-1]["WRTWGHTS"] = "3001"
+        with self.assertRaisesRegex(lake.RangeAdmissionError, "ine_warehouse_evidence_rejected"):
+            lake.warehouse_observation("SC", current, rows, ine_report=report)
+
     def test_czce_one_positive_pickup_clears_locally_but_two_require_evidence(self):
         current = date(2024, 5, 27)
         template = dict(trade_date="20240527", symbol="MA", wh_id="0841",

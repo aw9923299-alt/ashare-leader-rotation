@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 from time import perf_counter, sleep
+from urllib.parse import urlsplit
 from urllib.request import Request, build_opener
 
 if not __package__:
@@ -13,6 +14,7 @@ if not __package__:
 
 from research.lake.cn_futures import PRESETS, SYNC_MODES, RangeAdmissionError, synchronize
 from research.lake.czce_warehouse import MAX_WORKBOOK_BYTES, local_workbook
+from research.lake.ine_warehouse import local_sc_report
 from research.lake.offline import dump
 from research.lake.schemas import lake_root
 from tushare_client import NoRedirect, TushareClient, TushareError
@@ -48,7 +50,8 @@ def main():
         sleep(max(0., 1.5 + previous_exchange_request-perf_counter()))
         previous_exchange_request = perf_counter()
         exchange_requests += 1
-        request = Request(url, headers={"User-Agent":"Mozilla/5.0", "Referer":"https://www.czce.com.cn/"})
+        referer = f"https://{urlsplit(url).hostname}/"
+        request = Request(url, headers={"User-Agent":"Mozilla/5.0", "Referer":referer})
         with opener.open(request,timeout=15) as response:
             return response.read(MAX_WORKBOOK_BYTES+1)
 
@@ -61,8 +64,11 @@ def main():
         def workbook(current):
             return local_workbook(root,current,official_download)
 
+        def sc_report(current):
+            return local_sc_report(root, current, official_download)
+
         rows = synchronize(root, client, products,args.start_date,args.end_date,resume=args.resume,
-                           mode=args.mode,audit=audit,czce_workbook=workbook)
+                           mode=args.mode,audit=audit,czce_workbook=workbook,ine_report=sc_report)
     except Exception as exc:
         reason = str(exc) if isinstance(exc, RangeAdmissionError) else None
         retryable = isinstance(exc, TushareError) and bool(re.search(

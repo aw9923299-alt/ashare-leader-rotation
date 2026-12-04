@@ -64,7 +64,7 @@ def numeric(value):
         return None
 
 
-def warehouse(rows, day, code, *, products=PRODUCTS, identity=None, czce_workbook=None):
+def warehouse(rows, day, code, *, products=PRODUCTS, identity=None, czce_workbook=None, ine_report=None):
     if len(rows) >= WSR_LIMIT:
         raise WarehouseLimit("Warehouse response may be truncated")
     exchange = products[code]
@@ -83,7 +83,7 @@ def warehouse(rows, day, code, *, products=PRODUCTS, identity=None, czce_workboo
                 ) from None
             if evidence is not None and identity is None:
                 identity = warehouse_site
-    distinct = {}
+    distinct, names = {}, {}
     for row in rows:
         name = (row["warehouse"] or "").strip()
         unit = (row["unit"] or "").strip()
@@ -96,12 +96,32 @@ def warehouse(rows, day, code, *, products=PRODUCTS, identity=None, czce_workboo
         if key in distinct and distinct[key] != (volume, unit):
             raise ValueError("Conflicting warehouse totals")
         distinct[key] = volume, unit
+        names[key] = name
     if distinct:
         units = {unit for _, unit in distinct.values()}
+        unit_evidence = None
+        if code == "SC" and units == {"桶", "吨"}:
+            positive_units = {unit for volume, unit in distinct.values() if volume > 0}
+            if positive_units == {"桶"}:
+                units.remove("吨")
+            elif ine_report is not None:
+                from research.lake.ine_warehouse import verify_sc_units
+
+                stamp = date.fromisoformat(day)
+                observed = [(names[key], volume) for key, (volume, _) in distinct.items() if volume > 0]
+                try:
+                    unit_evidence = verify_sc_units(ine_report(stamp), stamp, observed)
+                except (OSError, ValueError, KeyError, TypeError) as exc:
+                    raise WarehouseEvidenceError(
+                        f"ine_warehouse_evidence_rejected:{code}:{stamp}:{type(exc).__name__}"
+                    ) from None
+                units = {"桶"}
         if len(units) != 1:
             raise ValueError("Mixed warehouse units")
         total = sum(value for value, _ in distinct.values())
         details = {"warehouses": len(distinct)}
+        if unit_evidence is not None:
+            details["unit_evidence"] = unit_evidence
         if evidence is not None:
             if total != evidence["verified_total"]:
                 raise WarehouseEvidenceError(f"czce_pickup_daily_total_differs:{code}:{stamp}")
