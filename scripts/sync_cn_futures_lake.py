@@ -3,6 +3,7 @@ import argparse
 from datetime import date
 import json
 from pathlib import Path
+import re
 import sys
 from time import perf_counter, sleep
 from urllib.request import Request, build_opener
@@ -12,8 +13,9 @@ if not __package__:
 
 from research.lake.cn_futures import PRESETS, SYNC_MODES, RangeAdmissionError, synchronize
 from research.lake.czce_warehouse import MAX_WORKBOOK_BYTES, local_workbook
+from research.lake.offline import dump
 from research.lake.schemas import lake_root
-from tushare_client import NoRedirect, TushareClient
+from tushare_client import NoRedirect, TushareClient, TushareError
 
 
 def main():
@@ -33,6 +35,7 @@ def main():
     previous_exchange_request = 0.
     started = perf_counter()
     audit = {}
+    root = lake_root(repo)
     opener = build_opener(NoRedirect())
 
     def transport(request, *, timeout):
@@ -51,7 +54,6 @@ def main():
 
     try:
         client = TushareClient(settings, request_interval=2.0, transport=transport)
-        root = lake_root(repo)
         client.cache = root / "cn_futures/provider_cache"
         if not client.configured:
             raise ValueError("Missing Tushare configuration")
@@ -63,12 +65,18 @@ def main():
                            mode=args.mode,audit=audit,czce_workbook=workbook)
     except Exception as exc:
         reason = str(exc) if isinstance(exc, RangeAdmissionError) else None
-        print(json.dumps(dict(status="failed", error=type(exc).__name__, reason=reason, market_http_requests=requests,
-                              exchange_http_requests=exchange_requests,
-                              elapsed_seconds=round(perf_counter() - started, 2), **audit)))
+        retryable = isinstance(exc, TushareError) and bool(re.search(
+            r"请求失败：(网络连接失败|服务限流 429|HTTP (408|425|429|500|502|503|504))$", str(exc)))
+        result = dict(status="failed", error=type(exc).__name__, reason=reason, retryable=retryable,
+                      market_http_requests=requests, exchange_http_requests=exchange_requests,
+                      elapsed_seconds=round(perf_counter() - started, 2), **audit)
+        dump(root / "cn_futures/last_blocker.json", result)
+        print(json.dumps(result))
         return 1
-    print(json.dumps(dict(status="ok", rows=rows, market_http_requests=requests, exchange_http_requests=exchange_requests,
-                          elapsed_seconds=round(perf_counter() - started, 2), **audit)))
+    result = dict(status="ok", rows=rows, market_http_requests=requests, exchange_http_requests=exchange_requests,
+                  elapsed_seconds=round(perf_counter() - started, 2), **audit)
+    dump(root / "cn_futures/last_sync.json", result)
+    print(json.dumps(result))
     return 0
 
 

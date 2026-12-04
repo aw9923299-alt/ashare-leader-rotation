@@ -178,7 +178,13 @@ export default function DataCenterResults({overview}: {overview: Overview}) {
   const [tab, setTab] = useState<(typeof tabs)[number][0]>("ashare");
   return <Panel title="最新运行结果">
     <Segmented label="结果市场" options={tabs} value={tab} onChange={setTab} />
-    {tab === "ashare" && <AshareBrief status={overview.ashare_status} />}
+    {tab === "ashare" && <>
+      <AshareBrief status={overview.ashare_status} />
+      <section className="data-center-result" aria-label="A 股本土因子湖仓">
+        <h3>本土因子湖仓水位</h3>
+        <Watermarks rows={overview.lake_watermarks.filter((row) => row.dataset.startsWith("cn_equity/"))} />
+      </section>
+    </>}
     {tab === "us" && <UsResult study={overview.us_etf_study} watermarks={overview.lake_watermarks} />}
     {tab === "futures" && <FuturesResult overview={overview} />}
   </Panel>;

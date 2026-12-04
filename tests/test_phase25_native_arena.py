@@ -15,7 +15,7 @@ from research.lake import cn_native_factors as lake
 from research.lake.catalog import connect
 from research.lake.phase21_storage import atomic_parquet
 from research.v2 import phase25_arena as arena
-from scripts.run_phase25_native_study import allocation_trace
+from scripts.run_phase25_native_study import allocation_trace, report
 
 
 class NativeArenaTests(TestCase):
@@ -82,6 +82,88 @@ class NativeArenaTests(TestCase):
         self.assertIsNone(trace["target_slot_changes"])
         self.assertIsNone(trace["fills"])
         self.assertIsNone(trace["traded_rmb"])
+        row = dict(sessions=10,net_return_pct=1.,cagr_pct=1.,max_dd_pct=-1.,calmar=1.)
+        result = dict(first_common_monthly_signal="2020-01-01",tail_labels={},style_attribution={},native_court=[],
+                      cost_2x2={},ridge_weight_stability={},paired_oos={},
+                      arena={"450000":{"THREE_PILLAR_60_40":{"IS":row,"OOS":row,"execution":trace}}})
+        self.assertIn("| THREE_PILLAR_60_40 | OOS | 10 | 1.000 | 1.000 | -1.000 | 1.000 | — | — |",
+                      report(result,dict(native_coverage={},ridge={"alpha":1.})))
+
+    def test_extended_alpha_grid_and_valuediv_monthly_cost_gate(self):
+        self.assertEqual(arena.ALPHAS,(1.,10.,100.,1000.,10000.,100000.))
+        month = 300
+        value = np.array([.20,.80])
+        fields = {name:value for name in (*arena.EXISTING,"ValueDiv_v2")}
+        samples = {250:(np.tile([[-1.],[1.]],(1,len(arena.EXISTING))),np.array([0.,.002]),np.array([271,271]))}
+        value_samples = {250:(np.array([[-1.],[1.]]),np.array([0.,.002]),np.array([271,271]))}
+        with patch.object(arena,"MIN_TRAIN_MONTHS",1):
+            scores, estimates = arena.score_forecasts({month:(np.array([0,1]),fields)},samples,1000.,{month},
+                                                    value_samples=value_samples)
+        self.assertEqual(scores["VALUEDIV_MONTHLY"][month],{0:.2,1:.8})
+        forecast = estimates["VALUEDIV_MONTHLY"][month]
+        self.assertAlmostEqual(forecast[1]-forecast[0],.002)
+        threshold = arena.swap_cost(1000,950,800,900_000,"2026-11-20")
+        self.assertFalse(arena.allows_swap(forecast[1],forecast[0],threshold))
+
+    def test_peak_offset_pages_deduplicate_and_resume(self):
+        stamp = date(2020,4,29)
+        example = dict(ts_code="000001.SZ",report_date="20200429",org_name="Example",quarter="2020Q4")
+        page = [dict(example,eps=i) for i in range(5000)]
+        calls = []
+        def fetch(dataset, params, fields):
+            calls.append(params.copy())
+            if "offset" not in params:
+                return page[:4975]
+            return page if params["offset"] == 0 else [page[-1],dict(example,eps=5000)]
+        result = lake.collect_windows(self.root,lake.CONSENSUS,stamp,stamp,fetch,resume=True,audit={})
+        self.assertEqual(result["rows"],5001)
+        self.assertEqual(result["peak_days_handled"],{"2020-04-29":"offset_paginated"})
+        self.assertEqual(result["saturated_terminal_slices"],0)
+        self.assertEqual([(r["limit"],r["offset"]) for r in calls[1:]],[(5000,0),(5000,5000)])
+        lake.collect_windows(self.root,lake.CONSENSUS,stamp,stamp,fetch,resume=True,audit={})
+        self.assertEqual(len(calls),3)
+
+    def test_peak_ignored_offset_falls_back_to_verified_pit_symbols_and_resumes(self):
+        stamp = date(2020,4,29)
+        roster, second = ["000001.SZ","000002.SZ"], []
+        atomic_parquet(self.root/lake.NATIVE/"peak_universe.parquet",
+                       pa.table({"trade_date":pa.array([stamp]*2,type=pa.date32()), "ts_code":roster}))
+        example = dict(ts_code=roster[0],report_date="20200429",org_name="Example",quarter="2020Q4")
+        page = [dict(example,eps=i) for i in range(4975)]
+        def fetch(dataset, params, fields):
+            symbol = params.get("ts_code")
+            if not symbol:
+                return page
+            second.append(symbol)
+            if second == roster:
+                raise TimeoutError("sample")
+            return [dict(example,ts_code=symbol,eps=1)]
+        with self.assertRaises(TimeoutError):
+            lake.collect_windows(self.root,lake.CONSENSUS,stamp,stamp,fetch,resume=True,audit={})
+        result = lake.collect_windows(self.root,lake.CONSENSUS,stamp,stamp,fetch,resume=True,audit={})
+        self.assertEqual(second,[roster[0],roster[1],roster[1]])
+        self.assertEqual(result["rows"],2)
+        self.assertEqual(result["reused_peak_symbols"],1)
+        self.assertEqual(result["peak_days_handled"],{"2020-04-29":"pit300_symbol_fallback"})
+
+    def test_restructuring_increase_keeps_raw_ratio_and_clips_factors(self):
+        stamp = date(2018,1,4)
+        record = dict(ts_code="600760.SH",holder_name="Example",holder_type="C",in_de="IN",
+                      change_vol=1011326269.,change_ratio=293.1847,after_share=30559136.)
+        admitted = lake.normalize_row(lake.HOLDERS,record,stamp)
+        self.assertAlmostEqual(admitted["change_ratio"],2.931847)
+        for change in (dict(in_de="DE"),dict(change_ratio=-1),dict(change_vol=-1),dict(change_ratio=float("inf"))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                lake.normalize_row(lake.HOLDERS,dict(record,**change),stamp)
+        base = self.root / lake.NATIVE
+        atomic_parquet(base/"signal_universe.parquet",pa.table(
+            {"ts_code":[record["ts_code"]]*2,"trade_date":pa.array([stamp,stamp+timedelta(days=1)],type=pa.date32())}))
+        atomic_parquet(base/lake.HOLDERS/"slices/sample.parquet",
+                       pa.Table.from_pylist([admitted],schema=lake.SOURCES[lake.HOLDERS].arrow))
+        with connect() as db:
+            lake.register_native(db,self.root)
+            self.assertEqual(db.execute("select in_ratio_90d,net_insider_90d from v_cn_pit_holdertrade_90d "
+                                        "order by trade_date").fetchall(),[(0.,0.),(.2,.2)])
 
     def test_saturated_windows_bisect_and_resume_without_refetch(self):
         first, end = date(2025,1,1), date(2025,1,7)

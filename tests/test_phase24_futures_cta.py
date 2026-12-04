@@ -1,5 +1,6 @@
 """Offline lake, real-futures ledger, admission and Phase 24 study regressions."""
 
+from collections import defaultdict
 from dataclasses import replace
 from datetime import date, timedelta
 from io import BytesIO
@@ -213,7 +214,7 @@ class Phase24Tests(TestCase):
         lake.validate_daily([row])
         self.assertEqual((row["open"], row["settle"], row["vol"], row["amount"]), (None, 943., 240., 452.64))
 
-    def test_fg1901_settlement_only_requires_delist_date_and_zero_oi(self):
+    def test_fg1901_settlement_only_retains_zero_oi_and_quantity(self):
         expiry = date(2019, 1, 15)
         code = "FG1901.ZCE"
         contracts = {code: dict(exchange="CZCE", underlying="FG", list_date=date(2018, 1, 16),
@@ -226,20 +227,50 @@ class Phase24Tests(TestCase):
         lake.validate_daily([row], contracts)
         self.assertEqual(tuple(row[key] for key in ("open", "high", "low", "close", "vol", "oi", "amount")),
                          (None, None, None, None, 116., 0., 313.9))
-        for change in (dict(oi=1.), dict(open=1353.), dict(close=0.), dict(settle=0.), dict(pre_settle=0.)):
+        for change in (dict(open=1353.), dict(close=0.), dict(settle=0.), dict(pre_settle=0.)):
             with self.subTest(change=change):
                 with self.assertRaises(ValueError):
                     list(lake.daily_rows([dict(raw, **change)], expiry, "CZCE", contracts))
                 with self.assertRaises(ValueError):
                     lake.validate_daily([dict(row, **change)])
-        prior = expiry - timedelta(days=1)
-        with self.assertRaises(ValueError):
-            list(lake.daily_rows([dict(raw, trade_date="20190114")], prior, "CZCE", contracts))
-        with self.assertRaisesRegex(ValueError, "last trading day"):
-            lake.validate_daily([dict(row, trade_date=prior)], contracts)
         book = cta.Book(450_000)
         self.assertFalse(cta.executable(book, cta.Quote(None, 1353., 20., expiry, None, None), -1))
         self.assertEqual(book.unavailable_open_orders, 1)
+
+    def test_fg2206_delivery_settlement_only_requires_window_and_all_ohlc_missing(self):
+        current, expiry = date(2022,6,8), date(2022,6,15)
+        code = "FG2206.ZCE"
+        contracts = {code: dict(exchange="CZCE", underlying="FG", list_date=date(2021,6,16),
+                                delist_date=expiry, multiplier=20.)}
+        raw = dict(ts_code=code, trade_date="20220608", open=None, high=None, low=None, close=None,
+                   settle=1769., pre_settle=1762., vol=133., oi=667., amount=473.48)
+        row, = lake.daily_rows([raw], current, "CZCE", contracts)
+        lake.validate_daily([row], contracts)
+        self.assertEqual(row["oi"],667.)
+        self.assertTrue(all(row[k] is None for k in ("open","high","low","close")))
+        for change in (dict(open=1769.), dict(high=1770., low=1760.), dict(settle=0.), dict(pre_settle=0.)):
+            with self.subTest(change=change):
+                with self.assertRaises(ValueError):
+                    list(lake.daily_rows([dict(raw,**change)], current, "CZCE", contracts))
+                with self.assertRaises(ValueError):
+                    lake.validate_daily([dict(row,**change)], contracts)
+        boundary = expiry-timedelta(days=31)
+        self.assertEqual(len(list(lake.daily_rows([dict(raw,trade_date=boundary.isoformat())],
+                                                boundary, "CZCE", contracts))),1)
+        earlier = boundary-timedelta(days=1)
+        with self.assertRaises(ValueError):
+            list(lake.daily_rows([dict(raw,trade_date=earlier.isoformat())],earlier,"CZCE",contracts))
+        with self.assertRaisesRegex(ValueError,"outside the delivery window"):
+            lake.validate_daily([dict(row,trade_date=earlier)], contracts)
+        quote = cta.Quote(None,1769.,20.,expiry,None,None)
+        book = cta.Book(450_000)
+        book.positions["FG"] = cta.Position(code,2,1762.,20.,.1)
+        pnl = defaultdict(float)
+        book.mark_to({code:quote},pnl,at_open=True)
+        self.assertFalse(cta.executable(book,quote,-1))
+        self.assertEqual(book.equity,450_000.)
+        book.mark_to({code:quote},pnl,at_open=False)
+        self.assertEqual(book.equity,450_280.)
 
     def test_delivery_month_trade_without_auction_prices_is_admitted_and_defers_fill(self):
         current, expiry = date(2025, 12, 4), date(2025, 12, 12)
@@ -258,7 +289,7 @@ class Phase24Tests(TestCase):
                 lake.validate_daily([row], contracts)
                 self.assertEqual((row["open"], row["high"], row["low"], row["close"], row["vol"]),
                                  (None, None, None, 795., 73.))
-        for change in (dict(close=None), dict(close=0), dict(open=795., low=794.),
+        for change in (dict(close=0), dict(open=795., low=794.),
                        dict(settle=0), dict(pre_settle=0),
                        dict(open=795., high=794., low=793.), dict(open=795., high=800., low=796.)):
             with self.subTest(change=change):

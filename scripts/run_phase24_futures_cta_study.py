@@ -85,7 +85,7 @@ def load_segment(db, begin, end, limit_file):
 
 def metrics(days, returns):
     if not days:
-        return dict(sessions=0, first=None, last=None, net=None, max_drawdown=None, calmar=None,
+        return dict(sessions=0, first=None, last=None, net=None, annual_return=None, max_drawdown=None, calmar=None,
                     annual_volatility=None)
     values = np.asarray(returns, dtype=float)
     nav = np.r_[1., np.cumprod(1. + values)]
@@ -93,7 +93,7 @@ def metrics(days, returns):
     years = max(1, (days[-1] - days[0]).days + 1) / 365.25
     annual = float(nav[-1] ** (1 / years) - 1)
     return dict(sessions=len(days), first=days[0].isoformat(), last=days[-1].isoformat(), net=float(nav[-1] - 1),
-                max_drawdown=drawdown, calmar=annual / abs(drawdown) if drawdown < 0 else None,
+                annual_return=annual, max_drawdown=drawdown, calmar=annual / abs(drawdown) if drawdown < 0 else None,
                 annual_volatility=float(values.std(ddof=1) * np.sqrt(VOL_SESSIONS)) if len(values) > 1 else None)
 
 
@@ -317,13 +317,17 @@ def report_text(result, lock):
              "", "## macro17 商品池", "",
              *(f"- {name}：{'、'.join(products)}" for name, products in result["macro17"].items()),
              "", "第 17 个商品 P 为棕榈油，补足农产品桶的油脂敞口。",
-             "", "| 资金 | 窗口 | 首日 | 末日 | 会话 | 净收益 | 最大回撤 |",
-             "| --- | --- | --- | --- | ---: | ---: | ---: |"]
+             "", "| 资金 | 窗口 | 首日 | 末日 | 会话 | 净收益 | 年化 | 最大回撤 | Calmar |",
+             "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |"]
     def percent(value):
         return f"{value:.2%}" if value is not None else "—"
+    def number(value):
+        return f"{value:.4f}" if value is not None else "—"
     for capital, book in result["books"].items():
         for span, row in (book["windows"] | book["years"]).items():
-            lines.append(f"| {capital} | {span} | {row['first'] or '—'} | {row['last'] or '—'} | {row['sessions']} | {percent(row['net'])} | {percent(row['max_drawdown'])} |")
+            lines.append(f"| {capital} | {span} | {row['first'] or '—'} | {row['last'] or '—'} | {row['sessions']} | "
+                         f"{percent(row['net'])} | {percent(row['annual_return'])} | "
+                         f"{percent(row['max_drawdown'])} | {number(row['calmar'])} |")
     lines += ["", "## 信号量纲与典型分布", "",
               "面板波动率为日收益样本标准差乘 √242。TSMOM 将 20/60 日累计收益分别除以"
               " `Vol_ann × √(horizon / 242)`，各截在 [-2, 2] 后等权。旧分母多乘 √242，约 15.56 倍。",
@@ -331,8 +335,6 @@ def report_text(result, lock):
               "两项均无量纲，C2 分别赋予 65% 和 35% 权重。", "",
               "| 分量 | 有效品种日 | P10 | P50 | P90 |",
               "| --- | ---: | ---: | ---: | ---: |"]
-    def number(value):
-        return f"{value:.4f}" if value is not None else "—"
     for name, distribution in result["score_distribution"].items():
         quantiles = [number(distribution.get(key)) for key in ("p10", "p50", "p90")]
         lines.append(f"| {name} | {distribution['observations']} | {' | '.join(quantiles)} |")
@@ -428,7 +430,7 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--end", type=date.fromisoformat, required=True)
+    parser.add_argument("--end", type=date.fromisoformat, default=date(2026, 12, 3))
     parser.add_argument("--calendar", type=Path, default=ROOT / "data/calendar.csv")
     parser.add_argument("--opening-limits", type=Path,
                         help="Local Parquet with trade_date, contract_code, up_limit and down_limit known at the open")

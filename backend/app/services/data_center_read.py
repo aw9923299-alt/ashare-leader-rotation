@@ -23,6 +23,7 @@ from . import data_center_service as runner, hard_data_service, ops_service
 MODELS = ("binance_dual_momentum", "zero_cost_dual_momentum", "spy_buy_hold", "eight_etf_equal_weight")
 VERDICTS = ("OOS_OUTPERFORMED_SPY", "OOS_BELOW_SPY", "OOS_INCONCLUSIVE")
 WATERMARK = re.compile(r"(?:cn_futures/(?:contracts|daily_bars|dominant_map|warehouse_receipts)|"
+                       r"cn_equity/(?:stk_holdertrade|report_rc)|"
                        r"us_equity/(?:alpaca|massive)/(?:raw_bars_1[dm]|splits|dividends|daily_pit_factors))")
 UNITS = re.compile(r"[A-Za-z0-9. /吨手克千公斤人民币美元盎司张元币-]{1,18}")
 REFRESH_STATES = ("updated", "up_to_date", "limit_reached", "pending_upstream_publication", "failed",

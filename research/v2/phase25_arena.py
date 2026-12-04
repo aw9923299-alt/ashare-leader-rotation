@@ -14,12 +14,12 @@ from research.v2.unified_book import STOCK, targets
 
 EXISTING = ("EP", "dv_ttm", "LOW_TURNOVER_20D", "AB_TURN_20_240", "ILLIQ_20D", "IVOL_60D",
             "NEG_MAX_20D", "LOW_VOL_60D", "MOM_240_EX20", "IND_X_MOM240", "log_float_mv")
-ALPHAS = (.001, .01, .1, 1.)
+ALPHAS = (1., 10., 100., 1000., 10000., 100000.)
 VALIDATION_YEARS = ("2019", "2020", "2021", "2022")
 HORIZON = 20
 MIN_TRAIN_MONTHS = 12
 STYLE_NAMES = ("market_excess", "size", "ep_value", "low_ivol", "low_turnover")
-MODEL_VERSION = "phase25.purged-ridge.v1"
+MODEL_VERSION = "phase25.purged-ridge.v2"
 
 
 @dataclass(frozen=True)
@@ -196,10 +196,19 @@ def lock_ridge_alpha(samples, days, is_end):
                 trials=[dict(alpha=a, validation_months=len(forecasts[a]), mse=scores[a]) for a in scores])
 
 
-def score_forecasts(frames, samples, alpha, month_days, *, keys=EXISTING):
+def calibrated_scores(score, train_score, y):
+    centered = train_score - train_score.mean()
+    variance = np.mean(centered**2)
+    covariance = np.mean(centered * (y - y.mean()))
+    return score * (max(0., covariance / variance) if variance else 0.)
+
+
+def score_forecasts(frames, samples, alpha, month_days, *, keys=EXISTING, value_samples=None, weights=None):
     columns = "VALUEDIV_MONTHLY", "FIXED_EXISTING_EQ", "RIDGE_EXISTING"
     scores = {k: {} for k in columns}
     expected = {k: {} for k in columns[1:]}
+    if value_samples is not None:
+        expected[columns[0]] = {}
     for i in sorted(month_days & frames.keys()):
         names, fields = frames[i]
         value = fields["ValueDiv_v2"]
@@ -211,17 +220,23 @@ def score_forecasts(frames, samples, alpha, month_days, *, keys=EXISTING):
         if train is None:
             continue
         eq = x.mean(axis=1)
-        train_eq = train[0].mean(axis=1)
-        variance = np.mean((train_eq - train_eq.mean())**2)
-        cov = np.mean((train_eq - train_eq.mean()) * (train[1] - train[1].mean()))
-        slope = max(0., cov / variance) if variance else 0.
+        fitted_eq = calibrated_scores(eq, train[0].mean(axis=1), train[1])
         intercept, beta = fit_ridge(*train, alpha)
+        if weights is not None:
+            weights[i] = beta
         forecast = intercept + x @ beta
         candidates = np.isfinite(value)
         scores[columns[1]][i] = dict(zip(names[candidates], eq[candidates], strict=True))
         scores[columns[2]][i] = dict(zip(names[candidates], forecast[candidates], strict=True))
-        expected[columns[1]][i] = dict(zip(names[candidates], (slope * eq)[candidates], strict=True))
+        expected[columns[1]][i] = dict(zip(names[candidates], fitted_eq[candidates], strict=True))
         expected[columns[2]][i] = scores[columns[2]][i].copy()
+        if value_samples is not None:
+            value_train = purged_training(value_samples, i)
+            if value_train is None:
+                raise ValueError("ValueDiv calibration did not share the eligible training months")
+            value_rank = feature_matrix(fields, ("ValueDiv_v2",))[:,0]
+            fitted_value = calibrated_scores(value_rank, value_train[0][:,0], value_train[1])
+            expected[columns[0]][i] = dict(zip(names[candidates], fitted_value[candidates], strict=True))
     common = scores[columns[1]].keys()
     scores[columns[0]] = {i: row for i, row in scores[columns[0]].items() if i in common}
     return scores, expected
