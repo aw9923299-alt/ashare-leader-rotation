@@ -14,7 +14,7 @@ from research.v2.phase15_three_pillar_observer import MACRO
 from research.v2.phase20_extremes_resonance import windows
 from research.v2.phase25_arena import (EXISTING, HORIZON, arena_replay, feature_matrix, finite_ranks,
                                        score_forecasts, tail_preserving_horizon_returns)
-from research.v2.phase25a_zero_http_audit import BIAS_MAX, SPANS
+from research.v2.phase25a_zero_http_audit import SPANS
 from research.v2.unified_book import replay as replay_stock
 from scripts.run_phase4a_research import open_returns
 
@@ -24,6 +24,7 @@ NATIVE_MODELS = ("N1_HOLDER_SELL_VETO", "N2_CONSENSUS_OFFENSE", "N3_NATIVE_THREE
                  "N4_VALUEDIV_CONSENSUS_BLEND", "N5_RIDGE_PLUS_NATIVE")
 MAINBOARD = ("000","001","002","003","600","601","603","605")
 HORIZONS = (20, 60)
+BIAS_MAX = .10
 
 
 def attach_native(db, market, frames):

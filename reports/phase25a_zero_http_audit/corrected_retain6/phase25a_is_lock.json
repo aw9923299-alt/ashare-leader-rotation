@@ -1,0 +1,397 @@
+{
+  "protocol": {
+    "windows": {
+      "W1": [
+        "2016-01-04",
+        "2026-11-20"
+      ],
+      "IS": [
+        "2016-01-04",
+        "2023-01-20"
+      ],
+      "OOS": [
+        "2023-01-21",
+        "2026-11-20"
+      ],
+      "W_Bear": [
+        "2021-03-01",
+        "2023-11-19"
+      ],
+      "Y2026": [
+        "2026-01-05",
+        "2026-11-20"
+      ]
+    },
+    "capital_rmb": [
+      450000,
+      2000000
+    ],
+    "annual_transfer_fee": 0.001,
+    "cash_yield": 0.0,
+    "b4_cash_weight": "IS realized, same executed 80% core sleeve, cent rounding",
+    "umbrella_candidates": [
+      "U1_WEAK_BOND",
+      "U2_ABSMOM_BOND",
+      "U3_MULTIPERIOD_BOND",
+      "U4_BOND_WEAK_TO_CASH_U1",
+      "U4_BOND_WEAK_TO_CASH_U2"
+    ],
+    "macro_candidates": [
+      "MACRO_GNB_SHARPE_INVVOL",
+      "U4_BOND_WEAK_TO_CASH_MACRO_GNB"
+    ],
+    "selection": "mean IS Calmar across both capitals, declaration order in ties",
+    "paired_draws": 200,
+    "block_sessions": 20,
+    "correction": "Holm within candidate family and metric",
+    "calm": {
+      "bias20_max": 0.1,
+      "wilder_rsi14_max": 75.0,
+      "atr_multiple": 2.5,
+      "short_trade_sessions": 10,
+      "slots": 3,
+      "retain": 6
+    }
+  },
+  "inputs": {
+    "PIT300": "464e9172fce255ec3037193af2c77d0124d594770f789e0cb3b5d107c7d05a8e",
+    "PIT800": "b55225859a2c6059472fe30d1a310e651ab4b6f81eebb42602d18ea0c6f89d3f",
+    "ETF5": "33801184f8d9b5b44b8357804eb06c4ebd34c44709300a6df40eb63eba13de69",
+    "ETF9": "2d5d5e0655cb4c1f71ba9ff02a59c65b5b95ffb0021d134e63a8693aee48770f"
+  },
+  "study_code_sha256": {
+    "research/v2/phase25a_zero_http_audit.py": "a98bf929ec0b7e257217f8d7ba40bcea21a78bcecdf120101aefcb2007e49df9",
+    "scripts/run_phase25a_audit_study.py": "d148b961efdb54c81c6558f1e6c0a2b3811fa0d49d9e4354674a82ebc6f43b31",
+    "research/v2/phase20_satellite.py": "60f1e0bb88fd6b8023cb9172644ffa9cd1a1613980f2055c9786cd60852a70a9",
+    "research/v2/phase14_books.py": "f9d3b664dbaa83dc3ac4b5bc5793c233b1a7dfb567923c2ff23016619f44f813"
+  },
+  "b4": {
+    "signal": "B4_VALUE_DOUBLE_CLICK",
+    "selector": "SEL_VAL_OS_TOP2",
+    "hold_days": 20
+  },
+  "cash_controls": {
+    "PIT300_ex688": {
+      "450000": {
+        "E4M": {
+          "status": "matched",
+          "core_weight": 0.9064073892368469,
+          "cash_weight": 0.09359261076315306,
+          "target_is_vol": 0.14668674032639545,
+          "fitted_is_vol": 0.14668674022909683,
+          "difference": -9.729861361051917e-11
+        },
+        "THREE_PILLAR_60_40": {
+          "status": "matched",
+          "core_weight": 0.9517741524468875,
+          "cash_weight": 0.048225847553112544,
+          "target_is_vol": 0.11114373577149349,
+          "fitted_is_vol": 0.11114373572746138,
+          "difference": -4.4032111290448483e-11
+        }
+      },
+      "2000000": {
+        "E4M": {
+          "status": "matched",
+          "core_weight": 0.907665841285052,
+          "cash_weight": 0.09233415871494799,
+          "target_is_vol": 0.14716269173768406,
+          "fitted_is_vol": 0.14716269172124583,
+          "difference": -1.6438239658356224e-11
+        },
+        "THREE_PILLAR_60_40": {
+          "status": "matched",
+          "core_weight": 0.9535362497808819,
+          "cash_weight": 0.04646375021911808,
+          "target_is_vol": 0.11151960081091356,
+          "fitted_is_vol": 0.11151960082420068,
+          "difference": 1.3287121403138258e-11
+        }
+      }
+    },
+    "PIT800": {
+      "450000": {
+        "E4M": {
+          "status": "matched",
+          "core_weight": 0.9264774046641833,
+          "cash_weight": 0.07352259533581673,
+          "target_is_vol": 0.1497765040631176,
+          "fitted_is_vol": 0.14977650411641918,
+          "difference": 5.330158536764884e-11
+        },
+        "THREE_PILLAR_60_40": {
+          "status": "matched",
+          "core_weight": 0.9810168278381752,
+          "cash_weight": 0.01898317216182477,
+          "target_is_vol": 0.11437100992624952,
+          "fitted_is_vol": 0.11437101001106922,
+          "difference": 8.481970681373241e-11
+        }
+      },
+      "2000000": {
+        "E4M": {
+          "status": "matched",
+          "core_weight": 0.9278166199401312,
+          "cash_weight": 0.0721833800598688,
+          "target_is_vol": 0.15026957285063913,
+          "fitted_is_vol": 0.15026957286741605,
+          "difference": 1.6776913192018128e-11
+        },
+        "THREE_PILLAR_60_40": {
+          "status": "matched",
+          "core_weight": 0.9828258832967549,
+          "cash_weight": 0.01717411670324509,
+          "target_is_vol": 0.11475282570745775,
+          "fitted_is_vol": 0.11475282569361671,
+          "difference": -1.3841039425699364e-11
+        }
+      }
+    }
+  },
+  "umbrella_is": {
+    "450000": {
+      "U1_WEAK_BOND": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 126.51469333333334,
+        "cagr_pct": 12.307219923043021,
+        "max_dd_pct": -23.06407110572475,
+        "sharpe": 0.8854363548835877,
+        "calmar": 0.5336100407697858,
+        "period_oneway_turnover_pct": 1574.1353894847323,
+        "ann_oneway_turnover_pct_true": 221.86416089417892,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 12.111762386200951,
+        "defense_net_rmb": 234839.22,
+        "trend_net_rmb": 341313.98,
+        "nav_end_rmb": 1019316.12
+      },
+      "U2_ABSMOM_BOND": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 113.09425333333331,
+        "cagr_pct": 11.337732850576266,
+        "max_dd_pct": -26.56935522465187,
+        "sharpe": 0.760644861724647,
+        "calmar": 0.42672216750133124,
+        "period_oneway_turnover_pct": 1606.5625516478983,
+        "ann_oneway_turnover_pct_true": 226.4345588228255,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 11.510682362923497,
+        "defense_net_rmb": 217034.74,
+        "trend_net_rmb": 298587.57,
+        "nav_end_rmb": 958924.14
+      },
+      "U3_MULTIPERIOD_BOND": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 99.96744666666666,
+        "cagr_pct": 10.33737623775519,
+        "max_dd_pct": -20.65440359897591,
+        "sharpe": 0.7862148051206639,
+        "calmar": 0.5004926038274831,
+        "period_oneway_turnover_pct": 2413.749748620275,
+        "ann_oneway_turnover_pct_true": 340.20235245550765,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 12.225920549598653,
+        "defense_net_rmb": 225654.17,
+        "trend_net_rmb": 230592.56,
+        "nav_end_rmb": 899853.51
+      },
+      "U4_BOND_WEAK_TO_CASH_U1": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 125.53410666666664,
+        "cagr_pct": 12.238075727270292,
+        "max_dd_pct": -23.081987305268225,
+        "sharpe": 0.881101679439842,
+        "calmar": 0.5302002624564773,
+        "period_oneway_turnover_pct": 1700.2407100578807,
+        "ann_oneway_turnover_pct_true": 239.63788691555453,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 12.817577234340078,
+        "defense_net_rmb": 234270.7,
+        "trend_net_rmb": 337462.9,
+        "nav_end_rmb": 1014903.48
+      },
+      "U4_BOND_WEAK_TO_CASH_U2": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 112.72016444444444,
+        "cagr_pct": 11.309966218478618,
+        "max_dd_pct": -26.56935522465187,
+        "sharpe": 0.759038843412703,
+        "calmar": 0.42567710517810686,
+        "period_oneway_turnover_pct": 1680.9423715742198,
+        "ann_oneway_turnover_pct_true": 236.91791142746723,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 12.061347946853758,
+        "defense_net_rmb": 217023.31,
+        "trend_net_rmb": 296915.6,
+        "nav_end_rmb": 957240.74
+      },
+      "MACRO_GNB_SHARPE_INVVOL": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 121.74496222222224,
+        "cagr_pct": 11.968443722070688,
+        "max_dd_pct": -17.92010076417133,
+        "sharpe": 1.1343679619457179,
+        "calmar": 0.6678781486541567,
+        "period_oneway_turnover_pct": 881.765843871977,
+        "ann_oneway_turnover_pct_true": 124.27916960804802,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.7023201863642646,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 547852.33,
+        "nav_end_rmb": 997852.33
+      },
+      "U4_BOND_WEAK_TO_CASH_MACRO_GNB": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 121.74496222222224,
+        "cagr_pct": 11.968443722070688,
+        "max_dd_pct": -17.92010076417133,
+        "sharpe": 1.1343679619457179,
+        "calmar": 0.6678781486541567,
+        "period_oneway_turnover_pct": 881.765843871977,
+        "ann_oneway_turnover_pct_true": 124.27916960804802,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.7023201863642646,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 547852.33,
+        "nav_end_rmb": 997852.33
+      }
+    },
+    "2000000": {
+      "U1_WEAK_BOND": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 123.097405,
+        "cagr_pct": 12.065132844300376,
+        "max_dd_pct": -23.139675823583705,
+        "sharpe": 0.8715357650057547,
+        "calmar": 0.5214045752535446,
+        "period_oneway_turnover_pct": 1578.700343745977,
+        "ann_oneway_turnover_pct_true": 222.50756155301482,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 11.772003602149773,
+        "defense_net_rmb": 1055700.02,
+        "trend_net_rmb": 1436537.48,
+        "nav_end_rmb": 4461948.1
+      },
+      "U2_ABSMOM_BOND": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 114.100919,
+        "cagr_pct": 11.412245124386322,
+        "max_dd_pct": -26.66177631784288,
+        "sharpe": 0.7639851127020932,
+        "calmar": 0.42803768917485435,
+        "period_oneway_turnover_pct": 1612.0747253663494,
+        "ann_oneway_turnover_pct_true": 227.21146391302068,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 11.345883004336956,
+        "defense_net_rmb": 981182.67,
+        "trend_net_rmb": 1330742.98,
+        "nav_end_rmb": 4282018.38
+      },
+      "U3_MULTIPERIOD_BOND": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 97.625725,
+        "cagr_pct": 10.153026973865575,
+        "max_dd_pct": -20.742389660793535,
+        "sharpe": 0.7748758941674846,
+        "calmar": 0.48948202882604386,
+        "period_oneway_turnover_pct": 2413.073770220135,
+        "ann_oneway_turnover_pct_true": 340.10707768973367,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 11.867649357890798,
+        "defense_net_rmb": 1015017.46,
+        "trend_net_rmb": 965856.16,
+        "nav_end_rmb": 3952514.5
+      },
+      "U4_BOND_WEAK_TO_CASH_U1": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 122.23413449999998,
+        "cagr_pct": 12.003473992718394,
+        "max_dd_pct": -23.130012102519736,
+        "sharpe": 0.8676231703474955,
+        "calmar": 0.5189566671869904,
+        "period_oneway_turnover_pct": 1711.7765268743808,
+        "ann_oneway_turnover_pct_true": 241.2637853835761,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 12.468414958801523,
+        "defense_net_rmb": 1054634.47,
+        "trend_net_rmb": 1420313.72,
+        "nav_end_rmb": 4444682.69
+      },
+      "U4_BOND_WEAK_TO_CASH_U2": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 113.7139275,
+        "cagr_pct": 11.383636084277281,
+        "max_dd_pct": -26.66177631784288,
+        "sharpe": 0.7623338817265052,
+        "calmar": 0.4269646533887918,
+        "period_oneway_turnover_pct": 1687.8070787130239,
+        "ann_oneway_turnover_pct_true": 237.8854473200651,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 11.915797439137336,
+        "defense_net_rmb": 981139.8,
+        "trend_net_rmb": 1323046.02,
+        "nav_end_rmb": 4274278.55
+      },
+      "MACRO_GNB_SHARPE_INVVOL": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 119.15544900000002,
+        "cagr_pct": 11.781893118593413,
+        "max_dd_pct": -17.92229566899558,
+        "sharpe": 1.126959498154096,
+        "calmar": 0.6573874985767214,
+        "period_oneway_turnover_pct": 870.1419783065479,
+        "ann_oneway_turnover_pct_true": 122.64086124064333,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 1.4832197552513349,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 2383108.98,
+        "nav_end_rmb": 4383108.98
+      },
+      "U4_BOND_WEAK_TO_CASH_MACRO_GNB": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 119.15544900000002,
+        "cagr_pct": 11.781893118593413,
+        "max_dd_pct": -17.92229566899558,
+        "sharpe": 1.126959498154096,
+        "calmar": 0.6573874985767214,
+        "period_oneway_turnover_pct": 870.1419783065479,
+        "ann_oneway_turnover_pct_true": 122.64086124064333,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 1.4832197552513349,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 2383108.98,
+        "nav_end_rmb": 4383108.98
+      }
+    }
+  },
+  "e4m_v3": "U1_WEAK_BOND",
+  "macro_v3": "MACRO_GNB_SHARPE_INVVOL"
+}
