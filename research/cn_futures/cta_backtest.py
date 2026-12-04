@@ -318,15 +318,21 @@ def enforce_open_margin(book, day, quotes, pnl):
     raise ValueError("The hard 40% margin constraint cannot be met at the open")
 
 
-def replay(days, signals, tape, weekly, *, start, campaign, target_vol, capital, products=tuple(BUCKET)):
+def replay(days, signals, tape, weekly, *, start, campaign, target_vol, capital, products=tuple(BUCKET),
+           listing_days=None):
     """Use pre-start history solely for warm-up. Never schedule from the tape's future."""
     if campaign not in (*CAMPAIGNS, *DECOMPOSITION) or target_vol not in TARGET_VOLS or capital <= 0:
         raise ValueError("Invalid CTA candidate")
     book = Book(capital)
     prior_target, pending, rolls = {}, {}, {}
+    listing_days = {} if listing_days is None else listing_days
     streak = dict.fromkeys(products, 0)
     for day in days:
         today = signals.get(day, {})
+        first_listings = listing_days.get(day, ())
+        for product in first_listings:
+            if any(product in state for state in (today, book.positions, pending, rolls)):
+                raise ValueError(f"First listing has signal or order state: {day} {product}")
         for product in products:
             observed = today.get(product)
             streak[product] = streak[product] + 1 if observed and observed.settle is not None else 0
@@ -347,6 +353,9 @@ def replay(days, signals, tape, weekly, *, start, campaign, target_vol, capital,
                                bucket_risk=dict(risk), bucket_pnl=dict(pnl)))
         if day in weekly:
             prior_target = allocate(today, streak, campaign, target_vol, capital, book.equity, products)
+            for product in first_listings:
+                if product in prior_target:
+                    raise ValueError(f"First listing has signal or order state: {day} {product}")
             for product in prior_target.keys() | book.positions.keys() | pending.keys():
                 target = prior_target.get(product, FLAT)
                 observed = today.get(product)

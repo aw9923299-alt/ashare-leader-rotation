@@ -563,6 +563,171 @@ class Phase24Tests(TestCase):
             study.validate_coverage(days, panel, tape, dict.fromkeys(cta.BUCKET, days[0]),
                                     days[0], days[-1], "OOS")
 
+    def test_study_admits_authenticated_first_listing_through_coverage_entry(self):
+        launch, next_day = date(2018, 3, 26), date(2018, 3, 27)
+        last = date(2023, 1, 23)
+        days = [study.START, launch, next_day, study.IS_END, last]
+        panel, tape = tape_for(days, products=tuple(cta.BUCKET))
+        del panel[study.START]["SC"], panel[launch]["SC"]
+        root = Path(self.enterContext(TemporaryDirectory()))
+        calendar = root / "calendar.csv"
+        calendar.write_text("date,week_end\n" + "".join(f"{d},0\n" for d in days), encoding="utf8")
+        args = SimpleNamespace(out=root / "out", calendar=calendar, opening_limits=None,
+                               end=last, coverage_only=True)
+        receipt = dict(date=launch.isoformat(), contracts=["SCA"])
+        with (patch.object(study, "load_segment", return_value=(panel, tape)),
+              patch.object(study, "connect") as db, patch.object(study, "register_phase20"),
+              patch.object(study, "register_futures"),
+              patch.object(study, "validate_listing_days", create=True,
+                           side_effect=[{"SC": receipt}, {}])):
+            db.return_value.__enter__.return_value.execute.return_value.fetchall.return_value = [
+                (p, launch if p == "SC" else study.START) for p in cta.BUCKET]
+            result = study.run(args)
+        self.assertEqual(result["coverage"]["IS"]["SC"]["listing_no_signal"], receipt)
+        self.assertEqual(result["coverage"]["IS"]["SC"]["expected_sessions"], 3)
+        self.assertFalse(args.out.exists())
+
+    def test_first_listing_requires_complete_evidence_and_preceding_session_rank(self):
+        first, launch, following, later = weekdays(date(2021, 1, 7), 4)
+        codes = ("LH2109.DCE", "LH2111.DCE")
+        root = Path(self.enterContext(TemporaryDirectory()))
+        notice = root / "listing.html"
+        notice.write_bytes(b"fixture: only two first-listed contracts")
+        listing = dict(launch_date=launch.isoformat(), next_session=following.isoformat(), exchange="DCE",
+                       contracts=list(codes), source="https://example.test/listing", artifact=notice.name,
+                       sha256=digest(notice))
+        panel, tape = tape_for((first, launch, following, later), products=("LH", "CU"))
+        del panel[first]["LH"], panel[launch]["LH"]
+        del tape[launch]["LHA"]
+        tape[launch][codes[0]] = tape[launch]["CUA"]
+        tape[launch][codes[1]] = replace(tape[launch]["CUA"], open=None)
+        panel[following]["LH"] = replace(panel[following]["LH"], contract=codes[0])
+        tape[following][codes[0]] = tape[following]["LHA"]
+        listed = {"LH": launch, "CU": first}
+        with connect() as db:
+            db.execute("""
+                CREATE TABLE v_cn_futures_contracts(contract_code VARCHAR, underlying VARCHAR, exchange VARCHAR,
+                    list_date DATE, delist_date DATE, multiplier DOUBLE);
+                CREATE TABLE v_cn_futures_daily_bars(trade_date DATE, underlying VARCHAR, exchange VARCHAR,
+                    contract_code VARCHAR, vol DOUBLE, oi DOUBLE);
+                CREATE TABLE v_phase21_futures_roll(trade_date DATE, underlying VARCHAR, dominant_contract VARCHAR,
+                    oi_as_of DATE, is_roll_day BOOLEAN);
+            """)
+            db.executemany("INSERT INTO v_cn_futures_contracts VALUES (?, 'LH', 'DCE', ?, DATE '2030-01-01', 100)",
+                           [(code, launch) for code in codes])
+            db.executemany("INSERT INTO v_cn_futures_daily_bars VALUES (?, 'LH', 'DCE', ?, ?, ?)",
+                           [(launch, codes[0], 100, 200), (launch, codes[1], 0, 0)])
+            db.execute("INSERT INTO v_phase21_futures_roll VALUES (?, 'LH', ?, ?, false)",
+                       [following, codes[0], launch])
+            evidence = {(launch, code): dict(up_limit=140., down_limit=60., source="fixture",
+                        artifact_sha256=digest(notice), available_at=f"{launch}T08:55:00+08:00",
+                        first_match_at=f"{launch}T08:59:00+08:00") for code in codes}
+
+            def validate():
+                return study.validate_listing_days(db, [first, launch, following, later], panel, tape,
+                                                  listed, first, later, {"LH": listing}, root, evidence)
+
+            with patch.object(study, "BUCKET", {"LH": "agriculture", "CU": "metals"}):
+                audited = validate()
+                coverage = study.validate_coverage([first, launch, following, later], panel, tape,
+                                                   listed, first, later, "IS", listing_days=audited)
+                self.assertEqual(coverage["LH"]["expected_sessions"], 3)
+                self.assertEqual(coverage["LH"]["missing_signal"], 0)
+                self.assertEqual(coverage["LH"]["listing_no_signal"]["date"], launch.isoformat())
+                self.assertEqual(coverage["LH"]["listing_no_signal"]["contracts"], list(codes))
+                del panel[later]["LH"]
+                with self.assertRaisesRegex(ValueError, "LH missing_signal=1"):
+                    study.validate_coverage([first, launch, following, later], panel, tape,
+                                            listed, first, later, "IS", listing_days=audited)
+
+            snapshot = evidence.pop((launch, codes[1]))
+            with self.assertRaisesRegex(ValueError, "opening-limit evidence"):
+                validate()
+            evidence[launch, codes[1]] = snapshot
+            quote = tape[launch][codes[0]]
+            tape[launch][codes[0]] = replace(quote, open=150.)
+            with self.assertRaisesRegex(ValueError, "opening limit"):
+                validate()
+            tape[launch][codes[0]] = quote
+            db.execute("UPDATE v_phase21_futures_roll SET oi_as_of=trade_date")
+            with self.assertRaisesRegex(ValueError, "first dominant"):
+                validate()
+            db.execute("UPDATE v_phase21_futures_roll SET oi_as_of=?", [launch])
+            db.execute("UPDATE v_cn_futures_daily_bars SET oi=400 WHERE contract_code=?", [codes[1]])
+            with self.assertRaisesRegex(ValueError, "first dominant"):
+                validate()
+            db.execute("INSERT INTO v_cn_futures_daily_bars SELECT * FROM v_cn_futures_daily_bars LIMIT 1")
+            with self.assertRaisesRegex(ValueError, "daily bars"):
+                validate()
+            db.execute("DELETE FROM v_cn_futures_daily_bars WHERE contract_code=?", [codes[0]])
+            with self.assertRaisesRegex(ValueError, "daily bars"):
+                validate()
+            notice.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "listing notice"):
+                validate()
+
+    def test_opening_limit_receipt_rejects_late_conflicting_and_modified_evidence(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        artifact = root / "original.csv"
+        artifact.write_bytes(b"fixture original")
+        receipt = root / "receipt.csv"
+        header = ("trade_date,contract_code,up_limit,down_limit,available_at,first_match_at,"
+                  "source,artifact,sha256\n")
+        base = (f"2026-01-30,CU2603.SHF,140,60,2026-01-29T20:58:59+08:00,"
+                f"2026-01-29T20:59:00+08:00,fixture,{artifact.name},{digest(artifact)}\n")
+        receipt.write_text(header + base, encoding="utf8")
+        key = date(2026, 1, 30), "CU2603.SHF"
+        evidence = study.load_opening_limit_evidence(receipt)
+        self.assertEqual(evidence[key]["down_limit"], 60.)
+        gaps = root / "gaps.csv"
+        gaps.write_text("date,contract,reason\n2026-01-30,CU2603.SHF,invalid_limit\n", encoding="utf8")
+        day, code = key
+        quote = cta.Quote(100., 100., 5., date(2026, 3, 1), 140., 60.)
+        with self.assertRaisesRegex(ValueError, "verified=0 missing_or_invalid=1"):
+            study.validate_snapshot_gaps(gaps, {day: {code: quote}}, day, day, {})
+        with self.assertRaisesRegex(ValueError, "mismatched"):
+            study.validate_snapshot_gaps(gaps, {day: {code: replace(quote, up_limit=141.)}}, day, day, evidence)
+        verified = study.validate_snapshot_gaps(gaps, {day: {code: quote}}, day, day, evidence)
+        self.assertEqual((len(verified), verified[0]["contract"]), (1, code))
+        for invalid, reason in (
+                (base.replace("20:58:59", "20:59:00"), "before first matching"),
+                (base + base.replace(",140,", ",141,"), "duplicate"),
+                (base.replace(",60,", ",nan,"), "invalid prices"),
+                (base.replace("2026-01-29T20:58:59", "2026-01-30T08:55:00"), "before first matching"),
+        ):
+            with self.subTest(reason=reason):
+                receipt.write_text(header + invalid, encoding="utf8")
+                with self.assertRaisesRegex(ValueError, reason):
+                    study.load_opening_limit_evidence(receipt)
+        receipt.write_text(header + base, encoding="utf8")
+        artifact.write_bytes(b"modified")
+        with self.assertRaisesRegex(ValueError, "digest"):
+            study.load_opening_limit_evidence(receipt)
+
+    def test_replay_first_listing_has_no_order_and_rejects_a_pending_order(self):
+        days = weekdays(date(2024, 1, 1), 71)
+        launch = days[67]
+        signals, quotes = tape_for(days, products=("LH", "CU"))
+        for day in days[:68]:
+            del signals[day]["LH"]
+        kwargs = dict(start=days[0], campaign=cta.CAMPAIGNS[0], target_vol=.10, capital=2_000_000,
+                      products=("LH", "CU"), listing_days={launch: {"LH"}})
+        weekly = {days[66], launch}
+        baseline = cta.replay(days, signals, quotes, weekly, **kwargs)
+        quotes[launch]["LHA"] = replace(quotes[launch]["LHA"], settle=9999., high=15000., close=1000.)
+        changed = cta.replay(days, signals, quotes, weekly, **kwargs)
+        self.assertEqual((changed.fills, changed.daily), (baseline.fills, baseline.daily))
+        self.assertTrue(any(fill.product == "CU" and fill.day == launch for fill in changed.fills))
+        self.assertFalse(any(fill.product == "LH" for fill in changed.fills))
+        self.assertEqual(changed.missing_limit_orders, 0)
+        signals[launch]["LH"] = signals[days[-1]]["LH"]
+        with self.assertRaisesRegex(ValueError, "First listing has signal or order state"):
+            cta.replay(days, signals, quotes, weekly, **kwargs)
+        del signals[launch]["LH"]
+        with patch.object(cta, "allocate", return_value={"LH": cta.Target(.02, .10)}):
+            with self.assertRaisesRegex(ValueError, "First listing has signal or order state"):
+                cta.replay(days, signals, quotes, weekly, **kwargs)
+
     def test_official_guard_defers_locks_missing_limits_and_unavailable_opens(self):
         days = weekdays(date(2024, 7, 1), 70)
         signals, quotes = tape_for(days)
@@ -762,6 +927,9 @@ class Phase24Tests(TestCase):
             f"{d},{1000 + i},{1000 + 2 * i}\n" for i, d in enumerate(days)), encoding="utf-8")
         limits = root / "limits.parquet"
         limits.touch()
+        # This synthetic universe is already listed at START.
+        listing_policy = root / "listing_policy.json"
+        listing_policy.write_text("{}", encoding="utf8")
         out = root / "report"
         args = SimpleNamespace(out=out, calendar=calendar, opening_limits=limits, end=days[-1],
                                benchmark_nav=benchmark, benchmark_sha256=digest(benchmark), three_pillar_db=None)
@@ -775,7 +943,7 @@ class Phase24Tests(TestCase):
 
         with (patch.object(study, "load_segment", side_effect=load),
               patch.object(study, "connect") as db, patch.object(study, "register_phase20"),
-              patch.object(study, "register_futures")):
+              patch.object(study, "register_futures"), patch.object(study, "LISTING_POLICY", listing_policy)):
             db.return_value.__enter__.return_value.execute.return_value.fetchall.return_value = [
                 (product, study.START) for product in cta.BUCKET]
             result = study.run(args)

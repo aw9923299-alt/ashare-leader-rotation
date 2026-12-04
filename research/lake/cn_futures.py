@@ -173,6 +173,11 @@ def validate_daily(rows, contracts=None):
     validate_market("cn_futures_daily_bars", pa.Table.from_pylist(rows, schema=FUT_BARS))
 
 
+def dominant_rank(row, contracts):
+    code = row["contract_code"]
+    return -row["oi"], -row["vol"], contracts[code]["delist_date"], code
+
+
 def roll_map(rows, contracts):
     """Today's selection uses only the prior session's tape and known listing intervals."""
     groups = defaultdict(lambda: defaultdict(list))
@@ -192,7 +197,7 @@ def roll_map(rows, contracts):
                                or r["contract_code"] == selected)}
             if candidates:
                 def rank(row):
-                    return (-row["oi"], -row["vol"], contracts[row["contract_code"]]["delist_date"], row["contract_code"])
+                    return dominant_rank(row, contracts)
 
                 winner = min(candidates.values(), key=rank)
                 code = winner["contract_code"]

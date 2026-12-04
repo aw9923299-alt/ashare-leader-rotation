@@ -20,6 +20,8 @@ from core.integrity import require_runtime_guard, verify_frozen_locks
 from research.cn_futures.cta_backtest import (BUCKET, CAMPAIGNS, CAPITALS, CARRY_SCALE, DECOMPOSITION,
                                              TARGET_VOLS, Quote, Signal, carry_score, has_opening_limits,
                                              replay, trend_score)
+from research.cn_futures.listing import (load_opening_limit_evidence, validate_listing_days,
+                                        validate_snapshot_gaps)
 from research.cn_futures.products import MACRO_CTA_BUCKETS, VOL_SESSIONS
 from research.lake.catalog import connect, literal
 from research.lake.cn_futures import register_futures
@@ -29,6 +31,8 @@ from research.lake.schemas import lake_root
 from research.v2.signed_baselines import rebuild_signed_baselines
 
 ROOT = Path(__file__).resolve().parents[1]
+LISTING_POLICY = ROOT / "data/verified/phase24_first_listings.json"
+OPENING_SNAPSHOT_GAPS = ROOT / "reports/phase24_futures_cta/phase24_followup_coverage_gaps.csv"
 START, IS_END, OOS_START = map(date.fromisoformat, ("2016-01-04", "2023-01-20", "2023-01-21"))
 BEAR = (date(2021, 3, 1), date(2023, 11, 19))
 DRAWS, BLOCK = 200, 20
@@ -44,6 +48,7 @@ PROTOCOL = {
     "decomposition_budget": "100% gross fixed notional or the IS-locked volatility target, before common caps",
     "contracts": list(BUCKET), "capitals": list(CAPITALS), "draws": DRAWS, "block_sessions": BLOCK,
     "limit_guard": "official_prices_required",
+    "listing_day_rule": "verified_first_listing_no_signal_no_orders",
     "verdict": {"positive_oos_cta_both_capitals": True, "both_oos_drawdowns_improve": True, "p_upper_max": .05},
 }
 
@@ -87,11 +92,12 @@ def load_segment(db, begin, end, limit_file):
     return panel, tape
 
 
-def validate_coverage(calendar, panel, tape, listed, begin, end, window):
+def validate_coverage(calendar, panel, tape, listed, begin, end, window, *, listing_days=None):
     days = sorted(day for day in calendar if begin <= day <= end)
     if not days:
         raise ValueError(f"{window} coverage failed: no expected exchange sessions")
     errors, coverage = [], {}
+    listing_days = {} if listing_days is None else listing_days
     for product in BUCKET:
         first_listed = listed.get(product)
         if first_listed is None:
@@ -100,6 +106,8 @@ def validate_coverage(calendar, panel, tape, listed, begin, end, window):
         eligible = [day for day in days if day >= first_listed]
         missing, invalid_limits = [], []
         for day in eligible:
+            if day == first_listed and product in listing_days:
+                continue
             signal = panel.get(day, {}).get(product)
             quote = tape.get(day, {}).get(signal.contract) if signal else None
             if (signal is None or quote is None or quote.expiry is None or quote.expiry < day
@@ -111,6 +119,8 @@ def validate_coverage(calendar, panel, tape, listed, begin, end, window):
                 invalid_limits.append(day)
         coverage[product] = dict(expected_sessions=len(eligible), missing_signal=len(missing),
                                  invalid_limits=len(invalid_limits), listed=first_listed.isoformat())
+        if product in listing_days:
+            coverage[product]["listing_no_signal"] = listing_days[product]
         if missing or invalid_limits:
             first_missing = min(missing + invalid_limits)
             errors.append(f"{product} missing_signal={len(missing)} invalid_limits={len(invalid_limits)}"
@@ -148,14 +158,15 @@ def summarize(series, begin, end):
     return metrics(days, [series[d] for d in days])
 
 
-def lock_candidates(days, panel, tape, weekly):
+def lock_candidates(days, panel, tape, weekly, *, listing_days=None):
     prefix = [d for d in days if d <= IS_END]
     if not prefix or prefix[-1] != IS_END:
         raise ValueError("The lake does not cover the complete IS window")
     rows = []
     for model, target in PROTOCOL["candidates"]:
         try:
-            book = replay(prefix, panel, tape, weekly, start=START, campaign=model, target_vol=target, capital=CAPITALS[0])
+            book = replay(prefix, panel, tape, weekly, start=START, campaign=model, target_vol=target,
+                          capital=CAPITALS[0], listing_days=listing_days)
         except ValueError as exc:
             rows.append(dict(model=model, target_vol=target, status="ineligible", reason=str(exc)))
             continue
@@ -283,7 +294,7 @@ def review(books, benchmarks, end):
                 macro17={name: list(products) for name, products in MACRO_CTA_BUCKETS.items()})
 
 
-def contribution_decomposition(days, panel, tape, weekly, end, target_vol):
+def contribution_decomposition(days, panel, tape, weekly, end, target_vol, *, listing_days=None):
     spans = {"W1": (START, end), "IS": (START, IS_END), "OOS": (OOS_START, end), "W_Bear": BEAR}
     result = {}
     for capital in CAPITALS:
@@ -291,7 +302,7 @@ def contribution_decomposition(days, panel, tape, weekly, end, target_vol):
         for model in DECOMPOSITION:
             try:
                 book = replay(days, panel, tape, weekly, start=START, campaign=model,
-                              target_vol=target_vol, capital=capital)
+                              target_vol=target_vol, capital=capital, listing_days=listing_days)
             except ValueError as exc:
                 cells[model] = dict(status="ineligible", reason=str(exc))
                 continue
@@ -347,8 +358,18 @@ def report_text(result, lock):
              "按真实合约开盘成交、结算价盯市。每侧扣除 2 ticks 滑点和万分之 1.5 手续费。",
              "组合年度首个共同交易日调回目标权重，两侧各扣 10 bp。OOS 使用 200 次 20 日配对块符号置换。",
              f"缺失或无效官方板价拒单 {result['missing_limit_orders']} 笔，"
-             f"官方板价拦截 {result['official_lock_orders']} 笔。开盘价为空时顺延。",
-             "", "## macro17 商品池", "",
+             f"官方板价拦截 {result['official_lock_orders']} 笔。开盘价为空时顺延。", "",
+             "## 挂牌首日与盘前快照", "",
+             f"已核验补采盘前快照 {len(result['opening_evidence']['verified_snapshots'])} 条。"
+             "通过挂牌首日门禁的品种当日无信号、无订单，逐合约证据见裁决 JSON。", "",
+             "| 分段 | 品种 | 挂牌首日 | 合约数 | 下一交易会话主力 |",
+             "| --- | --- | --- | ---: | --- |"]
+    for window, products in result["coverage"].items():
+        for product, row in products.items():
+            if listing := row.get("listing_no_signal"):
+                lines.append(f"| {window} | {product} | {listing['date']} | {len(listing['contracts'])} | "
+                             f"{listing['next_dominant'] or '—'} |")
+    lines += ["", "## macro17 商品池", "",
              *(f"- {name}：{'、'.join(products)}" for name, products in result["macro17"].items()),
              "", "第 17 个商品 P 为棕榈油，补足农产品桶的油脂敞口。",
              "", "| 资金 | 窗口 | 首日 | 末日 | 会话 | 净收益 | 年化 | 最大回撤 | Calmar |",
@@ -428,6 +449,29 @@ def run(args):
     weekly = {day for day, flag in calendar.items() if flag}
     coverage_only = getattr(args, "coverage_only", False)
     coverage, failures = {}, []
+    listing_policy = json.loads(LISTING_POLICY.read_bytes())
+    notice_dir = root / "evidence/phase24_gate_followup"
+    evidence_path = getattr(args, "opening_limit_evidence", None)
+    opening_evidence = load_opening_limit_evidence(evidence_path)
+    listing_days = defaultdict(set)
+
+    def check_coverage(db, window, days, panel, tape, listed, begin, end):
+        audited = {}
+        try:
+            audited = validate_listing_days(db, sorted(calendar), panel, tape, listed, begin, end,
+                                            listing_policy, notice_dir, opening_evidence)
+        except ValueError as exc:
+            failures.append(f"{window} {exc}")
+        try:
+            coverage[window] = validate_coverage(days, panel, tape, listed, begin, end, window,
+                                                 listing_days=audited)
+        except ValueError as exc:
+            failures.append(str(exc))
+        for product, receipt in audited.items():
+            listing_days[date.fromisoformat(receipt["date"])].add(product)
+        if failures and not coverage_only:
+            raise ValueError(" | ".join(failures))
+
     with connect(":memory:") as db:
         register_phase20(db, root)
         register_futures(db, root)
@@ -437,14 +481,9 @@ def run(args):
         begin = date(2015, 12, 15)
         earlier_panel, earlier_tape = load_segment(db, begin, IS_END, limits)
         days = sorted(d for d in calendar if begin <= d <= IS_END)
-        try:
-            coverage["IS"] = validate_coverage(days, earlier_panel, earlier_tape, listed, START, IS_END, "IS")
-        except ValueError as exc:
-            if not coverage_only:
-                raise
-            failures.append(str(exc))
+        check_coverage(db, "IS", days, earlier_panel, earlier_tape, listed, START, IS_END)
         if not coverage_only:
-            lock = lock_candidates(days, earlier_panel, earlier_tape, weekly)
+            lock = lock_candidates(days, earlier_panel, earlier_tape, weekly, listing_days=listing_days)
             lock_path = args.out / "phase24_is_lock.json"
             if lock_path.exists() and json.loads(lock_path.read_bytes()) != lock:
                 raise ValueError("Existing IS lock differs. Use a new report directory to retain both versions.")
@@ -452,32 +491,35 @@ def run(args):
                 dump(lock_path, lock)
         later_panel, later_tape = load_segment(db, OOS_START, args.end, limits)
         later_days = sorted(d for d in calendar if OOS_START <= d <= args.end)
+        check_coverage(db, "OOS", later_days, later_panel, later_tape, listed, OOS_START, args.end)
         try:
-            coverage["OOS"] = validate_coverage(later_days, later_panel, later_tape, listed, OOS_START, args.end, "OOS")
+            snapshots = validate_snapshot_gaps(OPENING_SNAPSHOT_GAPS, later_tape, OOS_START, args.end,
+                                               opening_evidence)
         except ValueError as exc:
-            if not coverage_only:
-                raise
             failures.append(str(exc))
     if failures:
         raise ValueError(" | ".join(failures))
     if coverage_only:
-        return dict(status="coverage_ok", coverage=coverage)
+        return dict(status="coverage_ok", coverage=coverage, verified_opening_snapshots=len(snapshots))
     days.extend(later_days)
     panel, tape = earlier_panel | later_panel, earlier_tape | later_tape
     winner = lock["winner"]
     books = {capital: replay(days, panel, tape, weekly, start=START, capital=capital,
-                             campaign=winner["model"], target_vol=winner["target_vol"]) for capital in CAPITALS}
+                             campaign=winner["model"], target_vol=winner["target_vol"],
+                             listing_days=listing_days) for capital in CAPITALS}
     benchmarks = read_benchmarks(args.end, args.benchmark_nav, args.benchmark_sha256)
     review_data = review(books, benchmarks, args.end)
     review_data["score_distribution"] = score_distribution(panel, args.end)
     review_data["decomposition_2x2"] = contribution_decomposition(
-        days, panel, tape, weekly, args.end, winner["target_vol"])
+        days, panel, tape, weekly, args.end, winner["target_vol"], listing_days=listing_days)
     review_data["benchmark_coverage"] = {
         name: dict(observations=len(nav), first=min(nav).isoformat() if nav else None,
                    last=max(nav).isoformat() if nav else None) for name, nav in benchmarks[max(benchmarks)].items()
     }
     review_data["market_http_requests"] = 0
     review_data["coverage"] = coverage
+    review_data["opening_evidence"] = dict(verified_snapshots=snapshots,
+                                           receipt_sha256=digest(evidence_path) if evidence_path else None)
     if protected != verify_frozen_locks(ROOT):
         raise ValueError("A frozen file changed during the study")
     (args.out / "phase24_report.md").write_text(report_text(review_data, lock), encoding="utf-8")
@@ -492,6 +534,8 @@ def main():
     parser.add_argument("--coverage-only", action="store_true", help="Validate both segments without writing a lock")
     parser.add_argument("--opening-limits", type=Path,
                         help="Local Parquet with trade_date, contract_code, up_limit and down_limit known at the open")
+    parser.add_argument("--opening-limit-evidence", type=Path,
+                        help="Reviewed CSV receipts for first-listed contracts and the known snapshot gaps")
     parser.add_argument("--benchmark-nav", type=Path,
                         help="Signed historical CSV with trade_date, E4M and THREE_PILLAR_60_40 columns")
     parser.add_argument("--benchmark-sha256", help="Expected SHA-256 from the benchmark export sign-off")
