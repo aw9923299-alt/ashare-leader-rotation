@@ -100,22 +100,26 @@ def warehouse(rows, day, code, *, products=PRODUCTS, identity=None, czce_workboo
     if distinct:
         units = {unit for _, unit in distinct.values()}
         unit_evidence = None
-        if code == "SC" and units == {"桶", "吨"}:
-            positive_units = {unit for volume, unit in distinct.values() if volume > 0}
-            if positive_units == {"桶"}:
-                units.remove("吨")
-            elif ine_report is not None:
-                from research.lake.ine_warehouse import verify_sc_units
+        from research.lake.ine_warehouse import STOCK_UNITS, verify_stock_units
 
-                stamp = date.fromisoformat(day)
-                observed = [(names[key], volume) for key, (volume, _) in distinct.items() if volume > 0]
-                try:
-                    unit_evidence = verify_sc_units(ine_report(stamp), stamp, observed)
-                except (OSError, ValueError, KeyError, TypeError) as exc:
-                    raise WarehouseEvidenceError(
-                        f"ine_warehouse_evidence_rejected:{code}:{stamp}:{type(exc).__name__}"
-                    ) from None
-                units = {"桶"}
+        if code in STOCK_UNITS:
+            expected_unit = STOCK_UNITS[code][2]
+            if "吨" in units and units <= {expected_unit, "吨"}:
+                positive_units = {unit for volume, unit in distinct.values() if volume > 0}
+                if positive_units == {expected_unit}:
+                    units = {expected_unit}
+                elif ine_report is None:
+                    raise ValueError("Mixed warehouse units or unverified tonne label")
+                else:
+                    stamp = date.fromisoformat(day)
+                    observed = [(names[key], volume) for key, (volume, _) in distinct.items() if volume > 0]
+                    try:
+                        unit_evidence = verify_stock_units(ine_report(stamp), stamp, observed, code)
+                    except (OSError, ValueError, KeyError, TypeError) as exc:
+                        raise WarehouseEvidenceError(
+                            f"ine_warehouse_evidence_rejected:{code}:{stamp}:{type(exc).__name__}"
+                        ) from None
+                    units = {expected_unit}
         if len(units) != 1:
             raise ValueError("Mixed warehouse units")
         total = sum(value for value, _ in distinct.values())

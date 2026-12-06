@@ -1,0 +1,1109 @@
+{
+  "checked_on": "2026-12-04",
+  "evidence_root": "data/lake/evidence/phase24_gate_followup",
+  "raw_ft_limit_requests": 9,
+  "alternate_trade_parameter_requests": 10,
+  "required_price_pairs": 33,
+  "verified_price_pairs": 0,
+  "missing_by_exchange": {
+    "GFE": 18,
+    "SHF": 7,
+    "INE": 2,
+    "ZCE": 2,
+    "DCE": 4
+  },
+  "price_pairs": [
+    {
+      "date": "2025-02-14",
+      "contract": "LC2505.GFE",
+      "source": "ft_limit_20250214.json",
+      "source_sha256": "d58fec0860dfa7f0442a73aeaff95e021642d3b207548804d455ede296461fac",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-02-14",
+        "contract": "LC2505.GFE",
+        "source": "fut_trade_param_gfe_20250214.json",
+        "source_sha256": "9d5df334dc20d1984f555111c87d4cb4839dde98f49564eeaf3f3db0041ffd87",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2025-02-14",
+      "contract": "PS2506.GFE",
+      "source": "ft_limit_20250214.json",
+      "source_sha256": "d58fec0860dfa7f0442a73aeaff95e021642d3b207548804d455ede296461fac",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-02-14",
+        "contract": "PS2506.GFE",
+        "source": "fut_trade_param_gfe_20250214.json",
+        "source_sha256": "9d5df334dc20d1984f555111c87d4cb4839dde98f49564eeaf3f3db0041ffd87",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2025-02-17",
+      "contract": "LC2505.GFE",
+      "source": "ft_limit_20250217.json",
+      "source_sha256": "816ec000a0617a6c30765913f7299ee57a04fc05be1ecf5c06a8b3aa24b8ce11",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-02-17",
+        "contract": "LC2505.GFE",
+        "source": "fut_trade_param_gfe_20250217.json",
+        "source_sha256": "250a08b250386f8dcf5739765d8adbfc09bb89c3689314dc6703fcbba029c9da",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2025-02-17",
+      "contract": "PS2506.GFE",
+      "source": "ft_limit_20250217.json",
+      "source_sha256": "816ec000a0617a6c30765913f7299ee57a04fc05be1ecf5c06a8b3aa24b8ce11",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-02-17",
+        "contract": "PS2506.GFE",
+        "source": "fut_trade_param_gfe_20250217.json",
+        "source_sha256": "250a08b250386f8dcf5739765d8adbfc09bb89c3689314dc6703fcbba029c9da",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2025-02-19",
+      "contract": "LC2505.GFE",
+      "source": "ft_limit_20250219.json",
+      "source_sha256": "c0764352c4bbee21bfe080eaf8d4b6bfe88070067f001e011043fcfd897a5025",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-02-19",
+        "contract": "LC2505.GFE",
+        "source": "fut_trade_param_gfe_20250219.json",
+        "source_sha256": "50708ba63b31820e07723adc72350b5252866b4b7b87667730bd952b3a4bd574",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2025-02-19",
+      "contract": "PS2506.GFE",
+      "source": "ft_limit_20250219.json",
+      "source_sha256": "c0764352c4bbee21bfe080eaf8d4b6bfe88070067f001e011043fcfd897a5025",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-02-19",
+        "contract": "PS2506.GFE",
+        "source": "fut_trade_param_gfe_20250219.json",
+        "source_sha256": "50708ba63b31820e07723adc72350b5252866b4b7b87667730bd952b3a4bd574",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2025-02-20",
+      "contract": "LC2505.GFE",
+      "source": "ft_limit_20250220.json",
+      "source_sha256": "41dc32d5b50e54b79ab1f0fce992d0e4552c4f8019671811f7e1830208494840",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-02-20",
+        "contract": "LC2505.GFE",
+        "source": "fut_trade_param_gfe_20250220.json",
+        "source_sha256": "161e60760ab1569e98f6cdc8f5b7f542039485fcbc36e5f56bc15c43da254f22",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2025-02-20",
+      "contract": "PS2506.GFE",
+      "source": "ft_limit_20250220.json",
+      "source_sha256": "41dc32d5b50e54b79ab1f0fce992d0e4552c4f8019671811f7e1830208494840",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-02-20",
+        "contract": "PS2506.GFE",
+        "source": "fut_trade_param_gfe_20250220.json",
+        "source_sha256": "161e60760ab1569e98f6cdc8f5b7f542039485fcbc36e5f56bc15c43da254f22",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2025-02-21",
+      "contract": "LC2505.GFE",
+      "source": "ft_limit_20250221.json",
+      "source_sha256": "d9300a6a45c4dcaf387505133c6f5acafefc2bb20d915cce957c4e936ccb05dd",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-02-21",
+        "contract": "LC2505.GFE",
+        "source": "fut_trade_param_gfe_20250221.json",
+        "source_sha256": "a9d42bd7d2d24c357209a1ec1e9519c30c94b5445fed42b10e13875ad8427e43",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2025-02-21",
+      "contract": "PS2506.GFE",
+      "source": "ft_limit_20250221.json",
+      "source_sha256": "d9300a6a45c4dcaf387505133c6f5acafefc2bb20d915cce957c4e936ccb05dd",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-02-21",
+        "contract": "PS2506.GFE",
+        "source": "fut_trade_param_gfe_20250221.json",
+        "source_sha256": "a9d42bd7d2d24c357209a1ec1e9519c30c94b5445fed42b10e13875ad8427e43",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2025-03-11",
+      "contract": "LC2505.GFE",
+      "source": "ft_limit_20250311.json",
+      "source_sha256": "6d168684cc0bf32bb585f7085c232cfd9c76051b60d7e4e3488cb4631a9ec7b7",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-03-11",
+        "contract": "LC2505.GFE",
+        "source": "fut_trade_param_gfe_20250311.json",
+        "source_sha256": "889c224e954a200e9af2d41f81c238c390b3446a78e4e5c7fc505fae33377dc0",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2025-03-11",
+      "contract": "PS2506.GFE",
+      "source": "ft_limit_20250311.json",
+      "source_sha256": "6d168684cc0bf32bb585f7085c232cfd9c76051b60d7e4e3488cb4631a9ec7b7",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-03-11",
+        "contract": "PS2506.GFE",
+        "source": "fut_trade_param_gfe_20250311.json",
+        "source_sha256": "889c224e954a200e9af2d41f81c238c390b3446a78e4e5c7fc505fae33377dc0",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2025-06-16",
+      "contract": "LC2509.GFE",
+      "source": "ft_limit_20250616.json",
+      "source_sha256": "6f5e32df61d5e8040e8c7a94b76c4d1787ee1161e14282bfc91700f68537fa17",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-06-16",
+        "contract": "LC2509.GFE",
+        "source": "fut_trade_param_gfe_20250616.json",
+        "source_sha256": "5b32789ec5b525231541a8bea3f0db4e21ec0f32ac725d30cea4eb41be6e7734",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2025-06-16",
+      "contract": "PS2507.GFE",
+      "source": "ft_limit_20250616.json",
+      "source_sha256": "6f5e32df61d5e8040e8c7a94b76c4d1787ee1161e14282bfc91700f68537fa17",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-06-16",
+        "contract": "PS2507.GFE",
+        "source": "fut_trade_param_gfe_20250616.json",
+        "source_sha256": "5b32789ec5b525231541a8bea3f0db4e21ec0f32ac725d30cea4eb41be6e7734",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2025-08-04",
+      "contract": "LC2509.GFE",
+      "source": "ft_limit_20250804.json",
+      "source_sha256": "97d93c56dd231555e7ba6bf16eab17a2ad265e22a9d7a784b860f7df10bcd9d4",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-08-04",
+        "contract": "LC2509.GFE",
+        "source": "fut_trade_param_gfe_20250804.json",
+        "source_sha256": "b133b93a2886632c45c2c97bcd4143968a4404d4167758436237c2977eb815c0",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2025-08-04",
+      "contract": "PS2509.GFE",
+      "source": "ft_limit_20250804.json",
+      "source_sha256": "97d93c56dd231555e7ba6bf16eab17a2ad265e22a9d7a784b860f7df10bcd9d4",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2025-08-04",
+        "contract": "PS2509.GFE",
+        "source": "fut_trade_param_gfe_20250804.json",
+        "source_sha256": "b133b93a2886632c45c2c97bcd4143968a4404d4167758436237c2977eb815c0",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "AG2604.SHF",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "venue": {
+        "source_url": "https://www.shfe.com.cn/data/busiparamdata/future/ContractDailyTradeArgument20260129.dat",
+        "status": 200,
+        "sha256": "cb049f3a0c28e4d4bd2222e4cc8e53aff674551a6e12f052593b35b9095db292",
+        "published_at_cst": "20260129 16:15:14",
+        "published_up_pct": 17.0,
+        "published_down_pct": 17.0
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "AL2603.SHF",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "venue": {
+        "source_url": "https://www.shfe.com.cn/data/busiparamdata/future/ContractDailyTradeArgument20260129.dat",
+        "status": 200,
+        "sha256": "cb049f3a0c28e4d4bd2222e4cc8e53aff674551a6e12f052593b35b9095db292",
+        "published_at_cst": "20260129 16:15:14",
+        "published_up_pct": 9.0,
+        "published_down_pct": 9.0
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "AU2604.SHF",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "venue": {
+        "source_url": "https://www.shfe.com.cn/data/busiparamdata/future/ContractDailyTradeArgument20260129.dat",
+        "status": 200,
+        "sha256": "cb049f3a0c28e4d4bd2222e4cc8e53aff674551a6e12f052593b35b9095db292",
+        "published_at_cst": "20260129 16:15:14",
+        "published_up_pct": 16.0,
+        "published_down_pct": 16.0
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "CU2603.SHF",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "venue": {
+        "source_url": "https://www.shfe.com.cn/data/busiparamdata/future/ContractDailyTradeArgument20260129.dat",
+        "status": 200,
+        "sha256": "cb049f3a0c28e4d4bd2222e4cc8e53aff674551a6e12f052593b35b9095db292",
+        "published_at_cst": "20260129 16:15:14",
+        "published_up_pct": 9.0,
+        "published_down_pct": 9.0
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "EC2604.INE",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "venue": {
+        "source_url": "https://www.ine.cn/data/busiparamdata/future/ContractDailyTradeArgument20260129.dat",
+        "status": 200,
+        "sha256": "e9e2e118c85a1dcaae72ffc54bfae5eb5f810c7a1dee9eaf6d5d0bb9e3f54941",
+        "published_at_cst": "20260129 16:15:16",
+        "published_up_pct": 15.0,
+        "published_down_pct": 15.0
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "FG2605.ZCE",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "venue": {
+        "source_url": "https://www.czce.com.cn/cn/jysj/jscs/H077003003index_1.htm",
+        "status": 412
+      },
+      "settlement_params": {
+        "api": "fut_trade_param",
+        "rows": 241,
+        "matched": [],
+        "artifact": "fut_trade_param_20260130.json",
+        "sha256": "88a76378f1704b4122d3b32ab1d693fc3329fbbf83264c4539cba38aa920b699"
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "I2605.DCE",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2026-01-30",
+        "contract": "I2605.DCE",
+        "source": "fut_trade_param_dce_20260130.json",
+        "source_sha256": "3820ff2256883cf81b6f1b375921be64f796cd5a7d5ec6201af2a7de5067145f",
+        "response_rows": 85,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "venue": {
+        "source_url": "http://www.dce.com.cn/dalianshangpin/xqsj/tjsj26/rtj/rxq/index.html",
+        "status": 412
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "LC2605.GFE",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2026-01-30",
+        "contract": "LC2605.GFE",
+        "source": "fut_trade_param_gfe_20260130.json",
+        "source_sha256": "f4370620f54d31b77e47053a2445c77ac618768b54b67959b835bfd703e7fd90",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "venue": {
+        "source_url": "https://www.gfex.com.cn/gfex/rjycs/ywcs.shtml",
+        "status": "browser_certificate_hostname_mismatch"
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "LH2605.DCE",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2026-01-30",
+        "contract": "LH2605.DCE",
+        "source": "fut_trade_param_dce_20260130.json",
+        "source_sha256": "3820ff2256883cf81b6f1b375921be64f796cd5a7d5ec6201af2a7de5067145f",
+        "response_rows": 85,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "venue": {
+        "source_url": "http://www.dce.com.cn/dalianshangpin/xqsj/tjsj26/rtj/rxq/index.html",
+        "status": 412
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "M2605.DCE",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2026-01-30",
+        "contract": "M2605.DCE",
+        "source": "fut_trade_param_dce_20260130.json",
+        "source_sha256": "3820ff2256883cf81b6f1b375921be64f796cd5a7d5ec6201af2a7de5067145f",
+        "response_rows": 85,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "venue": {
+        "source_url": "http://www.dce.com.cn/dalianshangpin/xqsj/tjsj26/rtj/rxq/index.html",
+        "status": 412
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "MA2605.ZCE",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "venue": {
+        "source_url": "https://www.czce.com.cn/cn/jysj/jscs/H077003003index_1.htm",
+        "status": 412
+      },
+      "settlement_params": {
+        "api": "fut_trade_param",
+        "rows": 241,
+        "matched": [],
+        "artifact": "fut_trade_param_20260130.json",
+        "sha256": "88a76378f1704b4122d3b32ab1d693fc3329fbbf83264c4539cba38aa920b699"
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "NI2603.SHF",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "venue": {
+        "source_url": "https://www.shfe.com.cn/data/busiparamdata/future/ContractDailyTradeArgument20260129.dat",
+        "status": 200,
+        "sha256": "cb049f3a0c28e4d4bd2222e4cc8e53aff674551a6e12f052593b35b9095db292",
+        "published_at_cst": "20260129 16:15:14",
+        "published_up_pct": 10.0,
+        "published_down_pct": 10.0
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "P2605.DCE",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2026-01-30",
+        "contract": "P2605.DCE",
+        "source": "fut_trade_param_dce_20260130.json",
+        "source_sha256": "3820ff2256883cf81b6f1b375921be64f796cd5a7d5ec6201af2a7de5067145f",
+        "response_rows": 85,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "venue": {
+        "source_url": "http://www.dce.com.cn/dalianshangpin/xqsj/tjsj26/rtj/rxq/index.html",
+        "status": 412
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "PS2605.GFE",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "trade_params": {
+        "date": "2026-01-30",
+        "contract": "PS2605.GFE",
+        "source": "fut_trade_param_gfe_20260130.json",
+        "source_sha256": "f4370620f54d31b77e47053a2445c77ac618768b54b67959b835bfd703e7fd90",
+        "response_rows": 0,
+        "records": 0,
+        "price_pairs": [],
+        "trade_types": []
+      },
+      "venue": {
+        "source_url": "https://www.gfex.com.cn/gfex/rjycs/ywcs.shtml",
+        "status": "browser_certificate_hostname_mismatch"
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "RB2605.SHF",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "venue": {
+        "source_url": "https://www.shfe.com.cn/data/busiparamdata/future/ContractDailyTradeArgument20260129.dat",
+        "status": 200,
+        "sha256": "cb049f3a0c28e4d4bd2222e4cc8e53aff674551a6e12f052593b35b9095db292",
+        "published_at_cst": "20260129 16:15:14",
+        "published_up_pct": 5.0,
+        "published_down_pct": 5.0
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "SC2603.INE",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "venue": {
+        "source_url": "https://www.ine.cn/data/busiparamdata/future/ContractDailyTradeArgument20260129.dat",
+        "status": 200,
+        "sha256": "e9e2e118c85a1dcaae72ffc54bfae5eb5f810c7a1dee9eaf6d5d0bb9e3f54941",
+        "published_at_cst": "20260129 16:15:16",
+        "published_up_pct": 7.000000000000001,
+        "published_down_pct": 7.000000000000001
+      },
+      "admission": "unverified"
+    },
+    {
+      "date": "2026-01-30",
+      "contract": "SN2603.SHF",
+      "source": "ft_limit_20260130.json",
+      "source_sha256": "f74f11e88a4cd9e02112ecdd9a6555bdb4c8a1d2ec66696818cfc9c222483099",
+      "hit_count": 1,
+      "up_limit": null,
+      "down_limit": null,
+      "venue": {
+        "source_url": "https://www.shfe.com.cn/data/busiparamdata/future/ContractDailyTradeArgument20260129.dat",
+        "status": 200,
+        "sha256": "cb049f3a0c28e4d4bd2222e4cc8e53aff674551a6e12f052593b35b9095db292",
+        "published_at_cst": "20260129 16:15:14",
+        "published_up_pct": 11.0,
+        "published_down_pct": 11.0
+      },
+      "admission": "unverified"
+    }
+  ],
+  "first_listing_sessions": {
+    "SC": {
+      "list_date": "2018-03-26",
+      "pre_listing_daily_rows": 0,
+      "listing_daily_rows": 15,
+      "observed_codes": [
+        "SC1809.INE",
+        "SC1810.INE",
+        "SC1811.INE",
+        "SC1812.INE",
+        "SC1901.INE",
+        "SC1902.INE",
+        "SC1903.INE",
+        "SC1906.INE",
+        "SC1909.INE",
+        "SC1912.INE",
+        "SC2003.INE",
+        "SC2006.INE",
+        "SC2009.INE",
+        "SC2012.INE",
+        "SC2103.INE"
+      ],
+      "first_mapping_date": "2018-03-27",
+      "first_dominant": "SC1809.INE",
+      "first_mapping_oi_as_of": "2018-03-26",
+      "first_mapping_is_roll": false,
+      "first_ret_20d_vol_20d_ready": "2018-04-26",
+      "listing_source": {
+        "url": "https://www.csrc.gov.cn/csrc/c100028/c1001360/content.shtml",
+        "document_page": null,
+        "status": "archived",
+        "artifact": "listing_SC.html",
+        "sha256": "6c46c810a7986818891c9cd5de2ed7af85e09056c6cb0fd8dc606395fcc7a768",
+        "retrieved_utc": "2026-12-04T14:03:07.736634+00:00"
+      }
+    },
+    "LH": {
+      "list_date": "2021-01-08",
+      "pre_listing_daily_rows": 0,
+      "listing_daily_rows": 3,
+      "observed_codes": [
+        "LH2109.DCE",
+        "LH2111.DCE",
+        "LH2201.DCE"
+      ],
+      "first_mapping_date": "2021-01-11",
+      "first_dominant": "LH2109.DCE",
+      "first_mapping_oi_as_of": "2021-01-08",
+      "first_mapping_is_roll": false,
+      "first_ret_20d_vol_20d_ready": "2021-02-08",
+      "listing_source": {
+        "url": "https://www.csrc.gov.cn/beijing/c105538/c1401799/content.shtml",
+        "document_page": null,
+        "status": "archived",
+        "artifact": "listing_LH.html",
+        "sha256": "53996d9649fbbf605ac8158ffc8e0852d56713a80e35a7b12408a3ea5d6f4821",
+        "retrieved_utc": "2026-12-04T14:03:07.736634+00:00"
+      }
+    },
+    "LC": {
+      "list_date": "2023-07-21",
+      "pre_listing_daily_rows": 0,
+      "listing_daily_rows": 7,
+      "observed_codes": [
+        "LC2401.GFE",
+        "LC2402.GFE",
+        "LC2403.GFE",
+        "LC2404.GFE",
+        "LC2405.GFE",
+        "LC2406.GFE",
+        "LC2407.GFE"
+      ],
+      "first_mapping_date": "2023-07-24",
+      "first_dominant": "LC2401.GFE",
+      "first_mapping_oi_as_of": "2023-07-21",
+      "first_mapping_is_roll": false,
+      "first_ret_20d_vol_20d_ready": "2023-08-21",
+      "listing_source": {
+        "url": "https://jrjgj.gz.gov.cn/gzdt/content/post_9166989.html",
+        "document_page": null,
+        "status": "archived",
+        "artifact": "listing_LC.html",
+        "sha256": "c477af6238a7201c17c22f3b2fdbec7d76bf48510b5c2257c83210387bbdb8c9",
+        "retrieved_utc": "2026-12-04T14:03:08.002643+00:00"
+      }
+    },
+    "EC": {
+      "list_date": "2023-08-18",
+      "pre_listing_daily_rows": 0,
+      "listing_daily_rows": 5,
+      "observed_codes": [
+        "EC2404.INE",
+        "EC2406.INE",
+        "EC2408.INE",
+        "EC2410.INE",
+        "EC2412.INE"
+      ],
+      "first_mapping_date": "2023-08-21",
+      "first_dominant": "EC2404.INE",
+      "first_mapping_oi_as_of": "2023-08-18",
+      "first_mapping_is_roll": false,
+      "first_ret_20d_vol_20d_ready": "2023-09-18",
+      "listing_source": {
+        "url": "https://www.shfe.com.cn/content/2023_EC/index.html",
+        "document_page": null,
+        "status": "archived",
+        "artifact": "listing_EC.html",
+        "sha256": "5a500679f9c003e4ae07af1d7269c907812e51a4b4ad8372c74d0ccd6161352c",
+        "retrieved_utc": "2026-12-04T14:03:07.677986+00:00"
+      }
+    },
+    "PS": {
+      "list_date": "2024-12-26",
+      "pre_listing_daily_rows": 0,
+      "listing_daily_rows": 7,
+      "observed_codes": [
+        "PS2506.GFE",
+        "PS2507.GFE",
+        "PS2508.GFE",
+        "PS2509.GFE",
+        "PS2510.GFE",
+        "PS2511.GFE",
+        "PS2512.GFE"
+      ],
+      "first_mapping_date": "2024-12-27",
+      "first_dominant": "PS2506.GFE",
+      "first_mapping_oi_as_of": "2024-12-26",
+      "first_mapping_is_roll": false,
+      "first_ret_20d_vol_20d_ready": "2025-01-27",
+      "listing_source": {
+        "url": "https://www.csrc.gov.cn/csrc/c100024/c7624098/7624098/files/%E4%B8%AD%E5%9B%BD%E8%AF%81%E5%88%B8%E7%9B%91%E7%9D%A3%E7%AE%A1%E7%90%86%E5%A7%94%E5%91%98%E4%BC%9A%E5%B9%B4%E6%8A%A5%EF%BC%882024%E5%B9%B4%EF%BC%89.pdf",
+        "document_page": 76,
+        "status": "archived",
+        "artifact": "listing_PS.pdf",
+        "sha256": "09ac5d95d8de8715c97980cab820b9cd4c1ad5ad3095f8fbc3da9ebe32dfd318",
+        "retrieved_utc": "2026-12-04T14:03:08.060265+00:00"
+      }
+    }
+  },
+  "venue_probes": {
+    "shfe-20260129": {
+      "url": "https://www.shfe.com.cn/data/busiparamdata/future/ContractDailyTradeArgument20260129.dat",
+      "retrieved_utc": "2026-12-04T14:00:20.333882+00:00",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 70055,
+      "report_date": "20260129",
+      "update_date": "20260129 16:15:14",
+      "sha256": "cb049f3a0c28e4d4bd2222e4cc8e53aff674551a6e12f052593b35b9095db292",
+      "matches": [
+        {
+          "INSTRUMENTID": "cu2603",
+          "UPPER_VALUE": "0.09",
+          "LOWER_VALUE": "0.09",
+          "PRICE_LIMITS": ""
+        },
+        {
+          "INSTRUMENTID": "al2603",
+          "UPPER_VALUE": "0.09",
+          "LOWER_VALUE": "0.09",
+          "PRICE_LIMITS": ""
+        },
+        {
+          "INSTRUMENTID": "ni2603",
+          "UPPER_VALUE": "0.1",
+          "LOWER_VALUE": "0.1",
+          "PRICE_LIMITS": ""
+        },
+        {
+          "INSTRUMENTID": "sn2603",
+          "UPPER_VALUE": "0.11",
+          "LOWER_VALUE": "0.11",
+          "PRICE_LIMITS": ""
+        },
+        {
+          "INSTRUMENTID": "au2604",
+          "UPPER_VALUE": "0.16",
+          "LOWER_VALUE": "0.16",
+          "PRICE_LIMITS": ""
+        },
+        {
+          "INSTRUMENTID": "ag2604",
+          "UPPER_VALUE": "0.17",
+          "LOWER_VALUE": "0.17",
+          "PRICE_LIMITS": ""
+        },
+        {
+          "INSTRUMENTID": "rb2605",
+          "UPPER_VALUE": "0.05",
+          "LOWER_VALUE": "0.05",
+          "PRICE_LIMITS": ""
+        }
+      ]
+    },
+    "ine-20260129": {
+      "url": "https://www.ine.cn/data/busiparamdata/future/ContractDailyTradeArgument20260129.dat",
+      "retrieved_utc": "2026-12-04T14:00:20.336887+00:00",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 14559,
+      "report_date": "20260129",
+      "update_date": "20260129 16:15:16",
+      "sha256": "e9e2e118c85a1dcaae72ffc54bfae5eb5f810c7a1dee9eaf6d5d0bb9e3f54941",
+      "matches": [
+        {
+          "INSTRUMENTID": "sc2603",
+          "UPPER_VALUE": "0.07",
+          "LOWER_VALUE": "0.07",
+          "PRICE_LIMITS": ""
+        },
+        {
+          "INSTRUMENTID": "ec2604",
+          "UPPER_VALUE": "0.15",
+          "LOWER_VALUE": "0.15",
+          "PRICE_LIMITS": ""
+        }
+      ]
+    },
+    "shfe-20260130": {
+      "url": "https://www.shfe.com.cn/data/busiparamdata/future/ContractDailyTradeArgument20260130.dat",
+      "retrieved_utc": "2026-12-04T14:00:20.339878+00:00",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 70055,
+      "report_date": "20260130",
+      "update_date": "20260130 16:35:14",
+      "sha256": "8fa162f8699b0ba97544410715a355edd198fb57151624524f4b733ab506e431",
+      "matches": [
+        {
+          "INSTRUMENTID": "cu2603",
+          "UPPER_VALUE": "0.09",
+          "LOWER_VALUE": "0.09",
+          "PRICE_LIMITS": ""
+        },
+        {
+          "INSTRUMENTID": "al2603",
+          "UPPER_VALUE": "0.09",
+          "LOWER_VALUE": "0.09",
+          "PRICE_LIMITS": ""
+        },
+        {
+          "INSTRUMENTID": "ni2603",
+          "UPPER_VALUE": "0.1",
+          "LOWER_VALUE": "0.1",
+          "PRICE_LIMITS": ""
+        },
+        {
+          "INSTRUMENTID": "sn2603",
+          "UPPER_VALUE": "0.11",
+          "LOWER_VALUE": "0.11",
+          "PRICE_LIMITS": ""
+        },
+        {
+          "INSTRUMENTID": "au2604",
+          "UPPER_VALUE": "0.16",
+          "LOWER_VALUE": "0.16",
+          "PRICE_LIMITS": ""
+        },
+        {
+          "INSTRUMENTID": "ag2604",
+          "UPPER_VALUE": "0.17",
+          "LOWER_VALUE": "0.17",
+          "PRICE_LIMITS": ""
+        },
+        {
+          "INSTRUMENTID": "rb2605",
+          "UPPER_VALUE": "0.05",
+          "LOWER_VALUE": "0.05",
+          "PRICE_LIMITS": ""
+        }
+      ]
+    },
+    "ine-20260130": {
+      "url": "https://www.ine.cn/data/busiparamdata/future/ContractDailyTradeArgument20260130.dat",
+      "retrieved_utc": "2026-12-04T14:00:20.340883+00:00",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 14559,
+      "report_date": "20260130",
+      "update_date": "20260130 16:35:16",
+      "sha256": "057f999c5b0d7653af2fbe66f10912605a9f4bd04e70a8c14f0bf08bd44c9a3a",
+      "matches": [
+        {
+          "INSTRUMENTID": "sc2603",
+          "UPPER_VALUE": "0.07",
+          "LOWER_VALUE": "0.07",
+          "PRICE_LIMITS": ""
+        },
+        {
+          "INSTRUMENTID": "ec2604",
+          "UPPER_VALUE": "0.15",
+          "LOWER_VALUE": "0.15",
+          "PRICE_LIMITS": ""
+        }
+      ]
+    },
+    "czce-settle-form": {
+      "url": "https://www.czce.com.cn/cn/jysj/jscs/H077003003index_1.htm",
+      "retrieved_utc": "2026-12-04T14:00:20.670442+00:00",
+      "status": 412
+    },
+    "dce-stat-form": {
+      "url": "http://www.dce.com.cn/dalianshangpin/xqsj/tjsj26/rtj/rxq/index.html",
+      "retrieved_utc": "2026-12-04T14:00:20.729151+00:00",
+      "status": 412
+    },
+    "public-tick-download": {
+      "url": "https://data.liji538.top/tick_vendor/months",
+      "retrieved_utc": "2026-12-04T14:00:20.754885+00:00",
+      "status": 401
+    }
+  },
+  "alternate_api_probes": [
+    {
+      "api": "fut_ticks",
+      "args": {
+        "ts_code": "CU2603.SHF",
+        "trade_date": "20260130",
+        "limit": 3
+      },
+      "diagnostic": {
+        "api": "fut_ticks",
+        "error_type": "TushareError",
+        "provider_code": 2002
+      }
+    },
+    {
+      "api": "fut_ticks",
+      "args": {
+        "ts_code": "LC2505.GFE",
+        "trade_date": "20250214",
+        "limit": 3
+      },
+      "diagnostic": {
+        "api": "fut_ticks",
+        "error_type": "TushareError",
+        "provider_code": 2002
+      }
+    },
+    {
+      "api": "fut_trade_param_gfe",
+      "args": {
+        "trade_date": "20250214"
+      },
+      "rows": 0,
+      "numeric_absolute": 0,
+      "example": []
+    },
+    {
+      "api": "fut_trade_param_gfe",
+      "args": {
+        "trade_date": "20260924"
+      },
+      "rows": 3000,
+      "numeric_absolute": 3000,
+      "example": [
+        {
+          "ts_code": "LC2610.GFE",
+          "trade_date": "20260924",
+          "rise_limit": "146940.0",
+          "fall_limit": "113140.0"
+        },
+        {
+          "ts_code": "LC2611-C-100000.GFE",
+          "trade_date": "20260924",
+          "rise_limit": "43340.0",
+          "fall_limit": "10380.0"
+        }
+      ]
+    },
+    {
+      "api": "fut_trade_param_dce",
+      "args": {
+        "trade_date": "20260130"
+      },
+      "rows": 85,
+      "numeric_absolute": 85,
+      "example": [
+        {
+          "ts_code": "A2611.DCE",
+          "trade_date": "20260130",
+          "rise_limit": "4698.0",
+          "fall_limit": "4168.0"
+        },
+        {
+          "ts_code": "A2701.DCE",
+          "trade_date": "20260130",
+          "rise_limit": "4693.0",
+          "fall_limit": "4163.0"
+        }
+      ]
+    },
+    {
+      "api": "fut_trade_param_dce",
+      "args": {
+        "trade_date": "20260914"
+      },
+      "rows": 250,
+      "numeric_absolute": 250,
+      "example": [
+        {
+          "ts_code": "A2611.DCE",
+          "trade_date": "20260914",
+          "rise_limit": "5353.0",
+          "fall_limit": "4747.0"
+        },
+        {
+          "ts_code": "A2701.DCE",
+          "trade_date": "20260914",
+          "rise_limit": "5399.0",
+          "fall_limit": "4789.0"
+        }
+      ]
+    }
+  ],
+  "independent_coverage": {
+    "status": "failed",
+    "error_type": "ValueError",
+    "reason": "IS coverage failed: SC missing_signal=1 invalid_limits=0 expected=1175 first_gap=2018-03-26; LH missing_signal=1 invalid_limits=0 expected=495 first_gap=2021-01-08 | OOS coverage failed: CU missing_signal=0 invalid_limits=1 expected=935 first_gap=2026-01-30; AL missing_signal=0 invalid_limits=1 expected=935 first_gap=2026-01-30; SN missing_signal=0 invalid_limits=1 expected=935 first_gap=2026-01-30; NI missing_signal=0 invalid_limits=1 expected=935 first_gap=2026-01-30; RB missing_signal=0 invalid_limits=1 expected=935 first_gap=2026-01-30; I missing_signal=0 invalid_limits=1 expected=935 first_gap=2026-01-30; FG missing_signal=0 invalid_limits=1 expected=935 first_gap=2026-01-30; LC missing_signal=1 invalid_limits=9 expected=817 first_gap=2023-07-21; PS missing_signal=1 invalid_limits=9 expected=469 first_gap=2024-12-26; SC missing_signal=0 invalid_limits=1 expected=935 first_gap=2026-01-30; MA missing_signal=0 invalid_limits=1 expected=935 first_gap=2026-01-30; EC missing_signal=1 invalid_limits=1 expected=797 first_gap=2023-08-18; AU missing_signal=0 invalid_limits=1 expected=935 first_gap=2026-01-30; AG missing_signal=0 invalid_limits=1 expected=935 first_gap=2026-01-30; LH missing_signal=0 invalid_limits=1 expected=935 first_gap=2026-01-30; M missing_signal=0 invalid_limits=1 expected=935 first_gap=2026-01-30; P missing_signal=0 invalid_limits=1 expected=935 first_gap=2026-01-30",
+    "market_http_requests": 0
+  },
+  "coverage_exit_code": 1,
+  "test_exit_code": 0,
+  "tests_run": 46
+}

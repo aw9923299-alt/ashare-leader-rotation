@@ -1,0 +1,185 @@
+{
+  "reproduced_verdict_and_is_lock": true,
+  "replays": [
+    {
+      "campaign": "C1_TSMOM",
+      "capital": 2000000,
+      "target_vol": 0.1,
+      "last": "2023-01-20",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 620
+    },
+    {
+      "campaign": "C1_TSMOM",
+      "capital": 2000000,
+      "target_vol": 0.12,
+      "last": "2023-01-20",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 798
+    },
+    {
+      "campaign": "C2_TSMOM_CARRY",
+      "capital": 2000000,
+      "target_vol": 0.1,
+      "last": "2023-01-20",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 407
+    },
+    {
+      "campaign": "C2_TSMOM_CARRY",
+      "capital": 2000000,
+      "target_vol": 0.12,
+      "last": "2023-01-20",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 533
+    },
+    {
+      "campaign": "C3_WSR_RESONANCE_HALF",
+      "capital": 2000000,
+      "target_vol": 0.1,
+      "last": "2023-01-20",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 298
+    },
+    {
+      "campaign": "C3_WSR_RESONANCE_HALF",
+      "capital": 2000000,
+      "target_vol": 0.12,
+      "last": "2023-01-20",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 423
+    },
+    {
+      "campaign": "C4_WSR_RESONANCE_VETO",
+      "capital": 2000000,
+      "target_vol": 0.1,
+      "last": "2023-01-20",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 326
+    },
+    {
+      "campaign": "C4_WSR_RESONANCE_VETO",
+      "capital": 2000000,
+      "target_vol": 0.12,
+      "last": "2023-01-20",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 455
+    },
+    {
+      "campaign": "C2_TSMOM_CARRY",
+      "capital": 2000000,
+      "target_vol": 0.12,
+      "last": "2026-12-03",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 770
+    },
+    {
+      "campaign": "C2_TSMOM_CARRY",
+      "capital": 450000,
+      "target_vol": 0.12,
+      "last": "2026-12-03",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 12
+    },
+    {
+      "campaign": "LONG_FIXED",
+      "capital": 2000000,
+      "target_vol": 0.12,
+      "last": "2026-12-03",
+      "tracked_attempts": [
+        {
+          "trade_date": "2025-08-04",
+          "contract": "LC2509.GFE",
+          "side": -1,
+          "executable": false,
+          "quarantined": true,
+          "missing_limit_orders_increment": 1
+        }
+      ],
+      "missing_limit_orders": 1,
+      "fills": 1303
+    },
+    {
+      "campaign": "LONG_SCALED",
+      "capital": 2000000,
+      "target_vol": 0.12,
+      "last": "2026-12-03",
+      "tracked_attempts": [
+        {
+          "trade_date": "2025-02-17",
+          "contract": "LC2505.GFE",
+          "side": 1,
+          "executable": false,
+          "quarantined": true,
+          "missing_limit_orders_increment": 1
+        }
+      ],
+      "missing_limit_orders": 1,
+      "fills": 1139
+    },
+    {
+      "campaign": "TSMOM_FIXED",
+      "capital": 2000000,
+      "target_vol": 0.12,
+      "last": "2026-12-03",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 2442
+    },
+    {
+      "campaign": "TSMOM_SCALED",
+      "capital": 2000000,
+      "target_vol": 0.12,
+      "last": "2026-12-03",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 2106
+    },
+    {
+      "campaign": "LONG_FIXED",
+      "capital": 450000,
+      "target_vol": 0.12,
+      "last": "2026-12-03",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 190
+    },
+    {
+      "campaign": "LONG_SCALED",
+      "capital": 450000,
+      "target_vol": 0.12,
+      "last": "2026-12-03",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 261
+    },
+    {
+      "campaign": "TSMOM_FIXED",
+      "capital": 450000,
+      "target_vol": 0.12,
+      "last": "2026-12-03",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 482
+    },
+    {
+      "campaign": "TSMOM_SCALED",
+      "capital": 450000,
+      "target_vol": 0.12,
+      "last": "2026-12-03",
+      "tracked_attempts": [],
+      "missing_limit_orders": 0,
+      "fills": 429
+    }
+  ]
+}
