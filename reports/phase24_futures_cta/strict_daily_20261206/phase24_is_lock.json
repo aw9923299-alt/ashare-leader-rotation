@@ -1,0 +1,226 @@
+{
+  "protocol": {
+    "start": "2016-01-04",
+    "is_end": "2023-01-20",
+    "oos_start": "2023-01-21",
+    "rule": "IS Calmar at RMB 2m, then net return, then predefined candidate order",
+    "candidates": [
+      [
+        "C1_TSMOM",
+        0.1
+      ],
+      [
+        "C1_TSMOM",
+        0.12
+      ],
+      [
+        "C2_TSMOM_CARRY",
+        0.1
+      ],
+      [
+        "C2_TSMOM_CARRY",
+        0.12
+      ],
+      [
+        "C3_WSR_RESONANCE_HALF",
+        0.1
+      ],
+      [
+        "C3_WSR_RESONANCE_HALF",
+        0.12
+      ],
+      [
+        "C4_WSR_RESONANCE_VETO",
+        0.1
+      ],
+      [
+        "C4_WSR_RESONANCE_VETO",
+        0.12
+      ]
+    ],
+    "volatility_sessions": 242,
+    "carry_score_scale": 0.15,
+    "decomposition": [
+      {
+        "cell": "LONG_FIXED",
+        "direction": "long",
+        "sizing": "fixed"
+      },
+      {
+        "cell": "LONG_SCALED",
+        "direction": "long",
+        "sizing": "scaled"
+      },
+      {
+        "cell": "TSMOM_FIXED",
+        "direction": "tsmom",
+        "sizing": "fixed"
+      },
+      {
+        "cell": "TSMOM_SCALED",
+        "direction": "tsmom",
+        "sizing": "scaled"
+      }
+    ],
+    "decomposition_budget": "100% gross fixed notional or the IS-locked volatility target, before common caps",
+    "contracts": [
+      "CU",
+      "AL",
+      "SN",
+      "NI",
+      "RB",
+      "I",
+      "FG",
+      "LC",
+      "PS",
+      "SC",
+      "MA",
+      "EC",
+      "AU",
+      "AG",
+      "LH",
+      "M",
+      "P"
+    ],
+    "capitals": [
+      2000000,
+      450000
+    ],
+    "draws": 200,
+    "block_sessions": 20,
+    "limit_guard": "official_prices_required",
+    "known_limit_gap_rule": "verified_or_quarantined_before_matching",
+    "listing_day_rule": "verified_first_listing_no_signal_no_orders",
+    "verdict": {
+      "positive_oos_cta_both_capitals": true,
+      "both_oos_drawdowns_improve": true,
+      "p_upper_max": 0.05
+    }
+  },
+  "winner": {
+    "model": "C2_TSMOM_CARRY",
+    "target_vol": 0.12
+  },
+  "candidates": [
+    {
+      "model": "C1_TSMOM",
+      "target_vol": 0.1,
+      "status": "ok",
+      "fills": 620,
+      "missing_limit_orders": 0,
+      "sessions": 1717,
+      "first": "2016-01-04",
+      "last": "2023-01-20",
+      "net": 0.009646764999998725,
+      "annual_return": 0.0013632416312330253,
+      "max_drawdown": -0.030484492232541127,
+      "calmar": 0.044719184457263576,
+      "annual_volatility": 0.006568091928447229
+    },
+    {
+      "model": "C1_TSMOM",
+      "target_vol": 0.12,
+      "status": "ok",
+      "fills": 798,
+      "missing_limit_orders": 0,
+      "sessions": 1717,
+      "first": "2016-01-04",
+      "last": "2023-01-20",
+      "net": 0.00951506999999907,
+      "annual_return": 0.00134470642332718,
+      "max_drawdown": -0.027959360014785273,
+      "calmar": 0.04809503588837805,
+      "annual_volatility": 0.008960685332659257
+    },
+    {
+      "model": "C2_TSMOM_CARRY",
+      "target_vol": 0.1,
+      "status": "ok",
+      "fills": 407,
+      "missing_limit_orders": 0,
+      "sessions": 1717,
+      "first": "2016-01-04",
+      "last": "2023-01-20",
+      "net": 0.006799695000002881,
+      "annual_return": 0.0009620719970062641,
+      "max_drawdown": -0.015950060385995668,
+      "calmar": 0.06031776518231706,
+      "annual_volatility": 0.004178049260510795
+    },
+    {
+      "model": "C2_TSMOM_CARRY",
+      "target_vol": 0.12,
+      "status": "ok",
+      "fills": 533,
+      "missing_limit_orders": 0,
+      "sessions": 1717,
+      "first": "2016-01-04",
+      "last": "2023-01-20",
+      "net": 0.024947940000000113,
+      "annual_return": 0.0035027891414716184,
+      "max_drawdown": -0.01851680752001572,
+      "calmar": 0.18916809162083056,
+      "annual_volatility": 0.006440005672057854
+    },
+    {
+      "model": "C3_WSR_RESONANCE_HALF",
+      "target_vol": 0.1,
+      "status": "ok",
+      "fills": 298,
+      "missing_limit_orders": 0,
+      "sessions": 1717,
+      "first": "2016-01-04",
+      "last": "2023-01-20",
+      "net": 0.0028724400000015304,
+      "annual_return": 0.0004070971253835598,
+      "max_drawdown": -0.011261349539765875,
+      "calmar": 0.03614994134992665,
+      "annual_volatility": 0.0034379567245283833
+    },
+    {
+      "model": "C3_WSR_RESONANCE_HALF",
+      "target_vol": 0.12,
+      "status": "ok",
+      "fills": 423,
+      "missing_limit_orders": 0,
+      "sessions": 1717,
+      "first": "2016-01-04",
+      "last": "2023-01-20",
+      "net": 0.02067718999999779,
+      "annual_return": 0.0029083870376329646,
+      "max_drawdown": -0.015581677260600668,
+      "calmar": 0.18665429844237752,
+      "annual_volatility": 0.005517538451453021
+    },
+    {
+      "model": "C4_WSR_RESONANCE_VETO",
+      "target_vol": 0.1,
+      "status": "ok",
+      "fills": 326,
+      "missing_limit_orders": 0,
+      "sessions": 1717,
+      "first": "2016-01-04",
+      "last": "2023-01-20",
+      "net": -0.0025562200000019963,
+      "annual_return": -0.00036312547272843165,
+      "max_drawdown": -0.014081582936901649,
+      "calmar": -0.025787262295408505,
+      "annual_volatility": 0.003520687846241261
+    },
+    {
+      "model": "C4_WSR_RESONANCE_VETO",
+      "target_vol": 0.12,
+      "status": "ok",
+      "fills": 455,
+      "missing_limit_orders": 0,
+      "sessions": 1717,
+      "first": "2016-01-04",
+      "last": "2023-01-20",
+      "net": 0.01570509499999817,
+      "annual_return": 0.0022136771961704937,
+      "max_drawdown": -0.017869554404586263,
+      "calmar": 0.12387982073030027,
+      "annual_volatility": 0.0055798413883903835
+    }
+  ]
+}

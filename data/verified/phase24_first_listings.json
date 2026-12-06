@@ -1,0 +1,89 @@
+{
+  "SC": {
+    "launch_date": "2018-03-26",
+    "next_session": "2018-03-27",
+    "exchange": "INE",
+    "contracts": [
+      "SC1809.INE",
+      "SC1810.INE",
+      "SC1811.INE",
+      "SC1812.INE",
+      "SC1901.INE",
+      "SC1902.INE",
+      "SC1903.INE",
+      "SC1906.INE",
+      "SC1909.INE",
+      "SC1912.INE",
+      "SC2003.INE",
+      "SC2006.INE",
+      "SC2009.INE",
+      "SC2012.INE",
+      "SC2103.INE"
+    ],
+    "source": "https://www.csrc.gov.cn/csrc/c100028/c1001360/content.shtml",
+    "artifact": "listing_SC.html",
+    "sha256": "6c46c810a7986818891c9cd5de2ed7af85e09056c6cb0fd8dc606395fcc7a768"
+  },
+  "LH": {
+    "launch_date": "2021-01-08",
+    "next_session": "2021-01-11",
+    "exchange": "DCE",
+    "contracts": [
+      "LH2109.DCE",
+      "LH2111.DCE",
+      "LH2201.DCE"
+    ],
+    "source": "https://www.csrc.gov.cn/beijing/c105538/c1401799/content.shtml",
+    "artifact": "listing_LH.html",
+    "sha256": "53996d9649fbbf605ac8158ffc8e0852d56713a80e35a7b12408a3ea5d6f4821"
+  },
+  "LC": {
+    "launch_date": "2023-07-21",
+    "next_session": "2023-07-24",
+    "exchange": "GFEX",
+    "contracts": [
+      "LC2401.GFE",
+      "LC2402.GFE",
+      "LC2403.GFE",
+      "LC2404.GFE",
+      "LC2405.GFE",
+      "LC2406.GFE",
+      "LC2407.GFE"
+    ],
+    "source": "https://jrjgj.gz.gov.cn/gzdt/content/post_9166989.html",
+    "artifact": "listing_LC.html",
+    "sha256": "c477af6238a7201c17c22f3b2fdbec7d76bf48510b5c2257c83210387bbdb8c9"
+  },
+  "EC": {
+    "launch_date": "2023-08-18",
+    "next_session": "2023-08-21",
+    "exchange": "INE",
+    "contracts": [
+      "EC2404.INE",
+      "EC2406.INE",
+      "EC2408.INE",
+      "EC2410.INE",
+      "EC2412.INE"
+    ],
+    "source": "https://www.shfe.com.cn/content/2023_EC/index.html",
+    "artifact": "listing_EC.html",
+    "sha256": "5a500679f9c003e4ae07af1d7269c907812e51a4b4ad8372c74d0ccd6161352c"
+  },
+  "PS": {
+    "launch_date": "2024-12-26",
+    "next_session": "2024-12-27",
+    "exchange": "GFEX",
+    "contracts": [
+      "PS2506.GFE",
+      "PS2507.GFE",
+      "PS2508.GFE",
+      "PS2509.GFE",
+      "PS2510.GFE",
+      "PS2511.GFE",
+      "PS2512.GFE"
+    ],
+    "source": "https://www.csrc.gov.cn/csrc/c100024/c7624098/7624098/files/%E4%B8%AD%E5%9B%BD%E8%AF%81%E5%88%B8%E7%9B%91%E7%9D%A3%E7%AE%A1%E7%90%86%E5%A7%94%E5%91%98%E4%BC%9A%E5%B9%B4%E6%8A%A5%EF%BC%882024%E5%B9%B4%EF%BC%89.pdf#page=76",
+    "artifact": "listing_PS.pdf",
+    "sha256": "09ac5d95d8de8715c97980cab820b9cd4c1ad5ad3095f8fbc3da9ebe32dfd318"
+  }
+}
