@@ -15,7 +15,8 @@ from backend.app.services.phase19_offline import forbid_http
 from core.integrity import require_runtime_guard
 from research.lake.build import CN300_MANIFEST, ETF5_MANIFEST, ETF9_MANIFEST
 from research.lake.catalog import connect, literal
-from research.lake.cn_native_factors import END, NATIVE, SOURCES, START
+from research.lake.cn_native_factors import (CONSENSUS, END, NATIVE, SOURCES, START, report_peak_current,
+                                            signal_universe_current)
 from research.lake.offline import digest, dump, load
 from research.v2.phase14_books import BASE, defense_replay
 from research.v2.phase20_extremes_resonance import windows
@@ -60,6 +61,8 @@ def native_coverage():
             fields = stamp.split("_")
             if len(fields) != 2 or any(len(k) != 8 or not k.isascii() or not k.isdecimal() for k in fields):
                 raise ValueError("Invalid native partition identifier")
+            if name == CONSENSUS and row.get("peak_mode") and not report_peak_current(LAKE, row):
+                raise ValueError(f"Report peak coverage requires resync: {stamp}")
             if digest(base/"slices"/f"{stamp}.parquet") != row["sha256"]:
                 raise ValueError("A native partition fails its coverage digest")
         results[name] = {k:v for k,v in metadata.items() if k != "partitions"} | {"coverage_sha256": digest(receipt)}
@@ -340,6 +343,8 @@ def run(out, *, use_native, is_only, audit):
     require_runtime_guard()
     before = protected_paths()
     paths, days = signed_inputs(ROOT)
+    if use_native and not signal_universe_current(LAKE, paths["PIT300"]):
+        raise ValueError("Native signal universe requires regeneration by the native collector")
     native = native_coverage() if use_native else {}
     out.mkdir(parents=True,exist_ok=True)
     receipt = out/"phase25_verdict.json"

@@ -9,13 +9,14 @@ from unittest.mock import patch
 
 import numpy as np
 import pyarrow as pa
+import pyarrow.parquet as pq
 
 from backend.app.services.phase19_offline import forbid_http
 from research.lake import cn_native_factors as lake
 from research.lake.catalog import connect
 from research.lake.phase21_storage import atomic_parquet
 from research.v2 import phase25_arena as arena
-from scripts.run_phase25_native_study import allocation_trace, report
+from scripts.run_phase25_native_study import allocation_trace, native_coverage, report
 
 
 class NativeArenaTests(TestCase):
@@ -105,46 +106,124 @@ class NativeArenaTests(TestCase):
         threshold = arena.swap_cost(1000,950,800,900_000,"2026-11-20")
         self.assertFalse(arena.allows_swap(forecast[1],forecast[0],threshold))
 
-    def test_peak_offset_pages_deduplicate_and_resume(self):
+    def test_peak_offset_follows_raw_page_lengths_and_revalidates_old_receipts(self):
         stamp = date(2020,4,29)
         example = dict(ts_code="000001.SZ",report_date="20200429",org_name="Example",quarter="2020Q4")
-        page = [dict(example,eps=i) for i in range(5000)]
+        tape = [dict(example,eps=i) for i in range(7000)]
+        tape[3000] = tape[2999]
         calls = []
         def fetch(dataset, params, fields):
             calls.append(params.copy())
             if "offset" not in params:
-                return page[:4975]
-            return page if params["offset"] == 0 else [page[-1],dict(example,eps=5000)]
+                return tape[:4975]
+            offset = params["offset"]
+            return tape[offset:offset+3000]
         result = lake.collect_windows(self.root,lake.CONSENSUS,stamp,stamp,fetch,resume=True,audit={})
-        self.assertEqual(result["rows"],5001)
+        self.assertEqual(result["rows"],6999)
         self.assertEqual(result["peak_days_handled"],{"2020-04-29":"offset_paginated"})
         self.assertEqual(result["saturated_terminal_slices"],0)
-        self.assertEqual([(r["limit"],r["offset"]) for r in calls[1:]],[(5000,0),(5000,5000)])
+        self.assertEqual([r["offset"] for r in calls[1:]],[0,3000,6000,7000,6999])
+        base = self.root / lake.NATIVE / lake.CONSENSUS
+        key = result["partitions"][0]["key"]
+        output = base / "slices" / f"{key}.parquet"
+        self.assertEqual(set(pq.read_table(output,columns=["eps"])["eps"].to_pylist()),
+                         set(range(7000)) - {3000})
         lake.collect_windows(self.root,lake.CONSENSUS,stamp,stamp,fetch,resume=True,audit={})
-        self.assertEqual(len(calls),3)
+        self.assertEqual(len(calls),6)
 
-    def test_peak_ignored_offset_falls_back_to_verified_pit_symbols_and_resumes(self):
+        # Legacy receipts have valid digests but lack evidence for the corrected pagination.
+        file = base / "checkpoints" / f"{key}.json"
+        legacy = lake.load(file)
+        del legacy["report_peak_version"]
+        lake.dump(file,legacy)
+        result = lake.collect_windows(self.root,lake.CONSENSUS,stamp,stamp,fetch,resume=True,audit={})
+        self.assertEqual(len(calls),12)
+        self.assertEqual(result["reused_slices"],0)
+        self.assertTrue(lake.report_peak_current(self.root,result["partitions"][0]))
+
+        def fetch_holder(dataset, params, fields):
+            return [dict(ts_code="000001.SZ",ann_date="20200429",holder_name="Example",holder_type="P",
+                         in_de="DE",change_vol=100.,change_ratio=.6,after_share=None)]
+        lake.collect_windows(self.root,lake.HOLDERS,stamp,stamp,fetch_holder,resume=True,audit={})
+        with patch.multiple("scripts.run_phase25_native_study",LAKE=self.root,START=stamp,END=stamp):
+            self.assertEqual(native_coverage()[lake.CONSENSUS]["rows"],6999)
+            del result["partitions"][0]["report_peak_version"]
+            lake.dump(base/"coverage.json",result)
+            with self.assertRaisesRegex(ValueError,"Report peak coverage requires resync"):
+                native_coverage()
+
+    def test_peak_ignored_offset_covers_later_signal_members_and_resumes(self):
         stamp = date(2020,4,29)
-        roster, second = ["000001.SZ","000002.SZ"], []
-        atomic_parquet(self.root/lake.NATIVE/"peak_universe.parquet",
-                       pa.table({"trade_date":pa.array([stamp]*2,type=pa.date32()), "ts_code":roster}))
+        roster, requested = ["000001.SZ","000002.SZ","000003.SZ"], []
+        signal_day = stamp+timedelta(days=5)
+        path = self.root / lake.SIGNAL_UNIVERSE
+        days = [stamp, signal_day, signal_day, stamp+timedelta(days=120), stamp+timedelta(days=121)]
+        universe = pa.table({"trade_date":pa.array(days,type=pa.date32()),
+                             "ts_code":["000004.SZ",*roster,"000005.SZ"]})
+        atomic_parquet(path,universe)
         example = dict(ts_code=roster[0],report_date="20200429",org_name="Example",quarter="2020Q4")
-        page = [dict(example,eps=i) for i in range(4975)]
+        page = [dict(example,eps=1)] + [dict(example,ts_code="000004.SZ",eps=2)]*4974
         def fetch(dataset, params, fields):
             symbol = params.get("ts_code")
             if not symbol:
                 return page
-            second.append(symbol)
-            if second == roster:
+            requested.append(symbol)
+            if requested == roster[:2]:
                 raise TimeoutError("sample")
             return [dict(example,ts_code=symbol,eps=1)]
         with self.assertRaises(TimeoutError):
             lake.collect_windows(self.root,lake.CONSENSUS,stamp,stamp,fetch,resume=True,audit={})
         result = lake.collect_windows(self.root,lake.CONSENSUS,stamp,stamp,fetch,resume=True,audit={})
-        self.assertEqual(second,[roster[0],roster[1],roster[1]])
-        self.assertEqual(result["rows"],2)
+        self.assertEqual(requested,roster[:2]+roster[1:])
+        self.assertEqual(result["rows"],3)
         self.assertEqual(result["reused_peak_symbols"],1)
         self.assertEqual(result["peak_days_handled"],{"2020-04-29":"pit300_symbol_fallback"})
+        with connect() as db:
+            lake.register_native(db,self.root)
+            rows = db.execute("SELECT analyst_cov_90d FROM v_cn_pit_consensus_60d "
+                              "WHERE trade_date=? AND ts_code=?",[signal_day,roster[1]]).fetchall()
+        self.assertEqual(rows,[(1,)])
+        self.assertTrue(lake.report_peak_current(self.root,result["partitions"][0]))
+        atomic_parquet(path,universe.slice(1))
+        self.assertFalse(lake.report_peak_current(self.root,result["partitions"][0]))
+
+    def test_ambiguous_end_and_incomplete_symbol_response_block_peak_admission(self):
+        stamp = date(2020,4,29)
+        path = self.root / lake.SIGNAL_UNIVERSE
+        code = "000001.SZ"
+        atomic_parquet(path,pa.table({"trade_date":pa.array([stamp+timedelta(days=1)],type=pa.date32()),
+                                      "ts_code":[code]}))
+        row = dict(ts_code=code,report_date="20200429",org_name="Example",quarter="2020Q4",eps=1.)
+        calls = []
+        def fetch(dataset, params, fields):
+            calls.append(params)
+            return [] if params.get("offset",0) or "ts_code" in params else [row]*3000
+        audit = {}
+        with self.assertRaises(lake.NativeAdmissionError) as error:
+            lake.collect_windows(self.root,lake.CONSENSUS,stamp,stamp,fetch,resume=True,audit=audit)
+        self.assertEqual(error.exception.diagnostic["reason"],"peak_symbol_missing_observed_reports")
+        self.assertEqual([call["offset"] for call in calls if "offset" in call],[0,3000,2999])
+        self.assertEqual(audit["saturated_terminal_slices"],1)
+        self.assertFalse((self.root/lake.NATIVE/lake.CONSENSUS/"coverage.json").exists())
+
+    def test_signal_universe_rebuilds_legacy_compact_panel_dates(self):
+        source = self.root / "signed"
+        manifest = source / lake.CN300_MANIFEST
+        lake.dump(manifest,{})
+        codes = np.array(["000001.SZ","000002.SZ","688001.SH"])
+        dates = np.array(["20200429","20200430"])
+        np.savez(source / lake.STOCK_ARRAYS["PIT300"],dates=dates,codes=codes,
+                 is_csi300_pit=[[True,False,True],[True,True,True]],
+                 is_open=[[True,True,True],[False,True,True]])
+        path = self.root / lake.SIGNAL_UNIVERSE
+        atomic_parquet(path,pa.table({"trade_date":pa.array(dates.astype("datetime64[D]"),type=pa.date32()),
+                                      "ts_code":codes[:2]}))
+        lake.dump(path.with_suffix(".json"),dict(input_manifest_sha256=lake.digest(manifest),sha256=lake.digest(path)))
+        self.assertFalse(lake.signal_universe_current(self.root,source))
+        lake.materialize_signal_universe(self.root,source)
+        self.assertTrue(lake.signal_universe_current(self.root,source))
+        self.assertEqual(pq.read_table(path)["trade_date"].to_pylist(),[date(2020,4,29),date(2020,4,30)])
+        self.assertEqual(lake.peak_members(self.root,date(2020,4,29)),[codes[1]])
 
     def test_restructuring_increase_keeps_raw_ratio_and_clips_factors(self):
         stamp = date(2018,1,4)
