@@ -1,5 +1,6 @@
 """Point-in-time labels, rolling Ridge, and matched L3 stock execution."""
 
+from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
@@ -19,7 +20,7 @@ VALIDATION_YEARS = ("2019", "2020", "2021", "2022")
 HORIZON = 20
 MIN_TRAIN_MONTHS = 12
 STYLE_NAMES = ("market_excess", "size", "ep_value", "low_ivol", "low_turnover")
-MODEL_VERSION = "phase25.purged-ridge.v2"
+MODEL_VERSION = "phase25.purged-ridge.v3"
 
 
 @dataclass(frozen=True)
@@ -51,52 +52,72 @@ def tail_preserving_horizon_returns(tape, entry, horizon=HORIZON, *, end=None):
         reason[mask] = "horizon_not_mature"
         return rows
     terminal = {c: j for j, codes in tape.terminal.items() if entry <= j < end for c in codes}
-    reason[mask] = "scheduled_open"
     for c in np.flatnonzero(mask):
-        close_date = terminal.get(c, end)
-        allowed = np.flatnonzero(tape.sellable[due:close_date, c])
-        if len(allowed):
-            j = due + int(allowed[0])
-            price = opens[j,c]
-            if j > due:
-                reason[c] = "delayed_open"
-        elif close_date < end:
-            j = close_date
-            evidence = tape.panel["corporate_actions"][tape.codes[c]]["delisting"]
-            price = tape.marks[tape.session(evidence["last_open"]),c] / 100
-            reason[c] = "delisting_terminal_value"
-        else:
-            j = end - 1
-            price = tape.marks[j,c] / 100
-            reason[c] = "window_end_mark"
+        result[c], exits[c], reason[c] = label_exit(tape, c, entry, due, end, terminal.get(c, end))
+        available[c] = max(due, exits[c])
+        constrained[c] = reason[c] != "scheduled_open"
+    return rows
+
+
+def label_exit(tape, code, entry, due, end, terminal):
+    """Reproduce the ledger's unlock and sale sequence for a fractional entry share."""
+    opens = tape.panel["open"]
+    shares, cash, proceeds = 1., 0., 0.
+    locked = defaultdict(float)
+    recorded = {}
+
+    def value(price, quantity):
         if not np.isfinite(price) or price <= 0:
             raise ValueError("An entered tail-preserving label has no admissible valuation")
-        result[c] = price
-        exits[c] = j
-        available[c] = max(due, j)
-        constrained[c] = reason[c] != "scheduled_open"
-    shares = np.ones(n)
-    cash = np.zeros(n)
-    recorded = {}
-    for j in range(entry, int(exits.max(initial=entry)) + 1):
-        if j > entry:
-            for c, events in tape.events.get(j, {}).items():
-                if exits[c] >= j:
-                    before = shares[c]
-                    for event in events:
-                        cash[c] += before * event["holder_cash"]
-                        shares[c] += before * event["bonus"]
-            for c, notice in tape.transfer_credit.get(j, ()):
-                if exits[c] >= j:
-                    base = recorded.get((c, notice["notice_id"]), 0.)
+        return price * quantity
+
+    for session in range(entry, min(end, terminal + 1)):
+        if session > entry:
+            overnight = shares
+            for event in tape.events.get(session, {}).get(code, ()):
+                cash += overnight * event["holder_cash"]
+                bonus = overnight * event["bonus"]
+                if bonus:
+                    eligible = tape.session(event["div_listdate"])
+                    if eligible < session:
+                        raise ValueError("Bonus shares list before the ex session")
+                    locked[eligible] += bonus
+                    shares += bonus
+            for security, notice in tape.transfer_credit.get(session, ()):
+                if security == code:
+                    base = recorded.pop(notice["notice_id"], 0.)
                     rate = (notice["transferred_shares"] / notice["eligible_shares"]
                             if "eligible_shares" in notice else float(notice["per_ten_shares"]) / 10)
-                    shares[c] += base * rate
-        for c, key in tape.transfer_records.get(j, ()):
-            if exits[c] >= j:
-                recorded[c, key] = shares[c]
-    result[mask] = (result[mask] * shares[mask] + cash[mask]) / opens[entry,mask] - 1
-    return rows
+                    credit = base * rate
+                    if credit:
+                        locked[session + 1] += credit
+                        shares += credit
+        locked.pop(session, None)
+
+        if session >= due and tape.sellable[session, code]:
+            still_locked = sum(locked.values())
+            if shares > still_locked:
+                proceeds += value(opens[session, code], shares - still_locked)
+                shares = still_locked
+            if not shares:
+                reason = "scheduled_open" if session == due else "delayed_open"
+                break
+        # The ledger executes opening orders before settling a remaining terminal position.
+        if session == terminal:
+            evidence = tape.panel["corporate_actions"][tape.codes[code]]["delisting"]
+            proceeds += value(tape.marks[tape.session(evidence["last_open"]), code] / 100, shares)
+            reason = "delisting_terminal_value"
+            break
+        if session == end - 1:
+            proceeds += value(tape.marks[session, code] / 100, shares)
+            reason = "window_end_mark"
+            break
+
+        for security, key in tape.transfer_records.get(session, ()):
+            if security == code:
+                recorded[key] = shares
+
+    return (proceeds + cash) / opens[entry, code] - 1, session, reason
 
 
 def finite_ranks(values):
@@ -163,12 +184,16 @@ def fit_ridge(x, y, alpha):
     return float(y.mean() - center @ beta), beta
 
 
+def available_labels(returns, available, cutoff):
+    return np.isfinite(returns) & (available >= 0) & (available < cutoff)
+
+
 def purged_training(samples, signal, horizon=HORIZON):
     parts = []
     for day, (x, y, available) in samples.items():
         if day + 1 + horizon >= signal:
             continue
-        mask = np.isfinite(y) & (available >= 0) & (available < signal)
+        mask = available_labels(y, available, signal)
         if mask.any():
             parts.append((x[mask], y[mask]))
     if len(parts) < MIN_TRAIN_MONTHS:
@@ -183,7 +208,7 @@ def lock_ridge_alpha(samples, days, is_end):
         if signal >= is_end or days[signal][:4] not in VALIDATION_YEARS:
             continue
         train = purged_training(samples, signal)
-        target = np.isfinite(y) & (available >= 0) & (available < is_end)
+        target = available_labels(y, available, is_end)
         if train is None or not target.any():
             continue
         for alpha in ALPHAS:

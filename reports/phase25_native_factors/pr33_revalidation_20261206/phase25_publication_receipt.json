@@ -1,0 +1,32 @@
+{
+  "status": "published",
+  "market_http_requests": 0,
+  "scope": "native_dual_source",
+  "is_lock_sha256": "a89ca6ee08ce4b4525fc58c2810a053bb4bcb3550445ac3ab8cd6bf326920c73",
+  "forecast_provenance": {
+    "RIDGE_EXISTING": {
+      "records": 35092,
+      "file": "RIDGE_EXISTING.jsonl",
+      "sha256": "d1ce98914cf3108d1f1d35db94ba2737108c717119ca3a44fe6c836c8d6eed14",
+      "chain_tail_sha256": "d3452ef1686c0c915484f5f7a5b72add9db999c2078a868764948a8eb258bc07"
+    },
+    "VALUEDIV_MONTHLY_COST": {
+      "records": 35092,
+      "file": "VALUEDIV_MONTHLY_COST.jsonl",
+      "sha256": "dfdea36f2d31403203ac563829405eec964405e6bbdfc92d975d5aebd1fed584",
+      "chain_tail_sha256": "908bf2f86bd585dfd373525d070ee2929f7781b8ef2eb951ddba6d8d5ca71802"
+    },
+    "N5_RIDGE_PLUS_NATIVE": {
+      "records": 35092,
+      "file": "N5_RIDGE_PLUS_NATIVE.jsonl",
+      "sha256": "9ac34ff37fb5a11e3e9d5286fad00d8f0d55e9d535c596d1d3ec086b70359372",
+      "chain_tail_sha256": "cf865f62055decfecf38af7331233e963565e66d08357f6d1bedd3f8126a2a73"
+    }
+  },
+  "files_sha256": {
+    "phase25_is_lock.json": "a89ca6ee08ce4b4525fc58c2810a053bb4bcb3550445ac3ab8cd6bf326920c73",
+    ".oos_started": "ba3c1696f0750aebe9fbd110173aa987b99f9d7e5c256faf58e1e4b0239ed43e",
+    "phase25_report.md": "b4c58567168c1899b94d7d4aebb4dabb5320588737acecc2de7724ea49dfdd09",
+    "phase25_verdict.json": "57a4b9aab0ada117f462c2984abaa4e1db18c7e1b55fd7430ed9f4faeb7cd1ad"
+  }
+}

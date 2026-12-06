@@ -82,8 +82,8 @@ def score_map(market, defense, end):
     return result
 
 
-def select(rank, held, prices, budget, industries, model, scores=None):
-    slots, retain = SLOTS.get(model, (3, 5))
+def select(rank, held, prices, budget, industries, model, scores=None, *, slot_policy=None):
+    slots, retain = SLOTS.get(model, (3, 5)) if slot_policy is None else slot_policy
     affordable = [c for c in rank if 105 * int(prices[c]) <= budget]
     available = set(affordable)
     selected = [c for c in rank[:retain] if c in held and c in available][:slots]

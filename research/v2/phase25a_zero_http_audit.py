@@ -2,7 +2,9 @@
 
 from collections import defaultdict
 from dataclasses import replace
-from math import sqrt
+import json
+from math import isfinite, sqrt
+from pathlib import Path
 
 import numpy as np
 
@@ -23,8 +25,22 @@ SPANS = ORIGINAL_SPANS | {"Y2026": ("2026-01-05", "2026-11-20")}
 UMBRELLAS = ("U1_WEAK_BOND", "U2_ABSMOM_BOND", "U3_MULTIPERIOD_BOND",
              "U4_BOND_WEAK_TO_CASH_U1", "U4_BOND_WEAK_TO_CASH_U2")
 U4_MACRO = "U4_BOND_WEAK_TO_CASH_MACRO_GNB"
-BIAS_MAX, RSI_MAX, ATR_MULTIPLE = .10, 75., 2.5
-SHORT_LIFE_SESSIONS = 10
+CALM_LOCK = Path(__file__).resolve().parents[2] / "reports/phase25a_zero_http_audit/phase25a_is_lock.json"
+
+
+def load_calm_rules():
+    try:
+        rules = json.loads(CALM_LOCK.read_bytes())["protocol"]["calm"]
+        slots, retain, short = (rules[key] for key in ("slots", "retain", "short_trade_sessions"))
+        bias, rsi, atr = (rules[key] for key in ("bias20_max", "wilder_rsi14_max", "atr_multiple"))
+        if (any(type(value) is not int for value in (slots, retain, short))
+                or not 0 < slots <= retain or short <= 0
+                or any(type(value) not in (int, float) or not isfinite(value) or value <= 0
+                       for value in (bias, rsi, atr)) or rsi > 100):
+            raise ValueError("Invalid calm rules")
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"Missing or invalid calm protocol in lock {CALM_LOCK}") from exc
+    return rules
 
 
 def cash_book(template, capital):
@@ -150,11 +166,15 @@ def wilder_atr(high, low, close):
     return result
 
 
-def chandelier_hit(close, peak, atr):
-    return bool(np.isfinite(atr) and close < peak - ATR_MULTIPLE * atr)
+def chandelier_hit(close, peak, atr, *, multiple=None):
+    if multiple is None:
+        multiple = load_calm_rules()["atr_multiple"]
+    return bool(np.isfinite(atr) and close < peak - multiple * atr)
 
 
 def calm_features(market, industries, end, *, filtered):
+    rules = load_calm_rules()
+    bias_max, rsi_max = rules["bias20_max"], rules["wilder_rsi14_max"]
     stock = market.stock
     opened = stock.opened[:end]
     factor = stock.panel["adj_factor"][:end]
@@ -190,7 +210,7 @@ def calm_features(market, industries, end, *, filtered):
         moves = {c: value for c, value in moves.items() if np.isfinite(value)}
         scores = {}
         for c, stock_rank in zip(moves, midranks(list(moves.values())), strict=True):
-            if filtered and not (bias[i,c] <= BIAS_MAX and rsi[i,c] <= RSI_MAX and np.isfinite(fip[i,c])):
+            if filtered and not (bias[i,c] <= bias_max and rsi[i,c] <= rsi_max and np.isfinite(fip[i,c])):
                 continue
             score = .5 * (order[industries[c]] + stock_rank)
             scores[c] = score * fip[i,c] if filtered else score
@@ -198,7 +218,12 @@ def calm_features(market, industries, end, *, filtered):
     return rank, close, high, atr, bias
 
 
-def calm_replay(context, span, capital, features, *, filtered):
+def calm_replay(context, span, capital, features, *, filtered, slots=None, retain=None):
+    rules = load_calm_rules()
+    for key, requested in (("slots", slots), ("retain", retain)):
+        if requested is not None and (type(requested) is not int or requested != rules[key]):
+            raise ValueError(f"Calm {key} differs from the protocol lock")
+    slots, retain = rules["slots"], rules["retain"]
     market, settings, _, _, industries, _ = context
     rank, close, high, atr, bias = features
     first, end = windows(market.days, span)
@@ -217,10 +242,11 @@ def calm_replay(context, span, capital, features, *, filtered):
         if i-1 in rank:
             signal = i - 1
             ranking = tuple(c for c in rank[i-1] if c not in stopped)
-            chosen = select(ranking, held, market.close_ticks[STOCK][i-1], budget//3, industries, BASE)
+            chosen = select(ranking, held, market.close_ticks[STOCK][i-1], budget//slots, industries, None,
+                            slot_policy=(slots, retain))
             pending[STOCK].update(set(chosen) | held.keys())
         owned = set(held)
-        targets(account, market, i, pending, (chosen, ()), (budget, 0), (3, 1), None)
+        targets(account, market, i, pending, (chosen, ()), (budget, 0), (slots, 1), None)
         account.terminal(market, i, pending[STOCK])
         for c in owned - held.keys():
             since, entry_bias = entries.pop(c)
@@ -234,7 +260,8 @@ def calm_replay(context, span, capital, features, *, filtered):
                 if not market.stock.opened[i,c]:
                     continue
                 highs[c] = max(highs.get(c, -np.inf), high[i,c])
-                if c not in stopped and chandelier_hit(close[i,c], highs[c], atr[i,c]):
+                if c not in stopped and chandelier_hit(
+                        close[i,c], highs[c], atr[i,c], multiple=rules["atr_multiple"]):
                     stopped.add(c)
                     chosen = tuple(k for k in chosen if k != c)
                     pending[STOCK].add(c)
@@ -251,7 +278,8 @@ def calm_diagnostics(book, days, span):
     open_positions = [dict(entry=i, bias=bias) for i, bias in book["calm_open"] if first <= i < end]
     bias = [r["bias"] for r in (*closed, *open_positions) if np.isfinite(r["bias"])]
     observed = [row for row in closed if row["exit"] < end]
-    short = sum(row["sessions"] <= SHORT_LIFE_SESSIONS for row in observed)
+    short_limit = load_calm_rules()["short_trade_sessions"]
+    short = sum(row["sessions"] <= short_limit for row in observed)
     path = book_window(book, days, span)
     nav = np.r_[path["initial"], path["nav"]]
     highs = np.flatnonzero(nav == np.maximum.accumulate(nav))

@@ -23,10 +23,10 @@ from research.v2.phase20_extremes_resonance import (POOLS, candidate_orders, eve
                                                    prepare_signals, windows)
 from research.v2.phase20_satellite import (BOOKS, CAPITALS, baseline_context, baselines, blend_book,
                                           book_window, replay, stock_market, summary)
-from research.v2.phase25a_zero_http_audit import (ATR_MULTIPLE, BIAS_MAX, RSI_MAX, SHORT_LIFE_SESSIONS, SPANS,
+from research.v2.phase25a_zero_http_audit import (CALM_LOCK, SPANS,
                                                  U4_MACRO, UMBRELLAS, adjust_family, benchmark_books,
                                                  calm_diagnostics, calm_features, calm_replay, cash_book,
-                                                 match_is_cash_weight, paired_effect, summarize_book,
+                                                 load_calm_rules, match_is_cash_weight, paired_effect, summarize_book,
                                                  umbrella_books, umbrella_rules)
 from research.v2.signed_baselines import signed_inputs
 from research.v2.unified_book import replay as replay_stock
@@ -40,15 +40,13 @@ PROTOCOL = dict(windows=SPANS, capital_rmb=CAPITALS, annual_transfer_fee=.001, c
                 b4_cash_weight="IS realized, same executed 80% core sleeve, cent rounding",
                 umbrella_candidates=UMBRELLAS, macro_candidates=(MACRO, U4_MACRO),
                 selection="mean IS Calmar across both capitals, declaration order in ties",
-                calm=dict(bias20_max=BIAS_MAX, wilder_rsi14_max=RSI_MAX, atr_multiple=ATR_MULTIPLE,
-                          short_trade_sessions=SHORT_LIFE_SESSIONS, slots=3, retain=6),
                 paired_draws=200, block_sessions=20, correction="Holm within candidate family and metric")
 
 
 def protected_paths():
     fixed = ("deploy/requirements-cloud.txt", "backend/requirements-api.txt", "docker-compose.yml",
              "reports/phase7a_service_shadow/shadow_v7a.sqlite3")
-    paths = [ROOT / name for name in fixed]
+    paths = [*(ROOT / name for name in fixed), CALM_LOCK]
     paths.extend((ROOT / "backend").glob("openapi*.json"))
     return {p.relative_to(ROOT).as_posix(): digest(p) for p in paths} | verify_frozen_locks(ROOT)
 
@@ -61,6 +59,7 @@ def b4_sources(db, paths, pool, span, selection):
 
 
 def lock_is(db, paths, days, hashes, industries, selection):
+    protocol = PROTOCOL | {"calm": load_calm_rules()}
     span = SPANS["IS"]
     ctx = baseline_context(ROOT, paths, days, end=span[1])
     weights = {}
@@ -90,7 +89,7 @@ def lock_is(db, paths, days, hashes, industries, selection):
 
     files = ("research/v2/phase25a_zero_http_audit.py", "scripts/run_phase25a_audit_study.py",
              "research/v2/phase20_satellite.py", "research/v2/phase14_books.py")
-    return dict(protocol=json.loads(json.dumps(PROTOCOL)), inputs=hashes,
+    return dict(protocol=json.loads(json.dumps(protocol)), inputs=hashes,
                 study_code_sha256={path: digest(ROOT / path) for path in files}, b4=selection,
                 cash_controls=weights, umbrella_is=scores, e4m_v3=choose(UMBRELLAS),
                 macro_v3=choose((MACRO, U4_MACRO)))
@@ -136,6 +135,8 @@ def add_contrast(tests, family, candidate, benchmark, key, days):
 
 
 def evaluate(db, paths, days, lock, industries):
+    if lock.get("protocol", {}).get("calm") != load_calm_rules():
+        raise ValueError("Effective calm configuration differs from the signed protocol lock")
     selection = lock["b4"]
     span = SPANS["W1"]
     signed = baselines(ROOT, paths, days)
@@ -237,7 +238,8 @@ def evaluate(db, paths, days, lock, industries):
 
 def report(result):
     lines = ["# Phase 25A 零请求存量审计", "", "签发样本为 PIT300_ex688 与 9 只 ETF。"
-             "PIT800 沿用 Phase 20 的 ±5% 涨跌停 ST 代理，用于敏感性对照。市场请求为 0。", "",
+             "PIT800 沿用 Phase 20 的 ±5% 涨跌停 ST 代理，用于敏感性对照。市场请求为 0。",
+             "温和趋势与未过滤对照均按签发协议执行 3 个持仓槽和前 6 名留仓。", "",
              f"IS 锁定的 E4M_v3 为 **{result['e4m_v3']}**，跨资产腿为 **{result['macro_v3']}**。",
              "现金零息，混编每年重置，转出与转入各收 10 bp。现金波动率对照复用同一条 80% 资金档实际核心净值，"
              "现金比例仅由 IS 给出。U4 以同一风险资产目标路径的原国债规则为配对对照。",
@@ -345,7 +347,7 @@ def run(out, lake, is_only, audit):
         result = evaluate(db, paths, days, load(lockfile), industries)
     if audit["market_http_requests"] or before != protected_paths():
         raise RuntimeError("Offline or protected-file check failed")
-    result.update(market_http_requests=0, e4m_v3=lock["e4m_v3"], macro_v3=lock["macro_v3"],
+    result.update(market_http_requests=0, calm_protocol_sha256=digest(CALM_LOCK), e4m_v3=lock["e4m_v3"], macro_v3=lock["macro_v3"],
                   is_lock_sha256=digest(lockfile), pit800_st_source="5pct_band_proxy")
     (out/"phase25a_report.md").write_text(report(result), encoding="utf-8", newline="\n")
     dump(receipt, result)

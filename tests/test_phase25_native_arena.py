@@ -16,6 +16,7 @@ from research.lake import cn_native_factors as lake
 from research.lake.catalog import connect
 from research.lake.phase21_storage import atomic_parquet
 from research.v2 import phase25_arena as arena
+from research.v2.unified_book import STOCK, Account, Settings
 from scripts.run_phase25_native_study import allocation_trace, native_coverage, report
 
 
@@ -43,13 +44,87 @@ class NativeArenaTests(TestCase):
             buyable=opened,sellable=sellable,star=[False]*4,marks=marks,
             panel={"open":price,"corporate_actions":{"C":{"delisting":{"last_open":days[3]}}}},
             terminal={5:[2]},session=days.index,
-            events={5:{0:[{"holder_cash":1.,"bonus":.5}]}},transfer_credit={},transfer_records={})
+            events={5:{0:[{"holder_cash":1.,"bonus":.5,"div_listdate":days[5]}]}},transfer_credit={},transfer_records={})
         y = arena.tail_preserving_horizon_returns(tape,2,horizon=2)
         np.testing.assert_allclose(y.returns,[-.15,-.60,-.80,np.nan])
         self.assertEqual(tuple(y.reason),("delayed_open","window_end_mark","delisting_terminal_value","not_entered"))
         self.assertEqual(tuple(y.available_session),(6,9,5,-1))
         self.assertEqual(tuple(y.exit_constrained),(True,True,True,False))
         self.assertTrue(np.isnan(arena.tail_preserving_horizon_returns(tape,2,2,end=4).returns).all())
+
+    def delayed_bonus_tape(self):
+        days = [(date(2025, 1, 2) + timedelta(days=i)).isoformat() for i in range(10)]
+        opens = np.full((10, 2), 10.)
+        opens[3:, 0] = [5., 5., 100., 1., 15., 20., 25.]
+        tradeable = np.ones_like(opens, dtype=bool)
+        sellable = tradeable.copy()
+        sellable[6, 0] = False
+        return SimpleNamespace(days=days, codes=("A", "B"), member=tradeable, opened=tradeable,
+                               buyable=tradeable, sellable=sellable, star=(False, False),
+                               marks=np.rint(100 * opens).astype(int), panel={"open": opens}, terminal={},
+                               session=days.index, transfer_credit={}, transfer_records={},
+                               events={3: {0: [{"holder_cash": 0., "bonus": 1., "div_listdate": days[6]}]}})
+
+    def test_bonus_labels_split_exit_like_unified_book(self):
+        stock = self.delayed_bonus_tape()
+        dates = stock.days
+        market = SimpleNamespace(days=dates, ordinals=[date.fromisoformat(d).toordinal() for d in dates],
+                                 stock=stock, etf=SimpleNamespace(events={}), open_ticks=(stock.marks,))
+        book = Account(1_000_000, Settings("C3"), detail=True)
+        book.trade(market, 2, STOCK, 0, 100, 1000, sell=False)
+        for day in range(3, 8):
+            book.corporate_actions(market, day)
+            if day >= 4 and stock.sellable[day, 0]:
+                holding = book.positions[STOCK][0]
+                if holding.shares > holding.locked:
+                    book.trade(market, day, STOCK, 0, holding.shares - holding.locked,
+                               int(stock.marks[day, 0]), sell=True)
+        buys, original, bonus = book.fills
+        self.assertEqual([f["day"] for f in (original, bonus)], [dates[4], dates[7]])
+        expected = (original["gross_cents"] + bonus["gross_cents"]) / buys["gross_cents"] - 1
+        labels = arena.tail_preserving_horizon_returns(stock, 2, 2)
+        self.assertAlmostEqual(labels.returns[0], expected, places=14)
+        self.assertEqual(labels.exit_session[0], 7)
+        self.assertTrue(labels.exit_constrained[0])
+
+    def test_bonus_label_sells_at_terminal_open_before_settling_locked_remainder(self):
+        for listing_session in (4, 6):
+            with self.subTest(listing_session=listing_session):
+                stock = self.delayed_bonus_tape()
+                days = stock.days
+                stock.events[3][0][0]["div_listdate"] = days[listing_session]
+                stock.terminal[4] = [0]
+                stock.panel["corporate_actions"] = {"A": {"delisting": {"last_open": days[4]}}}
+                stock.marks[4, 0] = 1700
+                opening = np.rint(100 * stock.panel["open"]).astype(int)
+                market = SimpleNamespace(days=days, ordinals=[date.fromisoformat(day).toordinal() for day in days],
+                                         stock=stock, etf=SimpleNamespace(events={}), open_ticks=(opening,))
+                book = Account(1_000_000, Settings("C3"), detail=True)
+                book.trade(market, 2, STOCK, 0, 100, int(opening[2, 0]), sell=False)
+                book.corporate_actions(market, 3)
+                book.corporate_actions(market, 4)
+                holding = book.positions[STOCK][0]
+                book.trade(market, 4, STOCK, 0, holding.shares - holding.locked,
+                           int(opening[4, 0]), sell=True)
+                book.terminal(market, 4, set())
+                buy, *sells = book.fills
+                expected = sum(fill["gross_cents"] for fill in sells) / buy["gross_cents"] - 1
+                labels = arena.tail_preserving_horizon_returns(stock, 2, 2)
+
+                settlements = [fill["settlement"] for fill in sells]
+                self.assertEqual(settlements, [False] if listing_session == 4 else [False, True])
+                self.assertEqual((labels.exit_session[0], labels.available_session[0]), (4, 4))
+                reason = "scheduled_open" if listing_session == 4 else "delisting_terminal_value"
+                self.assertEqual(labels.reason[0], reason)
+                self.assertAlmostEqual(labels.returns[0], expected, places=14)
+
+    def test_locked_bonus_label_is_unavailable_at_same_session_signal(self):
+        labels = arena.tail_preserving_horizon_returns(self.delayed_bonus_tape(), 2, 2)
+        samples = {1: (np.array([[1.], [2.]]), labels.returns, labels.available_session)}
+        self.assertEqual(labels.returns[1], 0.)
+        with patch.object(arena, "MIN_TRAIN_MONTHS", 1):
+            np.testing.assert_array_equal(arena.purged_training(samples, 7, horizon=2)[0], [[2.]])
+            np.testing.assert_array_equal(arena.purged_training(samples, 8, horizon=2)[0], [[1.], [2.]])
 
     def test_purge_and_cost_trigger_boundaries(self):
         samples = {
@@ -117,19 +192,20 @@ class NativeArenaTests(TestCase):
             if "offset" not in params:
                 return tape[:4975]
             offset = params["offset"]
-            return tape[offset:offset+3000]
+            return tape[offset:offset+min(3000,params["limit"])]
         result = lake.collect_windows(self.root,lake.CONSENSUS,stamp,stamp,fetch,resume=True,audit={})
         self.assertEqual(result["rows"],6999)
         self.assertEqual(result["peak_days_handled"],{"2020-04-29":"offset_paginated"})
         self.assertEqual(result["saturated_terminal_slices"],0)
-        self.assertEqual([r["offset"] for r in calls[1:]],[0,3000,6000,7000,6999])
+        self.assertEqual([(r["offset"], r["limit"]) for r in calls[1:]],
+                         [(0, 5000), (3000, 5000), (2999, 2), (6000, 5000), (5999, 2), (7000, 5000), (6999, 2)])
         base = self.root / lake.NATIVE / lake.CONSENSUS
         key = result["partitions"][0]["key"]
         output = base / "slices" / f"{key}.parquet"
         self.assertEqual(set(pq.read_table(output,columns=["eps"])["eps"].to_pylist()),
                          set(range(7000)) - {3000})
         lake.collect_windows(self.root,lake.CONSENSUS,stamp,stamp,fetch,resume=True,audit={})
-        self.assertEqual(len(calls),6)
+        self.assertEqual(len(calls),8)
 
         # Legacy receipts have valid digests but lack evidence for the corrected pagination.
         file = base / "checkpoints" / f"{key}.json"
@@ -137,7 +213,7 @@ class NativeArenaTests(TestCase):
         del legacy["report_peak_version"]
         lake.dump(file,legacy)
         result = lake.collect_windows(self.root,lake.CONSENSUS,stamp,stamp,fetch,resume=True,audit={})
-        self.assertEqual(len(calls),12)
+        self.assertEqual(len(calls),16)
         self.assertEqual(result["reused_slices"],0)
         self.assertTrue(lake.report_peak_current(self.root,result["partitions"][0]))
 
@@ -155,7 +231,7 @@ class NativeArenaTests(TestCase):
     def test_peak_ignored_offset_covers_later_signal_members_and_resumes(self):
         stamp = date(2020,4,29)
         roster, requested = ["000001.SZ","000002.SZ","000003.SZ"], []
-        signal_day = stamp+timedelta(days=5)
+        signal_day = stamp+timedelta(days=30)
         path = self.root / lake.SIGNAL_UNIVERSE
         days = [stamp, signal_day, signal_day, stamp+timedelta(days=120), stamp+timedelta(days=121)]
         universe = pa.table({"trade_date":pa.array(days,type=pa.date32()),
@@ -186,6 +262,46 @@ class NativeArenaTests(TestCase):
         self.assertTrue(lake.report_peak_current(self.root,result["partitions"][0]))
         atomic_parquet(path,universe.slice(1))
         self.assertFalse(lake.report_peak_current(self.root,result["partitions"][0]))
+
+    def test_false_empty_page_after_cap_uses_pit_symbol_fallback(self):
+        stamp = date(2020, 4, 29)
+        a, b = "000001.SZ", "000002.SZ"
+        symbol_dates = [stamp + timedelta(days=1), stamp + timedelta(days=30)]
+        atomic_parquet(self.root / lake.SIGNAL_UNIVERSE, pa.table({
+            "trade_date": pa.array(symbol_dates, type=pa.date32()),
+            "ts_code": [a, b],
+        }))
+        template = dict(ts_code=a, report_date="20200429", org_name="First", quarter="2020Q4")
+        first = [dict(template, eps=0.)] * 2999 + [dict(template, eps=1.)]
+        next_report = dict(template, ts_code=b, report_date=20200429, org_name="Second", eps=1.)
+        calls = []
+
+        def fetch(dataset, params, fields):
+            calls.append(params.copy())
+            if symbol := params.get("ts_code"):
+                return [first[0], first[-1]] if symbol == a else [next_report]
+            offset, limit = params.get("offset", 0), params.get("limit")
+            if offset == 2999:
+                return (first[-1:] + [next_report])[:limit]
+            return [] if offset else first
+
+        result = lake.collect_windows(self.root, lake.CONSENSUS, stamp, stamp, fetch,
+                                      resume=True, audit={})
+        self.assertEqual(result["peak_days_handled"], {"2020-04-29": "pit300_symbol_fallback"})
+        self.assertEqual([p["ts_code"] for p in calls if "ts_code" in p], [a, b])
+        self.assertEqual(result["rows"], 3)
+        self.assertIn((2999, 2), [(p["offset"], p["limit"]) for p in calls if "offset" in p])
+
+    def test_mixed_compact_report_dates_keep_the_day_and_reject_invalid_month_day(self):
+        first, last = date(2020, 4, 29), date(2020, 4, 30)
+        row = dict(ts_code="000001.SZ", org_name="Example", quarter="2020Q4", eps=1.)
+        raw = [dict(row, report_date=20200429), dict(row, report_date="20200430")]
+        result = lake.collect_windows(self.root, lake.CONSENSUS, first, last,
+                                      lambda *_: raw, resume=False, audit={})
+        part = self.root / lake.NATIVE / lake.CONSENSUS / "slices" / (result["partitions"][0]["key"] + ".parquet")
+        self.assertEqual(pq.read_table(part, columns=["report_date"])["report_date"].to_pylist(), [first, last])
+        with self.assertRaisesRegex(lake.NativeAdmissionError, "invalid_source_date"):
+            lake.checked_dates([dict(row, report_date=20200431)], "report_date", first, last)
 
     def test_ambiguous_end_and_incomplete_symbol_response_block_peak_admission(self):
         stamp = date(2020,4,29)
@@ -224,6 +340,76 @@ class NativeArenaTests(TestCase):
         self.assertTrue(lake.signal_universe_current(self.root,source))
         self.assertEqual(pq.read_table(path)["trade_date"].to_pylist(),[date(2020,4,29),date(2020,4,30)])
         self.assertEqual(lake.peak_members(self.root,date(2020,4,29)),[codes[1]])
+
+    def test_nonforecast_reports_are_retained_without_fabricating_quarter_or_eps(self):
+        stamp = date(2022, 8, 17)
+        day = stamp + timedelta(days=1)
+        code = "002027.SZ"
+        path = self.root / lake.SIGNAL_UNIVERSE
+        atomic_parquet(path, pa.table({"trade_date": pa.array([day], type=pa.date32()), "ts_code": [code]}))
+        row = dict(ts_code=code, report_date=20220817, org_name="Example", quarter="", eps=None)
+        raw = [row, row, dict(row, org_name="Other", quarter="2022Q4", eps=1.)]
+        result = lake.collect_windows(self.root, lake.CONSENSUS, stamp, stamp,
+                                      lambda *_: raw, resume=False, audit={})
+        self.assertEqual((result["rows"], result["non_forecast_rows"]), (2, 1))
+        with connect() as db:
+            lake.register_native(db, self.root)
+            self.assertEqual(db.execute("SELECT quarter,eps FROM v_cn_native_report_rc WHERE org_name='example'").fetchone(),
+                             (None, None))
+            self.assertEqual(db.execute("SELECT analyst_cov_90d FROM v_cn_pit_consensus_60d").fetchone(), (1,))
+
+    def test_nonstandard_report_quarters_are_audited_and_excluded(self):
+        stamp = date(2026, 7, 12)
+        code = "601138.SH"
+        atomic_parquet(self.root / lake.SIGNAL_UNIVERSE, pa.table({
+            "trade_date": pa.array([stamp + timedelta(days=1)], type=pa.date32()), "ts_code": [code]}))
+        row = dict(ts_code=code, report_date=20260712, quarter="2026Q4", org_name="Admissible", eps=.75)
+        raw = [row] + [dict(row, quarter=f"2026Q{q}", org_name="Nonstandard") for q in (5, 6, 7)]
+        result = lake.collect_windows(self.root, lake.CONSENSUS, stamp, stamp,
+                                      lambda *_: raw, resume=False, audit={})
+        self.assertEqual((result["rows"], result["nonstandard_quarter_rows"]), (4, 3))
+        with connect() as db:
+            lake.register_native(db, self.root)
+            self.assertEqual(db.execute("SELECT quarter FROM v_cn_native_report_rc ORDER BY quarter").fetchall(),
+                             [(f"2026Q{q}",) for q in (4, 5, 6, 7)])
+            self.assertEqual(db.execute("SELECT analyst_cov_90d FROM v_cn_pit_consensus_60d").fetchone(), (1,))
+
+    def test_verified_name_change_cannot_be_counted_as_holder_sale(self):
+        stamp = date(2018, 1, 4)
+        row = dict(ts_code="600760.SH", ann_date="20180104", holder_name="中国航空工业集团公司",
+                   holder_type="C", in_de="DE", change_vol="1011326269.0",
+                   change_ratio="293.1847", after_share="30559136.0")
+        sale = dict(row, ts_code="000001.SZ", change_vol=100, change_ratio=.1)
+        with patch.object(lake, "verify_holder_evidence"):
+            result = lake.collect_windows(self.root, lake.HOLDERS, stamp, stamp,
+                                          lambda *_: [row, sale], resume=False, audit={})
+            self.assertEqual(result["rows"], 1)
+            self.assertEqual(result["excluded_holder_cases"], {"600760_20180104": 1})
+            resumed = lake.collect_windows(self.root, lake.HOLDERS, stamp, stamp,
+                                           lambda *_: self.fail("unexpected refetch"), resume=True, audit={})
+            self.assertEqual(resumed["excluded_holder_cases"], result["excluded_holder_cases"])
+            with self.assertRaisesRegex(lake.NativeAdmissionError, "invalid_native_row"):
+                lake.collect_windows(self.root, lake.HOLDERS, stamp, stamp,
+                                     lambda *_: [dict(row, change_ratio="293.1848"), sale],
+                                     resume=False, audit={})
+
+    def test_verified_paid_transfer_preserves_the_sale_with_official_fields(self):
+        stamp = date(2024, 7, 20)
+        case_id = "301102_20240720"
+        case = lake.load(lake.HOLDER_RECONCILIATIONS)[case_id]
+        row = case["provider_row"]
+        with self.assertRaisesRegex(lake.NativeAdmissionError, "holder_exclusion_evidence_missing_or_changed"):
+            lake.collect_windows(self.root, lake.HOLDERS, stamp, stamp, lambda *_: [row], resume=False, audit={})
+        with patch.object(lake, "verify_holder_evidence"):
+            result = lake.collect_windows(self.root, lake.HOLDERS, stamp, stamp,
+                                          lambda *_: [row], resume=False, audit={})
+            self.assertEqual(result["rows"], 1)
+            self.assertEqual(result["corrected_holder_cases"], {case_id: 1})
+            path = self.root / lake.NATIVE / lake.HOLDERS / "slices/20240720_20240720.parquet"
+            admitted, = pq.ParquetFile(path).read().to_pylist()
+            self.assertEqual((admitted["in_de"], admitted["change_vol"], admitted["after_share"]),
+                             ("DE", 215325000.0, 0.0))
+            self.assertAlmostEqual(admitted["change_ratio"], 0.7425)
 
     def test_restructuring_increase_keeps_raw_ratio_and_clips_factors(self):
         stamp = date(2018,1,4)
@@ -265,6 +451,23 @@ class NativeArenaTests(TestCase):
         self.assertEqual(len(calls),3)
         self.assertTrue(lake.needs_split(lake.HOLDERS,2900,first,first))
         self.assertTrue(lake.needs_split(lake.CONSENSUS,3200,first+timedelta(days=3),first))
+
+    def test_native_signal_scope_preserves_asof_factors(self):
+        stamp = date(2025, 4, 20)
+        following = stamp + timedelta(days=1)
+        code = "000001.SZ"
+        atomic_parquet(self.root / lake.SIGNAL_UNIVERSE, pa.table({
+            "trade_date": pa.array([stamp, following], type=pa.date32()), "ts_code": [code, code]}))
+        records = [dict(ts_code=code, report_date=stamp, org_name="example", quarter="2025Q4", eps=1.)]
+        atomic_parquet(self.root / lake.NATIVE / lake.CONSENSUS / "slices" / "reports.parquet",
+                       pa.Table.from_pylist(records, schema=lake.SOURCES[lake.CONSENSUS].arrow))
+        query = "SELECT * FROM v_cn_pit_consensus_60d WHERE trade_date=?"
+        with connect() as full, connect() as scoped:
+            lake.register_native(full, self.root)
+            lake.register_native(scoped, self.root, signal_days=[following])
+            self.assertEqual(full.execute(query, [following]).fetchone(), scoped.execute(query, [following]).fetchone())
+            self.assertEqual(scoped.execute("SELECT trade_date,analyst_cov_90d FROM v_cn_pit_consensus_60d").fetchall(),
+                             [(following, 1)])
 
     def test_pit_sources_reject_same_day_and_dedup_institutions(self):
         stamp = date(2025,4,20)
