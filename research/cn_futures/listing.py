@@ -64,7 +64,8 @@ def matching_opening_evidence(day, code, quote, evidence):
     return receipt
 
 
-def verify_listing_day(db, calendar, panel, tape, listed, product, policy, source_dir, evidence, end):
+def verify_listing_day(db, calendar, panel, tape, listed, product, policy, source_dir, evidence, end,
+                       *, quarantined):
     day = date.fromisoformat(policy["launch_date"])
     following = date.fromisoformat(policy["next_session"])
     expected = sorted(policy["contracts"])
@@ -106,14 +107,18 @@ def verify_listing_day(db, calendar, panel, tape, listed, product, policy, sourc
                 or signal.contract != winner or signal.roll):
             raise ValueError("first dominant mapping must use the listing session's open interest and volume")
     quotes = tape.get(day, {})
-    price_receipts, failures = {}, []
+    price_receipts, unverified, failures = {}, [], []
     for (code, _, expiry, multiplier), (_, _, _, vol, _) in zip(metadata, bars, strict=True):
         quote = quotes.get(code)
         if (quote is None or quote.expiry != expiry or expiry is None or expiry < day
                 or quote.multiplier != multiplier
                 or any(v is None or not isfinite(v) or v <= 0 for v in (quote.settle, quote.multiplier))
-                or (quote.open is None and vol != 0)):
+                or (quote.open is None and vol != 0)
+                or (quote.open is not None and (not isfinite(quote.open) or quote.open <= 0))):
             raise ValueError(f"{code}: invalid first-listing daily bars or missing quote")
+        if (day, code) in quarantined and (day, code) not in evidence:
+            unverified.append(code)
+            continue
         try:
             receipt = matching_opening_evidence(day, code, quote, evidence)
             if datetime.fromisoformat(receipt["first_match_at"]).date() != day:
@@ -126,17 +131,18 @@ def verify_listing_day(db, calendar, panel, tape, listed, product, policy, sourc
     return dict(date=day.isoformat(), contracts=expected, next_session=following.isoformat(),
                 next_dominant=winner if verify_following else None,
                 oi_as_of=day.isoformat() if verify_following else None,
-                signal_count=0, orders_allowed=0, opening_limits=price_receipts,
+                signal_count=0, orders_allowed=0, opening_limits=price_receipts, unverified_opening_limits=unverified,
                 notice=policy["source"], notice_sha256=policy["sha256"])
 
 
-def validate_listing_days(db, calendar, panel, tape, listed, begin, end, policy, source_dir, evidence):
+def validate_listing_days(db, calendar, panel, tape, listed, begin, end, policy, source_dir, evidence,
+                          *, quarantined=frozenset()):
     accepted, failures = {}, []
     for product, listing in policy.items():
         if begin <= date.fromisoformat(listing["launch_date"]) <= end:
             try:
                 accepted[product] = verify_listing_day(db, calendar, panel, tape, listed, product, listing,
-                                                       source_dir, evidence, end)
+                                                       source_dir, evidence, end, quarantined=quarantined)
             except ValueError as exc:
                 failures.append(f"{product} {listing['launch_date']}: {exc}")
     if failures:
@@ -144,18 +150,25 @@ def validate_listing_days(db, calendar, panel, tape, listed, begin, end, policy,
     return accepted
 
 
-def validate_snapshot_gaps(gap_file, tape, begin, end, evidence):
-    verified, failures = [], []
+def snapshot_gap_keys(gap_file, begin, end):
     with gap_file.open(encoding="utf-8", newline="") as stream:
         for row in csv.DictReader(stream):
-            day, code = date.fromisoformat(row["date"]), row["contract"]
-            if row["reason"] != "invalid_limit" or not begin <= day <= end:
-                continue
-            try:
-                receipt = matching_opening_evidence(day, code, tape.get(day, {}).get(code), evidence)
-                verified.append(dict(trade_date=day.isoformat(), contract=code, **receipt))
-            except ValueError as exc:
-                failures.append(str(exc))
+            day = date.fromisoformat(row["date"])
+            if row["reason"] == "invalid_limit" and begin <= day <= end:
+                yield day, row["contract"]
+
+
+def validate_snapshot_gaps(keys, tape, evidence, *, quarantined=frozenset()):
+    verified, failures = [], []
+    for day, code in keys:
+        quote = tape.get(day, {}).get(code)
+        if (day, code) in quarantined and (day, code) not in evidence and quote is not None:
+            continue
+        try:
+            receipt = matching_opening_evidence(day, code, quote, evidence)
+            verified.append(dict(trade_date=day.isoformat(), contract=code, **receipt))
+        except ValueError as exc:
+            failures.append(str(exc))
     if failures:
         raise ValueError(f"original opening snapshots verified={len(verified)} missing_or_invalid={len(failures)}: "
                          + " | ".join(failures))

@@ -536,6 +536,20 @@ class Phase24Tests(TestCase):
                 self.assertNotIn("AL", book.positions)
                 self.assertEqual(book.exposure()[1][cta.BUCKET["CU"]], 40_000.)
 
+    def test_weekly_total_risk_cap_blocks_addition_in_an_empty_bucket(self):
+        day = date(2025, 4, 2)
+        retained = ("CU", "RB", "SC", "AU")
+        signals, tape = tape_for([day], (*retained, "M"), price=1000., multiplier=100.)
+        book = cta.Book(2_000_000)
+        for product in retained:
+            book.positions[product] = cta.Position(product + "A", 3, 1000., 100., .10)
+        pending = {product: cta.Target(.023, .15) for product in retained}
+        pending["M"] = cta.Target(.013, .25)
+        cta.execute_open(book, day, signals[day], tape[day], pending, {}, .10, defaultdict(float))
+        self.assertNotIn("M", book.positions)
+        self.assertEqual({p: h.lots for p, h in book.positions.items()}, dict.fromkeys(retained, 3))
+        self.assertEqual(sum(book.exposure()[1].values()), 180_000.)
+
     def test_coverage_rejects_tail_only_and_names_in_sample_gap(self):
         late = date(2025, 11, 3)
         days = [study.START, study.IS_END, late]
@@ -623,9 +637,9 @@ class Phase24Tests(TestCase):
                         artifact_sha256=digest(notice), available_at=f"{launch}T08:55:00+08:00",
                         first_match_at=f"{launch}T08:59:00+08:00") for code in codes}
 
-            def validate():
+            def validate(**kwargs):
                 return study.validate_listing_days(db, [first, launch, following, later], panel, tape,
-                                                  listed, first, later, {"LH": listing}, root, evidence)
+                                                  listed, first, later, {"LH": listing}, root, evidence, **kwargs)
 
             with patch.object(study, "BUCKET", {"LH": "agriculture", "CU": "metals"}):
                 audited = validate()
@@ -643,6 +657,15 @@ class Phase24Tests(TestCase):
             snapshot = evidence.pop((launch, codes[1]))
             with self.assertRaisesRegex(ValueError, "opening-limit evidence"):
                 validate()
+            quarantined = {(launch, codes[1])}
+            audit = validate(quarantined=quarantined)["LH"]
+            self.assertEqual(audit["unverified_opening_limits"], [codes[1]])
+            self.assertEqual(list(audit["opening_limits"]), [codes[0]])
+            self.assertEqual((audit["signal_count"], audit["orders_allowed"]), (0, 0))
+            missing_bar = tape[launch].pop(codes[1])
+            with self.assertRaisesRegex(ValueError, "daily bars or missing quote"):
+                validate(quarantined=quarantined)
+            tape[launch][codes[1]] = missing_bar
             evidence[launch, codes[1]] = snapshot
             quote = tape[launch][codes[0]]
             tape[launch][codes[0]] = replace(quote, open=150.)
@@ -682,12 +705,13 @@ class Phase24Tests(TestCase):
         gaps = root / "gaps.csv"
         gaps.write_text("date,contract,reason\n2026-01-30,CU2603.SHF,invalid_limit\n", encoding="utf8")
         day, code = key
+        keys = tuple(study.snapshot_gap_keys(gaps, day, day))
         quote = cta.Quote(100., 100., 5., date(2026, 3, 1), 140., 60.)
         with self.assertRaisesRegex(ValueError, "verified=0 missing_or_invalid=1"):
-            study.validate_snapshot_gaps(gaps, {day: {code: quote}}, day, day, {})
+            study.validate_snapshot_gaps(keys, {day: {code: quote}}, {})
         with self.assertRaisesRegex(ValueError, "mismatched"):
-            study.validate_snapshot_gaps(gaps, {day: {code: replace(quote, up_limit=141.)}}, day, day, evidence)
-        verified = study.validate_snapshot_gaps(gaps, {day: {code: quote}}, day, day, evidence)
+            study.validate_snapshot_gaps(keys, {day: {code: replace(quote, up_limit=141.)}}, evidence)
+        verified = study.validate_snapshot_gaps(keys, {day: {code: quote}}, evidence)
         self.assertEqual((len(verified), verified[0]["contract"]), (1, code))
         for invalid, reason in (
                 (base.replace("20:58:59", "20:59:00"), "before first matching"),
@@ -962,6 +986,61 @@ class Phase24Tests(TestCase):
             with self.assertRaisesRegex(ValueError, "already contains"):
                 study.run(args)
         self.assertEqual(calls, [(date(2015, 12, 15), study.IS_END), (study.OOS_START, days[-1])])
+
+    def test_study_quarantines_known_snapshot_and_counts_the_actual_rejection(self):
+        days = [study.START, *weekdays(date(2022, 9, 27), 110)]
+        first_oos = next(day for day in days if day >= study.OOS_START)
+        panel, tape = tape_for(days, price=1000., multiplier=10.)
+        panel[study.IS_END]["CU"] = replace(panel[study.IS_END]["CU"], ret20=-2., ret60=-3.)
+        valid_quote = tape[first_oos]["CUA"]
+        tape[first_oos]["CUA"] = replace(valid_quote, high=1500., low=900., close=1350.)
+        root = Path(self.enterContext(TemporaryDirectory()))
+        calendar = root / "calendar.csv"
+        calendar.write_text("date,week_end\n" + "".join(f"{d},{int(d.weekday() == 4)}\n" for d in days), encoding="utf8")
+        policy = root / "listing_policy.json"
+        policy.write_text("{}", encoding="utf8")
+        gaps = root / "gaps.csv"
+        gaps.write_text(f"date,contract,reason\n{first_oos},CUA,invalid_limit\n", encoding="utf8")
+        benchmark = root / "benchmark.csv"
+        benchmark.write_text("trade_date,E4M,THREE_PILLAR_60_40\n" + "".join(
+            f"{d},{1000 + i},{1000 + 2 * i}\n" for i, d in enumerate(days)), encoding="utf8")
+        out = root / "report"
+        args = SimpleNamespace(out=out, calendar=calendar, opening_limits=None, end=days[-1],
+                               coverage_only=True, benchmark_nav=benchmark, benchmark_sha256=digest(benchmark))
+
+        def load(_db, begin, end, _limits):
+            if not args.coverage_only:
+                self.assertEqual((out / "phase24_is_lock.json").exists(), begin == study.OOS_START)
+            return ({d: panel[d] for d in days if begin <= d <= end},
+                    {d: tape[d].copy() for d in days if begin <= d <= end})
+
+        with (patch.object(study, "load_segment", side_effect=load),
+              patch.object(study, "connect") as db, patch.object(study, "register_phase20"),
+              patch.object(study, "register_futures"), patch.object(study, "LISTING_POLICY", policy),
+              patch.object(study, "OPENING_SNAPSHOT_GAPS", gaps), patch.object(study, "BUCKET", {"CU": cta.BUCKET["CU"]})):
+            db.return_value.__enter__.return_value.execute.return_value.fetchall.return_value = [("CU", study.START)]
+            result = study.run(args)
+            self.assertEqual(result["coverage"]["OOS"]["CU"]["quarantined_limits"], 1)
+            self.assertEqual(result["verified_opening_snapshots"], 0)
+            self.assertFalse(args.out.exists())
+
+            tape[first_oos]["CUA"] = replace(valid_quote, settle=None)
+            with self.assertRaisesRegex(ValueError, "missing_signal=1"):
+                study.run(args)
+            tape[first_oos]["CUA"] = valid_quote
+            next_oos = next(day for day in days if day > first_oos)
+            tape[next_oos]["CUA"] = replace(valid_quote, up_limit=None)
+            with self.assertRaisesRegex(ValueError, "invalid_limits=1"):
+                study.run(args)
+            tape[next_oos]["CUA"] = valid_quote
+
+            args.coverage_only = False
+            result = study.run(args)
+        self.assertEqual(result["missing_limit_orders"], 2)
+        self.assertEqual(result["verdict"], "ARCHIVE_ONLY")
+        self.assertFalse(result["gates"]["opening_limit_evidence"])
+        self.assertEqual(result["opening_evidence"]["quarantined"], [
+            {"trade_date": first_oos.isoformat(), "contract": "CUA"}])
 
     def test_phase24_request_does_not_relax_phase23_or_frozen_paths(self):
         payload = dict(products=list(lake.MACRO_PRODUCTS), start_date="2025-01-01", allow_market_http=True)

@@ -1,0 +1,2158 @@
+{
+  "verdict": "ARCHIVE_ONLY",
+  "gates": {
+    "both_cta_positive": false,
+    "both_drawdowns_improve": true,
+    "both_p_at_most_005": false,
+    "opening_limit_evidence": false
+  },
+  "books": {
+    "2000000": {
+      "windows": {
+        "W1": {
+          "sessions": 2652,
+          "first": "2016-01-04",
+          "last": "2026-12-03",
+          "net": 0.027550984999999528,
+          "annual_return": 0.002492911323452196,
+          "max_drawdown": -0.01851680752001572,
+          "calmar": 0.1346296504274555,
+          "annual_volatility": 0.005800200188622246
+        },
+        "IS": {
+          "sessions": 1717,
+          "first": "2016-01-04",
+          "last": "2023-01-20",
+          "net": 0.024947940000000113,
+          "annual_return": 0.0035027891414716184,
+          "max_drawdown": -0.01851680752001572,
+          "calmar": 0.18916809162083056,
+          "annual_volatility": 0.006440005672057854
+        },
+        "OOS": {
+          "sessions": 935,
+          "first": "2023-01-30",
+          "last": "2026-12-03",
+          "net": 0.0025396850887862144,
+          "annual_return": 0.0006600781816796797,
+          "max_drawdown": -0.007984896654229523,
+          "calmar": 0.08266583905378946,
+          "annual_volatility": 0.0043896134384417956
+        },
+        "W_Bear": {
+          "sessions": 662,
+          "first": "2021-03-01",
+          "last": "2023-11-17",
+          "net": 0.0070903764869489905,
+          "annual_return": 0.002604820126156371,
+          "max_drawdown": -0.009742362970019625,
+          "calmar": 0.2673704658892548,
+          "annual_volatility": 0.004460393763734627
+        }
+      },
+      "years": {
+        "2016": {
+          "sessions": 244,
+          "first": "2016-01-04",
+          "last": "2016-12-30",
+          "net": 0.012347209999999276,
+          "annual_return": 0.012458749724949758,
+          "max_drawdown": -0.011070510341729789,
+          "calmar": 1.1253997639103468,
+          "annual_volatility": 0.010213581497443436
+        },
+        "2017": {
+          "sessions": 244,
+          "first": "2017-01-03",
+          "last": "2017-12-29",
+          "net": -0.0072337483895464905,
+          "annual_return": -0.007318597856030173,
+          "max_drawdown": -0.0072337483895464905,
+          "calmar": -1.0117296679279444,
+          "annual_volatility": 0.004392142576307636
+        },
+        "2018": {
+          "sessions": 243,
+          "first": "2018-01-02",
+          "last": "2018-12-28",
+          "net": -0.004185416858815905,
+          "annual_return": -0.004234586682155594,
+          "max_drawdown": -0.008777857873146888,
+          "calmar": -0.48241686563529224,
+          "annual_volatility": 0.006029259549816152
+        },
+        "2019": {
+          "sessions": 244,
+          "first": "2019-01-02",
+          "last": "2019-12-31",
+          "net": 0.00023912446792184738,
+          "annual_return": 0.00023994573562124977,
+          "max_drawdown": -0.0031056355218339604,
+          "calmar": 0.07726139591536982,
+          "annual_volatility": 0.004282451876337188
+        },
+        "2020": {
+          "sessions": 243,
+          "first": "2020-01-02",
+          "last": "2020-12-31",
+          "net": 0.020159406104558908,
+          "annual_return": 0.020173352264994726,
+          "max_drawdown": -0.005965785759275866,
+          "calmar": 3.38150799894688,
+          "annual_volatility": 0.008886118542689829
+        },
+        "2021": {
+          "sessions": 243,
+          "first": "2021-01-04",
+          "last": "2021-12-31",
+          "net": 0.004307199831389719,
+          "annual_return": 0.004345953350376686,
+          "max_drawdown": -0.004626439985632058,
+          "calmar": 0.9393731170994423,
+          "annual_volatility": 0.004634310870457139
+        },
+        "2022": {
+          "sessions": 242,
+          "first": "2022-01-04",
+          "last": "2022-12-30",
+          "net": 0.0002927450674250487,
+          "annual_return": 0.00029619202247932463,
+          "max_drawdown": -0.005159239858271603,
+          "calmar": 0.05741001205913151,
+          "annual_volatility": 0.0035012951473648722
+        },
+        "2023": {
+          "sessions": 242,
+          "first": "2023-01-03",
+          "last": "2023-12-29",
+          "net": 0.0017297802770792625,
+          "annual_return": 0.0017501625365459184,
+          "max_drawdown": -0.005452227241446561,
+          "calmar": 0.3209995583532525,
+          "annual_volatility": 0.004758781998441199
+        },
+        "2024": {
+          "sessions": 242,
+          "first": "2024-01-02",
+          "last": "2024-12-31",
+          "net": 0.0023694835194982833,
+          "annual_return": 0.0023711083759734297,
+          "max_drawdown": -0.00536316499331968,
+          "calmar": 0.44210990691632,
+          "annual_volatility": 0.004619467945703145
+        },
+        "2025": {
+          "sessions": 243,
+          "first": "2025-01-02",
+          "last": "2025-12-31",
+          "net": 0.0016264435022808055,
+          "annual_return": 0.0016320333717421143,
+          "max_drawdown": -0.003666998210559491,
+          "calmar": 0.445059767698416,
+          "annual_volatility": 0.004086877236318781
+        },
+        "2026": {
+          "sessions": 222,
+          "first": "2026-01-05",
+          "last": "2026-12-03",
+          "net": -0.004139221988329611,
+          "annual_return": -0.004539181455284758,
+          "max_drawdown": -0.004333790445479324,
+          "calmar": -1.0473929259823076,
+          "annual_volatility": 0.00391835728604212
+        }
+      },
+      "bucket_pnl_rmb": {
+        "agri_protein": 601.5300000000016,
+        "ai_export_metals": 10370.41,
+        "energy_shipping": -7085.839999999999,
+        "precious_metals": -5070.660000000001,
+        "property_anti_involution": 56286.530000000035
+      },
+      "fills": 770,
+      "friction_rmb": 28013.029999999988,
+      "peak_margin": 0.026003340427712535,
+      "blocked_orders": 1,
+      "missing_limit_orders": 0,
+      "official_lock_orders": 1,
+      "unavailable_open_orders": 0
+    },
+    "450000": {
+      "windows": {
+        "W1": {
+          "sessions": 2652,
+          "first": "2016-01-04",
+          "last": "2026-12-03",
+          "net": -0.0040090888888891785,
+          "annual_return": -0.00036794405007301023,
+          "max_drawdown": -0.0072600513974875325,
+          "calmar": -0.05068063983683968,
+          "annual_volatility": 0.0013352853988217582
+        },
+        "IS": {
+          "sessions": 1717,
+          "first": "2016-01-04",
+          "last": "2023-01-20",
+          "net": -0.000770866666666481,
+          "annual_return": -0.00010942199590058266,
+          "max_drawdown": -0.003388347641670064,
+          "calmar": -0.032293615494143994,
+          "annual_volatility": 0.0010405755593501612
+        },
+        "OOS": {
+          "sessions": 935,
+          "first": "2023-01-30",
+          "last": "2026-12-03",
+          "net": -0.003240720385544349,
+          "annual_return": -0.0008440846222882437,
+          "max_drawdown": -0.004864424802611511,
+          "calmar": -0.17352197978990014,
+          "annual_volatility": 0.0017521120973820372
+        },
+        "W_Bear": {
+          "sessions": 662,
+          "first": "2021-03-01",
+          "last": "2023-11-17",
+          "net": 0.0,
+          "annual_return": 0.0,
+          "max_drawdown": 0.0,
+          "calmar": null,
+          "annual_volatility": 0.0
+        }
+      },
+      "years": {
+        "2016": {
+          "sessions": 244,
+          "first": "2016-01-04",
+          "last": "2016-12-30",
+          "net": 0.0,
+          "annual_return": 0.0,
+          "max_drawdown": 0.0,
+          "calmar": null,
+          "annual_volatility": 0.0
+        },
+        "2017": {
+          "sessions": 244,
+          "first": "2017-01-03",
+          "last": "2017-12-29",
+          "net": 0.0,
+          "annual_return": 0.0,
+          "max_drawdown": 0.0,
+          "calmar": null,
+          "annual_volatility": 0.0
+        },
+        "2018": {
+          "sessions": 243,
+          "first": "2018-01-02",
+          "last": "2018-12-28",
+          "net": 0.0,
+          "annual_return": 0.0,
+          "max_drawdown": 0.0,
+          "calmar": null,
+          "annual_volatility": 0.0
+        },
+        "2019": {
+          "sessions": 244,
+          "first": "2019-01-02",
+          "last": "2019-12-31",
+          "net": 0.0,
+          "annual_return": 0.0,
+          "max_drawdown": 0.0,
+          "calmar": null,
+          "annual_volatility": 0.0
+        },
+        "2020": {
+          "sessions": 243,
+          "first": "2020-01-02",
+          "last": "2020-12-31",
+          "net": -0.000770866666666481,
+          "annual_return": -0.0007713944538371154,
+          "max_drawdown": -0.003388347641670064,
+          "calmar": -0.2276609531886483,
+          "annual_volatility": 0.0027705484139059085
+        },
+        "2021": {
+          "sessions": 243,
+          "first": "2021-01-04",
+          "last": "2021-12-31",
+          "net": 0.0,
+          "annual_return": 0.0,
+          "max_drawdown": 0.0,
+          "calmar": null,
+          "annual_volatility": 0.0
+        },
+        "2022": {
+          "sessions": 242,
+          "first": "2022-01-04",
+          "last": "2022-12-30",
+          "net": 0.0,
+          "annual_return": 0.0,
+          "max_drawdown": 0.0,
+          "calmar": null,
+          "annual_volatility": 0.0
+        },
+        "2023": {
+          "sessions": 242,
+          "first": "2023-01-03",
+          "last": "2023-12-29",
+          "net": 0.0,
+          "annual_return": 0.0,
+          "max_drawdown": 0.0,
+          "calmar": null,
+          "annual_volatility": 0.0
+        },
+        "2024": {
+          "sessions": 242,
+          "first": "2024-01-02",
+          "last": "2024-12-31",
+          "net": 0.0,
+          "annual_return": 0.0,
+          "max_drawdown": 0.0,
+          "calmar": null,
+          "annual_volatility": 0.0
+        },
+        "2025": {
+          "sessions": 243,
+          "first": "2025-01-02",
+          "last": "2025-12-31",
+          "net": -0.0019932476392747756,
+          "annual_return": -0.0020000857332932442,
+          "max_drawdown": -0.002784826756309755,
+          "calmar": -0.7182083153867743,
+          "annual_volatility": 0.001335405580175054
+        },
+        "2026": {
+          "sessions": 222,
+          "first": "2026-01-05",
+          "last": "2026-12-03",
+          "net": -0.001249964234528722,
+          "annual_return": -0.0013709363136308328,
+          "max_drawdown": -0.002212986923631699,
+          "calmar": -0.6194958944361995,
+          "annual_volatility": 0.0033178439503664075
+        }
+      },
+      "bucket_pnl_rmb": {
+        "agri_protein": -17.02000000000004,
+        "ai_export_metals": 0.0,
+        "energy_shipping": -896.27,
+        "precious_metals": 0.0,
+        "property_anti_involution": -890.8
+      },
+      "fills": 12,
+      "friction_rmb": 364.09,
+      "peak_margin": 0.009298783542756367,
+      "blocked_orders": 0,
+      "missing_limit_orders": 0,
+      "official_lock_orders": 0,
+      "unavailable_open_orders": 0
+    }
+  },
+  "mixes": {
+    "E4M": {
+      "W1": {
+        "correlation": -0.0024745807888029957,
+        "core": {
+          "sessions": 2642,
+          "first": "2016-01-05",
+          "last": "2026-11-20",
+          "net": 2.540588006582587,
+          "annual_return": 0.12325451923560182,
+          "max_drawdown": -0.26661776317842967,
+          "calmar": 0.4622892254673808,
+          "annual_volatility": 0.1582547573308618
+        },
+        "blended": {
+          "sessions": 2642,
+          "first": "2016-01-05",
+          "last": "2026-11-20",
+          "net": 1.836829254159332,
+          "annual_return": 0.10060209727605374,
+          "max_drawdown": -0.21856761368720734,
+          "calmar": 0.46027906687047265,
+          "annual_volatility": 0.12834161915655248
+        }
+      },
+      "IS": {
+        "correlation": 0.031180177361631412,
+        "core": {
+          "sessions": 1716,
+          "first": "2016-01-05",
+          "last": "2023-01-20",
+          "net": 1.307772636355402,
+          "annual_return": 0.12604834012309674,
+          "max_drawdown": -0.26661776317842967,
+          "calmar": 0.4727679754733405,
+          "annual_volatility": 0.160731785820249
+        },
+        "blended": {
+          "sessions": 1716,
+          "first": "2016-01-05",
+          "last": "2023-01-20",
+          "net": 1.000549106257027,
+          "annual_return": 0.10344225778289884,
+          "max_drawdown": -0.21856761368720734,
+          "calmar": 0.4732734920688447,
+          "annual_volatility": 0.13010668991549784
+        }
+      },
+      "OOS": {
+        "correlation": -0.09799049931383343,
+        "core": {
+          "sessions": 926,
+          "first": "2023-01-30",
+          "last": "2026-11-20",
+          "net": 0.5342013987019709,
+          "annual_return": 0.11894607413943392,
+          "max_drawdown": -0.17056336116573878,
+          "calmar": 0.6973717762506589,
+          "annual_volatility": 0.15364421166391035
+        },
+        "blended": {
+          "sessions": 926,
+          "first": "2023-01-30",
+          "last": "2026-11-20",
+          "net": 0.41808136496802595,
+          "annual_return": 0.09605871861419657,
+          "max_drawdown": -0.1406261151059992,
+          "calmar": 0.6830788046856785,
+          "annual_volatility": 0.1250228808907075
+        },
+        "p_upper": 0.9601990049751243,
+        "draws": 200,
+        "block_sessions": 20,
+        "blocks": 47,
+        "paired_log_return": -0.07870517767023091,
+        "drawdown_improved": true
+      },
+      "W_Bear": {
+        "correlation": -0.0673808492993391,
+        "core": {
+          "sessions": 662,
+          "first": "2021-03-01",
+          "last": "2023-11-17",
+          "net": 0.11176765485547735,
+          "annual_return": 0.03978168529620074,
+          "max_drawdown": -0.09580791610954842,
+          "calmar": 0.41522336474486804,
+          "annual_volatility": 0.12352975606611452
+        },
+        "blended": {
+          "sessions": 662,
+          "first": "2021-03-01",
+          "last": "2023-11-17",
+          "net": 0.09060336429880578,
+          "annual_return": 0.03244936348920935,
+          "max_drawdown": -0.07633555018142535,
+          "calmar": 0.42508848645339586,
+          "annual_volatility": 0.09907837053135048
+        }
+      }
+    },
+    "THREE_PILLAR_60_40": {
+      "W1": {
+        "correlation": -0.0019177769854162,
+        "core": {
+          "sessions": 2642,
+          "first": "2016-01-05",
+          "last": "2026-11-20",
+          "net": 3.2256174715809127,
+          "annual_return": 0.1416684302035598,
+          "max_drawdown": -0.13918548456788626,
+          "calmar": 1.0178391133485079,
+          "annual_volatility": 0.11921300919577348
+        },
+        "blended": {
+          "sessions": 2642,
+          "first": "2016-01-05",
+          "last": "2026-11-20",
+          "net": 2.050189341610308,
+          "annual_return": 0.10796397295705717,
+          "max_drawdown": -0.10676706035547212,
+          "calmar": 1.0112105044158755,
+          "annual_volatility": 0.09108522513653759
+        }
+      },
+      "IS": {
+        "correlation": 0.028024837539288108,
+        "core": {
+          "sessions": 1716,
+          "first": "2016-01-05",
+          "last": "2023-01-20",
+          "net": 1.3125189270880817,
+          "annual_return": 0.12637680271027052,
+          "max_drawdown": -0.13918548456788626,
+          "calmar": 0.9079740111019375,
+          "annual_volatility": 0.11629798106508127
+        },
+        "blended": {
+          "sessions": 1716,
+          "first": "2016-01-05",
+          "last": "2023-01-20",
+          "net": 0.9178688035885412,
+          "annual_return": 0.09685074002152949,
+          "max_drawdown": -0.10676706035547212,
+          "calmar": 0.9071219128734362,
+          "annual_volatility": 0.08862465020588634
+        }
+      },
+      "OOS": {
+        "correlation": -0.07724661027643197,
+        "core": {
+          "sessions": 926,
+          "first": "2023-01-30",
+          "last": "2026-11-20",
+          "net": 0.8272790860578143,
+          "annual_return": 0.1715071834516566,
+          "max_drawdown": -0.12210062446983116,
+          "calmar": 1.4046380532151406,
+          "annual_volatility": 0.12448125566177264
+        },
+        "blended": {
+          "sessions": 926,
+          "first": "2023-01-30",
+          "last": "2026-11-20",
+          "net": 0.590020531063763,
+          "annual_return": 0.12949550275437693,
+          "max_drawdown": -0.09485801627999069,
+          "calmar": 1.3651508626550592,
+          "annual_volatility": 0.09548458868495692
+        },
+        "p_upper": 1.0,
+        "draws": 200,
+        "block_sessions": 20,
+        "blocks": 47,
+        "paired_log_return": -0.1390810934252457,
+        "drawdown_improved": true
+      },
+      "W_Bear": {
+        "correlation": -0.06875695754896262,
+        "core": {
+          "sessions": 662,
+          "first": "2021-03-01",
+          "last": "2023-11-17",
+          "net": 0.1789234632478518,
+          "annual_return": 0.06247980744185888,
+          "max_drawdown": -0.07415768772327946,
+          "calmar": 0.8425263699564532,
+          "annual_volatility": 0.08713295219611708
+        },
+        "blended": {
+          "sessions": 662,
+          "first": "2021-03-01",
+          "last": "2023-11-17",
+          "net": 0.13437459814736163,
+          "annual_return": 0.04751704342825658,
+          "max_drawdown": -0.0553099431858225,
+          "calmar": 0.8591049039521802,
+          "annual_volatility": 0.06551589916581783
+        }
+      }
+    }
+  },
+  "mixes_by_capital": {
+    "2000000": {
+      "E4M": {
+        "W1": {
+          "correlation": -0.0024745807888029957,
+          "core": {
+            "sessions": 2642,
+            "first": "2016-01-05",
+            "last": "2026-11-20",
+            "net": 2.540588006582587,
+            "annual_return": 0.12325451923560182,
+            "max_drawdown": -0.26661776317842967,
+            "calmar": 0.4622892254673808,
+            "annual_volatility": 0.1582547573308618
+          },
+          "blended": {
+            "sessions": 2642,
+            "first": "2016-01-05",
+            "last": "2026-11-20",
+            "net": 1.836829254159332,
+            "annual_return": 0.10060209727605374,
+            "max_drawdown": -0.21856761368720734,
+            "calmar": 0.46027906687047265,
+            "annual_volatility": 0.12834161915655248
+          }
+        },
+        "IS": {
+          "correlation": 0.031180177361631412,
+          "core": {
+            "sessions": 1716,
+            "first": "2016-01-05",
+            "last": "2023-01-20",
+            "net": 1.307772636355402,
+            "annual_return": 0.12604834012309674,
+            "max_drawdown": -0.26661776317842967,
+            "calmar": 0.4727679754733405,
+            "annual_volatility": 0.160731785820249
+          },
+          "blended": {
+            "sessions": 1716,
+            "first": "2016-01-05",
+            "last": "2023-01-20",
+            "net": 1.000549106257027,
+            "annual_return": 0.10344225778289884,
+            "max_drawdown": -0.21856761368720734,
+            "calmar": 0.4732734920688447,
+            "annual_volatility": 0.13010668991549784
+          }
+        },
+        "OOS": {
+          "correlation": -0.09799049931383343,
+          "core": {
+            "sessions": 926,
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "net": 0.5342013987019709,
+            "annual_return": 0.11894607413943392,
+            "max_drawdown": -0.17056336116573878,
+            "calmar": 0.6973717762506589,
+            "annual_volatility": 0.15364421166391035
+          },
+          "blended": {
+            "sessions": 926,
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "net": 0.41808136496802595,
+            "annual_return": 0.09605871861419657,
+            "max_drawdown": -0.1406261151059992,
+            "calmar": 0.6830788046856785,
+            "annual_volatility": 0.1250228808907075
+          },
+          "p_upper": 0.9601990049751243,
+          "draws": 200,
+          "block_sessions": 20,
+          "blocks": 47,
+          "paired_log_return": -0.07870517767023091,
+          "drawdown_improved": true
+        },
+        "W_Bear": {
+          "correlation": -0.0673808492993391,
+          "core": {
+            "sessions": 662,
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "net": 0.11176765485547735,
+            "annual_return": 0.03978168529620074,
+            "max_drawdown": -0.09580791610954842,
+            "calmar": 0.41522336474486804,
+            "annual_volatility": 0.12352975606611452
+          },
+          "blended": {
+            "sessions": 662,
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "net": 0.09060336429880578,
+            "annual_return": 0.03244936348920935,
+            "max_drawdown": -0.07633555018142535,
+            "calmar": 0.42508848645339586,
+            "annual_volatility": 0.09907837053135048
+          }
+        }
+      },
+      "THREE_PILLAR_60_40": {
+        "W1": {
+          "correlation": -0.0019177769854162,
+          "core": {
+            "sessions": 2642,
+            "first": "2016-01-05",
+            "last": "2026-11-20",
+            "net": 3.2256174715809127,
+            "annual_return": 0.1416684302035598,
+            "max_drawdown": -0.13918548456788626,
+            "calmar": 1.0178391133485079,
+            "annual_volatility": 0.11921300919577348
+          },
+          "blended": {
+            "sessions": 2642,
+            "first": "2016-01-05",
+            "last": "2026-11-20",
+            "net": 2.050189341610308,
+            "annual_return": 0.10796397295705717,
+            "max_drawdown": -0.10676706035547212,
+            "calmar": 1.0112105044158755,
+            "annual_volatility": 0.09108522513653759
+          }
+        },
+        "IS": {
+          "correlation": 0.028024837539288108,
+          "core": {
+            "sessions": 1716,
+            "first": "2016-01-05",
+            "last": "2023-01-20",
+            "net": 1.3125189270880817,
+            "annual_return": 0.12637680271027052,
+            "max_drawdown": -0.13918548456788626,
+            "calmar": 0.9079740111019375,
+            "annual_volatility": 0.11629798106508127
+          },
+          "blended": {
+            "sessions": 1716,
+            "first": "2016-01-05",
+            "last": "2023-01-20",
+            "net": 0.9178688035885412,
+            "annual_return": 0.09685074002152949,
+            "max_drawdown": -0.10676706035547212,
+            "calmar": 0.9071219128734362,
+            "annual_volatility": 0.08862465020588634
+          }
+        },
+        "OOS": {
+          "correlation": -0.07724661027643197,
+          "core": {
+            "sessions": 926,
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "net": 0.8272790860578143,
+            "annual_return": 0.1715071834516566,
+            "max_drawdown": -0.12210062446983116,
+            "calmar": 1.4046380532151406,
+            "annual_volatility": 0.12448125566177264
+          },
+          "blended": {
+            "sessions": 926,
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "net": 0.590020531063763,
+            "annual_return": 0.12949550275437693,
+            "max_drawdown": -0.09485801627999069,
+            "calmar": 1.3651508626550592,
+            "annual_volatility": 0.09548458868495692
+          },
+          "p_upper": 1.0,
+          "draws": 200,
+          "block_sessions": 20,
+          "blocks": 47,
+          "paired_log_return": -0.1390810934252457,
+          "drawdown_improved": true
+        },
+        "W_Bear": {
+          "correlation": -0.06875695754896262,
+          "core": {
+            "sessions": 662,
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "net": 0.1789234632478518,
+            "annual_return": 0.06247980744185888,
+            "max_drawdown": -0.07415768772327946,
+            "calmar": 0.8425263699564532,
+            "annual_volatility": 0.08713295219611708
+          },
+          "blended": {
+            "sessions": 662,
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "net": 0.13437459814736163,
+            "annual_return": 0.04751704342825658,
+            "max_drawdown": -0.0553099431858225,
+            "calmar": 0.8591049039521802,
+            "annual_volatility": 0.06551589916581783
+          }
+        }
+      }
+    },
+    "450000": {
+      "E4M": {
+        "W1": {
+          "correlation": -0.10287700388892138,
+          "core": {
+            "sessions": 2642,
+            "first": "2016-01-05",
+            "last": "2026-11-20",
+            "net": 2.5171746449525596,
+            "annual_return": 0.12256959000196943,
+            "max_drawdown": -0.26569355224651825,
+            "calmar": 0.46131939960758167,
+            "annual_volatility": 0.1580549129606536
+          },
+          "blended": {
+            "sessions": 2642,
+            "first": "2016-01-05",
+            "last": "2026-11-20",
+            "net": 1.8050542045957894,
+            "annual_return": 0.09946296577223146,
+            "max_drawdown": -0.21755491396852544,
+            "calmar": 0.45718556275231353,
+            "annual_volatility": 0.12816263612000228
+          }
+        },
+        "IS": {
+          "correlation": -0.21095967931196363,
+          "core": {
+            "sessions": 1716,
+            "first": "2016-01-05",
+            "last": "2023-01-20",
+            "net": 1.2968426331310252,
+            "annual_return": 0.12528972954608375,
+            "max_drawdown": -0.26569355224651825,
+            "calmar": 0.47155728276701375,
+            "annual_volatility": 0.16049682798530296
+          },
+          "blended": {
+            "sessions": 1716,
+            "first": "2016-01-05",
+            "last": "2023-01-20",
+            "net": 0.9831396824916314,
+            "annual_return": 0.10207401738929489,
+            "max_drawdown": -0.21755491396852544,
+            "calmar": 0.46918736758142066,
+            "annual_volatility": 0.1298458447894507
+          }
+        },
+        "OOS": {
+          "correlation": 0.01191193124113879,
+          "core": {
+            "sessions": 926,
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "net": 0.5313084989884591,
+            "annual_return": 0.11839167133307327,
+            "max_drawdown": -0.17075002014899054,
+            "calmar": 0.6933625614203079,
+            "annual_volatility": 0.15351223214209747
+          },
+          "blended": {
+            "sessions": 926,
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "net": 0.41449603925341516,
+            "annual_return": 0.09533038620054657,
+            "max_drawdown": -0.14110372758857226,
+            "calmar": 0.6756050164635566,
+            "annual_volatility": 0.1250042984469368
+          },
+          "p_upper": 0.9651741293532339,
+          "draws": 200,
+          "block_sessions": 20,
+          "blocks": 47,
+          "paired_log_return": -0.07934928635027437
+        },
+        "W_Bear": {
+          "correlation": null,
+          "core": {
+            "sessions": 662,
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "net": 0.10951249576970845,
+            "annual_return": 0.03900461130248023,
+            "max_drawdown": -0.09585671071724067,
+            "calmar": 0.4069053800264076,
+            "annual_volatility": 0.12341346014615284
+          },
+          "blended": {
+            "sessions": 662,
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "net": 0.08730791786833514,
+            "annual_return": 0.03129959665217741,
+            "max_drawdown": -0.07753466318856428,
+            "calmar": 0.4036852082023855,
+            "annual_volatility": 0.09907111985845643
+          }
+        }
+      },
+      "THREE_PILLAR_60_40": {
+        "W1": {
+          "correlation": -0.09587590378441464,
+          "core": {
+            "sessions": 2642,
+            "first": "2016-01-05",
+            "last": "2026-11-20",
+            "net": 3.165763033894267,
+            "annual_return": 0.1401721008579171,
+            "max_drawdown": -0.1415158796559861,
+            "calmar": 0.9905043956809961,
+            "annual_volatility": 0.11909141761001459
+          },
+          "blended": {
+            "sessions": 2642,
+            "first": "2016-01-05",
+            "last": "2026-11-20",
+            "net": 1.9960073870133264,
+            "annual_return": 0.1061398522920034,
+            "max_drawdown": -0.10830516154584768,
+            "calmar": 0.9800073309255195,
+            "annual_volatility": 0.09095035209361857
+          }
+        },
+        "IS": {
+          "correlation": -0.19158752738753468,
+          "core": {
+            "sessions": 1716,
+            "first": "2016-01-05",
+            "last": "2023-01-20",
+            "net": 1.2848686931560231,
+            "annual_return": 0.12445509948357869,
+            "max_drawdown": -0.1415158796559861,
+            "calmar": 0.879442644783887,
+            "annual_volatility": 0.11617438225955462
+          },
+          "blended": {
+            "sessions": 1716,
+            "first": "2016-01-05",
+            "last": "2023-01-20",
+            "net": 0.8893086425893584,
+            "annual_return": 0.09451711410167984,
+            "max_drawdown": -0.10830516154584768,
+            "calmar": 0.8726926099608735,
+            "annual_volatility": 0.08842712489746801
+          }
+        },
+        "OOS": {
+          "correlation": -0.00263353969858512,
+          "core": {
+            "sessions": 926,
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "net": 0.8231958126837551,
+            "annual_return": 0.17081921303087944,
+            "max_drawdown": -0.12222922866370889,
+            "calmar": 1.3975316288778759,
+            "annual_volatility": 0.12436189950906575
+          },
+          "blended": {
+            "sessions": 926,
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "net": 0.5853972451247311,
+            "annual_return": 0.1286322027119764,
+            "max_drawdown": -0.0954070923505731,
+            "calmar": 1.3482457073455056,
+            "annual_volatility": 0.09545772849762037
+          },
+          "p_upper": 1.0,
+          "draws": 200,
+          "block_sessions": 20,
+          "blocks": 47,
+          "paired_log_return": -0.13975589849533707
+        },
+        "W_Bear": {
+          "correlation": null,
+          "core": {
+            "sessions": 662,
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "net": 0.18078465421353496,
+            "annual_return": 0.0630970958220407,
+            "max_drawdown": -0.07061365655606644,
+            "calmar": 0.8935537245821894,
+            "annual_volatility": 0.08698828226518752
+          },
+          "blended": {
+            "sessions": 662,
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "net": 0.13380609541187694,
+            "annual_return": 0.04732372000096996,
+            "max_drawdown": -0.05311690591255913,
+            "calmar": 0.8909351775661426,
+            "annual_volatility": 0.06551372518721862
+          }
+        }
+      }
+    }
+  },
+  "verdict_benchmark_capital": 2000000,
+  "limit_guard_mode": "official_prices_required",
+  "missing_limit_orders": 0,
+  "official_lock_orders": 1,
+  "unavailable_open_orders": 0,
+  "macro17": {
+    "ai_export_metals": [
+      "CU",
+      "AL",
+      "SN",
+      "NI"
+    ],
+    "property_anti_involution": [
+      "RB",
+      "I",
+      "FG",
+      "LC",
+      "PS"
+    ],
+    "energy_shipping": [
+      "SC",
+      "MA",
+      "EC"
+    ],
+    "precious_metals": [
+      "AU",
+      "AG"
+    ],
+    "agri_protein": [
+      "LH",
+      "M",
+      "P"
+    ]
+  },
+  "score_distribution": {
+    "tsmom": {
+      "observations": 36566,
+      "p10": -1.006680679033892,
+      "p50": 0.14512381923500733,
+      "p90": 1.3169383880600782
+    },
+    "carry": {
+      "observations": 36566,
+      "p10": -0.5821420931901471,
+      "p50": -0.03340616684808528,
+      "p90": 1.439438068172937
+    }
+  },
+  "decomposition_2x2": {
+    "2000000": {
+      "cells": {
+        "LONG_FIXED": {
+          "status": "ineligible",
+          "fills": 1303,
+          "missing_limit_orders": 1,
+          "friction_rmb": 94506.32999999993,
+          "windows": {
+            "W1": {
+              "sessions": 2652,
+              "first": "2016-01-04",
+              "last": "2026-12-03",
+              "net": 0.5897968350000002,
+              "annual_return": 0.04338587599323951,
+              "max_drawdown": -0.08832359390568645,
+              "calmar": 0.49121502052518085,
+              "annual_volatility": 0.042293672490052774
+            },
+            "IS": {
+              "sessions": 1717,
+              "first": "2016-01-04",
+              "last": "2023-01-20",
+              "net": 0.45657945499999597,
+              "annual_return": 0.0548169066370745,
+              "max_drawdown": -0.08832359390568645,
+              "calmar": 0.620637184392757,
+              "annual_volatility": 0.04568007826315515
+            },
+            "OOS": {
+              "sessions": 935,
+              "first": "2023-01-30",
+              "last": "2026-12-03",
+              "net": 0.09145905466585669,
+              "annual_return": 0.02302823787251662,
+              "max_drawdown": -0.06264643600561215,
+              "calmar": 0.36759055009056935,
+              "annual_volatility": 0.03522477578274733
+            },
+            "W_Bear": {
+              "sessions": 662,
+              "first": "2021-03-01",
+              "last": "2023-11-17",
+              "net": 0.08995471067564087,
+              "annual_return": 0.03222322476073636,
+              "max_drawdown": -0.05781102714144637,
+              "calmar": 0.557388898866919,
+              "annual_volatility": 0.038402761987716666
+            }
+          }
+        },
+        "LONG_SCALED": {
+          "status": "ineligible",
+          "fills": 1139,
+          "missing_limit_orders": 1,
+          "friction_rmb": 75480.08000000002,
+          "windows": {
+            "W1": {
+              "sessions": 2652,
+              "first": "2016-01-04",
+              "last": "2026-12-03",
+              "net": 0.2754774599999936,
+              "annual_return": 0.022540948664184546,
+              "max_drawdown": -0.05949298699113437,
+              "calmar": 0.378884130789123,
+              "annual_volatility": 0.027690506401020932
+            },
+            "IS": {
+              "sessions": 1717,
+              "first": "2016-01-04",
+              "last": "2023-01-20",
+              "net": 0.26666029499999766,
+              "annual_return": 0.03411170142607478,
+              "max_drawdown": -0.05949298699113437,
+              "calmar": 0.5733734873852964,
+              "annual_volatility": 0.030329527777763297
+            },
+            "OOS": {
+              "sessions": 935,
+              "first": "2023-01-30",
+              "last": "2026-12-03",
+              "net": 0.006960954752277537,
+              "annual_return": 0.001806245040324228,
+              "max_drawdown": -0.05172838944314595,
+              "calmar": 0.034917867340707565,
+              "annual_volatility": 0.02199028235721059
+            },
+            "W_Bear": {
+              "sessions": 662,
+              "first": "2021-03-01",
+              "last": "2023-11-17",
+              "net": 0.044785888112664374,
+              "annual_return": 0.01626218707336724,
+              "max_drawdown": -0.038456940636888426,
+              "calmar": 0.42286741493337426,
+              "annual_volatility": 0.020966325583402563
+            }
+          }
+        },
+        "TSMOM_FIXED": {
+          "status": "ok",
+          "fills": 2442,
+          "missing_limit_orders": 0,
+          "friction_rmb": 186115.12,
+          "windows": {
+            "W1": {
+              "sessions": 2652,
+              "first": "2016-01-04",
+              "last": "2026-12-03",
+              "net": 0.20159994000000325,
+              "annual_return": 0.016966911755487146,
+              "max_drawdown": -0.056310895925955506,
+              "calmar": 0.30130779268362784,
+              "annual_volatility": 0.03232627782971937
+            },
+            "IS": {
+              "sessions": 1717,
+              "first": "2016-01-04",
+              "last": "2023-01-20",
+              "net": 0.164304404999998,
+              "annual_return": 0.021821006694101808,
+              "max_drawdown": -0.056310895925955506,
+              "calmar": 0.38750949235108517,
+              "annual_volatility": 0.035999531033327294
+            },
+            "OOS": {
+              "sessions": 935,
+              "first": "2023-01-30",
+              "last": "2026-12-03",
+              "net": 0.03203246061755061,
+              "annual_return": 0.008236280474368085,
+              "max_drawdown": -0.05543092122270732,
+              "calmar": 0.14858638991902748,
+              "annual_volatility": 0.02417638154738402
+            },
+            "W_Bear": {
+              "sessions": 662,
+              "first": "2021-03-01",
+              "last": "2023-11-17",
+              "net": 0.00490206638376689,
+              "annual_return": 0.0018021314781051512,
+              "max_drawdown": -0.04734375151862413,
+              "calmar": 0.03806482207892264,
+              "annual_volatility": 0.02944189564051681
+            }
+          }
+        },
+        "TSMOM_SCALED": {
+          "status": "ok",
+          "fills": 2106,
+          "missing_limit_orders": 0,
+          "friction_rmb": 145342.57000000015,
+          "windows": {
+            "W1": {
+              "sessions": 2652,
+              "first": "2016-01-04",
+              "last": "2026-12-03",
+              "net": 0.018056214999998543,
+              "annual_return": 0.0016407222463368232,
+              "max_drawdown": -0.06956850736486375,
+              "calmar": 0.023584266911632575,
+              "annual_volatility": 0.021426261536094213
+            },
+            "IS": {
+              "sessions": 1717,
+              "first": "2016-01-04",
+              "last": "2023-01-20",
+              "net": 0.027211859999996424,
+              "annual_return": 0.0038170196333722206,
+              "max_drawdown": -0.06956850736486375,
+              "calmar": 0.054867062381448235,
+              "annual_volatility": 0.02395778388818118
+            },
+            "OOS": {
+              "sessions": 935,
+              "first": "2023-01-30",
+              "last": "2026-12-03",
+              "net": -0.008913102891938363,
+              "annual_return": -0.0023264249772988466,
+              "max_drawdown": -0.041310492357376605,
+              "calmar": -0.0563155954950372,
+              "annual_volatility": 0.015760300245904153
+            },
+            "W_Bear": {
+              "sessions": 662,
+              "first": "2021-03-01",
+              "last": "2023-11-17",
+              "net": 0.0005484707914547027,
+              "annual_return": 0.00020190953357479557,
+              "max_drawdown": -0.022528159695308303,
+              "calmar": 0.008962540052343693,
+              "annual_volatility": 0.01690038055952406
+            }
+          }
+        }
+      },
+      "effects": {}
+    },
+    "450000": {
+      "cells": {
+        "LONG_FIXED": {
+          "status": "ok",
+          "fills": 190,
+          "missing_limit_orders": 0,
+          "friction_rmb": 5592.709999999996,
+          "windows": {
+            "W1": {
+              "sessions": 2652,
+              "first": "2016-01-04",
+              "last": "2026-12-03",
+              "net": 0.02974953333333752,
+              "annual_return": 0.0026892185379117084,
+              "max_drawdown": -0.08829344216191504,
+              "calmar": 0.030457738106757042,
+              "annual_volatility": 0.01696374423940902
+            },
+            "IS": {
+              "sessions": 1717,
+              "first": "2016-01-04",
+              "last": "2023-01-20",
+              "net": 0.05752226666667082,
+              "annual_return": 0.007967843391346374,
+              "max_drawdown": -0.08829344216191504,
+              "calmar": 0.09024275411909659,
+              "annual_volatility": 0.019129411652588187
+            },
+            "OOS": {
+              "sessions": 935,
+              "first": "2023-01-30",
+              "last": "2026-12-03",
+              "net": -0.02626207902068456,
+              "annual_return": -0.006899471681954261,
+              "max_drawdown": -0.0388794690568286,
+              "calmar": -0.17745797073179095,
+              "annual_volatility": 0.011994698550272322
+            },
+            "W_Bear": {
+              "sessions": 662,
+              "first": "2021-03-01",
+              "last": "2023-11-17",
+              "net": 0.005399130594103685,
+              "annual_return": 0.0019845552410175937,
+              "max_drawdown": -0.0495273566131923,
+              "calmar": 0.04006988009711344,
+              "annual_volatility": 0.018708900634589826
+            }
+          }
+        },
+        "LONG_SCALED": {
+          "status": "ok",
+          "fills": 261,
+          "missing_limit_orders": 0,
+          "friction_rmb": 8267.9,
+          "windows": {
+            "W1": {
+              "sessions": 2652,
+              "first": "2016-01-04",
+              "last": "2026-12-03",
+              "net": 0.11044911111111588,
+              "annual_return": 0.009643707506918009,
+              "max_drawdown": -0.030616209209829548,
+              "calmar": 0.3149869874753086,
+              "annual_volatility": 0.012352337264753174
+            },
+            "IS": {
+              "sessions": 1717,
+              "first": "2016-01-04",
+              "last": "2023-01-20",
+              "net": 0.1223153555555625,
+              "annual_return": 0.016509152547979022,
+              "max_drawdown": -0.020674655428370436,
+              "calmar": 0.7985212912097497,
+              "annual_volatility": 0.013268607996101524
+            },
+            "OOS": {
+              "sessions": 935,
+              "first": "2023-01-30",
+              "last": "2026-12-03",
+              "net": -0.010573003733493569,
+              "annual_return": -0.002761386907360608,
+              "max_drawdown": -0.03061620920982766,
+              "calmar": -0.09019362548888696,
+              "annual_volatility": 0.0104230861951127
+            },
+            "W_Bear": {
+              "sessions": 662,
+              "first": "2021-03-01",
+              "last": "2023-11-17",
+              "net": 0.0030690100293842004,
+              "annual_return": 0.0011289021664184773,
+              "max_drawdown": -0.01922244148079988,
+              "calmar": 0.05872834455217713,
+              "annual_volatility": 0.006885274286644499
+            }
+          }
+        },
+        "TSMOM_FIXED": {
+          "status": "ok",
+          "fills": 482,
+          "missing_limit_orders": 0,
+          "friction_rmb": 13634.93,
+          "windows": {
+            "W1": {
+              "sessions": 2652,
+              "first": "2016-01-04",
+              "last": "2026-12-03",
+              "net": 0.028077933333334082,
+              "annual_return": 0.0025399970005473005,
+              "max_drawdown": -0.04050812799725623,
+              "calmar": 0.06270339129765129,
+              "annual_volatility": 0.01629770454761381
+            },
+            "IS": {
+              "sessions": 1717,
+              "first": "2016-01-04",
+              "last": "2023-01-20",
+              "net": 0.015247266666665649,
+              "annual_return": 0.0021495619893274753,
+              "max_drawdown": -0.03927652349506727,
+              "calmar": 0.054728927054794915,
+              "annual_volatility": 0.018178527529551968
+            },
+            "OOS": {
+              "sessions": 935,
+              "first": "2023-01-30",
+              "last": "2026-12-03",
+              "net": 0.012637972135388864,
+              "annual_return": 0.0032725041055547965,
+              "max_drawdown": -0.0191912413985722,
+              "calmar": 0.17052070981704529,
+              "annual_volatility": 0.01211454003553005
+            },
+            "W_Bear": {
+              "sessions": 662,
+              "first": "2021-03-01",
+              "last": "2023-11-17",
+              "net": 0.012713187921218116,
+              "annual_return": 0.004662269091143312,
+              "max_drawdown": -0.040508127997253895,
+              "calmar": 0.11509465684169295,
+              "annual_volatility": 0.019108873251586517
+            }
+          }
+        },
+        "TSMOM_SCALED": {
+          "status": "ok",
+          "fills": 429,
+          "missing_limit_orders": 0,
+          "friction_rmb": 12468.010000000006,
+          "windows": {
+            "W1": {
+              "sessions": 2652,
+              "first": "2016-01-04",
+              "last": "2026-12-03",
+              "net": 0.01704886666666594,
+              "annual_return": 0.0015498860097011846,
+              "max_drawdown": -0.03415637744751199,
+              "calmar": 0.04537618229810495,
+              "annual_volatility": 0.009858438807038423
+            },
+            "IS": {
+              "sessions": 1717,
+              "first": "2016-01-04",
+              "last": "2023-01-20",
+              "net": 0.021722066666668427,
+              "annual_return": 0.0030540096755726776,
+              "max_drawdown": -0.03415637744751199,
+              "calmar": 0.08941257544848735,
+              "annual_volatility": 0.010471383428731579
+            },
+            "OOS": {
+              "sessions": 935,
+              "first": "2023-01-30",
+              "last": "2026-12-03",
+              "net": -0.004573846599249087,
+              "annual_return": -0.0011919028570698265,
+              "max_drawdown": -0.02136706962772017,
+              "calmar": -0.05578223302663522,
+              "annual_volatility": 0.008622684975826706
+            },
+            "W_Bear": {
+              "sessions": 662,
+              "first": "2021-03-01",
+              "last": "2023-11-17",
+              "net": 0.009374437424176651,
+              "annual_return": 0.0034414564159308547,
+              "max_drawdown": -0.009693119393769822,
+              "calmar": 0.3550411664322245,
+              "annual_volatility": 0.007184824608037915
+            }
+          }
+        }
+      },
+      "effects": {
+        "W1": {
+          "net": {
+            "direction_fixed": -0.001671600000003437,
+            "direction_scaled": -0.09340024444444994,
+            "sizing_long": 0.08069957777777836,
+            "sizing_trend": -0.011029066666668141,
+            "interaction": -0.0917286444444465
+          },
+          "calmar": {
+            "direction_fixed": 0.032245653190894244,
+            "direction_scaled": -0.26961080517720365,
+            "sizing_long": 0.28452924936855156,
+            "sizing_trend": -0.017327208999546338,
+            "interaction": -0.3018564583680979
+          }
+        },
+        "IS": {
+          "net": {
+            "direction_fixed": -0.04227500000000517,
+            "direction_scaled": -0.10059328888889407,
+            "sizing_long": 0.06479308888889168,
+            "sizing_trend": 0.006474800000002778,
+            "interaction": -0.0583182888888889
+          },
+          "calmar": {
+            "direction_fixed": -0.03551382706430167,
+            "direction_scaled": -0.7091087157612623,
+            "sizing_long": 0.7082785370906531,
+            "sizing_trend": 0.03468364839369244,
+            "interaction": -0.6735948886969607
+          }
+        },
+        "OOS": {
+          "net": {
+            "direction_fixed": 0.03890005115607342,
+            "direction_scaled": 0.005999157134244482,
+            "sizing_long": 0.01568907528719099,
+            "sizing_trend": -0.01721181873463795,
+            "interaction": -0.03290089402182894
+          },
+          "calmar": {
+            "direction_fixed": 0.34797868054883624,
+            "direction_scaled": 0.034411392462251736,
+            "sizing_long": 0.087264345242904,
+            "sizing_trend": -0.22630294284368052,
+            "interaction": -0.3135672880865845
+          }
+        },
+        "W_Bear": {
+          "net": {
+            "direction_fixed": 0.007314057327114432,
+            "direction_scaled": 0.006305427394792451,
+            "sizing_long": -0.0023301205647194845,
+            "sizing_trend": -0.003338750497041465,
+            "interaction": -0.0010086299323219805
+          },
+          "calmar": {
+            "direction_fixed": 0.07502477674457952,
+            "direction_scaled": 0.2963128218800474,
+            "sizing_long": 0.018658464455063695,
+            "sizing_trend": 0.23994650959053154,
+            "interaction": 0.22128804513546785
+          }
+        }
+      }
+    }
+  },
+  "benchmark_coverage": {
+    "E4M": {
+      "observations": 2643,
+      "first": "2016-01-04",
+      "last": "2026-11-20"
+    },
+    "THREE_PILLAR_60_40": {
+      "observations": 2643,
+      "first": "2016-01-04",
+      "last": "2026-11-20"
+    }
+  },
+  "market_http_requests": 0,
+  "coverage": {
+    "IS": {
+      "CU": {
+        "expected_sessions": 1717,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "1995-04-17"
+      },
+      "AL": {
+        "expected_sessions": 1717,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "1995-04-17"
+      },
+      "SN": {
+        "expected_sessions": 1717,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "2015-03-27"
+      },
+      "NI": {
+        "expected_sessions": 1717,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "2015-03-27"
+      },
+      "RB": {
+        "expected_sessions": 1717,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "2009-03-27"
+      },
+      "I": {
+        "expected_sessions": 1717,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "2013-10-18"
+      },
+      "FG": {
+        "expected_sessions": 1717,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "2012-12-03"
+      },
+      "LC": {
+        "expected_sessions": 0,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "2023-07-21"
+      },
+      "PS": {
+        "expected_sessions": 0,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "2024-12-26"
+      },
+      "SC": {
+        "expected_sessions": 1175,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "2018-03-26",
+        "listing_no_signal": {
+          "date": "2018-03-26",
+          "contracts": [
+            "SC1809.INE",
+            "SC1810.INE",
+            "SC1811.INE",
+            "SC1812.INE",
+            "SC1901.INE",
+            "SC1902.INE",
+            "SC1903.INE",
+            "SC1906.INE",
+            "SC1909.INE",
+            "SC1912.INE",
+            "SC2003.INE",
+            "SC2006.INE",
+            "SC2009.INE",
+            "SC2012.INE",
+            "SC2103.INE"
+          ],
+          "next_session": "2018-03-27",
+          "next_dominant": "SC1809.INE",
+          "oi_as_of": "2018-03-26",
+          "signal_count": 0,
+          "orders_allowed": 0,
+          "opening_limits": {},
+          "unverified_opening_limits": [
+            "SC1809.INE",
+            "SC1810.INE",
+            "SC1811.INE",
+            "SC1812.INE",
+            "SC1901.INE",
+            "SC1902.INE",
+            "SC1903.INE",
+            "SC1906.INE",
+            "SC1909.INE",
+            "SC1912.INE",
+            "SC2003.INE",
+            "SC2006.INE",
+            "SC2009.INE",
+            "SC2012.INE",
+            "SC2103.INE"
+          ],
+          "notice": "https://www.csrc.gov.cn/csrc/c100028/c1001360/content.shtml",
+          "notice_sha256": "6c46c810a7986818891c9cd5de2ed7af85e09056c6cb0fd8dc606395fcc7a768"
+        }
+      },
+      "MA": {
+        "expected_sessions": 1717,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "2014-06-17"
+      },
+      "EC": {
+        "expected_sessions": 0,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "2023-08-18"
+      },
+      "AU": {
+        "expected_sessions": 1717,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "2008-01-09"
+      },
+      "AG": {
+        "expected_sessions": 1717,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "2012-05-10"
+      },
+      "LH": {
+        "expected_sessions": 495,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "2021-01-08",
+        "listing_no_signal": {
+          "date": "2021-01-08",
+          "contracts": [
+            "LH2109.DCE",
+            "LH2111.DCE",
+            "LH2201.DCE"
+          ],
+          "next_session": "2021-01-11",
+          "next_dominant": "LH2109.DCE",
+          "oi_as_of": "2021-01-08",
+          "signal_count": 0,
+          "orders_allowed": 0,
+          "opening_limits": {},
+          "unverified_opening_limits": [
+            "LH2109.DCE",
+            "LH2111.DCE",
+            "LH2201.DCE"
+          ],
+          "notice": "https://www.csrc.gov.cn/beijing/c105538/c1401799/content.shtml",
+          "notice_sha256": "53996d9649fbbf605ac8158ffc8e0852d56713a80e35a7b12408a3ea5d6f4821"
+        }
+      },
+      "M": {
+        "expected_sessions": 1717,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "2000-07-17"
+      },
+      "P": {
+        "expected_sessions": 1717,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 0,
+        "listed": "2007-10-29"
+      }
+    },
+    "OOS": {
+      "CU": {
+        "expected_sessions": 935,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 1,
+        "listed": "1995-04-17"
+      },
+      "AL": {
+        "expected_sessions": 935,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 1,
+        "listed": "1995-04-17"
+      },
+      "SN": {
+        "expected_sessions": 935,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 1,
+        "listed": "2015-03-27"
+      },
+      "NI": {
+        "expected_sessions": 935,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 1,
+        "listed": "2015-03-27"
+      },
+      "RB": {
+        "expected_sessions": 935,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 1,
+        "listed": "2009-03-27"
+      },
+      "I": {
+        "expected_sessions": 935,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 1,
+        "listed": "2013-10-18"
+      },
+      "FG": {
+        "expected_sessions": 935,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 1,
+        "listed": "2012-12-03"
+      },
+      "LC": {
+        "expected_sessions": 817,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 9,
+        "listed": "2023-07-21",
+        "listing_no_signal": {
+          "date": "2023-07-21",
+          "contracts": [
+            "LC2401.GFE",
+            "LC2402.GFE",
+            "LC2403.GFE",
+            "LC2404.GFE",
+            "LC2405.GFE",
+            "LC2406.GFE",
+            "LC2407.GFE"
+          ],
+          "next_session": "2023-07-24",
+          "next_dominant": "LC2401.GFE",
+          "oi_as_of": "2023-07-21",
+          "signal_count": 0,
+          "orders_allowed": 0,
+          "opening_limits": {},
+          "unverified_opening_limits": [
+            "LC2401.GFE",
+            "LC2402.GFE",
+            "LC2403.GFE",
+            "LC2404.GFE",
+            "LC2405.GFE",
+            "LC2406.GFE",
+            "LC2407.GFE"
+          ],
+          "notice": "https://jrjgj.gz.gov.cn/gzdt/content/post_9166989.html",
+          "notice_sha256": "c477af6238a7201c17c22f3b2fdbec7d76bf48510b5c2257c83210387bbdb8c9"
+        }
+      },
+      "PS": {
+        "expected_sessions": 469,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 9,
+        "listed": "2024-12-26",
+        "listing_no_signal": {
+          "date": "2024-12-26",
+          "contracts": [
+            "PS2506.GFE",
+            "PS2507.GFE",
+            "PS2508.GFE",
+            "PS2509.GFE",
+            "PS2510.GFE",
+            "PS2511.GFE",
+            "PS2512.GFE"
+          ],
+          "next_session": "2024-12-27",
+          "next_dominant": "PS2506.GFE",
+          "oi_as_of": "2024-12-26",
+          "signal_count": 0,
+          "orders_allowed": 0,
+          "opening_limits": {},
+          "unverified_opening_limits": [
+            "PS2506.GFE",
+            "PS2507.GFE",
+            "PS2508.GFE",
+            "PS2509.GFE",
+            "PS2510.GFE",
+            "PS2511.GFE",
+            "PS2512.GFE"
+          ],
+          "notice": "https://www.csrc.gov.cn/csrc/c100024/c7624098/7624098/files/%E4%B8%AD%E5%9B%BD%E8%AF%81%E5%88%B8%E7%9B%91%E7%9D%A3%E7%AE%A1%E7%90%86%E5%A7%94%E5%91%98%E4%BC%9A%E5%B9%B4%E6%8A%A5%EF%BC%882024%E5%B9%B4%EF%BC%89.pdf#page=76",
+          "notice_sha256": "09ac5d95d8de8715c97980cab820b9cd4c1ad5ad3095f8fbc3da9ebe32dfd318"
+        }
+      },
+      "SC": {
+        "expected_sessions": 935,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 1,
+        "listed": "2018-03-26"
+      },
+      "MA": {
+        "expected_sessions": 935,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 1,
+        "listed": "2014-06-17"
+      },
+      "EC": {
+        "expected_sessions": 797,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 1,
+        "listed": "2023-08-18",
+        "listing_no_signal": {
+          "date": "2023-08-18",
+          "contracts": [
+            "EC2404.INE",
+            "EC2406.INE",
+            "EC2408.INE",
+            "EC2410.INE",
+            "EC2412.INE"
+          ],
+          "next_session": "2023-08-21",
+          "next_dominant": "EC2404.INE",
+          "oi_as_of": "2023-08-18",
+          "signal_count": 0,
+          "orders_allowed": 0,
+          "opening_limits": {},
+          "unverified_opening_limits": [
+            "EC2404.INE",
+            "EC2406.INE",
+            "EC2408.INE",
+            "EC2410.INE",
+            "EC2412.INE"
+          ],
+          "notice": "https://www.shfe.com.cn/content/2023_EC/index.html",
+          "notice_sha256": "5a500679f9c003e4ae07af1d7269c907812e51a4b4ad8372c74d0ccd6161352c"
+        }
+      },
+      "AU": {
+        "expected_sessions": 935,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 1,
+        "listed": "2008-01-09"
+      },
+      "AG": {
+        "expected_sessions": 935,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 1,
+        "listed": "2012-05-10"
+      },
+      "LH": {
+        "expected_sessions": 935,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 1,
+        "listed": "2021-01-08"
+      },
+      "M": {
+        "expected_sessions": 935,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 1,
+        "listed": "2000-07-17"
+      },
+      "P": {
+        "expected_sessions": 935,
+        "missing_signal": 0,
+        "invalid_limits": 0,
+        "quarantined_limits": 1,
+        "listed": "2007-10-29"
+      }
+    }
+  },
+  "opening_evidence": {
+    "verified_snapshots": [],
+    "quarantined": [
+      {
+        "trade_date": "2018-03-26",
+        "contract": "SC1809.INE"
+      },
+      {
+        "trade_date": "2018-03-26",
+        "contract": "SC1810.INE"
+      },
+      {
+        "trade_date": "2018-03-26",
+        "contract": "SC1811.INE"
+      },
+      {
+        "trade_date": "2018-03-26",
+        "contract": "SC1812.INE"
+      },
+      {
+        "trade_date": "2018-03-26",
+        "contract": "SC1901.INE"
+      },
+      {
+        "trade_date": "2018-03-26",
+        "contract": "SC1902.INE"
+      },
+      {
+        "trade_date": "2018-03-26",
+        "contract": "SC1903.INE"
+      },
+      {
+        "trade_date": "2018-03-26",
+        "contract": "SC1906.INE"
+      },
+      {
+        "trade_date": "2018-03-26",
+        "contract": "SC1909.INE"
+      },
+      {
+        "trade_date": "2018-03-26",
+        "contract": "SC1912.INE"
+      },
+      {
+        "trade_date": "2018-03-26",
+        "contract": "SC2003.INE"
+      },
+      {
+        "trade_date": "2018-03-26",
+        "contract": "SC2006.INE"
+      },
+      {
+        "trade_date": "2018-03-26",
+        "contract": "SC2009.INE"
+      },
+      {
+        "trade_date": "2018-03-26",
+        "contract": "SC2012.INE"
+      },
+      {
+        "trade_date": "2018-03-26",
+        "contract": "SC2103.INE"
+      },
+      {
+        "trade_date": "2021-01-08",
+        "contract": "LH2109.DCE"
+      },
+      {
+        "trade_date": "2021-01-08",
+        "contract": "LH2111.DCE"
+      },
+      {
+        "trade_date": "2021-01-08",
+        "contract": "LH2201.DCE"
+      },
+      {
+        "trade_date": "2023-07-21",
+        "contract": "LC2401.GFE"
+      },
+      {
+        "trade_date": "2023-07-21",
+        "contract": "LC2402.GFE"
+      },
+      {
+        "trade_date": "2023-07-21",
+        "contract": "LC2403.GFE"
+      },
+      {
+        "trade_date": "2023-07-21",
+        "contract": "LC2404.GFE"
+      },
+      {
+        "trade_date": "2023-07-21",
+        "contract": "LC2405.GFE"
+      },
+      {
+        "trade_date": "2023-07-21",
+        "contract": "LC2406.GFE"
+      },
+      {
+        "trade_date": "2023-07-21",
+        "contract": "LC2407.GFE"
+      },
+      {
+        "trade_date": "2023-08-18",
+        "contract": "EC2404.INE"
+      },
+      {
+        "trade_date": "2023-08-18",
+        "contract": "EC2406.INE"
+      },
+      {
+        "trade_date": "2023-08-18",
+        "contract": "EC2408.INE"
+      },
+      {
+        "trade_date": "2023-08-18",
+        "contract": "EC2410.INE"
+      },
+      {
+        "trade_date": "2023-08-18",
+        "contract": "EC2412.INE"
+      },
+      {
+        "trade_date": "2024-12-26",
+        "contract": "PS2506.GFE"
+      },
+      {
+        "trade_date": "2024-12-26",
+        "contract": "PS2507.GFE"
+      },
+      {
+        "trade_date": "2024-12-26",
+        "contract": "PS2508.GFE"
+      },
+      {
+        "trade_date": "2024-12-26",
+        "contract": "PS2509.GFE"
+      },
+      {
+        "trade_date": "2024-12-26",
+        "contract": "PS2510.GFE"
+      },
+      {
+        "trade_date": "2024-12-26",
+        "contract": "PS2511.GFE"
+      },
+      {
+        "trade_date": "2024-12-26",
+        "contract": "PS2512.GFE"
+      },
+      {
+        "trade_date": "2025-02-14",
+        "contract": "LC2505.GFE"
+      },
+      {
+        "trade_date": "2025-02-14",
+        "contract": "PS2506.GFE"
+      },
+      {
+        "trade_date": "2025-02-17",
+        "contract": "LC2505.GFE"
+      },
+      {
+        "trade_date": "2025-02-17",
+        "contract": "PS2506.GFE"
+      },
+      {
+        "trade_date": "2025-02-19",
+        "contract": "LC2505.GFE"
+      },
+      {
+        "trade_date": "2025-02-19",
+        "contract": "PS2506.GFE"
+      },
+      {
+        "trade_date": "2025-02-20",
+        "contract": "LC2505.GFE"
+      },
+      {
+        "trade_date": "2025-02-20",
+        "contract": "PS2506.GFE"
+      },
+      {
+        "trade_date": "2025-02-21",
+        "contract": "LC2505.GFE"
+      },
+      {
+        "trade_date": "2025-02-21",
+        "contract": "PS2506.GFE"
+      },
+      {
+        "trade_date": "2025-03-11",
+        "contract": "LC2505.GFE"
+      },
+      {
+        "trade_date": "2025-03-11",
+        "contract": "PS2506.GFE"
+      },
+      {
+        "trade_date": "2025-06-16",
+        "contract": "LC2509.GFE"
+      },
+      {
+        "trade_date": "2025-06-16",
+        "contract": "PS2507.GFE"
+      },
+      {
+        "trade_date": "2025-08-04",
+        "contract": "LC2509.GFE"
+      },
+      {
+        "trade_date": "2025-08-04",
+        "contract": "PS2509.GFE"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "AG2604.SHF"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "AL2603.SHF"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "AU2604.SHF"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "CU2603.SHF"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "EC2604.INE"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "FG2605.ZCE"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "I2605.DCE"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "LC2605.GFE"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "LH2605.DCE"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "M2605.DCE"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "MA2605.ZCE"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "NI2603.SHF"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "P2605.DCE"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "PS2605.GFE"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "RB2605.SHF"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "SC2603.INE"
+      },
+      {
+        "trade_date": "2026-01-30",
+        "contract": "SN2603.SHF"
+      }
+    ],
+    "receipt_sha256": null
+  }
+}
