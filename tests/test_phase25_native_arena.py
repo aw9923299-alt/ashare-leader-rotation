@@ -197,14 +197,15 @@ class NativeArenaTests(TestCase):
         self.assertEqual(result["rows"],6999)
         self.assertEqual(result["peak_days_handled"],{"2020-04-29":"offset_paginated"})
         self.assertEqual(result["saturated_terminal_slices"],0)
-        self.assertEqual([r["offset"] for r in calls[1:]],[0,3000,6000,7000,6999])
+        self.assertEqual([(r["offset"], r["limit"]) for r in calls[1:]],
+                         [(0, 5000), (3000, 5000), (2999, 2), (6000, 5000), (5999, 2), (7000, 5000), (6999, 2)])
         base = self.root / lake.NATIVE / lake.CONSENSUS
         key = result["partitions"][0]["key"]
         output = base / "slices" / f"{key}.parquet"
         self.assertEqual(set(pq.read_table(output,columns=["eps"])["eps"].to_pylist()),
                          set(range(7000)) - {3000})
         lake.collect_windows(self.root,lake.CONSENSUS,stamp,stamp,fetch,resume=True,audit={})
-        self.assertEqual(len(calls),6)
+        self.assertEqual(len(calls),8)
 
         # Legacy receipts have valid digests but lack evidence for the corrected pagination.
         file = base / "checkpoints" / f"{key}.json"
@@ -212,7 +213,7 @@ class NativeArenaTests(TestCase):
         del legacy["report_peak_version"]
         lake.dump(file,legacy)
         result = lake.collect_windows(self.root,lake.CONSENSUS,stamp,stamp,fetch,resume=True,audit={})
-        self.assertEqual(len(calls),12)
+        self.assertEqual(len(calls),16)
         self.assertEqual(result["reused_slices"],0)
         self.assertTrue(lake.report_peak_current(self.root,result["partitions"][0]))
 
@@ -261,6 +262,46 @@ class NativeArenaTests(TestCase):
         self.assertTrue(lake.report_peak_current(self.root,result["partitions"][0]))
         atomic_parquet(path,universe.slice(1))
         self.assertFalse(lake.report_peak_current(self.root,result["partitions"][0]))
+
+    def test_false_empty_page_after_cap_uses_pit_symbol_fallback(self):
+        stamp = date(2020, 4, 29)
+        a, b = "000001.SZ", "000002.SZ"
+        symbol_dates = [stamp + timedelta(days=1), stamp + timedelta(days=30)]
+        atomic_parquet(self.root / lake.SIGNAL_UNIVERSE, pa.table({
+            "trade_date": pa.array(symbol_dates, type=pa.date32()),
+            "ts_code": [a, b],
+        }))
+        template = dict(ts_code=a, report_date="20200429", org_name="First", quarter="2020Q4")
+        first = [dict(template, eps=0.)] * 2999 + [dict(template, eps=1.)]
+        next_report = dict(template, ts_code=b, report_date=20200429, org_name="Second", eps=1.)
+        calls = []
+
+        def fetch(dataset, params, fields):
+            calls.append(params.copy())
+            if symbol := params.get("ts_code"):
+                return [first[0], first[-1]] if symbol == a else [next_report]
+            offset, limit = params.get("offset", 0), params.get("limit")
+            if offset == 2999:
+                return (first[-1:] + [next_report])[:limit]
+            return [] if offset else first
+
+        result = lake.collect_windows(self.root, lake.CONSENSUS, stamp, stamp, fetch,
+                                      resume=True, audit={})
+        self.assertEqual(result["peak_days_handled"], {"2020-04-29": "pit300_symbol_fallback"})
+        self.assertEqual([p["ts_code"] for p in calls if "ts_code" in p], [a, b])
+        self.assertEqual(result["rows"], 3)
+        self.assertIn((2999, 2), [(p["offset"], p["limit"]) for p in calls if "offset" in p])
+
+    def test_mixed_compact_report_dates_keep_the_day_and_reject_invalid_month_day(self):
+        first, last = date(2020, 4, 29), date(2020, 4, 30)
+        row = dict(ts_code="000001.SZ", org_name="Example", quarter="2020Q4", eps=1.)
+        raw = [dict(row, report_date=20200429), dict(row, report_date="20200430")]
+        result = lake.collect_windows(self.root, lake.CONSENSUS, first, last,
+                                      lambda *_: raw, resume=False, audit={})
+        part = self.root / lake.NATIVE / lake.CONSENSUS / "slices" / (result["partitions"][0]["key"] + ".parquet")
+        self.assertEqual(pq.read_table(part, columns=["report_date"])["report_date"].to_pylist(), [first, last])
+        with self.assertRaisesRegex(lake.NativeAdmissionError, "invalid_source_date"):
+            lake.checked_dates([dict(row, report_date=20200431)], "report_date", first, last)
 
     def test_ambiguous_end_and_incomplete_symbol_response_block_peak_admission(self):
         stamp = date(2020,4,29)

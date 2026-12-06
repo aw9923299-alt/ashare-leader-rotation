@@ -25,8 +25,9 @@ HOLDERS = "stk_holdertrade"
 CONSENSUS = "report_rc"
 NATIVE = Path("cn_equity/native")
 REPORT_PAGE = 5000
+REPORT_PROVIDER_CAP = 3000
 REPORT_MAX_PAGES = 20
-REPORT_PEAK_VERSION = 2
+REPORT_PEAK_VERSION = 3
 REPORT_NORMALIZATION_VERSION = 1
 CONSENSUS_LOOKBACK_DAYS = 120
 SIGNAL_UNIVERSE = NATIVE / "signal_universe.parquet"
@@ -73,7 +74,8 @@ def needs_split(dataset, count, first, start):
         return count >= 2900
     # The shadow gateway has returned 5,000 rows. Exactly 3,000 may also be
     # the official endpoint's capacity, even with a row on the first day.
-    return count >= 4800 or count == 3000 or (count >= 3000 and first > start + timedelta(days=1))
+    return (count >= 4800 or count == REPORT_PROVIDER_CAP
+            or (count >= REPORT_PROVIDER_CAP and first > start + timedelta(days=1)))
 
 
 def optional_number(value):
@@ -178,15 +180,25 @@ def peak_report_rows(root, base, stamp, fetch, *, resume, audit, initial):
     observed = set(unique_reports(normalized(initial)))
     merged = {}
     offset = 0
+    full_page = False
+
+    def confirm_boundary(expected):
+        # An overlap can expose a skipped row even when the next large page is empty.
+        raw = fetch(CONSENSUS, params | dict(limit=2, offset=offset - 1), fields)
+        keys = [report_key(row) for row in normalized(raw)]
+        observed.update(keys)
+        if keys != expected:
+            raise PaginationUnsupported
+
     try:
         for _ in range(REPORT_MAX_PAGES):
             raw = fetch(CONSENSUS, params | dict(limit=REPORT_PAGE, offset=offset), fields)
             if not raw:
                 if offset < len(initial) or not observed.issubset(merged):
                     raise PaginationUnsupported
-                # Re-read the last raw slot to verify the offset boundary.
-                tail = fetch(CONSENSUS, params | dict(limit=1, offset=offset - 1), fields)
-                if len(tail) != 1 or report_key(normalized(tail)[0]) != last_key:
+                confirm_boundary([last_key])
+                if offset == len(initial) == REPORT_PROVIDER_CAP:
+                    # A day ending exactly at the provider cap is ambiguous on this route.
                     raise PaginationUnsupported
                 return list(merged.values()), "offset_paginated"
             if len(raw) > REPORT_PAGE:
@@ -196,7 +208,10 @@ def peak_report_rows(root, base, stamp, fetch, *, resume, audit, initial):
             if not page.keys() - merged.keys():
                 raise PaginationUnsupported
             merged.update(page)
+            if full_page:
+                confirm_boundary([last_key, report_key(rows[0])])
             last_key = report_key(rows[-1])
+            full_page = len(raw) in (REPORT_PROVIDER_CAP, REPORT_PAGE)
             # The upstream cap can be lower than the requested limit.
             offset += len(raw)
         raise PaginationUnsupported

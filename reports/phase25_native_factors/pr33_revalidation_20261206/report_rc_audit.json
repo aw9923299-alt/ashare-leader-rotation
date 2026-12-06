@@ -1,0 +1,318 @@
+{
+  "status": "verified",
+  "before": {
+    "rows": 2176428,
+    "first": "2015-10-01",
+    "last": "2026-12-03",
+    "symbols": 5522,
+    "duplicate_keys": 0,
+    "invalid_dates": 0,
+    "non_forecast_rows": 3479,
+    "nonstandard_quarter_rows": 3
+  },
+  "after": {
+    "rows": 2176428,
+    "first": "2015-10-01",
+    "last": "2026-12-03",
+    "symbols": 5522,
+    "duplicate_keys": 0,
+    "invalid_dates": 0,
+    "non_forecast_rows": 3479,
+    "nonstandard_quarter_rows": 3
+  },
+  "partition_counts": {
+    "before": 835,
+    "after": 835,
+    "identical_parquet_sha256": 835
+  },
+  "peaks": [
+    {
+      "date": "2020-04-29",
+      "pit_universe_symbols": 321,
+      "provider_symbols": 171,
+      "first_3000_pit_symbols": 150,
+      "first_3000_missing_symbols": 21,
+      "verified_previous_gap_symbols": [
+        "000728.SZ",
+        "000898.SZ",
+        "001979.SZ",
+        "002460.SZ",
+        "300033.SZ",
+        "600038.SH",
+        "600068.SH",
+        "600118.SH",
+        "600196.SH",
+        "600219.SH",
+        "600340.SH",
+        "600406.SH",
+        "600522.SH",
+        "600588.SH",
+        "600893.SH",
+        "601009.SH",
+        "601108.SH",
+        "601211.SH",
+        "601633.SH",
+        "601838.SH",
+        "603986.SH"
+      ],
+      "provider_pit_keys": 2053,
+      "admitted_pit_keys": 2053,
+      "missing_symbols": 0,
+      "missing_keys": 0,
+      "coverage_pct": 100.0,
+      "independently_verified_symbol_keys": 100,
+      "market_http_requests": 26
+    },
+    {
+      "date": "2022-04-28",
+      "pit_universe_symbols": 314,
+      "provider_symbols": 131,
+      "first_3000_pit_symbols": 110,
+      "first_3000_missing_symbols": 21,
+      "verified_previous_gap_symbols": [
+        "000157.SZ",
+        "000768.SZ",
+        "002049.SZ",
+        "002142.SZ",
+        "002202.SZ",
+        "002241.SZ",
+        "002938.SZ",
+        "300014.SZ",
+        "300207.SZ",
+        "300454.SZ",
+        "300661.SZ",
+        "300896.SZ",
+        "600028.SH",
+        "600079.SH",
+        "600161.SH",
+        "600460.SH",
+        "600570.SH",
+        "600989.SH",
+        "601100.SH",
+        "601390.SH",
+        "601668.SH"
+      ],
+      "provider_pit_keys": 1817,
+      "admitted_pit_keys": 1817,
+      "missing_symbols": 0,
+      "missing_keys": 0,
+      "coverage_pct": 100.0,
+      "independently_verified_symbol_keys": 76,
+      "market_http_requests": 26
+    }
+  ],
+  "peak_mode_counts": {
+    "offset_paginated": 9
+  },
+  "collection": {
+    "status": "ok",
+    "dataset": "report_rc",
+    "market_http_requests": 50,
+    "elapsed_seconds": 200.87,
+    "start": "2015-10-01",
+    "requested_through": "2026-12-03",
+    "first": "2015-10-01",
+    "last": "2026-12-03",
+    "rows": 2176428,
+    "reused_slices": 1077,
+    "completed_leaf_slices": 835,
+    "split_slices": 260,
+    "saturated_terminal_slices": 0,
+    "peak_days_handled": {
+      "2020-04-29": "offset_paginated",
+      "2022-04-28": "offset_paginated",
+      "2023-08-29": "offset_paginated",
+      "2023-08-30": "offset_paginated",
+      "2023-08-31": "offset_paginated",
+      "2023-10-30": "offset_paginated",
+      "2023-10-31": "offset_paginated",
+      "2024-10-30": "offset_paginated",
+      "2024-10-31": "offset_paginated"
+    },
+    "reused_peak_symbols": 0,
+    "normalized_legacy_slices": 0,
+    "non_forecast_rows": 3479,
+    "nonstandard_quarter_rows": 3
+  },
+  "audit_market_http_requests": 52,
+  "before_coverage_sha256": "7fb2d1f00369d0e81ce717a8f87ba6dfc60d72329c1cb38a182732a1dd6476d9",
+  "after_coverage_sha256": "1dedc8b8f82761a4afe34c5ee69b3d4a172f459008bda5f62f4889bd1b150483",
+  "rechecked_peak_partition_keys": {
+    "20200429_20200429": {
+      "before": 4975,
+      "after": 4975,
+      "added": 0,
+      "removed": 0
+    },
+    "20220428_20220428": {
+      "before": 5206,
+      "after": 5206,
+      "added": 0,
+      "removed": 0
+    },
+    "20230829_20230829": {
+      "before": 5172,
+      "after": 5172,
+      "added": 0,
+      "removed": 0
+    },
+    "20230830_20230830": {
+      "before": 5170,
+      "after": 5170,
+      "added": 0,
+      "removed": 0
+    },
+    "20230831_20230831": {
+      "before": 4909,
+      "after": 4909,
+      "added": 0,
+      "removed": 0
+    },
+    "20231030_20231030": {
+      "before": 5103,
+      "after": 5103,
+      "added": 0,
+      "removed": 0
+    },
+    "20231031_20231031": {
+      "before": 5589,
+      "after": 5589,
+      "added": 0,
+      "removed": 0
+    },
+    "20241030_20241030": {
+      "before": 5423,
+      "after": 5423,
+      "added": 0,
+      "removed": 0
+    },
+    "20241031_20241031": {
+      "before": 5166,
+      "after": 5166,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "untouched_partition_hashes": 826,
+  "reference_previous_audit": "reports/phase25_native_factors/quant_audit_ingestion.json",
+  "protocol_scope": {
+    "report_from": "2015-10-01",
+    "report_through": "2026-12-03",
+    "replay_through": "2026-11-20",
+    "dispatch_max_requests_per_minute": 30
+  },
+  "prior_review": {
+    "pull_request": 33,
+    "review_comments": [
+      4795417627,
+      4795417632
+    ]
+  },
+  "dry_run": {
+    "status": "planned",
+    "dataset": "report_rc",
+    "start": "2015-10-01",
+    "end": "2026-12-03",
+    "configured": true,
+    "market_http_requests": 0,
+    "dispatch_max_requests_per_minute": 30,
+    "ready_slices": 826,
+    "first_pending_slice": null,
+    "pending_slices": 0,
+    "peak_dates_requiring_verification": [
+      "2020-04-29",
+      "2022-04-28",
+      "2023-08-29",
+      "2023-08-30",
+      "2023-08-31",
+      "2023-10-30",
+      "2023-10-31",
+      "2024-10-30",
+      "2024-10-31"
+    ],
+    "minimum_requests": 9
+  },
+  "phase25_replay": {
+    "scope": "native_dual_source",
+    "market_http_requests": 0,
+    "is_lock_sha256": "a89ca6ee08ce4b4525fc58c2810a053bb4bcb3550445ac3ab8cd6bf326920c73",
+    "receipt_and_forecast_hashes_verified": true,
+    "native_court_rows": 48,
+    "native_court_rows_with_labels": 48,
+    "comparison_to_previous_release": {
+      "previous": "reports/phase25_native_factors/quant_audit_full/phase25_verdict.json",
+      "exact_verdict_sections": [
+        "tail_labels",
+        "paired_oos",
+        "verdict",
+        "native_sample_counts",
+        "multiple_testing"
+      ],
+      "exact_portfolio_window_metrics": true,
+      "arena_execution_diagnostics": {
+        "median_predicted_advantage": {
+          "values_changed": 2,
+          "max_absolute_delta": 8.780736554525603e-14
+        }
+      },
+      "native_court_diagnostics": {
+        "rank_ic": {
+          "values_changed": 32,
+          "max_absolute_delta": 0.00010546258420949736
+        },
+        "q5_q1_pp": {
+          "values_changed": 6,
+          "max_absolute_delta": 0.0015024764703911175
+        },
+        "spread_hac_t": {
+          "values_changed": 6,
+          "max_absolute_delta": 0.004597668711025793
+        },
+        "ic_hac_t": {
+          "values_changed": 32,
+          "max_absolute_delta": 0.0059828466880995634
+        }
+      },
+      "factor_rank_correlation": {
+        "rank_corr": {
+          "values_changed": 52,
+          "max_absolute_delta": 0.0002346394632402049
+        }
+      },
+      "same_inputs_duckdb_thread_comparison": {
+        "months": 131,
+        "signal_rows": 37715,
+        "compared_threads": [
+          1,
+          2
+        ],
+        "fields": {
+          "net_insider_90d": {
+            "numerical_changes": 1195,
+            "max_abs_delta": 5.551115123125783e-17,
+            "rank_changes": 293
+          },
+          "de_ratio_90d": {
+            "numerical_changes": 1000,
+            "max_abs_delta": 5.551115123125783e-17,
+            "rank_changes": 53
+          },
+          "eps_rev_60d": {
+            "numerical_changes": 15813,
+            "max_abs_delta": 3.552713678800501e-15,
+            "rank_changes": 4
+          },
+          "upgrade_ratio_90d": {
+            "numerical_changes": 0,
+            "max_abs_delta": 0.0,
+            "rank_changes": 0
+          }
+        }
+      }
+    }
+  },
+  "frozen_engine_sha256": {
+    "engine.py": "090dc7f92ca6f90f4e76ad07a5606dfbbac7a044e87ab572215dce54d38bda80",
+    "offline/engine.js": "26094e36ba5c79a243cce72fa5604e723fd485f851da237360b6228bc05ef945"
+  }
+}

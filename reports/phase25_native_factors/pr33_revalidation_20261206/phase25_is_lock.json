@@ -1,0 +1,204 @@
+{
+  "protocol": {
+    "windows": {
+      "W1": [
+        "2016-01-04",
+        "2026-11-20"
+      ],
+      "IS": [
+        "2016-01-04",
+        "2023-01-20"
+      ],
+      "OOS": [
+        "2023-01-21",
+        "2026-11-20"
+      ],
+      "W_Bear": [
+        "2021-03-01",
+        "2023-11-19"
+      ],
+      "Y2026": [
+        "2026-01-05",
+        "2026-11-20"
+      ]
+    },
+    "labels": [
+      20,
+      60
+    ],
+    "alpha_grid": [
+      1.0,
+      10.0,
+      100.0,
+      1000.0,
+      10000.0,
+      100000.0
+    ],
+    "alpha_validation_years": [
+      "2019",
+      "2020",
+      "2021",
+      "2022"
+    ],
+    "purge": "entry+20 and actual availability both strictly before the signal",
+    "label_exit": "unlocked shares sold at the first admissible open from the horizon; locked shares settle separately",
+    "fit_model": "expanding Ridge with intercept, MSE on chronological IS-only split",
+    "native_alpha": "fixed to existing-feature winner",
+    "slots": 3,
+    "retain": 5,
+    "cost_rule": "expected advantage strictly above full two-sided fees and one tick each side",
+    "valuediv_cost_calibration": "expanding positive slope on ValueDiv cross-sectional rank using purged 20D labels",
+    "native_candidates": [
+      "N1_HOLDER_SELL_VETO",
+      "N2_CONSENSUS_OFFENSE",
+      "N3_NATIVE_THREE_LEG",
+      "N4_VALUEDIV_CONSENSUS_BLEND",
+      "N5_RIDGE_PLUS_NATIVE"
+    ],
+    "native_features": [
+      "de_ratio_90d",
+      "net_insider_90d",
+      "eps_rev_60d",
+      "upgrade_ratio_90d"
+    ],
+    "existing_features": [
+      "EP",
+      "dv_ttm",
+      "LOW_TURNOVER_20D",
+      "AB_TURN_20_240",
+      "ILLIQ_20D",
+      "IVOL_60D",
+      "NEG_MAX_20D",
+      "LOW_VOL_60D",
+      "MOM_240_EX20",
+      "IND_X_MOM240",
+      "log_float_mv"
+    ],
+    "capital": [
+      450000,
+      2000000
+    ],
+    "causal_date": "report_date and ann_date strictly earlier than signal session",
+    "significance": {
+      "draws": 200,
+      "block_sessions": 20,
+      "correction": "Holm by family and metric"
+    }
+  },
+  "ridge": {
+    "alpha": 100000.0,
+    "trials": [
+      {
+        "alpha": 1.0,
+        "validation_months": 47,
+        "mse": 0.013644090719542298
+      },
+      {
+        "alpha": 10.0,
+        "validation_months": 47,
+        "mse": 0.013629055749018872
+      },
+      {
+        "alpha": 100.0,
+        "validation_months": 47,
+        "mse": 0.01362594666879509
+      },
+      {
+        "alpha": 1000.0,
+        "validation_months": 47,
+        "mse": 0.013625601625177276
+      },
+      {
+        "alpha": 10000.0,
+        "validation_months": 47,
+        "mse": 0.013625566742094487
+      },
+      {
+        "alpha": 100000.0,
+        "validation_months": 47,
+        "mse": 0.013625563249957756
+      }
+    ]
+  },
+  "first": "2016-01-04",
+  "last": "2023-01-20",
+  "sessions": 1717,
+  "native_coverage": {
+    "stk_holdertrade": {
+      "start": "2015-10-01",
+      "requested_through": "2026-12-03",
+      "first": "2015-10-01",
+      "last": "2026-12-03",
+      "rows": 238577,
+      "reused_slices": 85,
+      "completed_leaf_slices": 153,
+      "split_slices": 16,
+      "saturated_terminal_slices": 0,
+      "peak_days_handled": {},
+      "reused_peak_symbols": 0,
+      "normalized_legacy_slices": 0,
+      "non_forecast_rows": 0,
+      "nonstandard_quarter_rows": 0,
+      "excluded_holder_cases": {
+        "600760_20180104": 1,
+        "000553_20180103": 1,
+        "600021_20180118": 1,
+        "688097_20220118": 1,
+        "300863_20220221": 1,
+        "001219_20220302": 1,
+        "605006_20230211": 1,
+        "001213_20230207": 1,
+        "605011_20230315": 1,
+        "002724_20230511": 1,
+        "300942_20240112": 1,
+        "300999_20231219": 1,
+        "688429_20240618_huzhou": 1,
+        "688429_20240618_changzhou": 1,
+        "688750_20250910": 1,
+        "301682_20260610": 1
+      },
+      "corrected_holder_cases": {
+        "301102_20240720": 1
+      },
+      "coverage_sha256": "dd17393e85b21dbc97e867f4099289960c8792bf322bf241c63c4ea495e71627"
+    },
+    "report_rc": {
+      "start": "2015-10-01",
+      "requested_through": "2026-12-03",
+      "first": "2015-10-01",
+      "last": "2026-12-03",
+      "rows": 2176428,
+      "reused_slices": 1077,
+      "completed_leaf_slices": 835,
+      "split_slices": 260,
+      "saturated_terminal_slices": 0,
+      "peak_days_handled": {
+        "2020-04-29": "offset_paginated",
+        "2022-04-28": "offset_paginated",
+        "2023-08-29": "offset_paginated",
+        "2023-08-30": "offset_paginated",
+        "2023-08-31": "offset_paginated",
+        "2023-10-30": "offset_paginated",
+        "2023-10-31": "offset_paginated",
+        "2024-10-30": "offset_paginated",
+        "2024-10-31": "offset_paginated"
+      },
+      "reused_peak_symbols": 0,
+      "normalized_legacy_slices": 0,
+      "non_forecast_rows": 3479,
+      "nonstandard_quarter_rows": 3,
+      "coverage_sha256": "1dedc8b8f82761a4afe34c5ee69b3d4a172f459008bda5f62f4889bd1b150483"
+    }
+  },
+  "source_sha256": {
+    "PIT300": "464e9172fce255ec3037193af2c77d0124d594770f789e0cb3b5d107c7d05a8e",
+    "ETF5": "33801184f8d9b5b44b8357804eb06c4ebd34c44709300a6df40eb63eba13de69",
+    "ETF9": "2d5d5e0655cb4c1f71ba9ff02a59c65b5b95ffb0021d134e63a8693aee48770f"
+  },
+  "study_sha256": {
+    "research/v2/phase25_arena.py": "39f2dea19351d5ef957a85c2889bb48685537ba14435835590045ed8ef6a2c81",
+    "research/v2/phase25_native_factors.py": "6255cc717c57eab598fb6be7dcd11c1a9ddd2707b72978cb28d3c95dbdf712ca",
+    "research/lake/cn_native_factors.py": "24cf992c5f511d771b24e046e482f800f49b4d17bbab9e67ef53d52e6a4cba34",
+    "scripts/run_phase25_native_study.py": "3857eb15600a31cf6b1a064c85c5f63005125c582f3a443fc4cec13415ec6bc9"
+  }
+}
