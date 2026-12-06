@@ -9,10 +9,9 @@ import re
 
 import numpy as np
 import pyarrow as pa
-import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
-from research.lake.build import CN300_MANIFEST, STOCK_ARRAYS, read_panel
+from research.lake.build import CN300_MANIFEST, STOCK_ARRAYS, as_date, read_panel
 from research.lake.offline import digest, dump, load
 from research.lake.phase21_storage import atomic_parquet, day, open_catalog, parquet_view, watermark
 from research.lake.schemas import D, F, S, schema
@@ -24,7 +23,11 @@ HOLDERS = "stk_holdertrade"
 CONSENSUS = "report_rc"
 NATIVE = Path("cn_equity/native")
 REPORT_PAGE = 5000
-REPORT_LAST_OFFSET = 50000
+REPORT_MAX_PAGES = 20
+REPORT_PEAK_VERSION = 2
+CONSENSUS_LOOKBACK_DAYS = 120
+SIGNAL_UNIVERSE = NATIVE / "signal_universe.parquet"
+SIGNAL_UNIVERSE_VERSION = 2
 
 
 @dataclass(frozen=True)
@@ -52,7 +55,7 @@ class NativeAdmissionError(ValueError):
 
 
 class PaginationUnsupported(ValueError):
-    """The provider rejected or repeated an offset request."""
+    """Offset pagination could not establish complete coverage."""
 
 
 def date_windows(start, end, size):
@@ -143,7 +146,7 @@ def report_key(row):
     return tuple(row[key] for key in ("ts_code", "report_date", "org_name", "quarter", "eps"))
 
 
-def peak_report_rows(root, base, stamp, fetch, *, resume, audit, minimum_count):
+def peak_report_rows(root, base, stamp, fetch, *, resume, audit, initial):
     fields = SOURCES[CONSENSUS].fields
     date_key = stamp.strftime("%Y%m%d")
     bounds = dict(start_date=stamp.isoformat(), end_date=stamp.isoformat())
@@ -152,49 +155,81 @@ def peak_report_rows(root, base, stamp, fetch, *, resume, audit, minimum_count):
     def normalized(raw):
         return checked_rows(CONSENSUS, raw, checked_dates(raw, "report_date", stamp, stamp), bounds)
 
+    if initial is None:
+        initial = fetch(CONSENSUS, params, fields)
+    if not initial:
+        raise NativeAdmissionError("peak_probe_empty", **bounds)
+    observed = {report_key(row) for row in normalized(initial)}
+    merged = {}
+    offset = 0
     try:
-        merged = {}
-        fingerprints = set()
-        for offset in range(0, REPORT_LAST_OFFSET + 1, REPORT_PAGE):
+        for _ in range(REPORT_MAX_PAGES):
             raw = fetch(CONSENSUS, params | dict(limit=REPORT_PAGE, offset=offset), fields)
-            if len(raw) > REPORT_PAGE or (offset == 0 and len(raw) < minimum_count):
-                raise PaginationUnsupported
             if not raw:
+                if offset < len(initial) or not observed.issubset(merged):
+                    raise PaginationUnsupported
+                # Re-read the last raw slot to verify the offset boundary.
+                tail = fetch(CONSENSUS, params | dict(limit=REPORT_PAGE, offset=offset - 1), fields)
+                if len(tail) != 1 or report_key(normalized(tail)[0]) != last_key:
+                    raise PaginationUnsupported
                 return list(merged.values()), "offset_paginated"
-            rows = normalized(raw)
-            keys = [report_key(row) for row in rows]
-            edges = frozenset(keys[:8] + keys[-8:])
-            if edges in fingerprints or not set(keys).difference(merged):
+            if len(raw) > REPORT_PAGE:
                 raise PaginationUnsupported
-            fingerprints.add(edges)
-            merged.update(zip(keys, rows, strict=True))
-            # Validate an initially short peak page with a sentinel offset.
-            if len(raw) < REPORT_PAGE and offset:
-                return list(merged.values()), "offset_paginated"
+            rows = normalized(raw)
+            page = {report_key(row): row for row in rows}
+            if not page.keys() - merged.keys():
+                raise PaginationUnsupported
+            merged.update(page)
+            last_key = report_key(rows[-1])
+            # The upstream cap can be lower than the requested limit.
+            offset += len(raw)
         raise PaginationUnsupported
     except PaginationUnsupported:
         roster = peak_members(root, stamp)
+        required = {symbol: set() for symbol in roster}
+        for key in observed.union(merged):
+            if key[0] in required:
+                required[key[0]].add(key)
         local = base / "checkpoints" / "peak_day" / date_key
         merged = {}
+
+        def checked_symbol(raw, symbol):
+            if needs_split(CONSENSUS, len(raw), stamp, stamp):
+                raise NativeAdmissionError("peak_symbol_saturated", ts_code=symbol, rows=len(raw), **bounds)
+            rows = normalized(raw)
+            if any(row["ts_code"] != symbol for row in rows):
+                raise NativeAdmissionError("provider_ignored_peak_symbol", ts_code=symbol, rows=len(raw), **bounds)
+            return {report_key(row): row for row in rows}
+
         for symbol in roster:
             file = local / f"{symbol}.json"
             if resume and file.is_file():
                 cached = load(file)
                 if cached["date"] != stamp.isoformat() or cached["symbol"] != symbol:
                     raise NativeAdmissionError("peak_symbol_checkpoint_identity_mismatch", ts_code=symbol, **bounds)
-                raw = cached["rows"]
-                audit["reused_peak_symbols"] += 1
-            else:
-                raw = fetch(CONSENSUS, params | {"ts_code": symbol}, fields)
-            if needs_split(CONSENSUS, len(raw), stamp, stamp):
-                raise NativeAdmissionError("peak_symbol_saturated", ts_code=symbol, rows=len(raw), **bounds)
-            rows = normalized(raw)
-            if any(row["ts_code"] != symbol for row in rows):
-                raise NativeAdmissionError("provider_ignored_peak_symbol", ts_code=symbol, rows=len(raw), **bounds)
-            if not (resume and file.is_file()):
-                dump(file, dict(date=stamp.isoformat(), symbol=symbol, rows=raw))
-            merged.update((report_key(row), row) for row in rows)
+                rows = checked_symbol(cached["rows"], symbol)
+                if required[symbol].issubset(rows):
+                    audit["reused_peak_symbols"] += 1
+                    merged.update(rows)
+                    continue
+            raw = fetch(CONSENSUS, params | {"ts_code": symbol}, fields)
+            rows = checked_symbol(raw, symbol)
+            if missing := required[symbol].difference(rows):
+                raise NativeAdmissionError("peak_symbol_missing_observed_reports", ts_code=symbol,
+                                           missing_rows=len(missing), rows=len(raw), **bounds)
+            dump(file, dict(date=stamp.isoformat(), symbol=symbol, rows=raw))
+            merged.update(rows)
         return list(merged.values()), "pit300_symbol_fallback"
+
+
+def report_peak_current(root, receipt):
+    if receipt.get("report_peak_version") != REPORT_PEAK_VERSION:
+        return False
+    if receipt["peak_mode"] == "offset_paginated":
+        return True
+    path = root / SIGNAL_UNIVERSE
+    return (receipt["peak_mode"] == "pit300_symbol_fallback" and path.is_file()
+            and receipt.get("signal_universe_sha256") == digest(path))
 
 
 def collect_windows(root, dataset, start, end, fetch, *, resume, audit):
@@ -211,10 +246,16 @@ def collect_windows(root, dataset, start, end, fetch, *, resume, audit):
         receipt_path = base / "checkpoints" / f"{key}.json"
         output = base / "slices" / f"{key}.parquet"
         audit["pending_slice"] = bounds
+        receipt = raw = None
+        stale_peak = False
         if resume and receipt_path.is_file():
             receipt = load(receipt_path)
             if receipt["dataset"] != dataset or receipt["bounds"] != bounds:
                 raise NativeAdmissionError("checkpoint_identity_mismatch", **bounds)
+            if dataset == CONSENSUS and receipt.get("peak_mode") and not report_peak_current(root, receipt):
+                stale_peak = True
+                receipt = None
+        if receipt is not None:
             audit["reused_slices"] += 1
         else:
             params = dict(start_date=f"{left:%Y%m%d}", end_date=f"{right:%Y%m%d}")
@@ -222,7 +263,7 @@ def collect_windows(root, dataset, start, end, fetch, *, resume, audit):
             stamps = checked_dates(raw, spec.date_field, left, right)
             first = min(stamps) if stamps else None
             last = max(stamps) if stamps else None
-            split = needs_split(dataset, len(raw), first, left)
+            split = stale_peak or needs_split(dataset, len(raw), first, left)
             receipt = dict(dataset=dataset, bounds=bounds, raw_rows=len(raw), status="split" if split else "accepted",
                            first=first.isoformat() if first else None, last=last.isoformat() if last else None,
                            captured_at_utc=datetime.now(timezone.utc).isoformat())
@@ -243,15 +284,18 @@ def collect_windows(root, dataset, start, end, fetch, *, resume, audit):
                 raise NativeAdmissionError("terminal_slice_saturated", rows=receipt["raw_rows"], **bounds)
             try:
                 rows, mode = peak_report_rows(root, base, left, fetch, resume=resume, audit=audit,
-                                             minimum_count=receipt["raw_rows"])
+                                              initial=raw)
             except (OSError, ValueError, KeyError):
                 audit["saturated_terminal_slices"] += 1
                 raise
             atomic_parquet(output, pa.Table.from_pylist(rows, schema=spec.arrow))
             volume = len(rows)
-            receipt.update(status="accepted", peak_mode=mode, trigger_rows=receipt["raw_rows"],
+            receipt.update(status="accepted", peak_mode=mode, report_peak_version=REPORT_PEAK_VERSION,
+                           trigger_rows=receipt["raw_rows"],
                            raw_rows=volume, sha256=digest(output), first=left.isoformat() if volume else None,
                            last=left.isoformat() if volume else None)
+            if mode == "pit300_symbol_fallback":
+                receipt["signal_universe_sha256"] = digest(root / SIGNAL_UNIVERSE)
             dump(receipt_path, receipt)
         if not output.is_file() or digest(output) != receipt["sha256"]:
             raise NativeAdmissionError("checkpoint_partition_digest_mismatch", **bounds)
@@ -260,7 +304,8 @@ def collect_windows(root, dataset, start, end, fetch, *, resume, audit):
         entry = dict(key=key, sha256=receipt["sha256"], rows=receipt["raw_rows"])
         if mode := receipt.get("peak_mode"):
             audit["peak_days_handled"][left.isoformat()] = mode
-            entry["peak_mode"] = mode
+            entry.update({field: receipt[field] for field in ("peak_mode", "report_peak_version",
+                          "signal_universe_sha256") if field in receipt})
         receipts.append(entry)
         if receipt["first"]:
             earliest = min(earliest or receipt["first"], receipt["first"])
@@ -279,52 +324,53 @@ def collect_windows(root, dataset, start, end, fetch, *, resume, audit):
     return provenance
 
 
+def signal_universe_current(root, source):
+    path = root / SIGNAL_UNIVERSE
+    file = path.with_suffix(".json")
+    if not file.is_file():
+        return False
+    receipt = load(file)
+    if receipt["input_manifest_sha256"] != digest(source / CN300_MANIFEST):
+        raise ValueError("Native signal universe differs from its signed PIT300 input")
+    if "version" not in receipt:
+        # Legacy files could encode compact YYYYMMDD strings as years.
+        return False
+    if receipt["version"] != SIGNAL_UNIVERSE_VERSION or receipt["sha256"] != digest(path):
+        raise ValueError("Native signal universe version or digest differs")
+    return True
+
+
 def materialize_signal_universe(root, source):
-    path = root / NATIVE / "signal_universe.parquet"
-    peaks = root / NATIVE / "peak_universe.parquet"
-    manifest = digest(source / CN300_MANIFEST)
-    missing = set()
-    for table in (path, peaks):
-        receipt = table.with_suffix(".json")
-        if receipt.is_file():
-            if load(receipt) != {"input_manifest_sha256": manifest, "sha256": digest(table)}:
-                raise ValueError("Native signal universe differs from its signed PIT300 input")
-        else:
-            missing.add(table)
-    if not missing:
+    if signal_universe_current(root, source):
         return
+    path = root / SIGNAL_UNIVERSE
     panel = read_panel(source / STOCK_ARRAYS["PIT300"])
     no_star = np.array([not str(c).startswith(("688","689")) for c in panel["codes"]])
-    dates = np.asarray(panel["dates"], dtype="datetime64[D]")
-    member = panel["is_csi300_pit"] & no_star
-    for table, mask in ((path, member & panel["is_open"]), (peaks, member)):
-        if table in missing:
-            i, c = np.nonzero(mask)
-            atomic_parquet(table, pa.table({"trade_date": pa.array(dates[i], type=D),
-                                           "ts_code": pa.array(panel["codes"][c], type=S)}))
-            dump(table.with_suffix(".json"), dict(input_manifest_sha256=manifest, sha256=digest(table)))
+    dates = np.array([as_date(d) for d in panel["dates"]], dtype="datetime64[D]")
+    i, c = np.nonzero(panel["is_csi300_pit"] & panel["is_open"] & no_star)
+    atomic_parquet(path, pa.table({"trade_date": pa.array(dates[i], type=D),
+                                  "ts_code": pa.array(panel["codes"][c], type=S)}))
+    dump(path.with_suffix(".json"), dict(version=SIGNAL_UNIVERSE_VERSION,
+                                       input_manifest_sha256=digest(source / CN300_MANIFEST), sha256=digest(path)))
 
 
 def peak_members(root, stamp):
-    path = root / NATIVE / "peak_universe.parquet"
-    lookup = pq.ParquetFile(path).read()
-    dates = lookup["trade_date"]
-    latest = pc.max(dates).as_py()
-    if latest is None or stamp > latest:
+    # Use the same signal rows and date bounds as the consensus PIT join.
+    through = stamp + timedelta(days=CONSENSUS_LOOKBACK_DAYS)
+    lookup = pq.read_table(root / SIGNAL_UNIVERSE, columns=["ts_code"],
+                           filters=[("trade_date", ">", stamp), ("trade_date", "<=", through)])
+    if not lookup.num_rows:
         raise NativeAdmissionError("peak_day_outside_signed_membership", date=stamp.isoformat())
-    as_of = pc.max(pc.filter(dates, pc.less_equal(dates, stamp))).as_py()
-    if as_of is None:
-        raise NativeAdmissionError("peak_day_outside_signed_membership", date=stamp.isoformat())
-    return sorted(set(lookup.filter(pc.equal(dates, as_of))["ts_code"].to_pylist()))
+    return sorted(set(lookup["ts_code"].to_pylist()))
 
 
 def register_native(conn, root):
-    parquet_view(conn, "v_cn_native_signal_universe", root, (NATIVE/"signal_universe.parquet").as_posix(),
+    parquet_view(conn, "v_cn_native_signal_universe", root, SIGNAL_UNIVERSE.as_posix(),
                  (("trade_date", "DATE"), ("ts_code", "VARCHAR")))
     for dataset, spec in SOURCES.items():
         parquet_view(conn, f"v_cn_native_{dataset}", root, (NATIVE/dataset/"slices/*.parquet").as_posix(),
                      tuple((f.name, {S:"VARCHAR", D:"DATE", F:"DOUBLE"}[f.type]) for f in spec.arrow))
-    conn.execute("""
+    conn.execute(f"""
         CREATE OR REPLACE VIEW v_cn_pit_holdertrade_90d AS
         WITH totals AS (
         SELECT u.trade_date, u.ts_code,
@@ -352,7 +398,7 @@ def register_native(conn, root):
                    row_number() OVER (PARTITION BY u.trade_date,u.ts_code,r.fy,r.org_name
                                       ORDER BY r.report_date DESC) AS position90
             FROM v_cn_native_signal_universe u JOIN reporting r ON u.ts_code=r.ts_code
-                AND r.report_date < u.trade_date AND r.report_date >= u.trade_date - INTERVAL 120 DAY
+                AND r.report_date < u.trade_date AND r.report_date >= u.trade_date - INTERVAL {CONSENSUS_LOOKBACK_DAYS} DAY
                 AND (r.fy=year(u.trade_date) OR (month(u.trade_date)>=11 AND r.fy=year(u.trade_date)+1))
         ), institutions AS (
             SELECT trade_date,ts_code,fy,org_name,
