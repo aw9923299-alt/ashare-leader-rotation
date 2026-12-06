@@ -232,7 +232,7 @@ class NativeArenaTests(TestCase):
         stamp = date(2020,4,29)
         roster, requested = ["000001.SZ","000002.SZ","000003.SZ"], []
         signal_day = stamp+timedelta(days=30)
-        path = self.root / lake.NATIVE / "signal_universe.parquet"
+        path = self.root / lake.SIGNAL_UNIVERSE
         days = [stamp, signal_day, signal_day, stamp+timedelta(days=120), stamp+timedelta(days=121)]
         universe = pa.table({"trade_date":pa.array(days,type=pa.date32()),
                              "ts_code":["000004.SZ",*roster,"000005.SZ"]})
@@ -305,7 +305,7 @@ class NativeArenaTests(TestCase):
 
     def test_ambiguous_end_and_incomplete_symbol_response_block_peak_admission(self):
         stamp = date(2020,4,29)
-        path = self.root / lake.NATIVE / "signal_universe.parquet"
+        path = self.root / lake.SIGNAL_UNIVERSE
         code = "000001.SZ"
         atomic_parquet(path,pa.table({"trade_date":pa.array([stamp+timedelta(days=1)],type=pa.date32()),
                                       "ts_code":[code]}))
@@ -327,16 +327,17 @@ class NativeArenaTests(TestCase):
         manifest = source / lake.CN300_MANIFEST
         lake.dump(manifest,{})
         codes = np.array(["000001.SZ","000002.SZ","688001.SH"])
-        dates = np.array(["20200429",20200430],dtype=object)
-        panel = dict(dates=dates, codes=codes,
-                     is_csi300_pit=np.array([[True,False,True],[True,True,True]]),
-                     is_open=np.array([[True,True,True],[False,True,True]]))
-        path = self.root / lake.NATIVE / "signal_universe.parquet"
-        atomic_parquet(path,pa.table({"trade_date":pa.array(["2020-04-29","2020-04-30"]),
+        dates = np.array(["20200429","20200430"])
+        np.savez(source / lake.STOCK_ARRAYS["PIT300"],dates=dates,codes=codes,
+                 is_csi300_pit=[[True,False,True],[True,True,True]],
+                 is_open=[[True,True,True],[False,True,True]])
+        path = self.root / lake.SIGNAL_UNIVERSE
+        atomic_parquet(path,pa.table({"trade_date":pa.array(dates.astype("datetime64[D]"),type=pa.date32()),
                                       "ts_code":codes[:2]}))
         lake.dump(path.with_suffix(".json"),dict(input_manifest_sha256=lake.digest(manifest),sha256=lake.digest(path)))
-        with patch.object(lake, "read_panel", return_value=panel):
-            lake.materialize_signal_universe(self.root,source)
+        self.assertFalse(lake.signal_universe_current(self.root,source))
+        lake.materialize_signal_universe(self.root,source)
+        self.assertTrue(lake.signal_universe_current(self.root,source))
         self.assertEqual(pq.read_table(path)["trade_date"].to_pylist(),[date(2020,4,29),date(2020,4,30)])
         self.assertEqual(lake.peak_members(self.root,date(2020,4,29)),[codes[1]])
 
