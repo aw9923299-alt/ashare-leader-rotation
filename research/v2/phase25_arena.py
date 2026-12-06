@@ -94,11 +94,6 @@ def label_exit(tape, code, entry, due, end, terminal):
                         shares += credit
         locked.pop(session, None)
 
-        if session == terminal:
-            evidence = tape.panel["corporate_actions"][tape.codes[code]]["delisting"]
-            proceeds += value(tape.marks[tape.session(evidence["last_open"]), code] / 100, shares)
-            reason = "delisting_terminal_value"
-            break
         if session >= due and tape.sellable[session, code]:
             still_locked = sum(locked.values())
             if shares > still_locked:
@@ -107,6 +102,12 @@ def label_exit(tape, code, entry, due, end, terminal):
             if not shares:
                 reason = "scheduled_open" if session == due else "delayed_open"
                 break
+        # The ledger executes opening orders before settling a remaining terminal position.
+        if session == terminal:
+            evidence = tape.panel["corporate_actions"][tape.codes[code]]["delisting"]
+            proceeds += value(tape.marks[tape.session(evidence["last_open"]), code] / 100, shares)
+            reason = "delisting_terminal_value"
+            break
         if session == end - 1:
             proceeds += value(tape.marks[session, code] / 100, shares)
             reason = "window_end_mark"

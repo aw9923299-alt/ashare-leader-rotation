@@ -87,6 +87,37 @@ class NativeArenaTests(TestCase):
         self.assertEqual(labels.exit_session[0], 7)
         self.assertTrue(labels.exit_constrained[0])
 
+    def test_bonus_label_sells_at_terminal_open_before_settling_locked_remainder(self):
+        for listing_session in (4, 6):
+            with self.subTest(listing_session=listing_session):
+                stock = self.delayed_bonus_tape()
+                days = stock.days
+                stock.events[3][0][0]["div_listdate"] = days[listing_session]
+                stock.terminal[4] = [0]
+                stock.panel["corporate_actions"] = {"A": {"delisting": {"last_open": days[4]}}}
+                stock.marks[4, 0] = 1700
+                opening = np.rint(100 * stock.panel["open"]).astype(int)
+                market = SimpleNamespace(days=days, ordinals=[date.fromisoformat(day).toordinal() for day in days],
+                                         stock=stock, etf=SimpleNamespace(events={}), open_ticks=(opening,))
+                book = Account(1_000_000, Settings("C3"), detail=True)
+                book.trade(market, 2, STOCK, 0, 100, int(opening[2, 0]), sell=False)
+                book.corporate_actions(market, 3)
+                book.corporate_actions(market, 4)
+                holding = book.positions[STOCK][0]
+                book.trade(market, 4, STOCK, 0, holding.shares - holding.locked,
+                           int(opening[4, 0]), sell=True)
+                book.terminal(market, 4, set())
+                buy, *sells = book.fills
+                expected = sum(fill["gross_cents"] for fill in sells) / buy["gross_cents"] - 1
+                labels = arena.tail_preserving_horizon_returns(stock, 2, 2)
+
+                settlements = [fill["settlement"] for fill in sells]
+                self.assertEqual(settlements, [False] if listing_session == 4 else [False, True])
+                self.assertEqual((labels.exit_session[0], labels.available_session[0]), (4, 4))
+                reason = "scheduled_open" if listing_session == 4 else "delisting_terminal_value"
+                self.assertEqual(labels.reason[0], reason)
+                self.assertAlmostEqual(labels.returns[0], expected, places=14)
+
     def test_locked_bonus_label_is_unavailable_at_same_session_signal(self):
         labels = arena.tail_preserving_horizon_returns(self.delayed_bonus_tape(), 2, 2)
         samples = {1: (np.array([[1.], [2.]]), labels.returns, labels.available_session)}
