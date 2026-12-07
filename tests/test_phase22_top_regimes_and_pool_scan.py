@@ -204,4 +204,5 @@ class Phase22Tests(TestCase):
         self.assertEqual(amended["required"], old["ExtremesRadarHint"]["required"])
         self.assertEqual({k: v for k, v in amended["properties"].items() if k not in RADAR_ADDITIONS},
                          old["ExtremesRadarHint"]["properties"])
-        self.assertEqual({path.name for path in artifacts}, {"openapi_phase23.json", "api_contract_phase23.md"})
+        self.assertEqual({path.name for path in artifacts},
+                         {"openapi_phase23.json", "openapi_phase25.json", "api_contract_phase23.md"})
