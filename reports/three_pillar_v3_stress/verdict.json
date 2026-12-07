@@ -1,0 +1,3190 @@
+{
+  "market_http_requests": 0,
+  "s0_audit": {
+    "lock_sha256": "45a09dccb42a94cbdea7577d834a0b362f5f2ed116bbe2a909e910fe9a4db109",
+    "signed_code_byte_formats": {
+      "research/v2/phase25a_zero_http_audit.py": "signed_CRLF_exact_after_line_ending_conversion",
+      "scripts/run_phase25a_audit_study.py": "signed_CRLF_exact_after_line_ending_conversion",
+      "research/v2/phase20_satellite.py": "exact",
+      "research/v2/phase14_books.py": "signed_CRLF_exact_after_line_ending_conversion"
+    },
+    "source_manifests": {
+      "PIT300": "464e9172fce255ec3037193af2c77d0124d594770f789e0cb3b5d107c7d05a8e",
+      "ETF5": "33801184f8d9b5b44b8357804eb06c4ebd34c44709300a6df40eb63eba13de69",
+      "ETF9": "2d5d5e0655cb4c1f71ba9ff02a59c65b5b95ffb0021d134e63a8693aee48770f"
+    },
+    "daily_cent_matches": 4,
+    "signed_window_summary_matches": 20,
+    "reference": "Independent replay of the signed source code and signed compiled inputs",
+    "original_verdict_contains_daily_nav": false,
+    "reconstructed_nav_sha256": {
+      "450000": {
+        "THREE_PILLAR_60_40": "a9821c131374358d788fdb37a9f4d715bd0860d47a0ed0d1aa0a8605e82de983",
+        "THREE_PILLAR_V3": "df05bad41e0a9260631b16fa61849bce21ec2efd08b4b4c3bbd8068effd7d549"
+      },
+      "2000000": {
+        "THREE_PILLAR_60_40": "76974735b93866694feb99ad4c4fe3eb6b20d41d91e63900b83b756db1db3ff0",
+        "THREE_PILLAR_V3": "cfe3eaf3772696cb9e138a9c71bed9d22d470f30ad9bd2751dcc77332756e3d7"
+      }
+    }
+  },
+  "input_coverage": {
+    "stock_issues": 0,
+    "etf_issues": 0,
+    "stock_coverage": {
+      "stocks": 667,
+      "membership_rows": 42600,
+      "sessions": 2887,
+      "first": "2015-01-05",
+      "last": "2026-11-20"
+    },
+    "etf_coverage": {
+      "510050.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "510300.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "510500.SH": {
+        "rows": 2885,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "159915.SZ": {
+        "rows": 2886,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "588000.SH": {
+        "rows": 1459,
+        "first": "2020-11-16",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "518880.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "511010.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "513100.SH": {
+        "rows": 2886,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "510880.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      }
+    },
+    "production_replay": "not_executed_v2_research_only"
+  },
+  "runs": [
+    {
+      "capital_rmb": 450000,
+      "scenario": "S0_BASE_L3",
+      "stock_slip_bp": 2,
+      "etf_slip_bp": 2,
+      "delay": 0,
+      "books": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 306.19377777777777,
+            "cagr_pct": 13.752959545474486,
+            "max_dd_pct": -14.151587965598633,
+            "sharpe": 1.1589793611750712,
+            "calmar": 0.9718315413723759,
+            "period_oneway_turnover_pct": 2243.6167353549877,
+            "ann_oneway_turnover_pct_true": 205.43142260912109,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.8772749222042755,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1827872.0
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 122.79218444444444,
+            "cagr_pct": 12.043355984362524,
+            "max_dd_pct": -14.151587965598633,
+            "sharpe": 1.048550191695021,
+            "calmar": 0.8510250590703283,
+            "period_oneway_turnover_pct": 1360.8362041925782,
+            "ann_oneway_turnover_pct_true": 191.801025867562,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.289119345222125,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1002564.83
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 82.31958126837544,
+            "cagr_pct": 17.09520569015075,
+            "max_dd_pct": -12.222922866370956,
+            "sharpe": 1.3519906851825014,
+            "calmar": 1.3986184709702254,
+            "period_oneway_turnover_pct": 834.3383638379102,
+            "ann_oneway_turnover_pct_true": 218.04523115418385,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.113628189675499,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1827872.0
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 18.078465421353542,
+            "cagr_pct": 6.3162735712121165,
+            "max_dd_pct": -7.061365655606588,
+            "sharpe": 0.7571441089382182,
+            "calmar": 0.8944832882570125,
+            "period_oneway_turnover_pct": 621.5302806272742,
+            "ann_oneway_turnover_pct_true": 227.20593340151112,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.939111455814157,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1056450.25
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 3.8353694226084922,
+            "cagr_pct": 4.403516432525256,
+            "max_dd_pct": -12.222922866370956,
+            "sharpe": 0.3538980854797438,
+            "calmar": 0.3602670556516963,
+            "period_oneway_turnover_pct": 170.5177043866657,
+            "ann_oneway_turnover_pct_true": 193.7337298665404,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.116288366857111,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1827872.0
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 327.4902777777778,
+            "cagr_pct": 14.288615732075115,
+            "max_dd_pct": -13.566918864375522,
+            "sharpe": 1.2741362282445294,
+            "calmar": 1.0531953404390626,
+            "period_oneway_turnover_pct": 2279.3498715952032,
+            "ann_oneway_turnover_pct_true": 208.70324212108935,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.3487142710943285,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1923706.25
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 125.40341777777778,
+            "cagr_pct": 12.228840978591581,
+            "max_dd_pct": -13.566918864375522,
+            "sharpe": 1.1490073130059917,
+            "calmar": 0.9013720138551495,
+            "period_oneway_turnover_pct": 1312.6180675198098,
+            "ann_oneway_turnover_pct_true": 185.00499262655444,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.865886817547425,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1014315.38
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 89.6556325508936,
+            "cagr_pct": 18.315324418619806,
+            "max_dd_pct": -9.243128831435998,
+            "sharpe": 1.4858833104985538,
+            "calmar": 1.981506993208745,
+            "period_oneway_turnover_pct": 882.9262586147886,
+            "ann_oneway_turnover_pct_true": 230.74314749976116,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.389766903642964,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1923706.25
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 21.71145934418348,
+            "cagr_pct": 7.510374004025033,
+            "max_dd_pct": -5.231339777929622,
+            "sharpe": 0.9699399360074638,
+            "calmar": 1.4356502010651986,
+            "period_oneway_turnover_pct": 571.3964297880984,
+            "ann_oneway_turnover_pct_true": 208.8790574149846,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.818307529252987,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1076897.71
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 8.599282960279142,
+            "cagr_pct": 9.90597544920484,
+            "max_dd_pct": -9.243128831435998,
+            "sharpe": 0.7041877441058388,
+            "calmar": 1.0717123638388002,
+            "period_oneway_turnover_pct": 168.47609304551514,
+            "ann_oneway_turnover_pct_true": 191.41415266204066,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.46762295205992,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1923706.25
+          }
+        }
+      },
+      "paired_oos": {
+        "net": {
+          "delta": 7.33605128251833,
+          "p_upper": 0.22088955522238882
+        },
+        "drawdown_improvement": {
+          "delta": 2.979794034934946,
+          "p_upper": 0.127936031984008
+        },
+        "calmar": {
+          "delta": 0.5828885222385263,
+          "p_upper": 0.08245877061469266
+        }
+      },
+      "adv_hits": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 5,
+              "sessions": 5
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 5,
+              "sessions": 5
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 5,
+              "sessions": 5
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 5,
+              "sessions": 5
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        }
+      },
+      "checked_fill_prices": {
+        "THREE_PILLAR_60_40": 1389,
+        "THREE_PILLAR_V3": 1379,
+        "MACRO_GNB_SHARPE_INVVOL": 259
+      }
+    },
+    {
+      "capital_rmb": 450000,
+      "scenario": "S1_SLIP_7BP",
+      "stock_slip_bp": 7,
+      "etf_slip_bp": 7,
+      "delay": 0,
+      "books": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 303.2136044444444,
+            "cagr_pct": 13.675976747998275,
+            "max_dd_pct": -14.185501726624938,
+            "sharpe": 1.1532811979886415,
+            "calmar": 0.9640812860591086,
+            "period_oneway_turnover_pct": 2245.7562672624367,
+            "ann_oneway_turnover_pct_true": 205.6273237523684,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.897887342542234,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1814461.22
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 121.65367555555555,
+            "cagr_pct": 11.9618992233945,
+            "max_dd_pct": -14.185501726624938,
+            "sharpe": 1.042271527312528,
+            "calmar": 0.8432482300532993,
+            "period_oneway_turnover_pct": 1362.3361384326622,
+            "ann_oneway_turnover_pct_true": 192.01243185830182,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.329307831922815,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 997441.54
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 81.91153538682579,
+            "cagr_pct": 17.026285125328332,
+            "max_dd_pct": -12.251957970799133,
+            "sharpe": 1.347303825129696,
+            "calmar": 1.3896787081630673,
+            "period_oneway_turnover_pct": 835.2151858878575,
+            "ann_oneway_turnover_pct_true": 218.27437903332776,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.097942439446703,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1814461.22
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 17.756788856250893,
+            "cagr_pct": 6.209432319863373,
+            "max_dd_pct": -7.068119698424735,
+            "sharpe": 0.7460182890900644,
+            "calmar": 0.8785126150661063,
+            "period_oneway_turnover_pct": 623.4734195902552,
+            "ann_oneway_turnover_pct_true": 227.9162651674347,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.9953351925939,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1050170.74
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 3.799497486425296,
+            "cagr_pct": 4.36221992768866,
+            "max_dd_pct": -12.251957970799133,
+            "sharpe": 0.35140981317572095,
+            "calmar": 0.35604267808340634,
+            "period_oneway_turnover_pct": 170.282336148795,
+            "ann_oneway_turnover_pct_true": 193.4663161878328,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.078404017251815,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1814461.22
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 324.45822444444445,
+            "cagr_pct": 14.213852534811933,
+            "max_dd_pct": -13.579855659318774,
+            "sharpe": 1.2681792245451495,
+            "calmar": 1.0466865695334617,
+            "period_oneway_turnover_pct": 2280.711946368428,
+            "ann_oneway_turnover_pct_true": 208.82795725356021,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.356819727939788,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1910062.01
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 124.45666444444443,
+            "cagr_pct": 12.161803881790757,
+            "max_dd_pct": -13.579855659318774,
+            "sharpe": 1.143286718188188,
+            "calmar": 0.8955768151662995,
+            "period_oneway_turnover_pct": 1315.6372433778424,
+            "ann_oneway_turnover_pct_true": 185.43052585756428,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.895922485346059,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1010054.99
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 89.10475458370837,
+            "cagr_pct": 18.224923757089464,
+            "max_dd_pct": -9.240396611152358,
+            "sharpe": 1.4795263837152157,
+            "calmar": 1.9723096879947295,
+            "period_oneway_turnover_pct": 882.6154687468461,
+            "ann_oneway_turnover_pct_true": 230.6619259575991,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.357209107565525,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1910062.01
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 21.465289092017194,
+            "cagr_pct": 7.430178765555451,
+            "max_dd_pct": -5.265410413284133,
+            "sharpe": 0.9601682777907316,
+            "calmar": 1.411130032107243,
+            "period_oneway_turnover_pct": 573.6109755169209,
+            "ann_oneway_turnover_pct_true": 209.6886043430436,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.843823340551308,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1071033.9
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 8.524624548665138,
+            "cagr_pct": 9.819468501938422,
+            "max_dd_pct": -9.240396611152358,
+            "sharpe": 0.6990573511383613,
+            "calmar": 1.062667428158568,
+            "period_oneway_turnover_pct": 168.65964728504457,
+            "ann_oneway_turnover_pct_true": 191.6226978543699,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.435246517629735,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1910062.01
+          }
+        }
+      },
+      "paired_oos": {
+        "net": {
+          "delta": 7.193219196882028,
+          "p_upper": 0.223888055972014
+        },
+        "drawdown_improvement": {
+          "delta": 3.011561359646864,
+          "p_upper": 0.08545727136431784
+        },
+        "calmar": {
+          "delta": 0.5826309798316662,
+          "p_upper": 0.08195902048975512
+        }
+      },
+      "adv_hits": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 5,
+              "sessions": 5
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 5,
+              "sessions": 5
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 5,
+              "sessions": 5
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 5,
+              "sessions": 5
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        }
+      },
+      "checked_fill_prices": {
+        "THREE_PILLAR_60_40": 1400,
+        "THREE_PILLAR_V3": 1386,
+        "MACRO_GNB_SHARPE_INVVOL": 262
+      }
+    },
+    {
+      "capital_rmb": 450000,
+      "scenario": "S2_ETF_STRESS_15BP",
+      "stock_slip_bp": 7,
+      "etf_slip_bp": 15,
+      "delay": 0,
+      "books": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 295.98072666666667,
+            "cagr_pct": 13.486968985722081,
+            "max_dd_pct": -14.293404308711477,
+            "sharpe": 1.1395095737598426,
+            "calmar": 0.9435798984222469,
+            "period_oneway_turnover_pct": 2243.1512007807005,
+            "ann_oneway_turnover_pct_true": 205.38879704461957,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.924792021909193,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1781913.27
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 119.15969999999999,
+            "cagr_pct": 11.782200910443773,
+            "max_dd_pct": -14.293404308711477,
+            "sharpe": 1.0286602418031001,
+            "calmar": 0.824310336150137,
+            "period_oneway_turnover_pct": 1359.0273303948256,
+            "ann_oneway_turnover_pct_true": 191.5460768523866,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.347165739841012,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 986218.65
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 80.68136006148332,
+            "cagr_pct": 16.81781150533821,
+            "max_dd_pct": -12.333438150009247,
+            "sharpe": 1.3332410614554502,
+            "calmar": 1.3635947495569678,
+            "period_oneway_turnover_pct": 835.5104728566814,
+            "ann_oneway_turnover_pct_true": 218.3515490618973,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.141621747947063,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1781913.27
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 17.223392754667888,
+            "cagr_pct": 6.031863909735713,
+            "max_dd_pct": -7.097202000412162,
+            "sharpe": 0.7268509631708704,
+            "calmar": 0.8498932268498797,
+            "period_oneway_turnover_pct": 621.0866704134436,
+            "ann_oneway_turnover_pct_true": 227.04376773421959,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.091526160460027,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1036148.4
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 3.6592332708396347,
+            "cagr_pct": 4.200764769287479,
+            "max_dd_pct": -12.333438150009247,
+            "sharpe": 0.3416530117874388,
+            "calmar": 0.34059965422410055,
+            "period_oneway_turnover_pct": 170.61957897147423,
+            "ann_oneway_turnover_pct_true": 193.84947469998482,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.1196334642158625,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1781913.27
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 316.7710333333333,
+            "cagr_pct": 14.022108867523508,
+            "max_dd_pct": -13.631480116757588,
+            "sharpe": 1.253570640129451,
+            "calmar": 1.0286563709457865,
+            "period_oneway_turnover_pct": 2277.731925871844,
+            "ann_oneway_turnover_pct_true": 208.55509877449344,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.33048618070659,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1875469.65
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 122.05561555555558,
+            "cagr_pct": 11.990697689929508,
+            "max_dd_pct": -13.631480116757588,
+            "sharpe": 1.129449121070202,
+            "calmar": 0.8796328489075066,
+            "period_oneway_turnover_pct": 1310.204288834816,
+            "ann_oneway_turnover_pct_true": 184.664786195705,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.881652232548533,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 999250.27
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 87.68768008438967,
+            "cagr_pct": 17.991482347599753,
+            "max_dd_pct": -9.244095874490622,
+            "sharpe": 1.4635766870282994,
+            "calmar": 1.94626738968035,
+            "period_oneway_turnover_pct": 884.088802780751,
+            "ann_oneway_turnover_pct_true": 231.0469657375181,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.30850765909469,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1875469.65
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 20.906478684675122,
+            "cagr_pct": 7.247752615704717,
+            "max_dd_pct": -5.270421821597915,
+            "sharpe": 0.9393496316477185,
+            "calmar": 1.3751750544906678,
+            "period_oneway_turnover_pct": 571.7894994394848,
+            "ann_oneway_turnover_pct_true": 209.02274752923765,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.851602893171151,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1056978.22
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 8.41652458746498,
+            "cagr_pct": 9.694228012747995,
+            "max_dd_pct": -9.244095874490622,
+            "sharpe": 0.691654514933685,
+            "calmar": 1.048694014468146,
+            "period_oneway_turnover_pct": 168.67613845218563,
+            "ann_oneway_turnover_pct_true": 191.64143429778835,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.3308157013118675,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1875469.65
+          }
+        }
+      },
+      "paired_oos": {
+        "net": {
+          "delta": 7.006320022905244,
+          "p_upper": 0.22588705647176413
+        },
+        "drawdown_improvement": {
+          "delta": 3.0893422755186695,
+          "p_upper": 0.08545727136431784
+        },
+        "calmar": {
+          "delta": 0.582672640123368,
+          "p_upper": 0.0814592703648176
+        }
+      },
+      "adv_hits": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 5,
+              "sessions": 5
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 5,
+              "sessions": 5
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 5,
+              "sessions": 5
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 5,
+              "sessions": 5
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        }
+      },
+      "checked_fill_prices": {
+        "THREE_PILLAR_60_40": 1408,
+        "THREE_PILLAR_V3": 1360,
+        "MACRO_GNB_SHARPE_INVVOL": 256
+      }
+    },
+    {
+      "capital_rmb": 450000,
+      "scenario": "S3_DELAY_T2",
+      "stock_slip_bp": 2,
+      "etf_slip_bp": 2,
+      "delay": 1,
+      "books": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 318.25037555555554,
+            "cagr_pct": 14.059256655390717,
+            "max_dd_pct": -13.463894940088162,
+            "sharpe": 1.1860849449068547,
+            "calmar": 1.044219129601932,
+            "period_oneway_turnover_pct": 2260.282390933332,
+            "ann_oneway_turnover_pct_true": 206.95737366850787,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.873829711199648,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1882126.69
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 131.53687777777776,
+            "cagr_pct": 12.657374611699247,
+            "max_dd_pct": -13.463894940088162,
+            "sharpe": 1.098853235861906,
+            "calmar": 0.9400975474052804,
+            "period_oneway_turnover_pct": 1363.2551026164983,
+            "ann_oneway_turnover_pct_true": 192.1419538923661,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.287001133442218,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1041915.95
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 80.64093269711438,
+            "cagr_pct": 16.81094268130692,
+            "max_dd_pct": -11.879192887166523,
+            "sharpe": 1.3390507640355322,
+            "calmar": 1.4151586594294907,
+            "period_oneway_turnover_pct": 844.6483408441587,
+            "ann_oneway_turnover_pct_true": 220.73963119253392,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.107722441231511,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1882126.69
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 18.0743677403189,
+            "cagr_pct": 6.314913728982896,
+            "max_dd_pct": -7.493017779398226,
+            "sharpe": 0.7590625119778096,
+            "calmar": 0.8427730875463177,
+            "period_oneway_turnover_pct": 619.7414665569156,
+            "ann_oneway_turnover_pct_true": 226.5520164754888,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.012848008127971,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1097948.75
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 4.164624838002262,
+            "cagr_pct": 4.782658532540962,
+            "max_dd_pct": -11.879192887166523,
+            "sharpe": 0.37578527639951315,
+            "calmar": 0.40260803726049627,
+            "period_oneway_turnover_pct": 169.9567240244947,
+            "ann_oneway_turnover_pct_true": 193.09637189637425,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 5.8525295739451,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1882126.69
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 330.07420666666667,
+            "cagr_pct": 14.351950184477346,
+            "max_dd_pct": -13.868408740774019,
+            "sharpe": 1.285081093525788,
+            "calmar": 1.0348663969126959,
+            "period_oneway_turnover_pct": 2295.314874236463,
+            "ann_oneway_turnover_pct_true": 210.16503956308134,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.329314700776246,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1935333.93
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 131.66754444444445,
+            "cagr_pct": 12.666397583046862,
+            "max_dd_pct": -13.868408740774019,
+            "sharpe": 1.1865764025956709,
+            "calmar": 0.9133273917581355,
+            "period_oneway_turnover_pct": 1313.7772400444192,
+            "ann_oneway_turnover_pct_true": 185.16837046636542,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.855227376012092,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1042503.95
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 85.64283905111343,
+            "cagr_pct": 17.652324745990278,
+            "max_dd_pct": -9.462429241979098,
+            "sharpe": 1.453601217930095,
+            "calmar": 1.8655172255003554,
+            "period_oneway_turnover_pct": 893.5757317148122,
+            "ann_oneway_turnover_pct_true": 233.52627113929216,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.354161284599197,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1935333.93
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 22.538176179715542,
+            "cagr_pct": 7.77894762231266,
+            "max_dd_pct": -5.2232106863957295,
+            "sharpe": 1.0033272676208642,
+            "calmar": 1.4893038189276093,
+            "period_oneway_turnover_pct": 571.6222627350966,
+            "ann_oneway_turnover_pct_true": 208.96161266147035,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.880645435464645,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1108106.49
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 8.210532169597439,
+            "cagr_pct": 9.455623190249419,
+            "max_dd_pct": -9.462429241979098,
+            "sharpe": 0.6745405116242895,
+            "calmar": 0.9992807289168953,
+            "period_oneway_turnover_pct": 168.1056368846975,
+            "ann_oneway_turnover_pct_true": 190.99325880796619,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.105385230087269,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1935333.93
+          }
+        }
+      },
+      "paired_oos": {
+        "net": {
+          "delta": 5.00190635399933,
+          "p_upper": 0.3148425787106447
+        },
+        "drawdown_improvement": {
+          "delta": 2.416763645187514,
+          "p_upper": 0.127936031984008
+        },
+        "calmar": {
+          "delta": 0.45035856607087954,
+          "p_upper": 0.15942028985507245
+        }
+      },
+      "adv_hits": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 4,
+              "sessions": 4
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 4,
+              "sessions": 4
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 4,
+              "sessions": 4
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 4,
+              "sessions": 4
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        }
+      },
+      "checked_fill_prices": {
+        "THREE_PILLAR_60_40": 1521,
+        "THREE_PILLAR_V3": 1452,
+        "MACRO_GNB_SHARPE_INVVOL": 271
+      }
+    },
+    {
+      "capital_rmb": 2000000,
+      "scenario": "S0_BASE_L3",
+      "stock_slip_bp": 2,
+      "etf_slip_bp": 2,
+      "delay": 0,
+      "books": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 312.189462,
+            "cagr_pct": 13.906296453404575,
+            "max_dd_pct": -13.918548456788681,
+            "sharpe": 1.1694574989443425,
+            "calmar": 0.9991197355512939,
+            "period_oneway_turnover_pct": 2250.051917712375,
+            "ann_oneway_turnover_pct_true": 206.02064475459505,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.669275906020842,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8243789.24
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 125.57553750000001,
+            "cagr_pct": 12.241002357583032,
+            "max_dd_pct": -13.918548456788681,
+            "sharpe": 1.0629738792650874,
+            "calmar": 0.8794740626571991,
+            "period_oneway_turnover_pct": 1364.450697728617,
+            "ann_oneway_turnover_pct_true": 192.31046525936245,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.044988355930967,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4511510.75
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 82.72790860578134,
+            "cagr_pct": 17.164060052542073,
+            "max_dd_pct": -12.210062446983116,
+            "sharpe": 1.3556125462541297,
+            "calmar": 1.4057307345535321,
+            "period_oneway_turnover_pct": 836.8175609258194,
+            "ann_oneway_turnover_pct_true": 218.69314227219039,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 5.972625499438032,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8243789.24
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 17.892346324785223,
+            "cagr_pct": 6.254478646625294,
+            "max_dd_pct": -7.4157687723279135,
+            "sharpe": 0.7492792441597569,
+            "calmar": 0.8434025977136725,
+            "period_oneway_turnover_pct": 624.2613591538717,
+            "ann_oneway_turnover_pct_true": 228.20430349733675,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.636323452480063,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4756550.99
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 3.8794789513556083,
+            "cagr_pct": 4.4542990574778285,
+            "max_dd_pct": -12.210062446983116,
+            "sharpe": 0.35687934308056496,
+            "calmar": 0.3648055918484188,
+            "period_oneway_turnover_pct": 170.87754576274318,
+            "ann_oneway_turnover_pct_true": 194.1425637304406,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 5.982267303193695,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8243789.24
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 329.26386900000006,
+            "cagr_pct": 14.332125344876845,
+            "max_dd_pct": -14.044376459618757,
+            "sharpe": 1.2775711971405042,
+            "calmar": 1.020488548287312,
+            "period_oneway_turnover_pct": 2291.0434771993655,
+            "ann_oneway_turnover_pct_true": 209.77393926683558,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.886474653120815,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8585277.38
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 125.87067799999998,
+            "cagr_pct": 12.261837435547829,
+            "max_dd_pct": -14.044376459618757,
+            "sharpe": 1.1524221263997743,
+            "calmar": 0.8730780943393114,
+            "period_oneway_turnover_pct": 1320.3936742751278,
+            "ann_oneway_turnover_pct_true": 186.1009139048229,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.357845653351601,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4517413.56
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 90.04851484086838,
+            "cagr_pct": 18.379679341036216,
+            "max_dd_pct": -9.240275691732414,
+            "sharpe": 1.4891871136248778,
+            "calmar": 1.9890834380061986,
+            "period_oneway_turnover_pct": 887.2466807578926,
+            "ann_oneway_turnover_pct_true": 231.87224270346653,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.012453046861356,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8585277.38
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 21.55441517042609,
+            "cagr_pct": 7.459225338411812,
+            "max_dd_pct": -5.583350843359836,
+            "sharpe": 0.96252452543726,
+            "calmar": 1.335976467837932,
+            "period_oneway_turnover_pct": 576.5281810048298,
+            "ann_oneway_turnover_pct_true": 210.75501480841208,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.960661712439183,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4798100.85
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 8.633472785819851,
+            "cagr_pct": 9.945594191462991,
+            "max_dd_pct": -9.240275691732414,
+            "sharpe": 0.7062354679271732,
+            "calmar": 1.0763308934993845,
+            "period_oneway_turnover_pct": 169.01427872762878,
+            "ann_oneway_turnover_pct_true": 192.02561245110874,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.198703528474961,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8585277.38
+          }
+        }
+      },
+      "paired_oos": {
+        "net": {
+          "delta": 7.320606235087279,
+          "p_upper": 0.22138930534732634
+        },
+        "drawdown_improvement": {
+          "delta": 2.969786755250703,
+          "p_upper": 0.09895052473763119
+        },
+        "calmar": {
+          "delta": 0.5833527034526695,
+          "p_upper": 0.08045977011494253
+        }
+      },
+      "adv_hits": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 3,
+              "sessions": 3
+            },
+            "513100.SH": {
+              "order_attempts": 42,
+              "sessions": 42
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 3,
+              "sessions": 3
+            },
+            "513100.SH": {
+              "order_attempts": 42,
+              "sessions": 42
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 2,
+              "sessions": 2
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 4,
+              "sessions": 4
+            },
+            "513100.SH": {
+              "order_attempts": 42,
+              "sessions": 42
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 4,
+              "sessions": 4
+            },
+            "513100.SH": {
+              "order_attempts": 42,
+              "sessions": 42
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 2,
+              "sessions": 2
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        }
+      },
+      "checked_fill_prices": {
+        "THREE_PILLAR_60_40": 1776,
+        "THREE_PILLAR_V3": 1737,
+        "MACRO_GNB_SHARPE_INVVOL": 309
+      }
+    },
+    {
+      "capital_rmb": 2000000,
+      "scenario": "S1_SLIP_7BP",
+      "stock_slip_bp": 7,
+      "etf_slip_bp": 7,
+      "delay": 0,
+      "books": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 309.324479,
+            "cagr_pct": 13.833280287202122,
+            "max_dd_pct": -13.962821276992454,
+            "sharpe": 1.1640020439039922,
+            "calmar": 0.9907224344406823,
+            "period_oneway_turnover_pct": 2249.969018233242,
+            "ann_oneway_turnover_pct_true": 206.01305426123517,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.665377505208231,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8186489.58
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 124.54965599999998,
+            "cagr_pct": 12.168399101257865,
+            "max_dd_pct": -13.962821276992454,
+            "sharpe": 1.0573332007814675,
+            "calmar": 0.8714857019124503,
+            "period_oneway_turnover_pct": 1364.5747326628814,
+            "ann_oneway_turnover_pct_true": 192.32794717787846,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.040115860042376,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4490993.12
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 82.28684304909378,
+            "cagr_pct": 17.089680273591746,
+            "max_dd_pct": -12.243601127353177,
+            "sharpe": 1.3504819505147163,
+            "calmar": 1.3958050491707088,
+            "period_oneway_turnover_pct": 836.8624713033452,
+            "ann_oneway_turnover_pct_true": 218.7048791095135,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 5.970533277076237,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8186489.58
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 17.623732326465657,
+            "cagr_pct": 6.1651852116742845,
+            "max_dd_pct": -7.447912669938372,
+            "sharpe": 0.7394549842491711,
+            "calmar": 0.8277735635325727,
+            "period_oneway_turnover_pct": 624.0756698689836,
+            "ann_oneway_turnover_pct_true": 228.13642312431122,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.61946511432643,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4730408.55
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 3.823857514013662,
+            "cagr_pct": 4.390263463048827,
+            "max_dd_pct": -12.243601127353177,
+            "sharpe": 0.35301662180384485,
+            "calmar": 0.3585761588754006,
+            "period_oneway_turnover_pct": 170.83208322925282,
+            "ann_oneway_turnover_pct_true": 194.09091146234357,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 5.986959913286283,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8186489.58
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 326.087963,
+            "cagr_pct": 14.254098051771113,
+            "max_dd_pct": -14.06173271018395,
+            "sharpe": 1.2713731031911286,
+            "calmar": 1.0136800596023168,
+            "period_oneway_turnover_pct": 2290.265677725761,
+            "ann_oneway_turnover_pct_true": 209.70272191056912,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.878386122773014,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8521759.26
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 124.86987850000003,
+            "cagr_pct": 12.19109225499766,
+            "max_dd_pct": -14.06173271018395,
+            "sharpe": 1.146443084625276,
+            "calmar": 0.8669694202172173,
+            "period_oneway_turnover_pct": 1320.4078487019315,
+            "ann_oneway_turnover_pct_true": 186.10291169823378,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.342803896888585,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4497397.57
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 89.48200881426634,
+            "cagr_pct": 18.286853178464526,
+            "max_dd_pct": -9.243883245137841,
+            "sharpe": 1.4826050097086838,
+            "calmar": 1.9782652694237743,
+            "period_oneway_turnover_pct": 887.0123301391895,
+            "ann_oneway_turnover_pct_true": 231.81099772536055,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.017257269472328,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8521759.26
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 21.298643685288997,
+            "cagr_pct": 7.375832182675857,
+            "max_dd_pct": -5.613892326238035,
+            "sharpe": 0.9522936342779305,
+            "calmar": 1.313853518031139,
+            "period_oneway_turnover_pct": 576.6291490477191,
+            "ann_oneway_turnover_pct_true": 210.79192457635656,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.909571877300037,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4770592.7
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 8.570889410931471,
+            "cagr_pct": 9.873074733764376,
+            "max_dd_pct": -9.243883245137841,
+            "sharpe": 0.7019404248209451,
+            "calmar": 1.068065711340251,
+            "period_oneway_turnover_pct": 168.81722338351128,
+            "ann_oneway_turnover_pct_true": 191.80172797563253,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.241755119154094,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8521759.26
+          }
+        }
+      },
+      "paired_oos": {
+        "net": {
+          "delta": 7.19516576517214,
+          "p_upper": 0.223888055972014
+        },
+        "drawdown_improvement": {
+          "delta": 2.9997178822153248,
+          "p_upper": 0.11494252873563218
+        },
+        "calmar": {
+          "delta": 0.5824602202530578,
+          "p_upper": 0.08245877061469266
+        }
+      },
+      "adv_hits": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 3,
+              "sessions": 3
+            },
+            "513100.SH": {
+              "order_attempts": 42,
+              "sessions": 42
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 3,
+              "sessions": 3
+            },
+            "513100.SH": {
+              "order_attempts": 42,
+              "sessions": 42
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 2,
+              "sessions": 2
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 4,
+              "sessions": 4
+            },
+            "513100.SH": {
+              "order_attempts": 42,
+              "sessions": 42
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 4,
+              "sessions": 4
+            },
+            "513100.SH": {
+              "order_attempts": 42,
+              "sessions": 42
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 2,
+              "sessions": 2
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        }
+      },
+      "checked_fill_prices": {
+        "THREE_PILLAR_60_40": 1769,
+        "THREE_PILLAR_V3": 1728,
+        "MACRO_GNB_SHARPE_INVVOL": 313
+      }
+    },
+    {
+      "capital_rmb": 2000000,
+      "scenario": "S2_ETF_STRESS_15BP",
+      "stock_slip_bp": 7,
+      "etf_slip_bp": 15,
+      "delay": 0,
+      "books": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 302.1087835,
+            "cagr_pct": 13.647306069224152,
+            "max_dd_pct": -14.05671724355213,
+            "sharpe": 1.1503366734970415,
+            "calmar": 0.9708743394894866,
+            "period_oneway_turnover_pct": 2250.1030726480612,
+            "ann_oneway_turnover_pct_true": 206.02532863444222,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.657898785563463,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8042175.67
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 122.05799950000001,
+            "cagr_pct": 11.990868362904305,
+            "max_dd_pct": -14.05671724355213,
+            "sharpe": 1.0437168548835072,
+            "calmar": 0.8530347559210215,
+            "period_oneway_turnover_pct": 1365.512389326638,
+            "ann_oneway_turnover_pct_true": 192.46010379560067,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.033529211811886,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4441159.99
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 81.08277315179542,
+            "cagr_pct": 16.885952319945897,
+            "max_dd_pct": -12.320541624617022,
+            "sharpe": 1.3367489156659285,
+            "calmar": 1.3705527593208215,
+            "period_oneway_turnover_pct": 836.8706091465267,
+            "ann_oneway_turnover_pct_true": 218.70700584606854,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 5.961400468210823,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8042175.67
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 17.099739832720218,
+            "cagr_pct": 5.990626843936475,
+            "max_dd_pct": -7.475631546460859,
+            "sharpe": 0.7205788935566391,
+            "calmar": 0.8013539467140511,
+            "period_oneway_turnover_pct": 624.1209123983724,
+            "ann_oneway_turnover_pct_true": 228.15296193414824,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.610132680887896,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4669068.44
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 3.691729951977507,
+            "cagr_pct": 4.238168190980995,
+            "max_dd_pct": -12.320541624617022,
+            "sharpe": 0.3438441896890517,
+            "calmar": 0.343992035424233,
+            "period_oneway_turnover_pct": 170.81418685290706,
+            "ann_oneway_turnover_pct_true": 194.07057849015732,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 5.984363845419969,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8042175.67
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 318.2630705,
+            "cagr_pct": 14.059574921706286,
+            "max_dd_pct": -14.15188204459401,
+            "sharpe": 1.2562463807995434,
+            "calmar": 0.9934773959677691,
+            "period_oneway_turnover_pct": 2290.4446461278817,
+            "ann_oneway_turnover_pct_true": 209.71910872604897,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.8792861577035955,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8365261.41
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 122.43390600000001,
+            "cagr_pct": 12.017760868468486,
+            "max_dd_pct": -14.15188204459401,
+            "sharpe": 1.1319545569542515,
+            "calmar": 0.8491987730394661,
+            "period_oneway_turnover_pct": 1321.0807668132768,
+            "ann_oneway_turnover_pct_true": 186.1977551361753,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.356301987802165,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4448678.12
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 88.03925985096895,
+            "cagr_pct": 18.04952062737899,
+            "max_dd_pct": -9.248969509685734,
+            "sharpe": 1.4664066076540827,
+            "calmar": 1.9515169347760435,
+            "period_oneway_turnover_pct": 887.5164029873513,
+            "ann_oneway_turnover_pct_true": 231.94273166624083,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 5.99479784206726,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8365261.41
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 20.826099931080535,
+            "cagr_pct": 7.221468846690415,
+            "max_dd_pct": -5.644477094807854,
+            "sharpe": 0.9339496732580119,
+            "calmar": 1.279386686382903,
+            "period_oneway_turnover_pct": 576.6184175116231,
+            "ann_oneway_turnover_pct_true": 210.78800156769302,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.92858948626619,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4708379.82
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 8.437152623881516,
+            "cagr_pct": 9.718125471214556,
+            "max_dd_pct": -9.248969509685734,
+            "sharpe": 0.6927583546548824,
+            "calmar": 1.050725214418483,
+            "period_oneway_turnover_pct": 168.94256010438156,
+            "ann_oneway_turnover_pct_true": 191.94412932047106,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.205880398357603,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8365261.41
+          }
+        }
+      },
+      "paired_oos": {
+        "net": {
+          "delta": 6.956486699174058,
+          "p_upper": 0.22988505747126436
+        },
+        "drawdown_improvement": {
+          "delta": 3.071572114931387,
+          "p_upper": 0.09895052473763119
+        },
+        "calmar": {
+          "delta": 0.5809641754552466,
+          "p_upper": 0.08295852073963018
+        }
+      },
+      "adv_hits": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 3,
+              "sessions": 3
+            },
+            "513100.SH": {
+              "order_attempts": 41,
+              "sessions": 41
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 3,
+              "sessions": 3
+            },
+            "513100.SH": {
+              "order_attempts": 41,
+              "sessions": 41
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 2,
+              "sessions": 2
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 4,
+              "sessions": 4
+            },
+            "513100.SH": {
+              "order_attempts": 41,
+              "sessions": 41
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 4,
+              "sessions": 4
+            },
+            "513100.SH": {
+              "order_attempts": 41,
+              "sessions": 41
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 2,
+              "sessions": 2
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        }
+      },
+      "checked_fill_prices": {
+        "THREE_PILLAR_60_40": 1768,
+        "THREE_PILLAR_V3": 1725,
+        "MACRO_GNB_SHARPE_INVVOL": 312
+      }
+    },
+    {
+      "capital_rmb": 2000000,
+      "scenario": "S3_DELAY_T2",
+      "stock_slip_bp": 2,
+      "etf_slip_bp": 2,
+      "delay": 1,
+      "books": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 324.301086,
+            "cagr_pct": 14.209964671859577,
+            "max_dd_pct": -13.497812228768813,
+            "sharpe": 1.1961571296479514,
+            "calmar": 1.0527605830501112,
+            "period_oneway_turnover_pct": 2264.4757987193652,
+            "ann_oneway_turnover_pct_true": 207.3413330647319,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.6790678692668,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8486021.72
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 134.4563215,
+            "cagr_pct": 12.857938422162096,
+            "max_dd_pct": -13.497812228768813,
+            "sharpe": 1.1131115637732396,
+            "calmar": 0.9525942578129136,
+            "period_oneway_turnover_pct": 1366.259583560101,
+            "ann_oneway_turnover_pct_true": 192.5654159706141,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.072920428992019,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4689126.43
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 80.9723377409553,
+            "cagr_pct": 16.867216762772074,
+            "max_dd_pct": -11.880163706833391,
+            "sharpe": 1.3418574268482153,
+            "calmar": 1.4197798261879306,
+            "period_oneway_turnover_pct": 845.7875814562251,
+            "ann_oneway_turnover_pct_true": 221.03735930065494,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 5.948781859495524,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8486021.72
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 18.290054980059445,
+            "cagr_pct": 6.386450493620699,
+            "max_dd_pct": -7.524469942588896,
+            "sharpe": 0.7657517312712616,
+            "calmar": 0.8487575260913799,
+            "period_oneway_turnover_pct": 622.3351813956283,
+            "ann_oneway_turnover_pct_true": 227.50017205096984,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.629726469750926,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4943146.29
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 4.186182869440547,
+            "cagr_pct": 4.807488966907791,
+            "max_dd_pct": -11.880163706833391,
+            "sharpe": 0.3771360635926546,
+            "calmar": 0.40466521215886575,
+            "period_oneway_turnover_pct": 170.33813594398262,
+            "ann_oneway_turnover_pct_true": 193.52971313823377,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 5.7180126656863175,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8486021.72
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "first": "2016-01-04",
+            "last": "2026-11-20",
+            "sessions": 2643,
+            "net_return_pct": 336.77403999999996,
+            "cagr_pct": 14.514573732528824,
+            "max_dd_pct": -13.884543649564673,
+            "sharpe": 1.296612823981305,
+            "calmar": 1.0453763622964953,
+            "period_oneway_turnover_pct": 2305.0954948684644,
+            "ann_oneway_turnover_pct_true": 211.06057879612877,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.890256272347431,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8735480.8
+          },
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 134.77132799999998,
+            "cagr_pct": 12.879450874465604,
+            "max_dd_pct": -13.884543649564673,
+            "sharpe": 1.2028850329433636,
+            "calmar": 0.9276106726683392,
+            "period_oneway_turnover_pct": 1319.1734410150577,
+            "ann_oneway_turnover_pct_true": 185.9289299508701,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 7.364655376330495,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4695426.56
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 86.0423262588522,
+            "cagr_pct": 17.718799449783717,
+            "max_dd_pct": -9.461225810370365,
+            "sharpe": 1.4572121311034134,
+            "calmar": 1.8727805260035437,
+            "period_oneway_turnover_pct": 897.1223315720828,
+            "ann_oneway_turnover_pct_true": 234.45313632877324,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 6.010619920793523,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8735480.8
+          },
+          "W_Bear": {
+            "first": "2021-03-01",
+            "last": "2023-11-17",
+            "sessions": 662,
+            "net_return_pct": 22.8117701362573,
+            "cagr_pct": 7.867577412783144,
+            "max_dd_pct": -5.25564518919126,
+            "sharpe": 1.012074238153317,
+            "calmar": 1.4969765137425133,
+            "period_oneway_turnover_pct": 575.0058623554592,
+            "ann_oneway_turnover_pct_true": 210.19851765864217,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.001994859723997,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4993361.92
+          },
+          "Y2026": {
+            "first": "2026-01-05",
+            "last": "2026-11-20",
+            "sessions": 213,
+            "net_return_pct": 8.259706161133584,
+            "cagr_pct": 9.512576353911406,
+            "max_dd_pct": -9.461225810370365,
+            "sharpe": 0.6776368816286346,
+            "calmar": 1.0054274725675352,
+            "period_oneway_turnover_pct": 168.6708153090388,
+            "ann_oneway_turnover_pct_true": 191.63538640745253,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 5.93032084531732,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 8735480.8
+          }
+        }
+      },
+      "paired_oos": {
+        "net": {
+          "delta": 5.069988517896351,
+          "p_upper": 0.31284357821089454
+        },
+        "drawdown_improvement": {
+          "delta": 2.4189378964631247,
+          "p_upper": 0.08545727136431784
+        },
+        "calmar": {
+          "delta": 0.4530006998156213,
+          "p_upper": 0.15692153923038482
+        }
+      },
+      "adv_hits": {
+        "THREE_PILLAR_60_40": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 3,
+              "sessions": 3
+            },
+            "513100.SH": {
+              "order_attempts": 39,
+              "sessions": 39
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 3,
+              "sessions": 3
+            },
+            "513100.SH": {
+              "order_attempts": 39,
+              "sessions": 39
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 2,
+              "sessions": 2
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        },
+        "THREE_PILLAR_V3": {
+          "W1": {
+            "511010.SH": {
+              "order_attempts": 4,
+              "sessions": 4
+            },
+            "513100.SH": {
+              "order_attempts": 39,
+              "sessions": 39
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "IS": {
+            "511010.SH": {
+              "order_attempts": 4,
+              "sessions": 4
+            },
+            "513100.SH": {
+              "order_attempts": 39,
+              "sessions": 39
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "OOS": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "W_Bear": {
+            "511010.SH": {
+              "order_attempts": 2,
+              "sessions": 2
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          },
+          "Y2026": {
+            "511010.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "513100.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            },
+            "518880.SH": {
+              "order_attempts": 0,
+              "sessions": 0
+            }
+          }
+        }
+      },
+      "checked_fill_prices": {
+        "THREE_PILLAR_60_40": 1808,
+        "THREE_PILLAR_V3": 1759,
+        "MACRO_GNB_SHARPE_INVVOL": 325
+      }
+    }
+  ],
+  "weak_bond": {
+    "450000": {
+      "IS": {
+        "triggers": 5,
+        "episodes_touching": 5,
+        "scheduled_bond_sessions": 788,
+        "sessions": 1717,
+        "actual_bond_close_sessions": 788,
+        "actual_bond_close_pct": 45.89400116482236,
+        "probe_wins": 2,
+        "probe_win_pct": 40.0,
+        "median_probe_excess_pp": -0.4086962962963847,
+        "probe_log_contribution": {
+          "total_bp": 2691.712450814561,
+          "without_two_largest_positive_bp": -1764.169394591287,
+          "largest_two_positive_share_pct": 100.0
+        },
+        "combined_weak_log_contribution": {
+          "total_bp": 234.15584148996484,
+          "without_two_largest_positive_bp": -315.82035936462717,
+          "largest_two_positive_share_pct": 100.0
+        },
+        "combined_all_log_excess_bp": 116.52336014710187,
+        "episode_slices": [
+          {
+            "episode": 1,
+            "new_trigger": true,
+            "sessions": 156,
+            "bond_minus_broad_pp": 23.84672592592598,
+            "probe_relative_log_bp": 2645.5870520461604,
+            "combined_relative_log_bp": 321.6829391918334
+          },
+          {
+            "episode": 2,
+            "new_trigger": true,
+            "sessions": 217,
+            "bond_minus_broad_pp": -0.4086962962963847,
+            "probe_relative_log_bp": -38.87115382852968,
+            "combined_relative_log_bp": -49.32350044350376
+          },
+          {
+            "episode": 3,
+            "new_trigger": true,
+            "sessions": 5,
+            "bond_minus_broad_pp": -2.5247555555555468,
+            "probe_relative_log_bp": -249.526041921851,
+            "combined_relative_log_bp": -42.05250578245725
+          },
+          {
+            "episode": 4,
+            "new_trigger": true,
+            "sessions": 51,
+            "bond_minus_broad_pp": -15.97925925925927,
+            "probe_relative_log_bp": -1475.7721988409062,
+            "combined_relative_log_bp": -224.4443531386662
+          },
+          {
+            "episode": 5,
+            "new_trigger": true,
+            "sessions": 359,
+            "bond_minus_broad_pp": 17.04928888888909,
+            "probe_relative_log_bp": 1810.294793359688,
+            "combined_relative_log_bp": 228.29326166275865
+          }
+        ]
+      },
+      "OOS": {
+        "triggers": 6,
+        "episodes_touching": 6,
+        "scheduled_bond_sessions": 398,
+        "sessions": 926,
+        "actual_bond_close_sessions": 398,
+        "actual_bond_close_pct": 42.98056155507559,
+        "probe_wins": 4,
+        "probe_win_pct": 66.66666666666667,
+        "median_probe_excess_pp": 2.574777777777765,
+        "probe_log_contribution": {
+          "total_bp": 3413.637055176172,
+          "without_two_largest_positive_bp": -902.7187193325935,
+          "largest_two_positive_share_pct": 89.24179263579482
+        },
+        "combined_weak_log_contribution": {
+          "total_bp": 439.6735941326549,
+          "without_two_largest_positive_bp": -122.8002696314087,
+          "largest_two_positive_share_pct": 88.5952570284976
+        },
+        "combined_all_log_excess_bp": 394.48879158879487,
+        "episode_slices": [
+          {
+            "episode": 6,
+            "new_trigger": true,
+            "sessions": 14,
+            "bond_minus_broad_pp": -4.167585185185141,
+            "probe_relative_log_bp": -408.1818534519802,
+            "combined_relative_log_bp": -61.60472008395869
+          },
+          {
+            "episode": 7,
+            "new_trigger": true,
+            "sessions": 48,
+            "bond_minus_broad_pp": 3.6195999999999673,
+            "probe_relative_log_bp": 366.1857316235384,
+            "combined_relative_log_bp": 53.43357847175336
+          },
+          {
+            "episode": 8,
+            "new_trigger": true,
+            "sessions": 172,
+            "bond_minus_broad_pp": 9.809318518518463,
+            "probe_relative_log_bp": 1008.5180783027132,
+            "combined_relative_log_bp": 114.20712139080084
+          },
+          {
+            "episode": 9,
+            "new_trigger": true,
+            "sessions": 63,
+            "bond_minus_broad_pp": -10.765125925926199,
+            "probe_relative_log_bp": -1014.8788391684085,
+            "combined_relative_log_bp": -133.60201982106292
+          },
+          {
+            "episode": 10,
+            "new_trigger": true,
+            "sessions": 17,
+            "bond_minus_broad_pp": 1.5299555555555622,
+            "probe_relative_log_bp": 154.15624166425704,
+            "combined_relative_log_bp": 18.972891801859564
+          },
+          {
+            "episode": 11,
+            "new_trigger": true,
+            "sessions": 84,
+            "bond_minus_broad_pp": 28.3569185185185,
+            "probe_relative_log_bp": 3307.837696206052,
+            "combined_relative_log_bp": 448.26674237326273
+          }
+        ]
+      }
+    },
+    "2000000": {
+      "IS": {
+        "triggers": 5,
+        "episodes_touching": 5,
+        "scheduled_bond_sessions": 788,
+        "sessions": 1717,
+        "actual_bond_close_sessions": 789,
+        "actual_bond_close_pct": 45.95224228305184,
+        "probe_wins": 2,
+        "probe_win_pct": 40.0,
+        "median_probe_excess_pp": -0.5460966666666511,
+        "probe_log_contribution": {
+          "total_bp": 2713.2055856518073,
+          "without_two_largest_positive_bp": -1776.352509355529,
+          "largest_two_positive_share_pct": 100.0
+        },
+        "combined_weak_log_contribution": {
+          "total_bp": 246.683918254838,
+          "without_two_largest_positive_bp": -304.9165530473816,
+          "largest_two_positive_share_pct": 100.0
+        },
+        "combined_all_log_excess_bp": 13.075335750553744,
+        "episode_slices": [
+          {
+            "episode": 1,
+            "new_trigger": true,
+            "sessions": 156,
+            "bond_minus_broad_pp": 23.91093333333322,
+            "probe_relative_log_bp": 2652.787246409035,
+            "combined_relative_log_bp": 319.40179489290745
+          },
+          {
+            "episode": 2,
+            "new_trigger": true,
+            "sessions": 217,
+            "bond_minus_broad_pp": -0.5460966666666511,
+            "probe_relative_log_bp": -51.9664230475575,
+            "combined_relative_log_bp": -48.582411188424736
+          },
+          {
+            "episode": 3,
+            "new_trigger": true,
+            "sessions": 5,
+            "bond_minus_broad_pp": -2.5297033333333663,
+            "probe_relative_log_bp": -250.02380857220845,
+            "combined_relative_log_bp": -42.34705906926751
+          },
+          {
+            "episode": 4,
+            "new_trigger": true,
+            "sessions": 51,
+            "bond_minus_broad_pp": -15.96899333333339,
+            "probe_relative_log_bp": -1474.3622777357637,
+            "combined_relative_log_bp": -213.9870827896894
+          },
+          {
+            "episode": 5,
+            "new_trigger": true,
+            "sessions": 359,
+            "bond_minus_broad_pp": 17.31619999999995,
+            "probe_relative_log_bp": 1836.7708485983014,
+            "combined_relative_log_bp": 232.19867640931218
+          }
+        ]
+      },
+      "OOS": {
+        "triggers": 6,
+        "episodes_touching": 6,
+        "scheduled_bond_sessions": 398,
+        "sessions": 926,
+        "actual_bond_close_sessions": 398,
+        "actual_bond_close_pct": 42.98056155507559,
+        "probe_wins": 4,
+        "probe_win_pct": 66.66666666666667,
+        "median_probe_excess_pp": 2.570041666666645,
+        "probe_log_contribution": {
+          "total_bp": 3437.8694810533307,
+          "without_two_largest_positive_bp": -892.3267060857288,
+          "largest_two_positive_share_pct": 89.2901668676079
+        },
+        "combined_weak_log_contribution": {
+          "total_bp": 438.6134300081523,
+          "without_two_largest_positive_bp": -122.29815010903832,
+          "largest_two_positive_share_pct": 88.60235575887785
+        },
+        "combined_all_log_excess_bp": 392.8117265334606,
+        "episode_slices": [
+          {
+            "episode": 6,
+            "new_trigger": true,
+            "sessions": 14,
+            "bond_minus_broad_pp": -4.183976666666678,
+            "probe_relative_log_bp": -409.7503812844129,
+            "combined_relative_log_bp": -61.609164090200636
+          },
+          {
+            "episode": 7,
+            "new_trigger": true,
+            "sessions": 48,
+            "bond_minus_broad_pp": 3.6067999999999545,
+            "probe_relative_log_bp": 364.891518967531,
+            "combined_relative_log_bp": 53.51980921366972
+          },
+          {
+            "episode": 8,
+            "new_trigger": true,
+            "sessions": 172,
+            "bond_minus_broad_pp": 9.801216666666734,
+            "probe_relative_log_bp": 1007.8752357170539,
+            "combined_relative_log_bp": 113.45288201548429
+          },
+          {
+            "episode": 9,
+            "new_trigger": true,
+            "sessions": 63,
+            "bond_minus_broad_pp": -10.636020000000102,
+            "probe_relative_log_bp": -1001.9580240598904,
+            "combined_relative_log_bp": -132.843621029892
+          },
+          {
+            "episode": 10,
+            "new_trigger": true,
+            "sessions": 17,
+            "bond_minus_broad_pp": 1.533283333333335,
+            "probe_relative_log_bp": 154.49018029104357,
+            "combined_relative_log_bp": 18.634825797384618
+          },
+          {
+            "episode": 11,
+            "new_trigger": true,
+            "sessions": 84,
+            "bond_minus_broad_pp": 28.496700000000054,
+            "probe_relative_log_bp": 3322.3209514220057,
+            "combined_relative_log_bp": 447.4586981017063
+          }
+        ]
+      }
+    }
+  },
+  "inference": {
+    "draws": 2000,
+    "block_sessions": 20,
+    "seed": 3062000,
+    "hypothesis": "THREE_PILLAR_V3 above THREE_PILLAR_60_40",
+    "alternative": "positive"
+  },
+  "frozen_sha256": {
+    "engine.py": "090dc7f92ca6f90f4e76ad07a5606dfbbac7a044e87ab572215dce54d38bda80",
+    "offline/engine.js": "26094e36ba5c79a243cce72fa5604e723fd485f851da237360b6228bc05ef945",
+    "policy.json": "3dc3639a1b498c2e1620a9d5eecb18da477357293005f75826dcdd8bd717f55a",
+    "inputs.py": "3d7368c679d4ed6935bbd0769cd0acf96f29b5a6bdbe9ba77d46de0878dc2c75",
+    "offline/input.js": "ee9336ef3e41da02d0dd1e9045eeb6e623465d6ec1727d52123b38ebd3b2ffca"
+  },
+  "protected_files_checked": 398,
+  "evidence_sha256": {
+    "report.md": "24d55f02a7230be3a50bcc4fd699a73f791cf832022a531a61627c5aebf530b0",
+    "yearly_comparison.csv": "5a226f308814a2457d54fe88975b3c3009379a70a87d0a36614ef2656864578a",
+    "weak_bond_episodes.csv": "1c2efe62594bb63b30c41ab55c1057bc879200f20ce5930b66fdbf647eeccd58",
+    "adv_hit_events.csv": "9a82c3a51279553759245debc1a6c8c83644ea00c21eec4aafc43b69f67ac112",
+    "daily_books.csv.gz": "b9c915ee1d0a7d5d11bc4c6fa2bc513466617cf4ad6ee3c9b225bbbf918768c0"
+  },
+  "implementation_sha256": {
+    "research/v2/three_pillar_v3_stress.py": "545142e96b74de26c306a1ff679494dbc99292f0b466554a27bb4a6179e235d7",
+    "scripts/run_three_pillar_v3_stress.py": "8af83df86991420d194ff893790d74717fbc559f74ca4fde03f936ebd5009282",
+    "tests/test_three_pillar_v3_stress.py": "a8f2c4a5a85737d69c6f19e5f09315d24fd1ac3f76d2dfc8c86cd3d2362c2eec"
+  }
+}
