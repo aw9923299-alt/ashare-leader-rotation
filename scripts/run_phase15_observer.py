@@ -1,6 +1,8 @@
 """Refresh the local Phase 15 journal or verify a signed historical slice offline."""
 import argparse
+from bisect import bisect_right
 from contextlib import closing
+from hashlib import sha256
 import json
 from pathlib import Path
 import sqlite3
@@ -15,9 +17,12 @@ from core.integrity import require_runtime_guard
 from research.pit import forward_session as fs
 from research.v2 import phase15_three_pillar_observer as observer
 from research.v2.audit import digest, write_json
-from research.v2.phase14_study import Study
+from research.v2.phase14_study import Study, blend
+from research.v2.phase13_study import make_settings
+from research.v2.phase14_books import defense_replay, macro_replay, macro_schedule
+from research.v2.phase25a_zero_http_audit import umbrella_rules
 from research.v2.study import CAPITALS
-from research.v2.unified_book import ETF
+from research.v2.unified_book import ANN, ETF
 from scripts.run_phase5a_multi_shadow import forbid_http
 
 OUT = ROOT / "reports/phase15_three_pillar_observer"
@@ -52,15 +57,30 @@ def verify_offline():
             signed[observer.MACRO, capital] = study.book(observer.MACRO, span, capital)
             for route, weight in observer.MIXES.items():
                 signed[route, capital] = study.combination(observer.BASE, observer.MACRO, weight, span, capital)
-        books = observer.simulate(study.market, span, study.prior.study.defense[True],
-                                  study.prior.study.attack[True], study.industries)
+        market = study.market
+        defense = study.prior.study.defense[True]
+        attack = study.prior.study.attack[True]
+        end = bisect_right(study.days, span[1])
+        schedule = macro_schedule(market, observer.MACRO, end)
+        rules, _ = umbrella_rules(market, {i: picks for i, picks in attack.items() if i < end}, schedule, end)
+        picks, override = rules["U1_WEAK_BOND"]
+        settings = make_settings(observer.BASE, ANN, 3)
+        for capital in CAPITALS:
+            equity = capital * 3 // 5
+            e4m = defense_replay(market, span, equity, settings, observer.BASE, defense, picks, study.industries,
+                                 attack_override=override)
+            macro = macro_replay(market, span, capital - equity, settings, observer.MACRO, schedule)
+            signed[observer.V3, capital] = blend(e4m, macro, study.days, capital, .60)
+        books = observer.simulate(market, span, defense, attack, study.industries)
         folder = Path(temporary)
         path = observer.journal_path(folder, folder / "shadow_v7a.sqlite3")
         state = dict(mode="signed_historical_slice", market_http_requests=0, friction=observer.FRICTION)
+        legacy = {key: book for key, book in books.items() if key[0] != observer.V3}
+        observer.persist(path, study.days, legacy, state)
         observer.persist(path, study.days, books, state)
         first_sha = digest(path)
         observer.persist(path, study.days, books, state)
-        rows, all_costs = [], {}
+        rows, legacy_book_sha256 = [], {}
         with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
             assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
             assert db.execute("PRAGMA journal_mode").fetchone() == ("wal",)
@@ -76,11 +96,21 @@ def verify_offline():
                     assert day == d and 0 <= cash <= nav and gross == g
                     max_diff = max(max_diff, abs(nav - int(n)), abs(cash - int(c)))
                 assert max_diff == 0
+                journal_fills = {}
                 for name, leg in legs.items():
                     journal = db.execute("SELECT payload FROM fills WHERE route=? AND capital=? AND leg=? ORDER BY seq",
                                          (route, capital, name)).fetchall()
-                    assert [json.loads(r[0]) for r in journal] == leg["fills"]
+                    journal_fills[name] = [json.loads(r[0]) for r in journal]
+                    assert journal_fills[name] == leg["fills"]
                     assert sum(f["gross_cents"] for f in leg["fills"]) == leg["gross"]
+                if route != observer.V3:
+                    payload = {
+                        "daily": {key: [row[index] for row in daily]
+                                  for index, key in enumerate(("nav", "cash", "daily_gross"), 1)},
+                        "fills": journal_fills,
+                    }
+                    identity = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+                    legacy_book_sha256[f"{route}/{capital}"] = sha256(identity.encode("utf-8")).hexdigest()
                 macro = legs[observer.MACRO]
                 assert all(fill["sleeve"] == ETF for fill in macro["fills"])
                 assert all(position["asset"] == "etf" for position in macro["closing_positions"])
@@ -93,11 +123,14 @@ def verify_offline():
                                  fills=sum(len(leg["fills"]) for leg in legs.values()),
                                  macro_stock_positions=0, macro_costs=macro_costs))
             all_costs = db.execute("SELECT COUNT(*) FROM costs").fetchone()[0]
-            assert db.execute("SELECT COUNT(*) FROM daily").fetchone() == (438,)
+            daily_rows = db.execute("SELECT COUNT(*) FROM daily").fetchone()[0]
+            legacy_rows = db.execute("SELECT COUNT(*) FROM daily WHERE route!=?", (observer.V3,)).fetchone()[0]
+            assert (daily_rows, legacy_rows) == (584, 438)
         assert digest(path) == first_sha, "重启重放改变了账本"
         assert network["attempts"] == 0
         return dict(status="verified", first=span[0], last=span[1], sessions=73, rows=rows,
-                    daily_rows=438, cost_rows=all_costs, max_diff_cents=0, journal_mode="wal",
+                    daily_rows=daily_rows, legacy_daily_rows=legacy_rows, legacy_book_sha256=legacy_book_sha256,
+                    cost_rows=all_costs, max_diff_cents=0, journal_mode="wal",
                     restart_idempotent=True, market_http_requests=0, friction=observer.FRICTION,
                     stock_issues=study.coverage.get("stock_issues"), etf_issues=study.coverage.get("etf_issues"),
                     etf_coverage=study.coverage["etf_coverage"], production_replay="not_run")
@@ -106,7 +139,7 @@ def verify_offline():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--verify-offline", action="store_true")
+    mode.add_argument("--verify-offline", action="store_true", help="Print an isolated replay verification as JSON")
     mode.add_argument("--seal-manifest", action="store_true")
     args = parser.parse_args()
     require_runtime_guard()
@@ -119,8 +152,6 @@ def main():
         return
     if args.verify_offline:
         result = verify_offline()
-        OUT.mkdir(exist_ok=True, parents=True)
-        write_json(OUT / "phase15_offline_verification.json", result)
     else:
         result = observer.refresh(Settings.from_env())
     print(json.dumps(result, ensure_ascii=False))

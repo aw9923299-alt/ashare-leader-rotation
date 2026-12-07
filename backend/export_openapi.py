@@ -14,6 +14,7 @@ from backend.app.main import app
 
 PHASE23 = ROOT / "backend/openapi_phase23.json"
 PHASE24 = ROOT / "backend/openapi_phase24.json"
+PHASE25 = ROOT / "backend/openapi_phase25.json"
 HISTORICAL_CONTRACTS = {
     "openapi.json": "f891e8073656ce3a1073fe07e4f2abadcfb2eef2bf7e1ae698eb01b8d16ba06b",
     "openapi_phase11.json": "3c264f7cd0023b4271abdc4a6ec8e952d57d0275850e681e0b8065927c7948c4",
@@ -25,6 +26,7 @@ HISTORICAL_CONTRACTS = {
     "openapi_phase18a2.json": "d4a1c48a0dabc06f06637b7c6ab3ae0d7930ab1975d5acaa7b75583cded7d50e",
     "openapi_phase19.json": "c47106cf6672b48b0a9ae8ec461254d995e88d120f03e75ae5fba3cc710d2c47",
     "openapi_phase22.json": "def7483f8ec88c8ab4ea6592782aab3ce97df4d67ed13cd7314e177805201ae8",
+    "openapi_phase23.json": "1b289342451ac21857d5e5ebc17ef3affc890b85c0d8a3bd920518ef37abd102",
 }
 SCAN_PATH = "/api/v1/workbench/extremes-scan"
 RADAR_ADDITIONS = ("top_regime", "top_regime_label", "action_stance", "vol_ratio_20d", "ret_60d_pct",
@@ -74,7 +76,22 @@ def contents():
     spec = app.openapi()
     if not spec["openapi"].startswith("3.1."):
         raise RuntimeError("Phase 23 requires OpenAPI 3.1")
-    legacy = deepcopy(spec)
+    previous = deepcopy(spec)
+    schemas = previous["components"]["schemas"]
+    for name in ("AttackTargetComparison", "V3PillarAnchor", "V3PillarLine", "V3ReferenceTicket"):
+        del schemas[name]
+    pillar = schemas["ThreePillar"]
+    del pillar["properties"]["v3_key"]
+    pillar["required"].remove("v3_key")
+    for field, name in (("lines", "V3PillarLine"), ("reference_tickets", "V3ReferenceTicket")):
+        items = pillar["properties"][field]["items"]["anyOf"]
+        items.remove({"$ref": "#/components/schemas/" + name})
+        pillar["properties"][field]["items"], = items
+    schemas["PillarPoint"]["properties"]["route"]["enum"].remove("THREE_PILLAR_V3")
+    if PHASE23.read_bytes() != serialize(previous).encode("utf-8"):
+        raise RuntimeError("Phase 23 differs beyond the additive V3 observer contract")
+
+    legacy = deepcopy(previous)
     legacy["paths"] = {k: v for k, v in legacy["paths"].items() if not k.startswith("/api/v1/data-center/")}
     schemas = legacy["components"]["schemas"]
     for name in list(schemas):
@@ -82,7 +99,8 @@ def contents():
             del schemas[name]
     if (ROOT / "backend/openapi_phase22.json").read_bytes() != serialize(legacy).encode("utf-8"):
         raise RuntimeError("Phase 22 differs beyond the additive Data Center contract")
-    return {PHASE23: serialize(spec), ROOT / "docs/api_contract_phase23.md": DOCUMENT}
+    return {PHASE23: serialize(previous), PHASE25: serialize(spec),
+            ROOT / "docs/api_contract_phase23.md": DOCUMENT}
 
 
 def phase24_contents():
@@ -96,7 +114,7 @@ def main():
     for path, data in (contents() | phase24_contents()).items():
         if path.is_file() and path.read_bytes() == data.encode("utf-8"):
             continue
-        if args.check or path != PHASE24:
+        if args.check or path != PHASE25:
             parser.exit(1, f"Stale API contract: {path.relative_to(ROOT)}\n")
         path.write_text(data, encoding="utf-8", newline="\n")
 

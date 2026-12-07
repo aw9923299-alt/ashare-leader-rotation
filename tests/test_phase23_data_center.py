@@ -330,7 +330,8 @@ class TestDataCenter(TestCase):
         self.assertEqual(events[-1][4]["current_item"], "2026-11-25")
 
     def test_signed_openapi_contracts_and_existing_ops_routes_exact(self):
-        self.assertEqual(len(HISTORICAL_CONTRACTS), 10)
+        self.assertEqual(len(HISTORICAL_CONTRACTS), 11)
+        self.assertIn("openapi_phase23.json", HISTORICAL_CONTRACTS)
         for name, sha in HISTORICAL_CONTRACTS.items():
             self.assertEqual(hash_bytes(ROOT / "backend" / name), sha)
         for path, output in contents().items():

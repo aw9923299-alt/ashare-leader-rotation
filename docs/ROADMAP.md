@@ -2,6 +2,20 @@
 
 本路线以仓库的真实代码、配置和审计记录为依据。工程初始化、真实数据回放、策略研究结论与实盘执行分别验收；阶段完成不自动证明稳定盈利。工程和量化约束统一见 [AGENTS.md](../AGENTS.md)。
 
+## Phase 20–25 研究裁决与权威报告索引
+
+| 阶段 | 研究或验收裁决 | 权威归档 |
+| --- | --- | --- |
+| Phase 20 · 研究湖与极值择时 | 卫星策略通过影子候选门禁 | [报告](../reports/phase20_lake_and_extremes/phase20_report.md) |
+| Phase 21 · 多市场研究湖 | 工程离线验收通过。后续美股 ETF 复核为 `OOS_INCONCLUSIVE`，见 Phase 23 签发清单 | [签发状态](../reports/phase21_multimarket_lake/phase21_status.json) |
+| Phase 22 · 雷达与池内极值扫描 | PIT300 签发扫描通过，供看板诊断 | [签发清单](../reports/phase22_radar_upgrade/phase22_manifest.json) |
+| Phase 23 · 数据中心 | 离线验收通过，美股 ETF 分钟线复核为 `OOS_INCONCLUSIVE` | [签发清单](../reports/phase23_data_center/phase23_manifest.json) |
+| Phase 24 · 期货 CTA | `ARCHIVE_ONLY` | [严格日线报告](../reports/phase24_futures_cta/strict_daily_20261206/phase24_report.md) |
+| Phase 25A · 零 HTTP 审计 | `THREE_PILLAR_V3` 进入并行前瞻观察，温和趋势与 B4 淘汰。阶段根目录是 `(3,5)` 历史快照 | [retain=6 重签报告](../reports/phase25a_zero_http_audit/corrected_retain6/phase25a_report.md) |
+| Phase 25 · 本土因子与月频擂台 | 全族 Holm 不显著，暂不上线 | [PR #33 复核报告](../reports/phase25_native_factors/pr33_revalidation_20261206/phase25_report.md) |
+| Phase 25 · 成本校准与低换手归因 | 预测量纲已修正，暂不上线。`FIXED + MAX_1_SWAP` 留作储备 | [成本实验工作树归档](../reports/phase25_native_factors/cost_calibration_v2/turnover_attribution/report.md) |
+| `THREE_PILLAR_V3` · 执行压测 | 滑点压力下稳健，T+2 轻度衰减，OOS ADV 零命中。放行并行前瞻观察 | [压测报告](../reports/three_pillar_v3_stress/report.md) |
+
 ## 导入基线
 
 以下内容来自 2026-11-23 初始化时导入的 v4.0 源程序与原交付报告，**不是本次初始化重新拉数、重跑全池所得的结果**。后续状态以明确对应版本和数据快照的运行证据为准。

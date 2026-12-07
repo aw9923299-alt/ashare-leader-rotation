@@ -22,7 +22,7 @@ from backend.app.schemas import Action, Job, JobRequest
 from backend.app.services import ops_service
 from backend.app.services.governance import V5_OBSERVATION
 from backend.app.services.shadow_service import identify
-from backend.export_openapi import contents
+from backend.export_openapi import PHASE25, contents
 from core.integrity import sha256_file
 from research.pit.multi_shadow_ledger import identity
 from scripts import collect_forward_session as collector
@@ -117,8 +117,8 @@ class OfflineContracts(unittest.TestCase):
     def test_openapi_and_documentation_exact_bytes(self):
         expected = json.dumps(create_app(self.settings).openapi(), ensure_ascii=False, indent=2) + "\n"
         exports = contents()
-        contract, = (path for path in exports if path.suffix == ".json")
-        self.assertEqual(contract.read_bytes(), expected.encode("utf-8"))
+        self.assertIn(PHASE25, exports)
+        self.assertEqual(PHASE25.read_bytes(), expected.encode("utf-8"))
         for path, generated in exports.items():
             self.assertEqual(path.read_bytes(), generated.encode("utf-8"))
 

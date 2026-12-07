@@ -6,6 +6,7 @@ import { expect, it, vi } from "vitest";
 import App from "../src/App";
 import type { Schema } from "../src/api/client";
 import "../src/pages/DashboardPage";
+import ObserverSection from "../src/components/ObserverSection";
 
 const { chart } = vi.hoisted(() => ({chart: vi.fn()}));
 vi.mock("../src/components/EChartBox", () => ({
@@ -273,4 +274,40 @@ it("requires an explicit online opt-in and submits an offline request with the p
   const posts = fetch.mock.calls.flatMap(([request]) => request.method === "POST" ? [request] : []);
   expect(posts).toHaveLength(1);
   await expect(posts[0].json()).resolves.toEqual({action:"Ingest",allow_market_http:false});
+});
+
+
+it("shows the V3 bond status, reference target and independent NAV curve", async () => {
+  const signal = {signal_day: "2026-11-27", intended_opening_day: "2026-11-30",
+    primary_codes: ["510500.SH"], v3_codes: ["511010.SH"]};
+  const v3Key = "THREE_PILLAR_V3";
+  const v3Label = "V3 并行前瞻观察 · 非现役主账本指令";
+  const line = {status: "observing", nav_cents: 45100000, cumulative_return_pct: 0.22, anchors: {}};
+  appFetch((request) => {
+    const path = new URL(request.url).pathname;
+    if (path.endsWith("/observer/summary")) return Response.json({...observer, three_pillar: {
+      primary_key: "THREE_PILLAR_60_40", low_vol_key: "THREE_PILLAR_50_50", v3_key: v3Key,
+      xasset_quotes_status: "synced", macro_allocations: [],
+      lines: [
+        {...line, route: "THREE_PILLAR_60_40"},
+        {...line, route: "THREE_PILLAR_50_50"},
+        {...line, route: v3Key, risk_label: v3Label, weak_bond_active: true, attack_target_comparison: signal},
+      ],
+      reference_tickets: [{route: v3Key, label: v3Label, weak_bond_active: true, items: []}],
+    }});
+    if (path.endsWith("/observer/nav")) return Response.json({three_pillar: {points: [
+      {route: "THREE_PILLAR_60_40", day: "2026-11-30", nav_cents: 45200000},
+      {route: v3Key, day: "2026-11-30", nav_cents: 45100000},
+    ]}});
+    return undefined;
+  });
+  render(<QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}>
+    <ObserverSection />
+  </QueryClientProvider>);
+  const card = await screen.findByRole("article", {name: "V3 并行前瞻观察"});
+  expect(within(card).getByText("弱市切债 · 持有 511010.SH")).toBeVisible();
+  expect(within(card).getByText(v3Label)).toBeVisible();
+  expect(within(card).getByRole("button", {name: "查看 510500.SH K 线"})).toBeVisible();
+  expect(await within(card).findByRole("img", {name: "V3 前瞻净值曲线"})).toBeVisible();
+  expect(chart.mock.lastCall?.[0].series[0].data).toEqual([451000]);
 });

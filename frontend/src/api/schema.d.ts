@@ -1023,6 +1023,23 @@ export interface components {
          * @enum {string}
          */
         Action: "DailyAll" | "Collect" | "Ingest" | "VerifyOffline";
+        /** AttackTargetComparison */
+        AttackTargetComparison: {
+            /**
+             * Signal Day
+             * Format: date
+             */
+            signal_day: string;
+            /**
+             * Intended Opening Day
+             * Format: date
+             */
+            intended_opening_day: string;
+            /** Primary Codes */
+            primary_codes: string[];
+            /** V3 Codes */
+            v3_codes: string[];
+        };
         /** Bar */
         Bar: {
             /**
@@ -3507,7 +3524,7 @@ export interface components {
              * Route
              * @enum {string}
              */
-            route: "THREE_PILLAR_60_40" | "THREE_PILLAR_50_50" | "MACRO_GNB_SHARPE_INVVOL";
+            route: "THREE_PILLAR_60_40" | "THREE_PILLAR_50_50" | "MACRO_GNB_SHARPE_INVVOL" | "THREE_PILLAR_V3";
             /**
              * Day
              * Format: date
@@ -4124,6 +4141,11 @@ export interface components {
              */
             macro_key: "MACRO_GNB_SHARPE_INVVOL";
             /**
+             * V3 Key
+             * @constant
+             */
+            v3_key: "THREE_PILLAR_V3";
+            /**
              * Xasset Quotes Status
              * @enum {string}
              */
@@ -4136,7 +4158,7 @@ export interface components {
             /** Etf Coverage */
             etf_coverage: components["schemas"]["SidecarCoverage"][];
             /** Lines */
-            lines: components["schemas"]["PillarLine"][];
+            lines: (components["schemas"]["PillarLine"] | components["schemas"]["V3PillarLine"])[];
             /** Macro Allocations */
             macro_allocations: components["schemas"]["MacroAllocation"][];
             /** Next Monthly Rebalance Day */
@@ -4144,7 +4166,7 @@ export interface components {
             /** Qdii Premium Notice */
             qdii_premium_notice: string | null;
             /** Reference Tickets */
-            reference_tickets: components["schemas"]["ReferenceTicket"][];
+            reference_tickets: (components["schemas"]["ReferenceTicket"] | components["schemas"]["V3ReferenceTicket"])[];
             friction: components["schemas"]["PillarFriction"];
             /**
              * Points
@@ -4333,6 +4355,95 @@ export interface components {
             industries: string[];
             /** Items */
             items: components["schemas"]["StockRow"][];
+        };
+        /** V3PillarAnchor */
+        V3PillarAnchor: {
+            /**
+             * First
+             * Format: date
+             */
+            first: string;
+            /**
+             * Last
+             * Format: date
+             */
+            last: string;
+            /** Sessions */
+            sessions: number;
+            /** Cagr Pct */
+            cagr_pct: number;
+            /** Max Dd Pct */
+            max_dd_pct: number;
+            /** Calmar */
+            calmar: number;
+            /** Top Industry Max Pct */
+            top_industry_max_pct: number | null;
+            /** Etf Hit Rate Pct */
+            etf_hit_rate_pct: number | null;
+            /** Net Return Pct */
+            net_return_pct: number;
+        };
+        /** V3PillarLine */
+        V3PillarLine: {
+            /**
+             * Route
+             * @constant
+             */
+            route: "THREE_PILLAR_V3";
+            /** Risk Label */
+            risk_label: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "observing" | "pending_sidecar_sync" | "awaiting_local_replay";
+            /** As Of */
+            as_of: string | null;
+            /** Nav Cents */
+            nav_cents: number | null;
+            /** Cumulative Return Pct */
+            cumulative_return_pct: number | null;
+            /** Max Drawdown Pct */
+            max_drawdown_pct: number | null;
+            /** Forward Sessions */
+            forward_sessions: number | null;
+            /** Anchors */
+            anchors: {
+                [key: string]: components["schemas"]["V3PillarAnchor"];
+            };
+            /** Weak Bond Active */
+            weak_bond_active: boolean | null;
+            attack_target_comparison: components["schemas"]["AttackTargetComparison"] | null;
+        };
+        /** V3ReferenceTicket */
+        V3ReferenceTicket: {
+            /**
+             * Route
+             * @constant
+             */
+            route: "THREE_PILLAR_V3";
+            /** Label */
+            label: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending_sidecar_sync" | "no_orders_due" | "ready";
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Opening Day */
+            opening_day: string | null;
+            /** Items */
+            items: components["schemas"]["ReferenceOrder"][];
+            /** Qdii Premium Notice */
+            qdii_premium_notice: string | null;
+            /** Weak Bond Active */
+            weak_bond_active: boolean | null;
+            attack_target_comparison: components["schemas"]["AttackTargetComparison"] | null;
+            next_open_attack_target_comparison: components["schemas"]["AttackTargetComparison"] | null;
         };
         /** VolMonitor */
         VolMonitor: {

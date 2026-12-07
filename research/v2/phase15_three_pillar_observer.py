@@ -30,7 +30,9 @@ DB_NAME = "observer_v15.sqlite3"
 MACRO = GNB[2]
 PRIMARY, LOW_VOL = "THREE_PILLAR_60_40", "THREE_PILLAR_50_50"
 MIXES = {PRIMARY: 60, LOW_VOL: 50}
-ROUTES = (PRIMARY, LOW_VOL, MACRO)
+V3 = "THREE_PILLAR_V3"
+ROUTES = (PRIMARY, LOW_VOL, MACRO, V3)
+V3_LABEL = "V3 并行前瞻观察 · 非现役主账本指令"
 RISK_LABEL = "三柱观察盘（前瞻试跑）"
 MACRO_CODES = (GOLD, NASDAQ, BOND)
 MACRO_NAMES = dict(zip(MACRO_CODES, ("黄金", "纳指100", "5年国债"), strict=True))
@@ -122,8 +124,9 @@ def signed_funds():
     return panel_manifest, panel, actions, tape
 
 
-@lru_cache(maxsize=2)
-def anchors(reports_dir):
+@lru_cache(maxsize=3)
+def anchors(reports_dir, capital=None):
+    """Load Phase 14 anchors and the V3 S0 anchors for an explicit capital tier."""
     from research.pit.pit_backtest_engine import read_rows
 
     folder = reports_dir / "phase14_three_pillar"
@@ -131,7 +134,7 @@ def anchors(reports_dir):
     expected = fs.load(folder / "phase14_manifest.json")["report_sha256"][path.name]
     fs.require(digest(path) == expected, "Phase 14 三柱锚点身份不符")
     keys = {f"E4M__{MACRO}__{mix}_{100-mix}": route for route, mix in MIXES.items()} | {MACRO: MACRO}
-    result = {route: {} for route in ROUTES}
+    result = {route: {} for route in (*MIXES, MACRO)}
     for row in read_rows(path):
         if (row["key"] in keys and row["window"] in ("W1", "OOS", "STRESS_2018")
                 and (row["capital"], row["level"], row["clock"]) == ("450000", "3", "ANN")):
@@ -139,6 +142,19 @@ def anchors(reports_dir):
             result[keys[row["key"]]][row["window"]] = dict(first=row["first"], last=row["last"],
                 sessions=int(row["sessions"]), **{m: round(float(row[m]), 2) if row[m] else None for m in metrics})
     fs.require(all(len(windows) == 3 for windows in result.values()), "Phase 14 三柱历史锚点不完整")
+    if capital is None:
+        return result
+    stress = fs.load(reports_dir / "three_pillar_v3_stress/verdict.json")
+    fs.require(stress["market_http_requests"] == 0 and stress["s0_audit"]["daily_cent_matches"] == 4,
+               "V3 压测 S0 未通过签发对账")
+    signed, = (row["books"][V3] for row in stress["runs"]
+               if row["scenario"] == "S0_BASE_L3" and row["capital_rmb"] == capital)
+    result[V3] = {
+        window: ({key: signed[window][key] for key in ("first", "last", "sessions", "net_return_pct",
+                                                        "cagr_pct", "max_dd_pct", "calmar")}
+                 | dict(top_industry_max_pct=None, etf_hit_rate_pct=None))
+        for window in ("IS", "OOS", "W_Bear")
+    }
     return result
 
 
@@ -162,6 +178,12 @@ def simulate(market, span, defense, attack, industries):
     momentum = ETFMomentum(market.etf.adjusted, market.etf.opened)
     schedule = {i: macro_weights(MACRO, momentum, i, market.etf.codes)
                 for i in sorted(market.month_end) if market.days[i] <= span[1]}
+    from research.v2.phase25a_zero_http_audit import umbrella_rules
+
+    end = bisect_right(market.days, span[1])
+    attack_prefix = {i: picks for i, picks in attack.items() if i < end}
+    rules, _ = umbrella_rules(market, attack_prefix, schedule, end)
+    v3_attack, weak_bond = rules["U1_WEAK_BOND"]
     books = {}
     for capital in CAPITALS:
         macro = macro_replay(market, span, capital, settings, MACRO, schedule)
@@ -172,6 +194,27 @@ def simulate(market, span, defense, attack, industries):
             macro_leg = macro_replay(market, span, capital - size, settings, MACRO, schedule)
             books[route, capital] = (blend(attack_leg, macro_leg, market.days, capital, mix / 100),
                                      {BASE: attack_leg, MACRO: macro_leg})
+        comparison = None
+
+        def record_v3_target(signal, active, primary_picks):
+            nonlocal comparison
+            v3_picks = weak_bond(signal, active, primary_picks)
+            comparison = dict(signal_day=market.days[signal], intended_opening_day=market.days[signal + 1],
+                              primary_codes=[market.etf.codes[i] for i in primary_picks],
+                              v3_codes=[market.etf.codes[i] for i in v3_picks])
+            return v3_picks
+
+        equity_size = capital * MIXES[PRIMARY] // 100
+        v3_leg = defense_replay(market, span, equity_size, settings, BASE, defense, v3_attack, industries,
+                                attack_override=record_v3_target)
+        macro_leg = books[PRIMARY, capital][1][MACRO]
+        v3_book = blend(v3_leg, macro_leg, market.days, capital, MIXES[PRIMARY] / 100)
+        v3_book["v3_status"] = dict(
+            weak_bond_active=any(p["asset"] == "etf" and p["code"] == BOND and p["shares"] > 0
+                                 for p in v3_leg["closing_positions"]),
+            attack_target_comparison=comparison,
+        )
+        books[V3, capital] = (v3_book, {"E4M": v3_leg, MACRO: macro_leg})
     return books
 
 
@@ -196,7 +239,7 @@ def persist(path, days, books, status):
             for i, fill in enumerate(leg["fills"]):
                 fills.append((fill["day"], route, capital, name, i, encode({k: int(v) if isinstance(v, np.integer)
                                                                             else v for k, v in fill.items()})))
-        if route in MIXES:
+        if route in MIXES or route == V3:
             costs.append((route, capital, route, encode(book["costs"])))
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(path, timeout=30)) as db:
@@ -249,10 +292,17 @@ def reference_tickets(books, calendar, as_of, preview=None):
     index = bisect_right(calendar, as_of)
     opening = calendar[index] if index < len(calendar) else None
     tickets = {}
+    v3 = {f"{route}/{capital}": book["v3_status"] | dict(label=V3_LABEL, next_open_attack_target_comparison=None)
+          for (route, capital), (book, _) in books.items() if route == V3}
     if opening and preview:
         market, span_start, defense, attack, industries = preview
         projected = simulate(market, (span_start, opening), defense, attack, industries)
-        for (route, capital), (_, legs) in projected.items():
+        for (route, capital), (book, legs) in projected.items():
+            key = f"{route}/{capital}"
+            if route == V3:
+                target = book["v3_status"]["attack_target_comparison"]
+                if target and target["intended_opening_day"] == opening:
+                    v3[key]["next_open_attack_target_comparison"] = target
             items = []
             for name, leg in legs.items():
                 balances = {r["code"]: r["shares"] for r in books[route, capital][1][name]["closing_positions"]}
@@ -269,8 +319,8 @@ def reference_tickets(books, calendar, as_of, preview=None):
                                       leg=name, asset="etf" if etf else "stock",
                                       reference_price_rmb=int(fill["price"]) / (1000 if etf else 100),
                                       current_shares=int(before), target_shares=int(before + change), shares_delta=change))
-            tickets[f"{route}/{capital}"] = items
-    return dict(label=TICKET_LABEL, as_of=as_of, opening_day=opening, items=tickets)
+            tickets[key] = items
+    return dict(label=TICKET_LABEL, as_of=as_of, opening_day=opening, items=tickets, v3=v3)
 
 
 def refresh(settings, *, through=None, allow_market_http=False):

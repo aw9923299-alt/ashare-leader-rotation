@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, type Schema } from "../api/client";
 import { useCapital } from "../state";
 import { cents, pct, text } from "../utils/format";
+import EChartBox from "./EChartBox";
 import SecurityCode from "./SecurityCode";
 import { Panel, QueryNotice } from "./ui";
 
@@ -20,6 +21,44 @@ function MacroAllocation({target}: {target: Schema["MacroAllocation"]}) {
   </li>;
 }
 
+function V3Observation({line, reference, capital}: {
+  line: Schema["V3PillarLine"];
+  reference?: Schema["V3ReferenceTicket"];
+  capital: ReturnType<typeof useCapital>;
+}) {
+  const nav = useQuery({queryKey: ["observer", "nav", capital], enabled: line.status === "observing",
+    queryFn: ({signal}) => api.observerNav({capital_rmb: capital}, signal)});
+  const points = nav.data?.three_pillar?.points?.filter((point) => point.route === line.route) ?? [];
+  const next = reference?.next_open_attack_target_comparison;
+  const target = next ?? line.attack_target_comparison;
+  return <article aria-label="V3 并行前瞻观察" className="observer-card pillar-v3">
+    <h3>V3 并行前瞻观察</h3>
+    <p>{line.risk_label}</p>
+    {line.weak_bond_active && <span className="badge risk-observer">弱市切债 · 持有 511010.SH</span>}
+    <dl className="pillar-values">
+      <div><dt>前瞻净值</dt><dd>{cents(line.nav_cents)}</dd></div>
+      <div><dt>累计收益</dt><dd>{pct(line.cumulative_return_pct, true)}</dd></div>
+      <div><dt>前瞻状态</dt><dd>{status[line.status]}</dd></div>
+    </dl>
+    {target && <div>
+      <p>{next ? "下次开盘参考目标" : "最近确认的进攻目标"} · 信号 {target.signal_day} · 开盘 {target.intended_opening_day}</p>
+      <ul>
+        <li>60/40 {target.primary_codes.length ? target.primary_codes.map((code) => <SecurityCode key={code} code={code} />) : "—"}</li>
+        <li>V3 {target.v3_codes.length ? target.v3_codes.map((code) => <SecurityCode key={code} code={code} />) : "—"}</li>
+      </ul>
+    </div>}
+    {line.status === "observing" && <QueryNotice query={nav} />}
+    {points.length > 0 && <EChartBox label="V3 前瞻净值曲线" option={{
+      grid: {left: 12, right: 16, top: 18, bottom: 12, containLabel: true},
+      tooltip: {trigger: "axis"},
+      xAxis: {type: "category", data: points.map((point) => point.day)},
+      yAxis: {type: "value", name: "元", scale: true},
+      series: [{name: "V3 前瞻净值", type: "line", data: points.map((point) => point.nav_cents / 100),
+        showSymbol: points.length === 1}],
+    }} />}
+  </article>;
+}
+
 export default function ObserverSection() {
   const capital = useCapital();
   const query = useQuery({queryKey: ["observer", "summary", capital],
@@ -29,6 +68,8 @@ export default function ObserverSection() {
   const primary = pillar?.lines.find((line) => line.route === pillar.primary_key);
   const lowVol = pillar?.lines.find((line) => line.route === pillar.low_vol_key);
   const mainTicket = pillar?.reference_tickets.find((ticket) => ticket.route === pillar.primary_key);
+  const v3 = pillar?.lines.find((line) => line.route === pillar.v3_key);
+  const v3Ticket = pillar?.reference_tickets.find((ticket) => ticket.route === pillar.v3_key);
   const pending = pillar?.xasset_quotes_status === "pending_sidecar_sync";
 
   return <section id="phase12-observer" className="observer-section" aria-label="下一代全天候三柱并行观察">
@@ -75,7 +116,7 @@ export default function ObserverSection() {
             2018 回撤 {pct(lowVol.anchors.STRESS_2018?.max_dd_pct)}</p>
           <h4>下次月末调仓日</h4>
           <p className="mono">{text(pillar.next_monthly_rebalance_day)}</p>
-          <p>月末收盘确认压舱权重，次月首个交易日开盘撮合。两条组合线每年首个交易日调回原比例。</p>
+          <p>月末收盘确认压舱权重，次月首个交易日开盘撮合。各组合线在每年首个交易日调回各自比例。</p>
           <details className="pillar-details">
             <summary>Phase 12 归档观察线</summary>
             {data?.lines.map((line) => <div key={line.route} className="pillar-archive">
@@ -87,6 +128,7 @@ export default function ObserverSection() {
             </div>)}
           </details>
         </article>
+        {v3 && <V3Observation line={v3} reference={v3Ticket} capital={capital} />}
       </div>}
     </Panel>
   </section>;
