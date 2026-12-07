@@ -14,7 +14,7 @@ from backend.app.config import ROOT, Settings
 from backend.app.db import read_snapshot
 from backend.app.main import create_app
 from backend.app.services.ops_service import lock
-from backend.export_openapi import contents
+from backend.export_openapi import contents, phase24_contents, phase26_contents
 from core.integrity import sha256_file
 from scripts.run_phase5a_multi_shadow import forbid_http
 
@@ -49,8 +49,17 @@ class ApiContract(unittest.TestCase):
         document = self.client.get("/openapi.json").json()
         self.assertEqual(document["openapi"],"3.1.0")
         self.assertTrue(document["paths"]["/api/v1/ops/jobs"]["post"]["operationId"]=="submitJob")
-        for path,data in contents().items():
+        exported = contents() | phase24_contents() | phase26_contents()
+        self.assertEqual(len(exported), 6)
+        for path,data in exported.items():
             self.assertEqual(path.read_text(encoding="utf-8"),data)
+        phase26 = self.get("paper/openapi.json")
+        self.assertEqual(phase26["openapi"], "3.1.0")
+        self.assertEqual(len(phase26["paths"]), 10)
+        self.assertIn("post", phase26["paths"]["/api/v1/paper/portfolios/bootstrap-default"])
+        self.assertTrue(all(path.startswith("/api/v1/paper/") for path in phase26["paths"]))
+        self.assertTrue(phase26["paths"].keys().isdisjoint(document["paths"]))
+        self.assertFalse(any(name.startswith(("Paper", "Phase26")) for name in document["components"]["schemas"]))
         self.assertTrue(self.get("health")["sqlite_readonly"])
         result = self.get("health/integrity")
         self.assertTrue(result["ok"],result)

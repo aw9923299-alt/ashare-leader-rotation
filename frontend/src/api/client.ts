@@ -1,8 +1,11 @@
 import createClient from "openapi-fetch";
 import type { components, operations, paths } from "./schema";
 import type { components as Phase24Components, paths as Phase24Paths } from "./phase24-schema";
+import type { components as Phase26Components, operations as Phase26Operations, paths as Phase26Paths } from "./phase26-schema";
 
 export type Schema = components["schemas"];
+export type PaperSchema = Phase26Components["schemas"];
+export type PaperQueryOf<Id extends keyof Phase26Operations> = NonNullable<Phase26Operations[Id]["parameters"]["query"]>;
 export type QueryOf<Id extends keyof operations> = NonNullable<operations[Id]["parameters"]["query"]>;
 
 const http = createClient<paths>({
@@ -13,6 +16,11 @@ const http24 = createClient<Phase24Paths>({
   baseUrl: window.location.origin,
   fetch: (request) => globalThis.fetch(request),
 });
+const http26 = createClient<Phase26Paths>({
+  baseUrl: window.location.origin,
+  fetch: (request) => globalThis.fetch(request),
+});
+const paperHeader = {"x-shadow-ops": "1"};
 
 export class ApiError extends Error {
   constructor(
@@ -53,6 +61,38 @@ export type DataCenterRunRequest = NonNullable<operations["startDataCenterRun"][
 export type DataCenterRun = Schema["DataCenterRun"] | Phase24Components["schemas"]["Phase24FuturesRun"];
 
 export const api = {
+  paperModels: (signal?: AbortSignal) => read(http26.GET("/api/v1/paper/models", {signal})),
+  bootstrapDefaultPaperPortfolios: (body: PaperSchema["Phase26BootstrapDefaultRequest"]) =>
+    read(http26.POST("/api/v1/paper/portfolios/bootstrap-default", {params: {header: paperHeader}, body})),
+  paperPortfolios: (query: PaperQueryOf<"getPaperPortfolios">, signal?: AbortSignal) =>
+    read(http26.GET("/api/v1/paper/portfolios", {params: {query}, signal})),
+  createPaperPortfolio: (body: PaperSchema["PaperCreate"]) =>
+    read(http26.POST("/api/v1/paper/portfolios", {params: {header: paperHeader}, body})),
+  patchPaperPortfolio: (portfolio_id: string, body: PaperSchema["PaperPatch"]) =>
+    read(http26.PATCH("/api/v1/paper/portfolios/{portfolio_id}", {params: {path: {portfolio_id}, header: paperHeader}, body})),
+  deletePaperPortfolio: (portfolio_id: string) =>
+    read(http26.DELETE("/api/v1/paper/portfolios/{portfolio_id}", {params: {path: {portfolio_id}, header: paperHeader}})),
+  previewPaperRebalance: (portfolio_id: string, body: PaperSchema["PaperRebalanceRequest"]) =>
+    read(http26.POST("/api/v1/paper/portfolios/{portfolio_id}/rebalance-preview", {
+      params: {path: {portfolio_id}, header: paperHeader}, body,
+    })),
+  executePaperRebalance: (portfolio_id: string, body: PaperSchema["PaperRebalanceRequest"]) =>
+    read(http26.POST("/api/v1/paper/portfolios/{portfolio_id}/rebalance", {
+      params: {path: {portfolio_id}, header: paperHeader}, body,
+    })),
+  syncPaperPortfolios: () => read(http26.POST("/api/v1/paper/sync", {params: {header: paperHeader}})),
+  paperAnalytics: (portfolio_id: string, signal?: AbortSignal) =>
+    read(http26.GET("/api/v1/paper/portfolios/{portfolio_id}/analytics", {params: {path: {portfolio_id}}, signal})),
+  paperFills: async (portfolio_id: string, offset: number, limit: number, signal?: AbortSignal) => {
+    const result = await read(http26.GET("/api/v1/paper/portfolios/{portfolio_id}/fills", {
+      params: {path: {portfolio_id}, query: {offset, limit, format: "json"}}, signal,
+    }));
+    if (typeof result === "string") throw new ApiError(502, "invalid_paper_fills", "成交流水响应格式有误");
+    return result;
+  },
+  paperFillsExport: (portfolio_id: string) => "/api/v1/paper/portfolios/" + encodeURIComponent(portfolio_id) + "/fills?format=csv",
+  paperCompare: (query: PaperQueryOf<"comparePaperPortfolios">, signal?: AbortSignal) =>
+    read(http26.GET("/api/v1/paper/compare", {params: {query}, signal})),
   dataCenterOverview: (signal?: AbortSignal) => read(http.GET("/api/v1/data-center/overview", {signal})),
   dataCenterRuns: (signal?: AbortSignal) => read(http24.GET("/api/v1/data-center/phase24/runs", {signal})),
   dataCenterRun: (run_id: string, signal?: AbortSignal) =>

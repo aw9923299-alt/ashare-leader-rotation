@@ -1,0 +1,137 @@
+"""Hand off paper sync from DailyAll to an independent, offline worker."""
+
+import argparse
+from datetime import date
+import json
+import time
+from uuid import uuid4
+
+from backend.app.config import Settings
+from backend.app.services.phase19_offline import forbid_http
+from core.integrity import IntegrityError, require_runtime_guard
+from research.v2.audit import now, write_json
+
+
+REQUEST = "sync_request.json"
+STATUS = "sync_status.json"
+LOCK = "sync_worker.lock"
+POLL_SECONDS = 2
+RETRY_SECONDS = 30
+
+
+def queue_dir(settings):
+    directory = settings.shadow_dir / "paper"
+    if directory.is_symlink() or directory.resolve() != directory.absolute():
+        raise IntegrityError("Paper sync directory refuses linked paths")
+    for name in (REQUEST, STATUS, LOCK):
+        path = directory / name
+        if path.is_symlink() or (path.exists() and (not path.is_file() or path.stat().st_nlink != 1)):
+            raise IntegrityError("Paper sync queue refuses linked paths")
+    return directory
+
+
+def enqueue(settings, day):
+    if settings.api_read_only:
+        return {"state": "read_only", "market_http_requests": 0}
+    row = {"request_id": uuid4().hex, "day": date.fromisoformat(day).isoformat(), "requested_at": now()}
+    directory = queue_dir(settings)
+    directory.mkdir(exist_ok=True)
+    # Sync walks missing sessions, so the latest request also covers earlier ones.
+    write_json(directory / REQUEST, row)
+    return row | {"state": "queued", "market_http_requests": 0}
+
+
+def sync_once(settings):
+    from backend.app.services.paper_portfolio_service import sync
+
+    return sync(settings)
+
+
+def process_pending(settings):
+    if settings.api_read_only:
+        return None
+    directory = queue_dir(settings)
+    request, status = directory / REQUEST, directory / STATUS
+    if not request.is_file():
+        return None
+    from backend.app.services.ops_service import Busy, lock
+
+    try:
+        with lock(directory / LOCK):
+            row = json.loads(request.read_bytes())
+            previous = json.loads(status.read_bytes()) if status.is_file() else {}
+            if previous.get("request_id") == row["request_id"] and previous.get("state") == "succeeded":
+                return None
+            started = row | {"started_at": now()}
+            write_json(status, started | {"state": "running"})
+            with forbid_http() as audit:
+                try:
+                    outcome = sync_once(settings)
+                    if audit["market_http_requests"]:
+                        raise RuntimeError("Paper sync attempted network access")
+                except Exception as exc:
+                    outcome = {"state": "failed", "error": type(exc).__name__}
+                else:
+                    outcome = outcome | {"state": "succeeded"}
+            result = started | outcome | audit | {"finished_at": now()}
+            # Record the generation we consumed, even if DailyAll queued another while we ran.
+            write_json(status, result)
+            return result
+    except Busy:
+        return None
+
+
+def serve(settings):
+    while True:
+        result = process_pending(settings)
+        if result:
+            print(json.dumps(result, ensure_ascii=False), flush=True)
+        time.sleep(RETRY_SECONDS if result and result["state"] == "failed" else POLL_SECONDS)
+
+
+def main():
+    require_runtime_guard()
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--enqueue", metavar="DAY", help="Queue an offline sync and return immediately")
+    mode.add_argument("--worker", action="store_true", help="Consume queued work independently of the daily worker")
+    mode.add_argument("--bootstrap-default", action="store_true", help="Initialize and mark the default comparison suite")
+    parser.add_argument("--capital", type=int, metavar="RMB", help="Initial cash per default portfolio")
+    parser.add_argument("--start-mode", choices=("latest", "backfill"), help="Starting session for default portfolios")
+    args = parser.parse_args()
+    if (args.capital is not None or args.start_mode) and not args.bootstrap_default:
+        parser.error("--capital and --start-mode require --bootstrap-default")
+    settings = Settings.from_env()
+    if args.worker:
+        serve(settings)
+        return
+    if args.enqueue:
+        result = enqueue(settings, args.enqueue)
+    elif settings.api_read_only:
+        result = {"status": "read_only", "market_http_requests": 0}
+    else:
+        with forbid_http() as audit:
+            if args.bootstrap_default:
+                from pydantic import ValidationError
+
+                from backend.app.phase26_schemas import Phase26BootstrapDefaultRequest
+                from backend.app.services import paper_portfolio_service as paper
+
+                options = {key: value for key, value in {"initial_cash_rmb": args.capital,
+                                                         "start_mode": args.start_mode}.items() if value is not None}
+                try:
+                    request = Phase26BootstrapDefaultRequest(**options)
+                except ValidationError as exc:
+                    parser.error(str(exc))
+                result = paper.bootstrap_default(settings, request)
+                result["sync"] = paper.sync(settings, default_suite_only=True)
+            else:
+                result = sync_once(settings)
+            result.update(audit)
+        if result["market_http_requests"]:
+            raise RuntimeError("Paper sync attempted network access")
+    print(json.dumps(result, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

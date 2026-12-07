@@ -32,6 +32,8 @@ services:
   cockpit:
     <<: *shadow-image
     restart: unless-stopped
+    depends_on:
+      - paper-sync
     ports:
       - "${SHADOW_COCKPIT_BIND_IP:-127.0.0.1}:8000:8000"
     environment:
@@ -47,6 +49,19 @@ services:
       PHASE7A_BASIC_AUTH_PASS: "${PHASE7A_BASIC_AUTH_PASS:-}"
       PHASE7A_TRUST_PROXY_HEADERS: "${PHASE7A_TRUST_PROXY_HEADERS:-0}"
       PHASE7A_UVICORN_FORWARDED_ALLOW_IPS: "${PHASE7A_UVICORN_FORWARDED_ALLOW_IPS:-}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  paper-sync:
+    <<: *shadow-image
+    restart: unless-stopped
+    network_mode: none
+    entrypoint: ["python", "-B", "-X", "utf8", "-m", "scripts.sync_paper_portfolios"]
+    command: ["--worker"]
+    healthcheck:
+      disable: true
+    environment:
+      PHASE7A_DIR: /data/shadow
+      PHASE7A_SQLITE_TIMEOUT_MS: "${PHASE7A_SQLITE_TIMEOUT_MS:-30000}"
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
   worker:

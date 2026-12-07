@@ -104,6 +104,8 @@ case "$action" in
                 printf 'Phase 19 SyncHardData warning\n' >&2
             "$python_bin" -B -X utf8 -m scripts.sync_phase19_csi800_observer --date "$day" ||
                 printf 'Phase 19 SyncCsi800Observer warning\n' >&2
+            "$python_bin" -B -X utf8 -m scripts.sync_paper_portfolios --enqueue "$day" ||
+                printf 'Phase 26 PaperSync enqueue warning\n' >&2
         fi
         exit "$code" ;;
 esac

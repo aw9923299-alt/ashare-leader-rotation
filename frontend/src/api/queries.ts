@@ -1,6 +1,32 @@
 import { queryOptions, useQueryClient } from "@tanstack/react-query";
 import { api } from "./client";
-import type { DataCenterRun, QueryOf, Schema } from "./client";
+import type { DataCenterRun, PaperQueryOf, QueryOf, Schema } from "./client";
+
+export const paperModelsQuery = queryOptions({
+  queryKey: ["paper", "models"],
+  queryFn: ({signal}) => api.paperModels(signal),
+});
+export const paperPortfoliosQuery = queryOptions({
+  queryKey: ["paper", "portfolios"],
+  queryFn: ({signal}) => api.paperPortfolios({status: "all"}, signal),
+});
+export const paperAnalyticsQuery = (id: string) => queryOptions({
+  queryKey: ["paper", "analytics", id],
+  queryFn: ({signal}) => api.paperAnalytics(id, signal),
+});
+export const paperFillsQuery = (id: string, offset: number, limit: number) => queryOptions({
+  queryKey: ["paper", "fills", id, offset, limit],
+  queryFn: ({signal}) => api.paperFills(id, offset, limit, signal),
+});
+export const paperCompareQuery = (ids: string[], align: PaperQueryOf<"comparePaperPortfolios">["align"]) => queryOptions({
+  queryKey: ["paper", "compare", ids, align],
+  queryFn: ({signal}) => api.paperCompare({ids: ids.join(","), align}, signal),
+  enabled: ids.length >= 2,
+});
+export function useRefreshPaper() {
+  const client = useQueryClient();
+  return () => client.invalidateQueries({queryKey: ["paper"]});
+}
 
 export const healthQuery = queryOptions({
   queryKey: ["health"],

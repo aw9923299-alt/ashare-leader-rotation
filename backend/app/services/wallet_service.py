@@ -75,19 +75,22 @@ CREATE INDEX IF NOT EXISTS idx_trade_plans_status_day
 """
 
 
-def wallet_path(settings):
-    root = settings.shadow_dir
-    folder = root / "wallet"
-    path = folder / "wallet_user.sqlite3"
+def isolated_sqlite_path(root, directory, filename, protected):
+    folder = root / directory
+    path = folder / filename
     if folder.resolve().parent != root.resolve():
-        raise IntegrityError("wallet directory leaves the configured runtime directory")
+        raise IntegrityError("SQLite directory leaves the configured runtime directory")
     for item in (folder, path, Path(str(path) + "-wal"), Path(str(path) + "-shm"), Path(str(path) + "-journal")):
-        if item.is_symlink() or (item.exists() and item.resolve() != item):
-            raise IntegrityError("wallet storage refuses linked paths")
+        if item.is_symlink() or (item.exists() and item.resolve() != item.absolute()):
+            raise IntegrityError("SQLite storage refuses linked paths")
         if item.is_file() and (item.stat().st_nlink != 1 or
-                               settings.database.is_file() and item.samefile(settings.database)):
-            raise IntegrityError("wallet storage must not alias the shadow ledger")
-    return path
+                               any(other.is_file() and item.samefile(other) for other in protected)):
+            raise IntegrityError("SQLite storage must not alias a protected ledger")
+    return path.absolute()
+
+
+def wallet_path(settings):
+    return isolated_sqlite_path(settings.shadow_dir, "wallet", "wallet_user.sqlite3", (settings.database,))
 
 
 def wallet_connection(path, *, write):

@@ -59,6 +59,14 @@ curl -fsS 'http://127.0.0.1:8000/api/v1/observer/summary?capital_rmb=450000' |
 
 刷新输出应显示 `market_http_requests=0`。分别用 `450000` 和 `2000000` 查询，核对 `primary_key`、`v3_key`、V3 的 IS/OOS/W_Bear 参考锚点及参考票。已核验侧车覆盖最新已入账会话时，通过 `/api/v1/observer/nav` 核对 V3 曲线点。`pending_sidecar_sync` 表示等待既有侧车同步。已启用 API 认证的环境使用现有认证访问。例行 `DailyAll` 沿用现有侧车刷新入口。 [OpenAPI 契约](backend/openapi_phase25.json)
 
+## Phase 26 模拟持仓
+
+在个人量化工作台打开 `/paper`，可用不同资金和滑点口径绑定模型，预览开盘调仓、记入模拟成交，以及比较多仓净值与执行偏差。模拟账本位于 `{PHASE7A_DIR}/paper/paper_portfolios.sqlite3`，历史起跑范围以模型选择器显示的本地信号为准。
+
+首次使用请将 `PHASE7A_DIR` 指向已有入账会话和三柱侧车的运行目录。Windows 用仓库 Python 3.11 运行 `.\.venv\Scripts\python.exe -B -X utf8 scripts/run_phase15_observer.py` 刷新 V3，再启动工作台。在 `/paper` 可先用 ¥150,000 的 V3 与 ¥1,000,000 的 E4M 做历史回溯，勾选两仓进入 PK。用前瞻模式体验手动调仓时，等待相应开盘行情入账后生成预览。
+
+[阿里云首次联调](deploy/README.md#phase-26-模拟持仓) · [Phase 26 API](docs/api_contract_phase26.md)
+
 ## 原包导入基线
 
 2026-11-23 从 `rotation_v4_0_python_backend.zip` 导入，原策略、配置与研究结果保留；两份冻结引擎的字节哈希与初始化蓝图一致。详见 [初始化与验证记录](docs/INITIALIZATION.md)。
