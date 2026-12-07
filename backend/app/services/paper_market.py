@@ -30,7 +30,8 @@ CATALOG = {
     shadow.V5: ("V5 波动率增强", SHADOW, "波动率控制", "沿用防御袖子，以波动率和再平衡阈值控制 ETF 仓位。"),
     shadow.C3: ("C3 探索", SHADOW, "探索观察", "月初执行的多因子股票组合。"),
 }
-SOURCE_ERRORS = (OSError, sqlite3.Error, IntegrityError, KeyError, IndexError, ValueError, RuntimeError, AssertionError, TypeError)
+SOURCE_ERRORS = (OSError, sqlite3.Error, IntegrityError, KeyError, IndexError, ValueError, RuntimeError,
+                 AssertionError, TypeError, ImportError)
 MARKET_LOCK = RLock()
 
 
