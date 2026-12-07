@@ -1,0 +1,3278 @@
+{
+  "market_http_requests": 0,
+  "source_is_lock_sha256": "c2812d4bf25d7c1da55bded4b42dcfde6414e20a54b73d307d4d0388be5074a2",
+  "source_files_preserved": 36,
+  "forecast_matched_months": 123,
+  "reconciled_baseline_books": 12,
+  "is_sessions": 1717,
+  "oos_sessions": 926,
+  "oos_first": "2023-01-30",
+  "oos_last": "2026-11-20",
+  "inference": {
+    "draws": 2000,
+    "block_sessions": 20,
+    "seed": 250235,
+    "alternative": "positive",
+    "holm_tests_per_capital": 12
+  },
+  "mechanisms": {
+    "uniform_threshold_bp": 35.0,
+    "retain": 5,
+    "wider_retain": 10,
+    "slots": 3,
+    "max_swaps": 1
+  },
+  "implementation_sha256": {
+    "scripts/run_phase25_turnover_attribution.py": "3ab3c41841926d00fe70cd6d666f5112f8d91631b6b9e80226ed0f6d7439add9",
+    "research/v2/phase25_turnover_attribution.py": "476f5b52c0fa3448ac32ffd3737ddcc4bb0fe6cca2324feae8f9e43617949e9d",
+    "tests/test_phase25_turnover_attribution.py": "41c811354d4df49ce85d87b6e7af7182a605cddd693076750d0f55156f17b884"
+  },
+  "coverage": {
+    "stock_issues": 0,
+    "etf_issues": 0,
+    "stock_coverage": {
+      "stocks": 667,
+      "membership_rows": 42600,
+      "sessions": 2887,
+      "first": "2015-01-05",
+      "last": "2026-11-20"
+    },
+    "etf_coverage": {
+      "510050.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "510300.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "510500.SH": {
+        "rows": 2885,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "159915.SZ": {
+        "rows": 2886,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "588000.SH": {
+        "rows": 1459,
+        "first": "2020-11-16",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      }
+    },
+    "production_replay": "not_executed_v2_research_only"
+  },
+  "frozen_sha256": {
+    "engine.py": "090dc7f92ca6f90f4e76ad07a5606dfbbac7a044e87ab572215dce54d38bda80",
+    "offline/engine.js": "26094e36ba5c79a243cce72fa5604e723fd485f851da237360b6228bc05ef945",
+    "engine_integrity.json": "441c57845c62484caeef7ef87b610371e3ab40d71b649bc2807be5adc70f18c0"
+  },
+  "runs": [
+    {
+      "capital_rmb": 450000,
+      "model": "VALUEDIV_MONTHLY",
+      "mechanism": "NO_GATE",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.46,
+        "price_5_7_stock_session_pct": 23.90208783297336,
+        "bank_stock_session_pct": 71.38228941684665,
+        "bank_any_session_pct": 97.51619870410367,
+        "top3": [
+          {
+            "code": "601919.SH",
+            "holding_sessions": 510
+          },
+          {
+            "code": "600015.SH",
+            "holding_sessions": 432
+          },
+          {
+            "code": "601169.SH",
+            "holding_sessions": 413
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601169.SH",
+          "industry": "银行",
+          "close_rmb": 4.27
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601919.SH",
+          "industry": "水运",
+          "close_rmb": 10.42
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 35.69187777777778,
+        "cagr_pct": 4.427930402937896,
+        "max_dd_pct": -36.57916096411606,
+        "sharpe": 0.32568238975125585,
+        "calmar": 0.12105062790482453,
+        "period_oneway_turnover_pct": 1490.0313848451112,
+        "ann_oneway_turnover_pct_true": 210.0102476019318,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.183459914265883,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 610613.45,
+        "proposed_swaps": 36,
+        "allowed_swaps": 36,
+        "forced_exits": 3,
+        "voluntary_exits": 36
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 119.17134645494625,
+        "cagr_pct": 22.89881040987638,
+        "max_dd_pct": -22.428708480707304,
+        "sharpe": 1.342849642318043,
+        "calmar": 1.020959830548132,
+        "period_oneway_turnover_pct": 746.7434586918243,
+        "ann_oneway_turnover_pct_true": 195.15325810304697,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.7790067882938906,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 1338289.72,
+        "proposed_swaps": 22,
+        "allowed_swaps": 22,
+        "forced_exits": 0,
+        "voluntary_exits": 22
+      },
+      "oos_delta_net_pp": 0.0,
+      "paired_p": null,
+      "holm_p": null
+    },
+    {
+      "capital_rmb": 450000,
+      "model": "VALUEDIV_MONTHLY",
+      "mechanism": "ORIGINAL_COST",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.1,
+        "price_5_7_stock_session_pct": 37.221022318214544,
+        "bank_stock_session_pct": 100.0,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "601328.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601398.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601939.SH",
+            "holding_sessions": 852
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601398.SH",
+          "industry": "银行",
+          "close_rmb": 4.33
+        },
+        {
+          "code": "601939.SH",
+          "industry": "银行",
+          "close_rmb": 5.63
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 35.619066666666676,
+        "cagr_pct": 4.41997410722843,
+        "max_dd_pct": -32.492221291495284,
+        "sharpe": 0.3632322857534208,
+        "calmar": 0.13603176180464283,
+        "period_oneway_turnover_pct": 132.74181766963827,
+        "ann_oneway_turnover_pct_true": 18.70909719047901,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.19609758642669,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 610285.8,
+        "proposed_swaps": 154,
+        "allowed_swaps": 1,
+        "forced_exits": 0,
+        "voluntary_exits": 1
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 148.41940775944647,
+        "cagr_pct": 27.011432527725887,
+        "max_dd_pct": -16.293327224293243,
+        "sharpe": 1.4814527544805676,
+        "calmar": 1.6578217669041853,
+        "period_oneway_turnover_pct": 81.16392144475515,
+        "ann_oneway_turnover_pct_true": 21.21130560435286,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.6886578425384043,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 1516068.37,
+        "proposed_swaps": 132,
+        "allowed_swaps": 1,
+        "forced_exits": 0,
+        "voluntary_exits": 1
+      },
+      "gate_cross_check": {
+        "IS": {
+          "全部": {
+            "proposed": 154,
+            "original_allowed": 1,
+            "uniform_allowed": 1,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 11
+          },
+          "5–7": {
+            "proposed": 94,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 7
+          },
+          "银行": {
+            "proposed": 154,
+            "original_allowed": 1,
+            "uniform_allowed": 1,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 11
+          },
+          ">7": {
+            "proposed": 23,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 3
+          },
+          "<5": {
+            "proposed": 37,
+            "original_allowed": 1,
+            "uniform_allowed": 1,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 1
+          }
+        },
+        "OOS": {
+          "全部": {
+            "proposed": 132,
+            "original_allowed": 1,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 1,
+            "fees_only_extra": 35
+          },
+          "<5": {
+            "proposed": 12,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 0
+          },
+          "银行": {
+            "proposed": 132,
+            "original_allowed": 1,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 1,
+            "fees_only_extra": 35
+          },
+          "5–7": {
+            "proposed": 51,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 5
+          },
+          ">7": {
+            "proposed": 69,
+            "original_allowed": 1,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 1,
+            "fees_only_extra": 30
+          }
+        }
+      },
+      "oos_delta_net_pp": 29.248061304500304,
+      "paired_p": 0.3098450774612694,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 450000,
+      "model": "VALUEDIV_MONTHLY",
+      "mechanism": "UNIFORM_35BP",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.1,
+        "price_5_7_stock_session_pct": 37.221022318214544,
+        "bank_stock_session_pct": 100.0,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "601328.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601398.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601939.SH",
+            "holding_sessions": 926
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601398.SH",
+          "industry": "银行",
+          "close_rmb": 4.33
+        },
+        {
+          "code": "601939.SH",
+          "industry": "银行",
+          "close_rmb": 5.63
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 35.619066666666676,
+        "cagr_pct": 4.41997410722843,
+        "max_dd_pct": -32.492221291495284,
+        "sharpe": 0.3632322857534208,
+        "calmar": 0.13603176180464283,
+        "period_oneway_turnover_pct": 132.74181766963827,
+        "ann_oneway_turnover_pct_true": 18.70909719047901,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.19609758642669,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 610285.8,
+        "proposed_swaps": 154,
+        "allowed_swaps": 1,
+        "forced_exits": 0,
+        "voluntary_exits": 1
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 157.40135851104515,
+        "cagr_pct": 28.202389663982764,
+        "max_dd_pct": -16.293327224293243,
+        "sharpe": 1.5204231810327036,
+        "calmar": 1.7309165448990178,
+        "period_oneway_turnover_pct": 36.51663825587547,
+        "ann_oneway_turnover_pct_true": 9.543225116546289,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.6922437436403245,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 1570883.94,
+        "proposed_swaps": 134,
+        "allowed_swaps": 0,
+        "forced_exits": 0,
+        "voluntary_exits": 0
+      },
+      "oos_delta_net_pp": 38.23001205609855,
+      "paired_p": 0.26436781609195403,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 450000,
+      "model": "VALUEDIV_MONTHLY",
+      "mechanism": "RETAIN_10",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.38,
+        "price_5_7_stock_session_pct": 26.889848812095032,
+        "bank_stock_session_pct": 83.26133909287257,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "600015.SH",
+            "holding_sessions": 720
+          },
+          {
+            "code": "000001.SZ",
+            "holding_sessions": 505
+          },
+          {
+            "code": "601919.SH",
+            "holding_sessions": 465
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "600015.SH",
+          "industry": "银行",
+          "close_rmb": 5.23
+        },
+        {
+          "code": "601169.SH",
+          "industry": "银行",
+          "close_rmb": 4.27
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 33.630633333333336,
+        "cagr_pct": 4.201262165462039,
+        "max_dd_pct": -40.5509320723774,
+        "sharpe": 0.3239203082328996,
+        "calmar": 0.10360457702830132,
+        "period_oneway_turnover_pct": 825.3680270264338,
+        "ann_oneway_turnover_pct_true": 116.33026356458763,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.226416508372512,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 601337.85,
+        "proposed_swaps": 16,
+        "allowed_swaps": 16,
+        "forced_exits": 4,
+        "voluntary_exits": 16
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 157.279161789001,
+        "cagr_pct": 28.18639422074376,
+        "max_dd_pct": -19.073169549264936,
+        "sharpe": 1.5825272418382834,
+        "calmar": 1.4778033691746866,
+        "period_oneway_turnover_pct": 478.1301389674539,
+        "ann_oneway_turnover_pct_true": 124.95409679279032,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.7578540992889322,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 1547116.98,
+        "proposed_swaps": 12,
+        "allowed_swaps": 12,
+        "forced_exits": 0,
+        "voluntary_exits": 12
+      },
+      "oos_delta_net_pp": 38.10781533405488,
+      "paired_p": 0.1409295352323838,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 450000,
+      "model": "VALUEDIV_MONTHLY",
+      "mechanism": "MAX_1_SWAP",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.245,
+        "price_5_7_stock_session_pct": 25.305975521958242,
+        "bank_stock_session_pct": 72.42620590352772,
+        "bank_any_session_pct": 98.16414686825054,
+        "top3": [
+          {
+            "code": "601919.SH",
+            "holding_sessions": 510
+          },
+          {
+            "code": "600015.SH",
+            "holding_sessions": 497
+          },
+          {
+            "code": "601169.SH",
+            "holding_sessions": 413
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601169.SH",
+          "industry": "银行",
+          "close_rmb": 4.27
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601919.SH",
+          "industry": "水运",
+          "close_rmb": 10.42
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 9.692764444444446,
+        "cagr_pct": 1.3219319350787684,
+        "max_dd_pct": -50.71366918380071,
+        "sharpe": 0.16760511427252964,
+        "calmar": 0.026066580398426947,
+        "period_oneway_turnover_pct": 1408.9867999402825,
+        "ann_oneway_turnover_pct_true": 198.58753965378472,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.296350943711271,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 493617.44,
+        "proposed_swaps": 43,
+        "allowed_swaps": 33,
+        "forced_exits": 4,
+        "voluntary_exits": 33
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 131.38130208689546,
+        "cagr_pct": 24.662105710715075,
+        "max_dd_pct": -22.43868717178693,
+        "sharpe": 1.4134446766832356,
+        "calmar": 1.099088619664155,
+        "period_oneway_turnover_pct": 689.8270424872873,
+        "ann_oneway_turnover_pct_true": 180.27877352259557,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.8053515714281623,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 1142138.46,
+        "proposed_swaps": 22,
+        "allowed_swaps": 20,
+        "forced_exits": 0,
+        "voluntary_exits": 20
+      },
+      "oos_delta_net_pp": 12.209955631948999,
+      "paired_p": 0.17341329335332334,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 450000,
+      "model": "FIXED_EXISTING_EQ",
+      "mechanism": "NO_GATE",
+      "held_composition": {
+        "holding_stock_sessions": 2776,
+        "median_close_rmb": 8.17,
+        "price_5_7_stock_session_pct": 16.7507204610951,
+        "bank_stock_session_pct": 77.95389048991355,
+        "bank_any_session_pct": 97.8401727861771,
+        "top3": [
+          {
+            "code": "601916.SH",
+            "holding_sessions": 355
+          },
+          {
+            "code": "600926.SH",
+            "holding_sessions": 226
+          },
+          {
+            "code": "600919.SH",
+            "holding_sessions": 209
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601939.SH",
+          "industry": "银行",
+          "close_rmb": 5.63
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": -4.568966666666663,
+        "cagr_pct": -0.6616727627308694,
+        "max_dd_pct": -22.93853856479312,
+        "sharpe": 0.018118106444446974,
+        "calmar": -0.028845462881686285,
+        "period_oneway_turnover_pct": 3226.6084352876223,
+        "ann_oneway_turnover_pct_true": 454.76950573069576,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.459662535163835,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 429439.65,
+        "proposed_swaps": 94,
+        "allowed_swaps": 94,
+        "forced_exits": 1,
+        "voluntary_exits": 94
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 80.1297434924791,
+        "cagr_pct": 16.72399099826565,
+        "max_dd_pct": -21.72806058497755,
+        "sharpe": 1.0831589157041166,
+        "calmar": 0.7696955249576376,
+        "period_oneway_turnover_pct": 2362.4427424355977,
+        "ann_oneway_turnover_pct_true": 617.3986432715061,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.8284986584339296,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 773548.54,
+        "proposed_swaps": 70,
+        "allowed_swaps": 70,
+        "forced_exits": 0,
+        "voluntary_exits": 70
+      },
+      "oos_delta_net_pp": 0.0,
+      "paired_p": null,
+      "holm_p": null
+    },
+    {
+      "capital_rmb": 450000,
+      "model": "FIXED_EXISTING_EQ",
+      "mechanism": "ORIGINAL_COST",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.62,
+        "price_5_7_stock_session_pct": 14.43484521238301,
+        "bank_stock_session_pct": 88.4809215262779,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "601328.SH",
+            "holding_sessions": 490
+          },
+          {
+            "code": "600016.SH",
+            "holding_sessions": 448
+          },
+          {
+            "code": "601398.SH",
+            "holding_sessions": 339
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "600016.SH",
+          "industry": "银行",
+          "close_rmb": 3.5
+        },
+        {
+          "code": "600919.SH",
+          "industry": "银行",
+          "close_rmb": 7.52
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 34.32042,
+        "cagr_pct": 4.277447681917068,
+        "max_dd_pct": -21.88800255229578,
+        "sharpe": 0.3683199397802462,
+        "calmar": 0.19542430478510778,
+        "period_oneway_turnover_pct": 528.2659824907109,
+        "ann_oneway_turnover_pct_true": 74.45565973369368,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.21189084867885,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 604441.89,
+        "proposed_swaps": 149,
+        "allowed_swaps": 12,
+        "forced_exits": 0,
+        "voluntary_exits": 12
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 108.43114298381936,
+        "cagr_pct": 21.28685538667028,
+        "max_dd_pct": -16.702782809582462,
+        "sharpe": 1.2850628860534623,
+        "calmar": 1.2744496308997033,
+        "period_oneway_turnover_pct": 737.549891899279,
+        "ann_oneway_turnover_pct_true": 192.75061969721978,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.8226645698672156,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 1259845.14,
+        "proposed_swaps": 99,
+        "allowed_swaps": 19,
+        "forced_exits": 0,
+        "voluntary_exits": 19
+      },
+      "gate_cross_check": {
+        "IS": {
+          "全部": {
+            "proposed": 149,
+            "original_allowed": 12,
+            "uniform_allowed": 13,
+            "uniform_only": 2,
+            "original_only": 1,
+            "fees_only_extra": 70
+          },
+          ">7": {
+            "proposed": 41,
+            "original_allowed": 8,
+            "uniform_allowed": 8,
+            "uniform_only": 1,
+            "original_only": 1,
+            "fees_only_extra": 24
+          },
+          "银行": {
+            "proposed": 131,
+            "original_allowed": 7,
+            "uniform_allowed": 7,
+            "uniform_only": 1,
+            "original_only": 1,
+            "fees_only_extra": 59
+          },
+          "<5": {
+            "proposed": 46,
+            "original_allowed": 2,
+            "uniform_allowed": 2,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 13
+          },
+          "非银行": {
+            "proposed": 18,
+            "original_allowed": 5,
+            "uniform_allowed": 6,
+            "uniform_only": 1,
+            "original_only": 0,
+            "fees_only_extra": 11
+          },
+          "5–7": {
+            "proposed": 62,
+            "original_allowed": 2,
+            "uniform_allowed": 3,
+            "uniform_only": 1,
+            "original_only": 0,
+            "fees_only_extra": 33
+          }
+        },
+        "OOS": {
+          "全部": {
+            "proposed": 99,
+            "original_allowed": 19,
+            "uniform_allowed": 9,
+            "uniform_only": 2,
+            "original_only": 12,
+            "fees_only_extra": 57
+          },
+          ">7": {
+            "proposed": 68,
+            "original_allowed": 18,
+            "uniform_allowed": 7,
+            "uniform_only": 1,
+            "original_only": 12,
+            "fees_only_extra": 37
+          },
+          "银行": {
+            "proposed": 85,
+            "original_allowed": 12,
+            "uniform_allowed": 6,
+            "uniform_only": 1,
+            "original_only": 7,
+            "fees_only_extra": 51
+          },
+          "<5": {
+            "proposed": 23,
+            "original_allowed": 1,
+            "uniform_allowed": 2,
+            "uniform_only": 1,
+            "original_only": 0,
+            "fees_only_extra": 16
+          },
+          "5–7": {
+            "proposed": 8,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 4
+          },
+          "非银行": {
+            "proposed": 14,
+            "original_allowed": 7,
+            "uniform_allowed": 3,
+            "uniform_only": 1,
+            "original_only": 5,
+            "fees_only_extra": 6
+          }
+        }
+      },
+      "oos_delta_net_pp": 28.30139949134063,
+      "paired_p": 0.20689655172413793,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 450000,
+      "model": "FIXED_EXISTING_EQ",
+      "mechanism": "UNIFORM_35BP",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.61,
+        "price_5_7_stock_session_pct": 25.197984161267097,
+        "bank_stock_session_pct": 100.0,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "601328.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601166.SH",
+            "holding_sessions": 661
+          },
+          {
+            "code": "000001.SZ",
+            "holding_sessions": 456
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "600919.SH",
+          "industry": "银行",
+          "close_rmb": 7.52
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601988.SH",
+          "industry": "银行",
+          "close_rmb": 3.22
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 56.67669111111111,
+        "cagr_pct": 6.581500966325793,
+        "max_dd_pct": -17.217004311718032,
+        "sharpe": 0.5358124707974824,
+        "calmar": 0.3822674866757378,
+        "period_oneway_turnover_pct": 612.5160930163483,
+        "ann_oneway_turnover_pct_true": 86.33016570178002,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.209296912455008,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 705045.11,
+        "proposed_swaps": 149,
+        "allowed_swaps": 15,
+        "forced_exits": 0,
+        "voluntary_exits": 15
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 103.82048178449179,
+        "cagr_pct": 20.576030951487766,
+        "max_dd_pct": -22.787687561686198,
+        "sharpe": 1.2105228096145546,
+        "calmar": 0.9029451055877661,
+        "period_oneway_turnover_pct": 209.96016537472886,
+        "ann_oneway_turnover_pct_true": 54.87079915840646,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.7474776609555951,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 1437026.34,
+        "proposed_swaps": 100,
+        "allowed_swaps": 5,
+        "forced_exits": 0,
+        "voluntary_exits": 5
+      },
+      "oos_delta_net_pp": 23.69073829201276,
+      "paired_p": 0.27436281859070466,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 450000,
+      "model": "FIXED_EXISTING_EQ",
+      "mechanism": "RETAIN_10",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.56,
+        "price_5_7_stock_session_pct": 17.63858891288697,
+        "bank_stock_session_pct": 81.96544276457884,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "601916.SH",
+            "holding_sessions": 313
+          },
+          {
+            "code": "601166.SH",
+            "holding_sessions": 262
+          },
+          {
+            "code": "600926.SH",
+            "holding_sessions": 228
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601169.SH",
+          "industry": "银行",
+          "close_rmb": 4.27
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601939.SH",
+          "industry": "银行",
+          "close_rmb": 5.63
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": -14.469662222222224,
+        "cagr_pct": -2.1943087496885116,
+        "max_dd_pct": -26.81950027122052,
+        "sharpe": -0.11208699599134346,
+        "calmar": -0.08181765981833679,
+        "period_oneway_turnover_pct": 1786.63296801341,
+        "ann_oneway_turnover_pct_true": 251.81431465302572,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.241071735680423,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 384886.52,
+        "proposed_swaps": 49,
+        "allowed_swaps": 49,
+        "forced_exits": 1,
+        "voluntary_exits": 49
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 127.08557057285353,
+        "cagr_pct": 24.049737141952487,
+        "max_dd_pct": -16.56240313593127,
+        "sharpe": 1.4495869408338113,
+        "calmar": 1.45206809329365,
+        "period_oneway_turnover_pct": 1602.280115295337,
+        "ann_oneway_turnover_pct_true": 418.73843185904053,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.855172242162451,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 874021.75,
+        "proposed_swaps": 47,
+        "allowed_swaps": 47,
+        "forced_exits": 0,
+        "voluntary_exits": 47
+      },
+      "oos_delta_net_pp": 46.95582708037502,
+      "paired_p": 0.02048975512243878,
+      "holm_p": 0.239880059970015
+    },
+    {
+      "capital_rmb": 450000,
+      "model": "FIXED_EXISTING_EQ",
+      "mechanism": "MAX_1_SWAP",
+      "held_composition": {
+        "holding_stock_sessions": 2776,
+        "median_close_rmb": 7.38,
+        "price_5_7_stock_session_pct": 22.730547550432277,
+        "bank_stock_session_pct": 81.30403458213256,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "601916.SH",
+            "holding_sessions": 357
+          },
+          {
+            "code": "601328.SH",
+            "holding_sessions": 280
+          },
+          {
+            "code": "600926.SH",
+            "holding_sessions": 246
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601939.SH",
+          "industry": "银行",
+          "close_rmb": 5.63
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 10.91247111111111,
+        "cagr_pct": 1.4811047184187132,
+        "max_dd_pct": -23.246550358192298,
+        "sharpe": 0.17864334870993692,
+        "calmar": 0.06371288193720141,
+        "period_oneway_turnover_pct": 2194.8446617758373,
+        "ann_oneway_turnover_pct_true": 309.34910200917454,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.512993201585402,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 499106.12,
+        "proposed_swaps": 105,
+        "allowed_swaps": 62,
+        "forced_exits": 1,
+        "voluntary_exits": 62
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 139.63411027698876,
+        "cagr_pct": 25.81543208094399,
+        "max_dd_pct": -16.56911272381447,
+        "sharpe": 1.52701502039351,
+        "calmar": 1.558045533955476,
+        "period_oneway_turnover_pct": 1412.8457642641786,
+        "ann_oneway_turnover_pct_true": 369.2318304016536,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.8260821082143068,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 1196028.51,
+        "proposed_swaps": 76,
+        "allowed_swaps": 41,
+        "forced_exits": 0,
+        "voluntary_exits": 41
+      },
+      "oos_delta_net_pp": 59.50436678451045,
+      "paired_p": 0.01999000499750125,
+      "holm_p": 0.239880059970015
+    },
+    {
+      "capital_rmb": 450000,
+      "model": "RIDGE_EXISTING",
+      "mechanism": "NO_GATE",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.915,
+        "price_5_7_stock_session_pct": 26.457883369330453,
+        "bank_stock_session_pct": 80.02159827213823,
+        "bank_any_session_pct": 95.78833693304536,
+        "top3": [
+          {
+            "code": "601229.SH",
+            "holding_sessions": 416
+          },
+          {
+            "code": "601328.SH",
+            "holding_sessions": 327
+          },
+          {
+            "code": "601169.SH",
+            "holding_sessions": 221
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601006.SH",
+          "industry": "铁路",
+          "close_rmb": 6.7
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601857.SH",
+          "industry": "石油开采",
+          "close_rmb": 5.19
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": -9.056853333333336,
+        "cagr_pct": -1.3386177815964184,
+        "max_dd_pct": -45.507324177707865,
+        "sharpe": 0.03737290641459929,
+        "calmar": -0.029415435993754853,
+        "period_oneway_turnover_pct": 3520.508552447659,
+        "ann_oneway_turnover_pct_true": 496.19281869093385,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 11.129474558597998,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 409244.16,
+        "proposed_swaps": 100,
+        "allowed_swaps": 100,
+        "forced_exits": 3,
+        "voluntary_exits": 100
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 106.98784314967381,
+        "cagr_pct": 21.0655995710612,
+        "max_dd_pct": -13.016797674783398,
+        "sharpe": 1.2328903066774286,
+        "calmar": 1.6183396329398456,
+        "period_oneway_turnover_pct": 1728.0398864480787,
+        "ann_oneway_turnover_pct_true": 451.6043763719601,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.8633042968716882,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 847085.66,
+        "proposed_swaps": 51,
+        "allowed_swaps": 51,
+        "forced_exits": 0,
+        "voluntary_exits": 51
+      },
+      "oos_delta_net_pp": 0.0,
+      "paired_p": null,
+      "holm_p": null
+    },
+    {
+      "capital_rmb": 450000,
+      "model": "RIDGE_EXISTING",
+      "mechanism": "ORIGINAL_COST",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 5.75,
+        "price_5_7_stock_session_pct": 52.12383009359251,
+        "bank_stock_session_pct": 100.0,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "601169.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601288.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601328.SH",
+            "holding_sessions": 926
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601169.SH",
+          "industry": "银行",
+          "close_rmb": 4.27
+        },
+        {
+          "code": "601288.SH",
+          "industry": "银行",
+          "close_rmb": 2.92
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": -28.50465333333333,
+        "cagr_pct": -4.651467354423167,
+        "max_dd_pct": -56.051555676210484,
+        "sharpe": -0.2369010455941322,
+        "calmar": -0.08298551749915752,
+        "period_oneway_turnover_pct": 683.1756109420434,
+        "ann_oneway_turnover_pct_true": 96.2891658986456,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 11.4377105307715,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 321729.06,
+        "proposed_swaps": 162,
+        "allowed_swaps": 15,
+        "forced_exits": 6,
+        "voluntary_exits": 15
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 142.25152990531848,
+        "cagr_pct": 26.175092777948738,
+        "max_dd_pct": -17.772493093688404,
+        "sharpe": 1.44012917737323,
+        "calmar": 1.4727867744815373,
+        "period_oneway_turnover_pct": 54.23024727961438,
+        "ann_oneway_turnover_pct_true": 14.17248363030959,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.8219567388224723,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 779393.57,
+        "proposed_swaps": 100,
+        "allowed_swaps": 0,
+        "forced_exits": 0,
+        "voluntary_exits": 0
+      },
+      "gate_cross_check": {
+        "IS": {
+          "全部": {
+            "proposed": 162,
+            "original_allowed": 15,
+            "uniform_allowed": 19,
+            "uniform_only": 8,
+            "original_only": 4,
+            "fees_only_extra": 59
+          },
+          "<5": {
+            "proposed": 77,
+            "original_allowed": 2,
+            "uniform_allowed": 7,
+            "uniform_only": 5,
+            "original_only": 0,
+            "fees_only_extra": 32
+          },
+          "非银行": {
+            "proposed": 52,
+            "original_allowed": 13,
+            "uniform_allowed": 13,
+            "uniform_only": 4,
+            "original_only": 4,
+            "fees_only_extra": 17
+          },
+          ">7": {
+            "proposed": 45,
+            "original_allowed": 11,
+            "uniform_allowed": 9,
+            "uniform_only": 2,
+            "original_only": 4,
+            "fees_only_extra": 13
+          },
+          "5–7": {
+            "proposed": 40,
+            "original_allowed": 2,
+            "uniform_allowed": 3,
+            "uniform_only": 1,
+            "original_only": 0,
+            "fees_only_extra": 14
+          },
+          "银行": {
+            "proposed": 110,
+            "original_allowed": 2,
+            "uniform_allowed": 6,
+            "uniform_only": 4,
+            "original_only": 0,
+            "fees_only_extra": 42
+          }
+        },
+        "OOS": {
+          "全部": {
+            "proposed": 100,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 57
+          },
+          "<5": {
+            "proposed": 26,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 7
+          },
+          "银行": {
+            "proposed": 100,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 57
+          },
+          "5–7": {
+            "proposed": 49,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 33
+          },
+          ">7": {
+            "proposed": 25,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 17
+          }
+        }
+      },
+      "oos_delta_net_pp": 35.263686755644706,
+      "paired_p": 0.21639180409795103,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 450000,
+      "model": "RIDGE_EXISTING",
+      "mechanism": "UNIFORM_35BP",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 9.35,
+        "price_5_7_stock_session_pct": 22.822174226061914,
+        "bank_stock_session_pct": 61.33909287257019,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "600900.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601988.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601229.SH",
+            "holding_sessions": 778
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "300124.SZ",
+          "industry": "电器仪表",
+          "close_rmb": 71.11
+        },
+        {
+          "code": "600900.SH",
+          "industry": "水力发电",
+          "close_rmb": 21.03
+        },
+        {
+          "code": "601988.SH",
+          "industry": "银行",
+          "close_rmb": 3.22
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": -43.21965555555556,
+        "cagr_pct": -7.720081803940381,
+        "max_dd_pct": -60.737866981102414,
+        "sharpe": -0.30806061759878034,
+        "calmar": -0.12710492132267928,
+        "period_oneway_turnover_pct": 830.5007235228087,
+        "ann_oneway_turnover_pct_true": 117.05368380461252,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 11.526582989578776,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 255511.55,
+        "proposed_swaps": 168,
+        "allowed_swaps": 15,
+        "forced_exits": 5,
+        "voluntary_exits": 15
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 109.02967008732092,
+        "cagr_pct": 21.378277485617716,
+        "max_dd_pct": -12.941678926222666,
+        "sharpe": 1.427185332077327,
+        "calmar": 1.6518936690896153,
+        "period_oneway_turnover_pct": 82.36043024065653,
+        "ann_oneway_turnover_pct_true": 21.524000127687774,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 1.2728159641656682,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 534094.95,
+        "proposed_swaps": 110,
+        "allowed_swaps": 1,
+        "forced_exits": 0,
+        "voluntary_exits": 1
+      },
+      "oos_delta_net_pp": 2.0418269376467624,
+      "paired_p": 0.4707646176911544,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 450000,
+      "model": "RIDGE_EXISTING",
+      "mechanism": "RETAIN_10",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 8.26,
+        "price_5_7_stock_session_pct": 24.946004319654428,
+        "bank_stock_session_pct": 81.96544276457884,
+        "bank_any_session_pct": 95.78833693304536,
+        "top3": [
+          {
+            "code": "601229.SH",
+            "holding_sessions": 573
+          },
+          {
+            "code": "601169.SH",
+            "holding_sessions": 409
+          },
+          {
+            "code": "601328.SH",
+            "holding_sessions": 326
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601169.SH",
+          "industry": "银行",
+          "close_rmb": 4.27
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601988.SH",
+          "industry": "银行",
+          "close_rmb": 3.22
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 7.232893333333323,
+        "cagr_pct": 0.9962415002550573,
+        "max_dd_pct": -41.881271936906316,
+        "sharpe": 0.15373923789793037,
+        "calmar": 0.023787278995630417,
+        "period_oneway_turnover_pct": 2370.9772816926943,
+        "ann_oneway_turnover_pct_true": 334.1738510015329,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 11.123015423953357,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 482548.02,
+        "proposed_swaps": 64,
+        "allowed_swaps": 64,
+        "forced_exits": 4,
+        "voluntary_exits": 64
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 138.1277701647185,
+        "cagr_pct": 25.607130503758558,
+        "max_dd_pct": -13.14059973646936,
+        "sharpe": 1.4326004204288978,
+        "calmar": 1.9487033329757844,
+        "period_oneway_turnover_pct": 968.2795007336509,
+        "ann_oneway_turnover_pct_true": 253.0492863688375,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.9008016296921204,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 1149080.84,
+        "proposed_swaps": 26,
+        "allowed_swaps": 26,
+        "forced_exits": 0,
+        "voluntary_exits": 26
+      },
+      "oos_delta_net_pp": 31.139927015044577,
+      "paired_p": 0.08995502248875563,
+      "holm_p": 0.8995502248875563
+    },
+    {
+      "capital_rmb": 450000,
+      "model": "RIDGE_EXISTING",
+      "mechanism": "MAX_1_SWAP",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 9.34,
+        "price_5_7_stock_session_pct": 25.73794096472282,
+        "bank_stock_session_pct": 76.5658747300216,
+        "bank_any_session_pct": 95.35637149028078,
+        "top3": [
+          {
+            "code": "601229.SH",
+            "holding_sessions": 439
+          },
+          {
+            "code": "601328.SH",
+            "holding_sessions": 410
+          },
+          {
+            "code": "601169.SH",
+            "holding_sessions": 221
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601006.SH",
+          "industry": "铁路",
+          "close_rmb": 6.7
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601857.SH",
+          "industry": "石油开采",
+          "close_rmb": 5.19
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 1.653277777777773,
+        "cagr_pct": 0.23304310800718042,
+        "max_dd_pct": -39.01989826411187,
+        "sharpe": 0.11825473801460178,
+        "calmar": 0.005972417109593524,
+        "period_oneway_turnover_pct": 2259.2462579635385,
+        "ann_oneway_turnover_pct_true": 318.42608877529193,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 11.1555382654411,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 457439.75,
+        "proposed_swaps": 107,
+        "allowed_swaps": 61,
+        "forced_exits": 4,
+        "voluntary_exits": 61
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 113.2169296612286,
+        "cagr_pct": 22.012521764027415,
+        "max_dd_pct": -11.914160055708534,
+        "sharpe": 1.3003572784954802,
+        "calmar": 1.8475932555128272,
+        "period_oneway_turnover_pct": 1206.5582297953365,
+        "ann_oneway_turnover_pct_true": 315.32083327264735,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.9745788850683338,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 975338.99,
+        "proposed_swaps": 53,
+        "allowed_swaps": 35,
+        "forced_exits": 0,
+        "voluntary_exits": 35
+      },
+      "oos_delta_net_pp": 6.229086511554538,
+      "paired_p": 0.38980509745127434,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 2000000,
+      "model": "VALUEDIV_MONTHLY",
+      "mechanism": "NO_GATE",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.46,
+        "price_5_7_stock_session_pct": 23.90208783297336,
+        "bank_stock_session_pct": 71.38228941684665,
+        "bank_any_session_pct": 97.51619870410367,
+        "top3": [
+          {
+            "code": "601919.SH",
+            "holding_sessions": 510
+          },
+          {
+            "code": "600015.SH",
+            "holding_sessions": 432
+          },
+          {
+            "code": "601169.SH",
+            "holding_sessions": 413
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601169.SH",
+          "industry": "银行",
+          "close_rmb": 4.27
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601919.SH",
+          "industry": "水运",
+          "close_rmb": 10.42
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 34.5840615,
+        "cagr_pct": 4.30647768919914,
+        "max_dd_pct": -36.797193720472606,
+        "sharpe": 0.3194333556171986,
+        "calmar": 0.11703277488802559,
+        "period_oneway_turnover_pct": 1490.9922341893302,
+        "ann_oneway_turnover_pct_true": 210.14567307735464,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.186582798909823,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 2691681.23,
+        "proposed_swaps": 36,
+        "allowed_swaps": 36,
+        "forced_exits": 3,
+        "voluntary_exits": 36
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 119.50065572957911,
+        "cagr_pct": 22.947306072539963,
+        "max_dd_pct": -22.4459601196365,
+        "sharpe": 1.3439992927350293,
+        "calmar": 1.0223356875906089,
+        "period_oneway_turnover_pct": 747.2180118385859,
+        "ann_oneway_turnover_pct_true": 195.27727739194145,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.6729396370400873,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 5908257.95,
+        "proposed_swaps": 22,
+        "allowed_swaps": 22,
+        "forced_exits": 0,
+        "voluntary_exits": 22
+      },
+      "oos_delta_net_pp": 0.0,
+      "paired_p": null,
+      "holm_p": null
+    },
+    {
+      "capital_rmb": 2000000,
+      "model": "VALUEDIV_MONTHLY",
+      "mechanism": "ORIGINAL_COST",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.1,
+        "price_5_7_stock_session_pct": 37.221022318214544,
+        "bank_stock_session_pct": 100.0,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "601328.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601398.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601939.SH",
+            "holding_sessions": 852
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601398.SH",
+          "industry": "银行",
+          "close_rmb": 4.33
+        },
+        {
+          "code": "601939.SH",
+          "industry": "银行",
+          "close_rmb": 5.63
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 35.83045849999999,
+        "cagr_pct": 4.443063432032912,
+        "max_dd_pct": -32.52439495140923,
+        "sharpe": 0.3644628335681452,
+        "calmar": 0.13660710487222766,
+        "period_oneway_turnover_pct": 133.0348232555538,
+        "ann_oneway_turnover_pct_true": 18.750394425069317,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.10695685779681,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 2716609.17,
+        "proposed_swaps": 154,
+        "allowed_swaps": 1,
+        "forced_exits": 0,
+        "voluntary_exits": 1
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 148.64958694076705,
+        "cagr_pct": 27.042346191482736,
+        "max_dd_pct": -16.304271144528414,
+        "sharpe": 1.4818420900069167,
+        "calmar": 1.6586050337219727,
+        "period_oneway_turnover_pct": 81.60048811153425,
+        "ann_oneway_turnover_pct_true": 21.325397541027307,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.6164269460207418,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 6754837.48,
+        "proposed_swaps": 132,
+        "allowed_swaps": 1,
+        "forced_exits": 0,
+        "voluntary_exits": 1
+      },
+      "gate_cross_check": {
+        "IS": {
+          "全部": {
+            "proposed": 154,
+            "original_allowed": 1,
+            "uniform_allowed": 1,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 10
+          },
+          "5–7": {
+            "proposed": 94,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 6
+          },
+          "银行": {
+            "proposed": 154,
+            "original_allowed": 1,
+            "uniform_allowed": 1,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 10
+          },
+          ">7": {
+            "proposed": 23,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 3
+          },
+          "<5": {
+            "proposed": 37,
+            "original_allowed": 1,
+            "uniform_allowed": 1,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 1
+          }
+        },
+        "OOS": {
+          "全部": {
+            "proposed": 132,
+            "original_allowed": 1,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 1,
+            "fees_only_extra": 35
+          },
+          "<5": {
+            "proposed": 12,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 0
+          },
+          "银行": {
+            "proposed": 132,
+            "original_allowed": 1,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 1,
+            "fees_only_extra": 35
+          },
+          "5–7": {
+            "proposed": 51,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 5
+          },
+          ">7": {
+            "proposed": 69,
+            "original_allowed": 1,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 1,
+            "fees_only_extra": 30
+          }
+        }
+      },
+      "oos_delta_net_pp": 29.14893121118802,
+      "paired_p": 0.31084457771114443,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 2000000,
+      "model": "VALUEDIV_MONTHLY",
+      "mechanism": "UNIFORM_35BP",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.1,
+        "price_5_7_stock_session_pct": 37.221022318214544,
+        "bank_stock_session_pct": 100.0,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "601328.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601398.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601939.SH",
+            "holding_sessions": 926
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601398.SH",
+          "industry": "银行",
+          "close_rmb": 4.33
+        },
+        {
+          "code": "601939.SH",
+          "industry": "银行",
+          "close_rmb": 5.63
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 35.83045849999999,
+        "cagr_pct": 4.443063432032912,
+        "max_dd_pct": -32.52439495140923,
+        "sharpe": 0.3644628335681452,
+        "calmar": 0.13660710487222766,
+        "period_oneway_turnover_pct": 133.0348232555538,
+        "ann_oneway_turnover_pct_true": 18.750394425069317,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.10695685779681,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 2716609.17,
+        "proposed_swaps": 154,
+        "allowed_swaps": 1,
+        "forced_exits": 0,
+        "voluntary_exits": 1
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 157.62650282153027,
+        "cagr_pct": 28.23184620239436,
+        "max_dd_pct": -16.304271144528414,
+        "sharpe": 1.520705234859409,
+        "calmar": 1.731561377514796,
+        "period_oneway_turnover_pct": 36.814271776125636,
+        "ann_oneway_turnover_pct_true": 9.621008390736936,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.6223452167446181,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 6998705.2,
+        "proposed_swaps": 134,
+        "allowed_swaps": 0,
+        "forced_exits": 0,
+        "voluntary_exits": 0
+      },
+      "oos_delta_net_pp": 38.125847091950945,
+      "paired_p": 0.26486756621689156,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 2000000,
+      "model": "VALUEDIV_MONTHLY",
+      "mechanism": "RETAIN_10",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.38,
+        "price_5_7_stock_session_pct": 26.889848812095032,
+        "bank_stock_session_pct": 83.26133909287257,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "600015.SH",
+            "holding_sessions": 720
+          },
+          {
+            "code": "000001.SZ",
+            "holding_sessions": 505
+          },
+          {
+            "code": "601919.SH",
+            "holding_sessions": 465
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "600015.SH",
+          "industry": "银行",
+          "close_rmb": 5.23
+        },
+        {
+          "code": "601169.SH",
+          "industry": "银行",
+          "close_rmb": 4.27
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 32.404695000000004,
+        "cagr_pct": 4.065023075652241,
+        "max_dd_pct": -40.825302762114745,
+        "sharpe": 0.31639224513015785,
+        "calmar": 0.09957116789405711,
+        "period_oneway_turnover_pct": 826.1456045301395,
+        "ann_oneway_turnover_pct_true": 116.43985806423632,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.163050819805406,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 2648093.9,
+        "proposed_swaps": 16,
+        "allowed_swaps": 16,
+        "forced_exits": 4,
+        "voluntary_exits": 16
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 157.66281324087487,
+        "cagr_pct": 28.23659506367906,
+        "max_dd_pct": -19.076811809788975,
+        "sharpe": 1.5834678832398033,
+        "calmar": 1.4801527291468002,
+        "period_oneway_turnover_pct": 478.4415986244809,
+        "ann_oneway_turnover_pct_true": 125.03549337702417,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.6670775493277932,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 6823153.24,
+        "proposed_swaps": 12,
+        "allowed_swaps": 12,
+        "forced_exits": 0,
+        "voluntary_exits": 12
+      },
+      "oos_delta_net_pp": 38.162157511294616,
+      "paired_p": 0.14142928535732133,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 2000000,
+      "model": "VALUEDIV_MONTHLY",
+      "mechanism": "MAX_1_SWAP",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.245,
+        "price_5_7_stock_session_pct": 25.305975521958242,
+        "bank_stock_session_pct": 72.42620590352772,
+        "bank_any_session_pct": 98.16414686825054,
+        "top3": [
+          {
+            "code": "601919.SH",
+            "holding_sessions": 510
+          },
+          {
+            "code": "600015.SH",
+            "holding_sessions": 497
+          },
+          {
+            "code": "601169.SH",
+            "holding_sessions": 413
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601169.SH",
+          "industry": "银行",
+          "close_rmb": 4.27
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601919.SH",
+          "industry": "水运",
+          "close_rmb": 10.42
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 8.223603,
+        "cagr_pct": 1.1281761980506566,
+        "max_dd_pct": -51.163584717326316,
+        "sharpe": 0.15776783549725962,
+        "calmar": 0.02205037438802846,
+        "period_oneway_turnover_pct": 1410.7231236399025,
+        "ann_oneway_turnover_pct_true": 198.8322632037603,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.25230658295981,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 2164472.06,
+        "proposed_swaps": 43,
+        "allowed_swaps": 33,
+        "forced_exits": 4,
+        "voluntary_exits": 33
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 131.75696479075825,
+        "cagr_pct": 24.715257752966192,
+        "max_dd_pct": -22.448102801829982,
+        "sharpe": 1.414109260777785,
+        "calmar": 1.1009953924013296,
+        "period_oneway_turnover_pct": 690.4570764755479,
+        "ann_oneway_turnover_pct_true": 180.4434260335665,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.6867098559629017,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 5016314.75,
+        "proposed_swaps": 22,
+        "allowed_swaps": 20,
+        "forced_exits": 0,
+        "voluntary_exits": 20
+      },
+      "oos_delta_net_pp": 12.256309061179227,
+      "paired_p": 0.1744127936031984,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 2000000,
+      "model": "FIXED_EXISTING_EQ",
+      "mechanism": "NO_GATE",
+      "held_composition": {
+        "holding_stock_sessions": 2776,
+        "median_close_rmb": 8.17,
+        "price_5_7_stock_session_pct": 16.7507204610951,
+        "bank_stock_session_pct": 77.95389048991355,
+        "bank_any_session_pct": 97.8401727861771,
+        "top3": [
+          {
+            "code": "601916.SH",
+            "holding_sessions": 355
+          },
+          {
+            "code": "600926.SH",
+            "holding_sessions": 226
+          },
+          {
+            "code": "600919.SH",
+            "holding_sessions": 209
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601939.SH",
+          "industry": "银行",
+          "close_rmb": 5.63
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": -4.258016499999995,
+        "cagr_pct": -0.6157886708930138,
+        "max_dd_pct": -23.05284977825206,
+        "sharpe": 0.0217994996652421,
+        "calmar": -0.02671204110625601,
+        "period_oneway_turnover_pct": 3231.875737639954,
+        "ann_oneway_turnover_pct_true": 455.51189779200286,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.346139770299091,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 1914839.67,
+        "proposed_swaps": 94,
+        "allowed_swaps": 94,
+        "forced_exits": 1,
+        "voluntary_exits": 94
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 80.05794761918632,
+        "cagr_pct": 16.711764180983458,
+        "max_dd_pct": -21.826113759541943,
+        "sharpe": 1.0809373351295286,
+        "calmar": 0.7656774982984502,
+        "period_oneway_turnover_pct": 2368.3469819227257,
+        "ann_oneway_turnover_pct_true": 618.9416518631746,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.6026425764295135,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 3447821.01,
+        "proposed_swaps": 70,
+        "allowed_swaps": 70,
+        "forced_exits": 0,
+        "voluntary_exits": 70
+      },
+      "oos_delta_net_pp": 0.0,
+      "paired_p": null,
+      "holm_p": null
+    },
+    {
+      "capital_rmb": 2000000,
+      "model": "FIXED_EXISTING_EQ",
+      "mechanism": "ORIGINAL_COST",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.62,
+        "price_5_7_stock_session_pct": 14.43484521238301,
+        "bank_stock_session_pct": 88.4809215262779,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "601328.SH",
+            "holding_sessions": 490
+          },
+          {
+            "code": "600016.SH",
+            "holding_sessions": 448
+          },
+          {
+            "code": "601398.SH",
+            "holding_sessions": 339
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "600016.SH",
+          "industry": "银行",
+          "close_rmb": 3.5
+        },
+        {
+          "code": "600919.SH",
+          "industry": "银行",
+          "close_rmb": 7.52
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 34.85600099999999,
+        "cagr_pct": 4.336370324891359,
+        "max_dd_pct": -21.867528200020104,
+        "sharpe": 0.3720249648246413,
+        "calmar": 0.19830180554596802,
+        "period_oneway_turnover_pct": 529.1718940184654,
+        "ann_oneway_turnover_pct_true": 74.58334208064568,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.100630341349628,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 2697120.02,
+        "proposed_swaps": 149,
+        "allowed_swaps": 12,
+        "forced_exits": 0,
+        "voluntary_exits": 12
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 108.59150087062126,
+        "cagr_pct": 21.311368233299287,
+        "max_dd_pct": -16.759254490278362,
+        "sharpe": 1.2846884129924774,
+        "calmar": 1.2716179138911874,
+        "period_oneway_turnover_pct": 740.7125306937866,
+        "ann_oneway_turnover_pct_true": 193.57714085086,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.6625226029861881,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 5625963.13,
+        "proposed_swaps": 99,
+        "allowed_swaps": 19,
+        "forced_exits": 0,
+        "voluntary_exits": 19
+      },
+      "gate_cross_check": {
+        "IS": {
+          "全部": {
+            "proposed": 149,
+            "original_allowed": 12,
+            "uniform_allowed": 13,
+            "uniform_only": 2,
+            "original_only": 1,
+            "fees_only_extra": 70
+          },
+          ">7": {
+            "proposed": 41,
+            "original_allowed": 8,
+            "uniform_allowed": 8,
+            "uniform_only": 1,
+            "original_only": 1,
+            "fees_only_extra": 24
+          },
+          "银行": {
+            "proposed": 131,
+            "original_allowed": 7,
+            "uniform_allowed": 7,
+            "uniform_only": 1,
+            "original_only": 1,
+            "fees_only_extra": 59
+          },
+          "<5": {
+            "proposed": 46,
+            "original_allowed": 2,
+            "uniform_allowed": 2,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 13
+          },
+          "非银行": {
+            "proposed": 18,
+            "original_allowed": 5,
+            "uniform_allowed": 6,
+            "uniform_only": 1,
+            "original_only": 0,
+            "fees_only_extra": 11
+          },
+          "5–7": {
+            "proposed": 62,
+            "original_allowed": 2,
+            "uniform_allowed": 3,
+            "uniform_only": 1,
+            "original_only": 0,
+            "fees_only_extra": 33
+          }
+        },
+        "OOS": {
+          "全部": {
+            "proposed": 99,
+            "original_allowed": 19,
+            "uniform_allowed": 9,
+            "uniform_only": 2,
+            "original_only": 12,
+            "fees_only_extra": 57
+          },
+          ">7": {
+            "proposed": 68,
+            "original_allowed": 18,
+            "uniform_allowed": 7,
+            "uniform_only": 1,
+            "original_only": 12,
+            "fees_only_extra": 37
+          },
+          "银行": {
+            "proposed": 85,
+            "original_allowed": 12,
+            "uniform_allowed": 6,
+            "uniform_only": 1,
+            "original_only": 7,
+            "fees_only_extra": 51
+          },
+          "<5": {
+            "proposed": 23,
+            "original_allowed": 1,
+            "uniform_allowed": 2,
+            "uniform_only": 1,
+            "original_only": 0,
+            "fees_only_extra": 16
+          },
+          "5–7": {
+            "proposed": 8,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 4
+          },
+          "非银行": {
+            "proposed": 14,
+            "original_allowed": 7,
+            "uniform_allowed": 3,
+            "uniform_only": 1,
+            "original_only": 5,
+            "fees_only_extra": 6
+          }
+        }
+      },
+      "oos_delta_net_pp": 28.53355325143514,
+      "paired_p": 0.2048975512243878,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 2000000,
+      "model": "FIXED_EXISTING_EQ",
+      "mechanism": "UNIFORM_35BP",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.61,
+        "price_5_7_stock_session_pct": 25.197984161267097,
+        "bank_stock_session_pct": 100.0,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "601328.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601166.SH",
+            "holding_sessions": 661
+          },
+          {
+            "code": "000001.SZ",
+            "holding_sessions": 456
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "600919.SH",
+          "industry": "银行",
+          "close_rmb": 7.52
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601988.SH",
+          "industry": "银行",
+          "close_rmb": 3.22
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 57.28099149999999,
+        "cagr_pct": 6.639759993746885,
+        "max_dd_pct": -17.063573550697697,
+        "sharpe": 0.5392207834975522,
+        "calmar": 0.38911895998921037,
+        "period_oneway_turnover_pct": 613.1894533451928,
+        "ann_oneway_turnover_pct_true": 86.42507146740631,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.098074894359398,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 3145619.83,
+        "proposed_swaps": 149,
+        "allowed_swaps": 15,
+        "forced_exits": 0,
+        "voluntary_exits": 15
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 104.00315698671064,
+        "cagr_pct": 20.60441829496904,
+        "max_dd_pct": -22.820170743759014,
+        "sharpe": 1.210841281088506,
+        "calmar": 0.9029037743113315,
+        "period_oneway_turnover_pct": 210.1843529082929,
+        "ann_oneway_turnover_pct_true": 54.92938812506143,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.6415043053144077,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 6417163.76,
+        "proposed_swaps": 100,
+        "allowed_swaps": 5,
+        "forced_exits": 0,
+        "voluntary_exits": 5
+      },
+      "oos_delta_net_pp": 23.945209367524246,
+      "paired_p": 0.271864067966017,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 2000000,
+      "model": "FIXED_EXISTING_EQ",
+      "mechanism": "RETAIN_10",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.56,
+        "price_5_7_stock_session_pct": 17.63858891288697,
+        "bank_stock_session_pct": 81.96544276457884,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "601916.SH",
+            "holding_sessions": 313
+          },
+          {
+            "code": "601166.SH",
+            "holding_sessions": 262
+          },
+          {
+            "code": "600926.SH",
+            "holding_sessions": 228
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601169.SH",
+          "industry": "银行",
+          "close_rmb": 4.27
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601939.SH",
+          "industry": "银行",
+          "close_rmb": 5.63
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": -14.837837499999996,
+        "cagr_pct": -2.254184703915363,
+        "max_dd_pct": -27.088652073933172,
+        "sharpe": -0.11635574584287867,
+        "calmar": -0.0832150930863229,
+        "period_oneway_turnover_pct": 1792.1885368852556,
+        "ann_oneway_turnover_pct_true": 252.59733600828878,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.082603800089638,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 1703243.25,
+        "proposed_swaps": 49,
+        "allowed_swaps": 49,
+        "forced_exits": 1,
+        "voluntary_exits": 49
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 127.64743556153829,
+        "cagr_pct": 24.130315422394567,
+        "max_dd_pct": -16.572946903859965,
+        "sharpe": 1.4503930772829376,
+        "calmar": 1.456006319357388,
+        "period_oneway_turnover_pct": 1607.1015250833004,
+        "ann_oneway_turnover_pct_true": 419.99845471939386,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.5822782701491818,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 3877389.58,
+        "proposed_swaps": 47,
+        "allowed_swaps": 47,
+        "forced_exits": 0,
+        "voluntary_exits": 47
+      },
+      "oos_delta_net_pp": 47.58948794235127,
+      "paired_p": 0.01899050474762619,
+      "holm_p": 0.22188905547226387
+    },
+    {
+      "capital_rmb": 2000000,
+      "model": "FIXED_EXISTING_EQ",
+      "mechanism": "MAX_1_SWAP",
+      "held_composition": {
+        "holding_stock_sessions": 2776,
+        "median_close_rmb": 7.38,
+        "price_5_7_stock_session_pct": 22.730547550432277,
+        "bank_stock_session_pct": 81.30403458213256,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "601916.SH",
+            "holding_sessions": 357
+          },
+          {
+            "code": "601328.SH",
+            "holding_sessions": 280
+          },
+          {
+            "code": "600926.SH",
+            "holding_sessions": 246
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601939.SH",
+          "industry": "银行",
+          "close_rmb": 5.63
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 10.200234500000004,
+        "cagr_pct": 1.3883407867068875,
+        "max_dd_pct": -23.583256629573178,
+        "sharpe": 0.17177018707249583,
+        "calmar": 0.05886976546597561,
+        "period_oneway_turnover_pct": 2199.7876120483206,
+        "ann_oneway_turnover_pct_true": 310.045778751132,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.45496625127525,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 2204004.69,
+        "proposed_swaps": 105,
+        "allowed_swaps": 62,
+        "forced_exits": 1,
+        "voluntary_exits": 62
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 139.97190949716173,
+        "cagr_pct": 25.862011471533066,
+        "max_dd_pct": -16.586608599228946,
+        "sharpe": 1.5270299002904522,
+        "calmar": 1.5592103302380511,
+        "period_oneway_turnover_pct": 1414.63477768587,
+        "ann_oneway_turnover_pct_true": 369.69936954641526,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.6492268346690511,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 5288992.14,
+        "proposed_swaps": 76,
+        "allowed_swaps": 41,
+        "forced_exits": 0,
+        "voluntary_exits": 41
+      },
+      "oos_delta_net_pp": 59.9139618779746,
+      "paired_p": 0.018490754622688656,
+      "holm_p": 0.22188905547226387
+    },
+    {
+      "capital_rmb": 2000000,
+      "model": "RIDGE_EXISTING",
+      "mechanism": "NO_GATE",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.915,
+        "price_5_7_stock_session_pct": 26.457883369330453,
+        "bank_stock_session_pct": 80.02159827213823,
+        "bank_any_session_pct": 95.78833693304536,
+        "top3": [
+          {
+            "code": "601229.SH",
+            "holding_sessions": 416
+          },
+          {
+            "code": "601328.SH",
+            "holding_sessions": 327
+          },
+          {
+            "code": "601169.SH",
+            "holding_sessions": 221
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601006.SH",
+          "industry": "铁路",
+          "close_rmb": 6.7
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601857.SH",
+          "industry": "石油开采",
+          "close_rmb": 5.19
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": -9.631830500000005,
+        "cagr_pct": -1.4274068054140776,
+        "max_dd_pct": -46.833950230637925,
+        "sharpe": 0.03671277721938363,
+        "calmar": -0.030478035663972114,
+        "period_oneway_turnover_pct": 3523.113292740688,
+        "ann_oneway_turnover_pct_true": 496.5599399203532,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.759937714375061,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 1807363.39,
+        "proposed_swaps": 99,
+        "allowed_swaps": 99,
+        "forced_exits": 3,
+        "voluntary_exits": 99
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 107.17838154285064,
+        "cagr_pct": 21.094873871736052,
+        "max_dd_pct": -13.032930545592137,
+        "sharpe": 1.2315217528412672,
+        "calmar": 1.6185825434994392,
+        "period_oneway_turnover_pct": 1735.069114448018,
+        "ann_oneway_turnover_pct_true": 453.4413884410587,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.5837155907468442,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 3744466.22,
+        "proposed_swaps": 51,
+        "allowed_swaps": 51,
+        "forced_exits": 0,
+        "voluntary_exits": 51
+      },
+      "oos_delta_net_pp": 0.0,
+      "paired_p": null,
+      "holm_p": null
+    },
+    {
+      "capital_rmb": 2000000,
+      "model": "RIDGE_EXISTING",
+      "mechanism": "ORIGINAL_COST",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 7.385,
+        "price_5_7_stock_session_pct": 24.910007199424047,
+        "bank_stock_session_pct": 76.38588912886969,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "601288.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601398.SH",
+            "holding_sessions": 676
+          },
+          {
+            "code": "600015.SH",
+            "holding_sessions": 242
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "300124.SZ",
+          "industry": "电器仪表",
+          "close_rmb": 71.11
+        },
+        {
+          "code": "600406.SH",
+          "industry": "电气设备",
+          "close_rmb": 26.79
+        },
+        {
+          "code": "601288.SH",
+          "industry": "银行",
+          "close_rmb": 2.92
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": -21.510200999999995,
+        "cagr_pct": -3.379736177301207,
+        "max_dd_pct": -58.37963770038853,
+        "sharpe": -0.1156083748315191,
+        "calmar": -0.05789238012483784,
+        "period_oneway_turnover_pct": 674.5070559486766,
+        "ann_oneway_turnover_pct_true": 95.06738936492704,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 11.086518092063619,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 1569795.98,
+        "proposed_swaps": 171,
+        "allowed_swaps": 14,
+        "forced_exits": 6,
+        "voluntary_exits": 14
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 119.53436968286795,
+        "cagr_pct": 22.952267923480107,
+        "max_dd_pct": -15.567996683305163,
+        "sharpe": 1.3490688153904422,
+        "calmar": 1.474323793252969,
+        "period_oneway_turnover_pct": 277.4648595438685,
+        "ann_oneway_turnover_pct_true": 72.51241469720969,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.6659548383530649,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 3446241.71,
+        "proposed_swaps": 102,
+        "allowed_swaps": 7,
+        "forced_exits": 0,
+        "voluntary_exits": 7
+      },
+      "gate_cross_check": {
+        "IS": {
+          "全部": {
+            "proposed": 171,
+            "original_allowed": 14,
+            "uniform_allowed": 18,
+            "uniform_only": 8,
+            "original_only": 4,
+            "fees_only_extra": 72
+          },
+          "<5": {
+            "proposed": 72,
+            "original_allowed": 2,
+            "uniform_allowed": 7,
+            "uniform_only": 5,
+            "original_only": 0,
+            "fees_only_extra": 33
+          },
+          "非银行": {
+            "proposed": 66,
+            "original_allowed": 12,
+            "uniform_allowed": 12,
+            "uniform_only": 4,
+            "original_only": 4,
+            "fees_only_extra": 29
+          },
+          ">7": {
+            "proposed": 59,
+            "original_allowed": 10,
+            "uniform_allowed": 8,
+            "uniform_only": 2,
+            "original_only": 4,
+            "fees_only_extra": 25
+          },
+          "5–7": {
+            "proposed": 40,
+            "original_allowed": 2,
+            "uniform_allowed": 3,
+            "uniform_only": 1,
+            "original_only": 0,
+            "fees_only_extra": 14
+          },
+          "银行": {
+            "proposed": 105,
+            "original_allowed": 2,
+            "uniform_allowed": 6,
+            "uniform_only": 4,
+            "original_only": 0,
+            "fees_only_extra": 43
+          }
+        },
+        "OOS": {
+          "全部": {
+            "proposed": 102,
+            "original_allowed": 7,
+            "uniform_allowed": 3,
+            "uniform_only": 0,
+            "original_only": 4,
+            "fees_only_extra": 58
+          },
+          "<5": {
+            "proposed": 20,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 8
+          },
+          "银行": {
+            "proposed": 69,
+            "original_allowed": 2,
+            "uniform_allowed": 1,
+            "uniform_only": 0,
+            "original_only": 1,
+            "fees_only_extra": 37
+          },
+          ">7": {
+            "proposed": 60,
+            "original_allowed": 7,
+            "uniform_allowed": 3,
+            "uniform_only": 0,
+            "original_only": 4,
+            "fees_only_extra": 36
+          },
+          "非银行": {
+            "proposed": 33,
+            "original_allowed": 5,
+            "uniform_allowed": 2,
+            "uniform_only": 0,
+            "original_only": 3,
+            "fees_only_extra": 21
+          },
+          "5–7": {
+            "proposed": 22,
+            "original_allowed": 0,
+            "uniform_allowed": 0,
+            "uniform_only": 0,
+            "original_only": 0,
+            "fees_only_extra": 14
+          }
+        }
+      },
+      "oos_delta_net_pp": 12.35598814001686,
+      "paired_p": 0.3938030984507746,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 2000000,
+      "model": "RIDGE_EXISTING",
+      "mechanism": "UNIFORM_35BP",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 9.35,
+        "price_5_7_stock_session_pct": 22.822174226061914,
+        "bank_stock_session_pct": 61.33909287257019,
+        "bank_any_session_pct": 100.0,
+        "top3": [
+          {
+            "code": "600900.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601988.SH",
+            "holding_sessions": 926
+          },
+          {
+            "code": "601229.SH",
+            "holding_sessions": 778
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "300124.SZ",
+          "industry": "电器仪表",
+          "close_rmb": 71.11
+        },
+        {
+          "code": "600900.SH",
+          "industry": "水力发电",
+          "close_rmb": 21.03
+        },
+        {
+          "code": "601988.SH",
+          "industry": "银行",
+          "close_rmb": 3.22
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": -43.5105125,
+        "cagr_pct": -7.787332297035521,
+        "max_dd_pct": -60.9413419208096,
+        "sharpe": -0.30350238620038705,
+        "calmar": -0.12778406335644515,
+        "period_oneway_turnover_pct": 833.8096623690062,
+        "ann_oneway_turnover_pct_true": 117.52005724711677,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.883586074357702,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 1129789.75,
+        "proposed_swaps": 168,
+        "allowed_swaps": 15,
+        "forced_exits": 5,
+        "voluntary_exits": 15
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 109.83348893013059,
+        "cagr_pct": 21.500753758404436,
+        "max_dd_pct": -12.955869578727064,
+        "sharpe": 1.4289618801445902,
+        "calmar": 1.6595376811841076,
+        "period_oneway_turnover_pct": 82.7417178714465,
+        "ann_oneway_turnover_pct_true": 21.62364549124196,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.7318289772984238,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 2370677.25,
+        "proposed_swaps": 110,
+        "allowed_swaps": 1,
+        "forced_exits": 0,
+        "voluntary_exits": 1
+      },
+      "oos_delta_net_pp": 2.6551073872800757,
+      "paired_p": 0.46676661669165415,
+      "holm_p": 1.0
+    },
+    {
+      "capital_rmb": 2000000,
+      "model": "RIDGE_EXISTING",
+      "mechanism": "RETAIN_10",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 8.26,
+        "price_5_7_stock_session_pct": 24.946004319654428,
+        "bank_stock_session_pct": 81.96544276457884,
+        "bank_any_session_pct": 95.78833693304536,
+        "top3": [
+          {
+            "code": "601229.SH",
+            "holding_sessions": 573
+          },
+          {
+            "code": "601169.SH",
+            "holding_sessions": 409
+          },
+          {
+            "code": "601328.SH",
+            "holding_sessions": 326
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601169.SH",
+          "industry": "银行",
+          "close_rmb": 4.27
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601988.SH",
+          "industry": "银行",
+          "close_rmb": 3.22
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 2.573792500000005,
+        "cagr_pct": 0.3613912632023375,
+        "max_dd_pct": -44.255802851791636,
+        "sharpe": 0.1244218260344697,
+        "calmar": 0.008165963329432788,
+        "period_oneway_turnover_pct": 2399.672611399245,
+        "ann_oneway_turnover_pct_true": 338.2182713795092,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.729877487833047,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 2051475.85,
+        "proposed_swaps": 64,
+        "allowed_swaps": 64,
+        "forced_exits": 4,
+        "voluntary_exits": 64
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 138.55883606916453,
+        "cagr_pct": 25.666838673450254,
+        "max_dd_pct": -13.156828351467054,
+        "sharpe": 1.4328490237418057,
+        "calmar": 1.950837845398224,
+        "period_oneway_turnover_pct": 969.7100162991443,
+        "ann_oneway_turnover_pct_true": 253.42313600906363,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.6962644119188165,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 4893976.91,
+        "proposed_swaps": 26,
+        "allowed_swaps": 26,
+        "forced_exits": 0,
+        "voluntary_exits": 26
+      },
+      "oos_delta_net_pp": 31.38045452631428,
+      "paired_p": 0.08845577211394302,
+      "holm_p": 0.8845577211394302
+    },
+    {
+      "capital_rmb": 2000000,
+      "model": "RIDGE_EXISTING",
+      "mechanism": "MAX_1_SWAP",
+      "held_composition": {
+        "holding_stock_sessions": 2778,
+        "median_close_rmb": 9.34,
+        "price_5_7_stock_session_pct": 25.73794096472282,
+        "bank_stock_session_pct": 76.5658747300216,
+        "bank_any_session_pct": 95.35637149028078,
+        "top3": [
+          {
+            "code": "601229.SH",
+            "holding_sessions": 439
+          },
+          {
+            "code": "601328.SH",
+            "holding_sessions": 410
+          },
+          {
+            "code": "601169.SH",
+            "holding_sessions": 221
+          }
+        ]
+      },
+      "oos_carry": [
+        {
+          "code": "601006.SH",
+          "industry": "铁路",
+          "close_rmb": 6.7
+        },
+        {
+          "code": "601328.SH",
+          "industry": "银行",
+          "close_rmb": 4.87
+        },
+        {
+          "code": "601857.SH",
+          "industry": "石油开采",
+          "close_rmb": 5.19
+        }
+      ],
+      "IS": {
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "sessions": 1717,
+        "net_return_pct": 10.891077500000002,
+        "cagr_pct": 1.4783258032954105,
+        "max_dd_pct": -40.40258955085233,
+        "sharpe": 0.17866000336534799,
+        "calmar": 0.036589877523437696,
+        "period_oneway_turnover_pct": 2264.791916906068,
+        "ann_oneway_turnover_pct_true": 319.2077133903718,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 10.879749765295472,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 2217821.55,
+        "proposed_swaps": 104,
+        "allowed_swaps": 60,
+        "forced_exits": 4,
+        "voluntary_exits": 60
+      },
+      "OOS": {
+        "first": "2023-01-30",
+        "last": "2026-11-20",
+        "sessions": 926,
+        "net_return_pct": 113.65026189776177,
+        "cagr_pct": 22.077632716288733,
+        "max_dd_pct": -11.948322512094677,
+        "sharpe": 1.3005746185285119,
+        "calmar": 1.8477600260572702,
+        "period_oneway_turnover_pct": 1211.4021348545666,
+        "ann_oneway_turnover_pct_true": 316.5867350267874,
+        "lot_idle_mean_pct": null,
+        "cash_mean_pct": 0.6885717195129815,
+        "defense_net_rmb": 0.0,
+        "trend_net_rmb": 0.0,
+        "nav_end_rmb": 4738381.55,
+        "proposed_swaps": 53,
+        "allowed_swaps": 35,
+        "forced_exits": 0,
+        "voluntary_exits": 35
+      },
+      "oos_delta_net_pp": 6.471880354910731,
+      "paired_p": 0.3868065967016492,
+      "holm_p": 1.0
+    }
+  ],
+  "evidence_sha256": {
+    "report.md": "be703a384881de6cd04d747580725f9dde23c7f1e85250589520f420aac84258",
+    "held_composition.csv": "1bc744e37f5a9d0bd62120fe0f42cdf9ab7ff7956c2047a8add04d5259b7d025",
+    "daily_books.csv.gz": "32e6884543461dbd613d6a843f577c7b78662c49574f8f5d6849c71f4499796a"
+  }
+}

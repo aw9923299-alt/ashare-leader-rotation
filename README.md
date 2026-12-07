@@ -30,7 +30,7 @@ A 股跨行业龙头周频趋势轮动研究台 v4.0，包含独立的宽基 ETF
 | Phase 24 · 期货 CTA | `ARCHIVE_ONLY` | [严格日线报告](reports/phase24_futures_cta/strict_daily_20261206/phase24_report.md) |
 | Phase 25A · 零 HTTP 审计 | `THREE_PILLAR_V3` 进入并行前瞻观察，温和趋势与 B4 淘汰。阶段根目录是 `(3,5)` 历史快照 | [retain=6 重签报告](reports/phase25a_zero_http_audit/corrected_retain6/phase25a_report.md) |
 | Phase 25 · 本土因子与月频擂台 | 全族 Holm 不显著，暂不上线 | [PR #33 复核报告](reports/phase25_native_factors/pr33_revalidation_20261206/phase25_report.md) |
-| Phase 25 · 成本校准与低换手归因 | 预测量纲已修正，暂不上线。`FIXED + MAX_1_SWAP` 留作储备 | [成本实验工作树归档](reports/phase25_native_factors/cost_calibration_v2/turnover_attribution/report.md) |
+| Phase 25 · 成本校准与低换手归因 | 预测量纲已修正，暂不上线。`FIXED + MAX_1_SWAP` 留作储备 | [尺度校准](reports/phase25_native_factors/cost_calibration_v2/report.md) · [换手归因](reports/phase25_native_factors/cost_calibration_v2/turnover_attribution/report.md) · [Ridge 带仓对照](reports/phase25_native_factors/cost_calibration_v2/turnover_attribution/ridge_450k_carry_gate/report.md) |
 | `THREE_PILLAR_V3` · 执行压测 | 滑点压力下稳健，T+2 轻度衰减，OOS ADV 零命中。放行并行前瞻观察 | [压测报告](reports/three_pillar_v3_stress/report.md) |
 
 ## THREE_PILLAR_V3 并行前瞻观察

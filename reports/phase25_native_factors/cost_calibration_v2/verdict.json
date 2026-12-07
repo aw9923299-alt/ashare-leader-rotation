@@ -1,0 +1,4888 @@
+{
+  "arena": {
+    "旧版": {
+      "450000": {
+        "VALUEDIV_MONTHLY": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 50.15300888888889,
+            "cagr_pct": 5.939977120785911,
+            "max_dd_pct": -36.534642866563715,
+            "sharpe": 0.3994385257178889,
+            "calmar": 0.16258478678662935,
+            "period_oneway_turnover_pct": 1498.1437714651863,
+            "ann_oneway_turnover_pct_true": 211.15363581512818,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 4.123759715234157,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 675688.54
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 119.16331302585066,
+            "cagr_pct": 22.897626697575802,
+            "max_dd_pct": -22.44146444827114,
+            "sharpe": 1.342621147969872,
+            "calmar": 1.0203267594392575,
+            "period_oneway_turnover_pct": 746.3387631009305,
+            "ann_oneway_turnover_pct_true": 195.0474953244332,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.7681396202407268,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1480861.39
+          }
+        },
+        "VALUEDIV_MONTHLY_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 49.872637777777776,
+            "cagr_pct": 5.911873795692402,
+            "max_dd_pct": -32.50430017413544,
+            "sharpe": 0.45286954166880505,
+            "calmar": 0.1818797440345029,
+            "period_oneway_turnover_pct": 133.46728183125447,
+            "ann_oneway_turnover_pct_true": 18.811346652978205,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 4.124550085188191,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 674426.87,
+            "gate": {
+              "scored_candidates": 22870,
+              "signal_dates": 82,
+              "target_slot_changes": 2,
+              "order_intents": 247,
+              "proposed_replacements": 154,
+              "replacements_allowed": 1,
+              "median_predicted_advantage": 0.00037120967930464764,
+              "median_swap_cost": 0.004656064843682105,
+              "fills": 222,
+              "traded_rmb": 1674138.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 0,
+                "gross": 346126700,
+                "commission_cents": 217854,
+                "stamp_cents": 90752,
+                "transfer_fee_cents": 3467,
+                "dividend_tax_cents": 17906,
+                "trades": 350,
+                "slippage_cents": 550800,
+                "extra_tick_cents": 550800
+              },
+              "pass_rate_pct": 0.6493506493506493
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 148.35304530497132,
+            "cagr_pct": 27.002515955595552,
+            "max_dd_pct": -16.29410443446283,
+            "sharpe": 1.48091702548365,
+            "calmar": 1.657195463807382,
+            "period_oneway_turnover_pct": 81.51057720979789,
+            "ann_oneway_turnover_pct_true": 21.30190030752817,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6915545056625563,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1674959.67,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 2,
+              "order_intents": 139,
+              "proposed_replacements": 132,
+              "replacements_allowed": 1,
+              "median_predicted_advantage": 0.0005197531033063196,
+              "median_swap_cost": 0.0038005945426445665,
+              "fills": 128,
+              "traded_rmb": 1787129.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 0,
+                "gross": 346126700,
+                "commission_cents": 217854,
+                "stamp_cents": 90752,
+                "transfer_fee_cents": 3467,
+                "dividend_tax_cents": 17906,
+                "trades": 350,
+                "slippage_cents": 550800,
+                "extra_tick_cents": 550800
+              },
+              "pass_rate_pct": 0.7575757575757576
+            }
+          }
+        },
+        "FIXED_EXISTING_EQ": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 1.5900044444444372,
+            "cagr_pct": 0.22418427151857934,
+            "max_dd_pct": -23.1381315818168,
+            "sharpe": 0.08594588873131564,
+            "calmar": 0.009688953091387703,
+            "period_oneway_turnover_pct": 3343.14516825872,
+            "ann_oneway_turnover_pct_true": 471.1946014668668,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 4.370720266618409,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 457155.02
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 79.91935645812222,
+            "cagr_pct": 16.68815197555218,
+            "max_dd_pct": -21.760938296065213,
+            "sharpe": 1.0812863700688509,
+            "calmar": 0.7668856805944673,
+            "period_oneway_turnover_pct": 2363.3083494020325,
+            "ann_oneway_turnover_pct_true": 617.6248602108984,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.8198671817045897,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 822510.37
+          }
+        },
+        "FIXED_EXISTING_EQ_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 42.92562666666666,
+            "cagr_pct": 5.200703005084395,
+            "max_dd_pct": -18.97630698692483,
+            "sharpe": 0.4308410217483896,
+            "calmar": 0.2740629675029928,
+            "period_oneway_turnover_pct": 667.6715017524465,
+            "ann_oneway_turnover_pct_true": 94.1039623902691,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 4.132634638147009,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 643165.32,
+            "gate": {
+              "scored_candidates": 22870,
+              "signal_dates": 82,
+              "target_slot_changes": 32,
+              "order_intents": 262,
+              "proposed_replacements": 154,
+              "replacements_allowed": 16,
+              "median_predicted_advantage": 0.0018887757719606164,
+              "median_swap_cost": 0.005186043357795801,
+              "fills": 248,
+              "traded_rmb": 7647370.8,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 0,
+                "gross": 1960588580,
+                "commission_cents": 606882,
+                "stamp_cents": 646751,
+                "transfer_fee_cents": 19610,
+                "dividend_tax_cents": 805513,
+                "trades": 393,
+                "slippage_cents": 2180360,
+                "extra_tick_cents": 2131560
+              },
+              "pass_rate_pct": 10.38961038961039
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 118.73250255470862,
+            "cagr_pct": 22.83410059031361,
+            "max_dd_pct": -15.167523734026144,
+            "sharpe": 1.3631195624899428,
+            "calmar": 1.5054600204177435,
+            "period_oneway_turnover_pct": 625.5798788104397,
+            "ann_oneway_turnover_pct_true": 163.4884780476527,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.7864510284084567,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1406811.6,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 32,
+              "order_intents": 154,
+              "proposed_replacements": 96,
+              "replacements_allowed": 16,
+              "median_predicted_advantage": 0.0019119639120028942,
+              "median_swap_cost": 0.004004549180523934,
+              "fills": 145,
+              "traded_rmb": 11958515.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 0,
+                "gross": 1960588580,
+                "commission_cents": 606882,
+                "stamp_cents": 646751,
+                "transfer_fee_cents": 19610,
+                "dividend_tax_cents": 805513,
+                "trades": 393,
+                "slippage_cents": 2180360,
+                "extra_tick_cents": 2131560
+              },
+              "pass_rate_pct": 16.666666666666668
+            }
+          }
+        },
+        "RIDGE_EXISTING": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -13.151064444444449,
+            "cagr_pct": -1.9816653008344454,
+            "max_dd_pct": -43.904932689068,
+            "sharpe": 0.006832251215125066,
+            "calmar": -0.045135368157115184,
+            "period_oneway_turnover_pct": 3670.0513056197397,
+            "ann_oneway_turnover_pct_true": 517.2698986371444,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 5.122599300665998,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 390820.21
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 104.3794408687309,
+            "cagr_pct": 20.66283301554286,
+            "max_dd_pct": -12.99889335914125,
+            "sharpe": 1.2240980791719345,
+            "calmar": 1.5895840087811839,
+            "period_oneway_turnover_pct": 1688.5249733366236,
+            "ann_oneway_turnover_pct_true": 441.277584824474,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.9161872427758526,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 798756.16
+          }
+        },
+        "RIDGE_EXISTING_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -16.78273777777778,
+            "cagr_pct": -2.574217362565656,
+            "max_dd_pct": -38.192100782872615,
+            "sharpe": -0.05717678672312356,
+            "calmar": -0.0674018268123149,
+            "period_oneway_turnover_pct": 522.9141234654118,
+            "ann_oneway_turnover_pct_true": 73.70134995843311,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 4.915993881397315,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 374477.68,
+            "gate": {
+              "scored_candidates": 22870,
+              "signal_dates": 82,
+              "target_slot_changes": 20,
+              "order_intents": 256,
+              "proposed_replacements": 184,
+              "replacements_allowed": 0,
+              "median_predicted_advantage": 3.344490485403771e-08,
+              "median_swap_cost": 0.0037117398686277586,
+              "fills": 224,
+              "traded_rmb": 4664104.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 2,
+                "gross": 579834400,
+                "commission_cents": 247997,
+                "stamp_cents": 236853,
+                "transfer_fee_cents": 5804,
+                "dividend_tax_cents": 244810,
+                "trades": 341,
+                "slippage_cents": 656200,
+                "extra_tick_cents": 623800
+              },
+              "pass_rate_pct": 0.0
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": -11.517973514469537,
+            "cagr_pct": -3.1643848523574714,
+            "max_dd_pct": -38.79456132372451,
+            "sharpe": -0.0386340708666663,
+            "calmar": -0.08156774414722708,
+            "period_oneway_turnover_pct": 184.18838885300542,
+            "ann_oneway_turnover_pct_true": 48.13562646050465,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 2.334300150223472,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 331345.44,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 2,
+              "order_intents": 139,
+              "proposed_replacements": 117,
+              "replacements_allowed": 0,
+              "median_predicted_advantage": 8.589621647639434e-08,
+              "median_swap_cost": 0.0026918328584995253,
+              "fills": 117,
+              "traded_rmb": 1134240.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 2,
+                "gross": 579834400,
+                "commission_cents": 247997,
+                "stamp_cents": 236853,
+                "transfer_fee_cents": 5804,
+                "dividend_tax_cents": 244810,
+                "trades": 341,
+                "slippage_cents": 656200,
+                "extra_tick_cents": 623800
+              },
+              "pass_rate_pct": 0.0
+            }
+          }
+        },
+        "N5_RIDGE_PLUS_NATIVE": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 29.809251111111102,
+            "cagr_pct": 3.772981180681567,
+            "max_dd_pct": -25.221879008752012,
+            "sharpe": 0.30616949366184676,
+            "calmar": 0.14959159780967704,
+            "period_oneway_turnover_pct": 456.75640374590705,
+            "ann_oneway_turnover_pct_true": 64.37684898457164,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 4.608644069728596,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 584141.63,
+            "gate": {
+              "scored_candidates": 22870,
+              "signal_dates": 82,
+              "target_slot_changes": 18,
+              "order_intents": 255,
+              "proposed_replacements": 162,
+              "replacements_allowed": 0,
+              "median_predicted_advantage": 3.4866569666603536e-08,
+              "median_swap_cost": 0.004046074342012361,
+              "fills": 231,
+              "traded_rmb": 4228279.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 1,
+                "gross": 582768000,
+                "commission_cents": 249774,
+                "stamp_cents": 223571,
+                "transfer_fee_cents": 5833,
+                "dividend_tax_cents": 224440,
+                "trades": 356,
+                "slippage_cents": 741600,
+                "extra_tick_cents": 720300
+              },
+              "pass_rate_pct": 0.0
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 49.19667512825614,
+            "cagr_pct": 11.085827113603774,
+            "max_dd_pct": -15.142444604434125,
+            "sharpe": 0.710435864403999,
+            "calmar": 0.7321028673505954,
+            "period_oneway_turnover_pct": 109.6363379135116,
+            "ann_oneway_turnover_pct_true": 28.652261096187694,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 1.4641221895537209,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 871519.89,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 0,
+              "order_intents": 138,
+              "proposed_replacements": 115,
+              "replacements_allowed": 0,
+              "median_predicted_advantage": 3.229385410388058e-08,
+              "median_swap_cost": 0.0028431903351486777,
+              "fills": 125,
+              "traded_rmb": 1599401.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 1,
+                "gross": 582768000,
+                "commission_cents": 249774,
+                "stamp_cents": 223571,
+                "transfer_fee_cents": 5833,
+                "dividend_tax_cents": 224440,
+                "trades": 356,
+                "slippage_cents": 741600,
+                "extra_tick_cents": 720300
+              },
+              "pass_rate_pct": 0.0
+            }
+          }
+        }
+      },
+      "2000000": {
+        "VALUEDIV_MONTHLY": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 48.872195,
+            "cagr_pct": 5.811224180148389,
+            "max_dd_pct": -36.841564106667434,
+            "sharpe": 0.3929124691832253,
+            "calmar": 0.157735544650687,
+            "period_oneway_turnover_pct": 1499.765288476367,
+            "ann_oneway_turnover_pct_true": 211.38217810790962,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 4.126375835686277,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 2977443.9
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 119.51134461341151,
+            "cagr_pct": 22.948879269799626,
+            "max_dd_pct": -22.444271091784675,
+            "sharpe": 1.3439785892584715,
+            "calmar": 1.0224827162330816,
+            "period_oneway_turnover_pct": 747.1640031310675,
+            "ann_oneway_turnover_pct_true": 195.26316280531137,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6672374252209323,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 6535827.14
+          }
+        },
+        "VALUEDIV_MONTHLY_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 50.144598499999994,
+            "cagr_pct": 5.939134750986774,
+            "max_dd_pct": -32.5256491065614,
+            "sharpe": 0.45426519782113106,
+            "calmar": 0.18259850038745795,
+            "period_oneway_turnover_pct": 133.57346773411206,
+            "ann_oneway_turnover_pct_true": 18.826312866426974,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 4.038438798995088,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 3002891.97,
+            "gate": {
+              "scored_candidates": 22870,
+              "signal_dates": 82,
+              "target_slot_changes": 2,
+              "order_intents": 247,
+              "proposed_replacements": 154,
+              "replacements_allowed": 1,
+              "median_predicted_advantage": 0.00037120967930464764,
+              "median_swap_cost": 0.004652133654571508,
+              "fills": 237,
+              "traded_rmb": 7453955.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 0,
+                "gross": 1542195900,
+                "commission_cents": 456032,
+                "stamp_cents": 403825,
+                "transfer_fee_cents": 15426,
+                "dividend_tax_cents": 79382,
+                "trades": 371,
+                "slippage_cents": 2452000,
+                "extra_tick_cents": 2452000
+              },
+              "pass_rate_pct": 0.6493506493506493
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 148.64320943253912,
+            "cagr_pct": 27.041489959745356,
+            "max_dd_pct": -16.303759250854633,
+            "sharpe": 1.4817802327128806,
+            "calmar": 1.6586045919641423,
+            "period_oneway_turnover_pct": 81.56562210202863,
+            "ann_oneway_turnover_pct_true": 21.31628568973102,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6117177126097513,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 7466486.97,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 2,
+              "order_intents": 139,
+              "proposed_replacements": 132,
+              "replacements_allowed": 1,
+              "median_predicted_advantage": 0.0005197531033063196,
+              "median_swap_cost": 0.003800705365331277,
+              "fills": 134,
+              "traded_rmb": 7968004.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 0,
+                "gross": 1542195900,
+                "commission_cents": 456032,
+                "stamp_cents": 403825,
+                "transfer_fee_cents": 15426,
+                "dividend_tax_cents": 79382,
+                "trades": 371,
+                "slippage_cents": 2452000,
+                "extra_tick_cents": 2452000
+              },
+              "pass_rate_pct": 0.7575757575757576
+            }
+          }
+        },
+        "FIXED_EXISTING_EQ": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 2.0331190000000054,
+            "cagr_pct": 0.2861250612575361,
+            "max_dd_pct": -23.176342770460177,
+            "sharpe": 0.09059951067034332,
+            "calmar": 0.012345565652498974,
+            "period_oneway_turnover_pct": 3347.8937831186195,
+            "ann_oneway_turnover_pct_true": 471.8638878944123,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 4.302704243648189,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 2040662.38
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 80.03868038180819,
+            "cagr_pct": 16.708482364124876,
+            "max_dd_pct": -21.834773709971422,
+            "sharpe": 1.080730988292956,
+            "calmar": 0.7652235185059193,
+            "period_oneway_turnover_pct": 2368.617736305688,
+            "ann_oneway_turnover_pct_true": 619.0124105680092,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6007883653760515,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 3673981.62
+          }
+        },
+        "FIXED_EXISTING_EQ_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 43.419725,
+            "cagr_pct": 5.2522530612197915,
+            "max_dd_pct": -18.82371977426128,
+            "sharpe": 0.4339353165993463,
+            "calmar": 0.27902312211433833,
+            "period_oneway_turnover_pct": 667.1131242070937,
+            "ann_oneway_turnover_pct_true": 94.02526270129101,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 4.031084841403638,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 2868394.5,
+            "gate": {
+              "scored_candidates": 22870,
+              "signal_dates": 82,
+              "target_slot_changes": 32,
+              "order_intents": 262,
+              "proposed_replacements": 154,
+              "replacements_allowed": 16,
+              "median_predicted_advantage": 0.0018887757719606164,
+              "median_swap_cost": 0.005190837098477594,
+              "fills": 255,
+              "traded_rmb": 34030703.4,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 3,
+                "gross": 8746750540,
+                "commission_cents": 2234971,
+                "stamp_cents": 2882848,
+                "transfer_fee_cents": 87469,
+                "dividend_tax_cents": 3612929,
+                "trades": 404,
+                "slippage_cents": 9724080,
+                "extra_tick_cents": 9505480
+              },
+              "pass_rate_pct": 10.38961038961039
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 118.8581448611758,
+            "cagr_pct": 22.85263697432198,
+            "max_dd_pct": -15.222324255684628,
+            "sharpe": 1.3624516370168154,
+            "calmar": 1.5012580595757503,
+            "period_oneway_turnover_pct": 626.5076386502528,
+            "ann_oneway_turnover_pct_true": 163.7309379625931,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6299290280470626,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 6277714.99,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 32,
+              "order_intents": 154,
+              "proposed_replacements": 96,
+              "replacements_allowed": 16,
+              "median_predicted_advantage": 0.0019119639120028942,
+              "median_swap_cost": 0.004003891893638756,
+              "fills": 149,
+              "traded_rmb": 53436802.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 3,
+                "gross": 8746750540,
+                "commission_cents": 2234971,
+                "stamp_cents": 2882848,
+                "transfer_fee_cents": 87469,
+                "dividend_tax_cents": 3612929,
+                "trades": 404,
+                "slippage_cents": 9724080,
+                "extra_tick_cents": 9505480
+              },
+              "pass_rate_pct": 16.666666666666668
+            }
+          }
+        },
+        "RIDGE_EXISTING": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -18.756074,
+            "cagr_pct": -2.9055569220873267,
+            "max_dd_pct": -45.243672149494266,
+            "sharpe": -0.03595213392697556,
+            "calmar": -0.06422018337695441,
+            "period_oneway_turnover_pct": 3660.786569437472,
+            "ann_oneway_turnover_pct_true": 515.9640942363822,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 4.921788249085562,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1624878.52
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 104.52209559641416,
+            "cagr_pct": 20.684958164124588,
+            "max_dd_pct": -13.031995954209686,
+            "sharpe": 1.2219401174273894,
+            "calmar": 1.587244059682415,
+            "period_oneway_turnover_pct": 1695.421555967507,
+            "ann_oneway_turnover_pct_true": 443.07993147314977,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6011829302530336,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 3323235.6
+          }
+        },
+        "RIDGE_EXISTING_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -17.355028500000003,
+            "cagr_pct": -2.6696094944735127,
+            "max_dd_pct": -38.598854000417184,
+            "sharpe": -0.05951014971569355,
+            "calmar": -0.0691629211179342,
+            "period_oneway_turnover_pct": 526.8690228029516,
+            "ann_oneway_turnover_pct_true": 74.25876733739912,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 4.417064045939037,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1652899.43,
+            "gate": {
+              "scored_candidates": 22870,
+              "signal_dates": 82,
+              "target_slot_changes": 20,
+              "order_intents": 256,
+              "proposed_replacements": 184,
+              "replacements_allowed": 0,
+              "median_predicted_advantage": 3.344490485403771e-08,
+              "median_swap_cost": 0.0037327602357408447,
+              "fills": 256,
+              "traded_rmb": 20788519.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 15,
+                "gross": 2562639400,
+                "commission_cents": 684652,
+                "stamp_cents": 1049339,
+                "transfer_fee_cents": 25632,
+                "dividend_tax_cents": 1092273,
+                "trades": 387,
+                "slippage_cents": 2904000,
+                "extra_tick_cents": 2761700
+              },
+              "pass_rate_pct": 0.0
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": -13.202147453097012,
+            "cagr_pct": -3.6521521636975085,
+            "max_dd_pct": -39.99735309422283,
+            "sharpe": -0.05781123398372546,
+            "calmar": -0.09130984630643023,
+            "period_oneway_turnover_pct": 180.7929120190968,
+            "ann_oneway_turnover_pct_true": 47.24825562486116,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 1.091603033910782,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1434681.21,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 2,
+              "order_intents": 139,
+              "proposed_replacements": 117,
+              "replacements_allowed": 0,
+              "median_predicted_advantage": 8.589621647639434e-08,
+              "median_swap_cost": 0.0027052808393935412,
+              "fills": 131,
+              "traded_rmb": 4837875.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 15,
+                "gross": 2562639400,
+                "commission_cents": 684652,
+                "stamp_cents": 1049339,
+                "transfer_fee_cents": 25632,
+                "dividend_tax_cents": 1092273,
+                "trades": 387,
+                "slippage_cents": 2904000,
+                "extra_tick_cents": 2761700
+              },
+              "pass_rate_pct": 0.0
+            }
+          }
+        },
+        "N5_RIDGE_PLUS_NATIVE": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 26.814950000000003,
+            "cagr_pct": 3.429768656822385,
+            "max_dd_pct": -25.29814411257416,
+            "sharpe": 0.2860037081299853,
+            "calmar": 0.13557392358744833,
+            "period_oneway_turnover_pct": 458.5668041066666,
+            "ann_oneway_turnover_pct_true": 64.63201315888954,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 4.407093456767784,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 2536299.0,
+            "gate": {
+              "scored_candidates": 22870,
+              "signal_dates": 82,
+              "target_slot_changes": 18,
+              "order_intents": 255,
+              "proposed_replacements": 162,
+              "replacements_allowed": 0,
+              "median_predicted_advantage": 3.4866569666603536e-08,
+              "median_swap_cost": 0.003974444118136256,
+              "fills": 257,
+              "traded_rmb": 18616143.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 14,
+                "gross": 2558137300,
+                "commission_cents": 684790,
+                "stamp_cents": 980401,
+                "transfer_fee_cents": 25579,
+                "dividend_tax_cents": 997748,
+                "trades": 391,
+                "slippage_cents": 3270200,
+                "extra_tick_cents": 3177500
+              },
+              "pass_rate_pct": 0.0
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 49.426607036473214,
+            "cagr_pct": 11.130787248939388,
+            "max_dd_pct": -15.099632578693889,
+            "sharpe": 0.7098671643051012,
+            "calmar": 0.7371561652861223,
+            "period_oneway_turnover_pct": 109.87179609702751,
+            "ann_oneway_turnover_pct_true": 28.71379552427717,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 1.046720990169643,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 3789905.54,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 0,
+              "order_intents": 138,
+              "proposed_replacements": 115,
+              "replacements_allowed": 0,
+              "median_predicted_advantage": 3.229385410388058e-08,
+              "median_swap_cost": 0.002833418166374344,
+              "fills": 134,
+              "traded_rmb": 6965230.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 128,
+                "liquidity_cap_hits": 14,
+                "gross": 2558137300,
+                "commission_cents": 684790,
+                "stamp_cents": 980401,
+                "transfer_fee_cents": 25579,
+                "dividend_tax_cents": 997748,
+                "trades": 391,
+                "slippage_cents": 3270200,
+                "extra_tick_cents": 3177500
+              },
+              "pass_rate_pct": 0.0
+            }
+          }
+        }
+      }
+    },
+    "20D": {
+      "450000": {
+        "VALUEDIV_MONTHLY": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 35.69187777777778,
+            "cagr_pct": 4.427930402937896,
+            "max_dd_pct": -36.57916096411606,
+            "sharpe": 0.32568238975125585,
+            "calmar": 0.12105062790482453,
+            "period_oneway_turnover_pct": 1490.0313848451112,
+            "ann_oneway_turnover_pct_true": 210.0102476019318,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.183459914265883,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 610613.45
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 119.17134645494625,
+            "cagr_pct": 22.89881040987638,
+            "max_dd_pct": -22.428708480707304,
+            "sharpe": 1.342849642318043,
+            "calmar": 1.020959830548132,
+            "period_oneway_turnover_pct": 746.7434586918243,
+            "ann_oneway_turnover_pct_true": 195.15325810304697,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.7790067882938906,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1338289.72
+          }
+        },
+        "VALUEDIV_MONTHLY_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 35.619066666666676,
+            "cagr_pct": 4.41997410722843,
+            "max_dd_pct": -32.492221291495284,
+            "sharpe": 0.3632322857534208,
+            "calmar": 0.13603176180464283,
+            "period_oneway_turnover_pct": 132.74181766963827,
+            "ann_oneway_turnover_pct_true": 18.70909719047901,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.19609758642669,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 610285.8,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 2,
+              "order_intents": 232,
+              "proposed_replacements": 154,
+              "replacements_allowed": 1,
+              "median_predicted_advantage": 0.0004361202759337176,
+              "median_swap_cost": 0.004653167535147912,
+              "fills": 201,
+              "traded_rmb": 1515817.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 312633700,
+                "commission_cents": 202882,
+                "stamp_cents": 80910,
+                "transfer_fee_cents": 3124,
+                "dividend_tax_cents": 11238,
+                "trades": 327,
+                "slippage_cents": 493100,
+                "extra_tick_cents": 493100
+              },
+              "pass_rate_pct": 0.6493506493506493
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 148.41940775944647,
+            "cagr_pct": 27.011432527725887,
+            "max_dd_pct": -16.293327224293243,
+            "sharpe": 1.4814527544805676,
+            "calmar": 1.6578217669041853,
+            "period_oneway_turnover_pct": 81.16392144475515,
+            "ann_oneway_turnover_pct_true": 21.21130560435286,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6886578425384043,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1516068.37,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 2,
+              "order_intents": 139,
+              "proposed_replacements": 132,
+              "replacements_allowed": 1,
+              "median_predicted_advantage": 0.0006895970363537834,
+              "median_swap_cost": 0.0038000622179540063,
+              "fills": 126,
+              "traded_rmb": 1610520.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 312633700,
+                "commission_cents": 202882,
+                "stamp_cents": 80910,
+                "transfer_fee_cents": 3124,
+                "dividend_tax_cents": 11238,
+                "trades": 327,
+                "slippage_cents": 493100,
+                "extra_tick_cents": 493100
+              },
+              "pass_rate_pct": 0.7575757575757576
+            }
+          }
+        },
+        "FIXED_EXISTING_EQ": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -4.568966666666663,
+            "cagr_pct": -0.6616727627308694,
+            "max_dd_pct": -22.93853856479312,
+            "sharpe": 0.018118106444446974,
+            "calmar": -0.028845462881686285,
+            "period_oneway_turnover_pct": 3226.6084352876223,
+            "ann_oneway_turnover_pct_true": 454.76950573069576,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.459662535163835,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 429439.65
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 80.1297434924791,
+            "cagr_pct": 16.72399099826565,
+            "max_dd_pct": -21.72806058497755,
+            "sharpe": 1.0831589157041166,
+            "calmar": 0.7696955249576376,
+            "period_oneway_turnover_pct": 2362.4427424355977,
+            "ann_oneway_turnover_pct_true": 617.3986432715061,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.8284986584339296,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 773548.54
+          }
+        },
+        "FIXED_EXISTING_EQ_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 34.32042,
+            "cagr_pct": 4.277447681917068,
+            "max_dd_pct": -21.88800255229578,
+            "sharpe": 0.3683199397802462,
+            "calmar": 0.19542430478510778,
+            "period_oneway_turnover_pct": 528.2659824907109,
+            "ann_oneway_turnover_pct_true": 74.45565973369368,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.21189084867885,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 604441.89,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 24,
+              "order_intents": 243,
+              "proposed_replacements": 149,
+              "replacements_allowed": 12,
+              "median_predicted_advantage": 0.0016473460175282957,
+              "median_swap_cost": 0.005263724848997807,
+              "fills": 225,
+              "traded_rmb": 5771150.8,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 1887892080,
+                "commission_cents": 582466,
+                "stamp_cents": 582940,
+                "transfer_fee_cents": 18885,
+                "dividend_tax_cents": 924580,
+                "trades": 373,
+                "slippage_cents": 1835040,
+                "extra_tick_cents": 1739840
+              },
+              "pass_rate_pct": 8.053691275167786
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 108.43114298381936,
+            "cagr_pct": 21.28685538667028,
+            "max_dd_pct": -16.702782809582462,
+            "sharpe": 1.2850628860534623,
+            "calmar": 1.2744496308997033,
+            "period_oneway_turnover_pct": 737.549891899279,
+            "ann_oneway_turnover_pct_true": 192.75061969721978,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.8226645698672156,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1259845.14,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 38,
+              "order_intents": 157,
+              "proposed_replacements": 99,
+              "replacements_allowed": 19,
+              "median_predicted_advantage": 0.0017002543165950913,
+              "median_swap_cost": 0.004094569841197753,
+              "fills": 148,
+              "traded_rmb": 13107770.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 1887892080,
+                "commission_cents": 582466,
+                "stamp_cents": 582940,
+                "transfer_fee_cents": 18885,
+                "dividend_tax_cents": 924580,
+                "trades": 373,
+                "slippage_cents": 1835040,
+                "extra_tick_cents": 1739840
+              },
+              "pass_rate_pct": 19.19191919191919
+            }
+          }
+        },
+        "RIDGE_EXISTING": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -9.056853333333336,
+            "cagr_pct": -1.3386177815964184,
+            "max_dd_pct": -45.507324177707865,
+            "sharpe": 0.03737290641459929,
+            "calmar": -0.029415435993754853,
+            "period_oneway_turnover_pct": 3520.508552447659,
+            "ann_oneway_turnover_pct_true": 496.19281869093385,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.129474558597998,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 409244.16
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 106.98784314967381,
+            "cagr_pct": 21.0655995710612,
+            "max_dd_pct": -13.016797674783398,
+            "sharpe": 1.2328903066774286,
+            "calmar": 1.6183396329398456,
+            "period_oneway_turnover_pct": 1728.0398864480787,
+            "ann_oneway_turnover_pct_true": 451.6043763719601,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.8633042968716882,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 847085.66
+          }
+        },
+        "RIDGE_EXISTING_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -28.50465333333333,
+            "cagr_pct": -4.651467354423167,
+            "max_dd_pct": -56.051555676210484,
+            "sharpe": -0.2369010455941322,
+            "calmar": -0.08298551749915752,
+            "period_oneway_turnover_pct": 683.1756109420434,
+            "ann_oneway_turnover_pct_true": 96.2891658986456,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.4377105307715,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 321729.06,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 46,
+              "order_intents": 252,
+              "proposed_replacements": 162,
+              "replacements_allowed": 15,
+              "median_predicted_advantage": 0.0014303691974764977,
+              "median_swap_cost": 0.004810381200598741,
+              "fills": 204,
+              "traded_rmb": 6608187.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 718895000,
+                "commission_cents": 288660,
+                "stamp_cents": 314018,
+                "transfer_fee_cents": 7186,
+                "dividend_tax_cents": 159607,
+                "trades": 322,
+                "slippage_cents": 890560,
+                "extra_tick_cents": 849040
+              },
+              "pass_rate_pct": 9.25925925925926
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 142.25152990531848,
+            "cagr_pct": 26.175092777948738,
+            "max_dd_pct": -17.772493093688404,
+            "sharpe": 1.44012917737323,
+            "calmar": 1.4727867744815373,
+            "period_oneway_turnover_pct": 54.23024727961438,
+            "ann_oneway_turnover_pct_true": 14.17248363030959,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.8219567388224723,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 779393.57,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 0,
+              "order_intents": 138,
+              "proposed_replacements": 100,
+              "replacements_allowed": 0,
+              "median_predicted_advantage": 0.001106438334147365,
+              "median_swap_cost": 0.0035766539675813093,
+              "fills": 118,
+              "traded_rmb": 580763.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 718895000,
+                "commission_cents": 288660,
+                "stamp_cents": 314018,
+                "transfer_fee_cents": 7186,
+                "dividend_tax_cents": 159607,
+                "trades": 322,
+                "slippage_cents": 890560,
+                "extra_tick_cents": 849040
+              },
+              "pass_rate_pct": 0.0
+            }
+          }
+        },
+        "N5_RIDGE_PLUS_NATIVE_BUFFER": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 59.94859111111111,
+            "cagr_pct": 6.894663219216701,
+            "max_dd_pct": -33.38286243947037,
+            "sharpe": 0.4219210999533955,
+            "calmar": 0.2065330147083123,
+            "period_oneway_turnover_pct": 3701.9871224424846,
+            "ann_oneway_turnover_pct_true": 521.7710446307987,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.067772535073464,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 719768.66
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 99.9003304756281,
+            "cagr_pct": 19.962277318928745,
+            "max_dd_pct": -16.954336520333136,
+            "sharpe": 1.1680438680974912,
+            "calmar": 1.177414244136786,
+            "period_oneway_turnover_pct": 2083.6259256150825,
+            "ann_oneway_turnover_pct_true": 544.5329092860151,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6890047932424221,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1438819.93
+          }
+        },
+        "N5_RIDGE_PLUS_NATIVE": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 40.776542222222226,
+            "cagr_pct": 4.974691122193198,
+            "max_dd_pct": -40.067445196085586,
+            "sharpe": 0.33594892990536723,
+            "calmar": 0.12415793165368087,
+            "period_oneway_turnover_pct": 963.4703304812746,
+            "ann_oneway_turnover_pct_true": 135.79488641611442,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.609632512119616,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 633494.44,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 50,
+              "order_intents": 254,
+              "proposed_replacements": 151,
+              "replacements_allowed": 19,
+              "median_predicted_advantage": 0.0013808659820995356,
+              "median_swap_cost": 0.004233597594313833,
+              "fills": 227,
+              "traded_rmb": 10949335.3,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 1909676830,
+                "commission_cents": 564046,
+                "stamp_cents": 721296,
+                "transfer_fee_cents": 19096,
+                "dividend_tax_cents": 739534,
+                "trades": 364,
+                "slippage_cents": 1567730,
+                "extra_tick_cents": 1364130
+              },
+              "pass_rate_pct": 12.582781456953642
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 115.72154129718962,
+            "cagr_pct": 22.38751780773174,
+            "max_dd_pct": -14.619922757181792,
+            "sharpe": 1.3169479111827365,
+            "calmar": 1.5313020581271024,
+            "period_oneway_turnover_pct": 455.32989485458603,
+            "ann_oneway_turnover_pct_true": 118.99550167906027,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.8468761499711397,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1366583.97,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 22,
+              "order_intents": 149,
+              "proposed_replacements": 107,
+              "replacements_allowed": 11,
+              "median_predicted_advantage": 0.001307723753917957,
+              "median_swap_cost": 0.0032199496705003273,
+              "fills": 137,
+              "traded_rmb": 8147433.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 1909676830,
+                "commission_cents": 564046,
+                "stamp_cents": 721296,
+                "transfer_fee_cents": 19096,
+                "dividend_tax_cents": 739534,
+                "trades": 364,
+                "slippage_cents": 1567730,
+                "extra_tick_cents": 1364130
+              },
+              "pass_rate_pct": 10.280373831775702
+            }
+          }
+        }
+      },
+      "2000000": {
+        "VALUEDIV_MONTHLY": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 34.5840615,
+            "cagr_pct": 4.30647768919914,
+            "max_dd_pct": -36.797193720472606,
+            "sharpe": 0.3194333556171986,
+            "calmar": 0.11703277488802559,
+            "period_oneway_turnover_pct": 1490.9922341893302,
+            "ann_oneway_turnover_pct_true": 210.14567307735464,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.186582798909823,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 2691681.23
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 119.50065572957911,
+            "cagr_pct": 22.947306072539963,
+            "max_dd_pct": -22.4459601196365,
+            "sharpe": 1.3439992927350293,
+            "calmar": 1.0223356875906089,
+            "period_oneway_turnover_pct": 747.2180118385859,
+            "ann_oneway_turnover_pct_true": 195.27727739194145,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6729396370400873,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 5908257.95
+          }
+        },
+        "VALUEDIV_MONTHLY_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 35.83045849999999,
+            "cagr_pct": 4.443063432032912,
+            "max_dd_pct": -32.52439495140923,
+            "sharpe": 0.3644628335681452,
+            "calmar": 0.13660710487222766,
+            "period_oneway_turnover_pct": 133.0348232555538,
+            "ann_oneway_turnover_pct_true": 18.750394425069317,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.10695685779681,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 2716609.17,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 2,
+              "order_intents": 232,
+              "proposed_replacements": 154,
+              "replacements_allowed": 1,
+              "median_predicted_advantage": 0.0004361202759337176,
+              "median_swap_cost": 0.004654234533228222,
+              "fills": 221,
+              "traded_rmb": 6757431.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 1396897700,
+                "commission_cents": 420010,
+                "stamp_cents": 361487,
+                "transfer_fee_cents": 13981,
+                "dividend_tax_cents": 48035,
+                "trades": 355,
+                "slippage_cents": 2202100,
+                "extra_tick_cents": 2202100
+              },
+              "pass_rate_pct": 0.6493506493506493
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 148.64958694076705,
+            "cagr_pct": 27.042346191482736,
+            "max_dd_pct": -16.304271144528414,
+            "sharpe": 1.4818420900069167,
+            "calmar": 1.6586050337219727,
+            "period_oneway_turnover_pct": 81.60048811153425,
+            "ann_oneway_turnover_pct_true": 21.325397541027307,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6164269460207418,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 6754837.48,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 2,
+              "order_intents": 139,
+              "proposed_replacements": 132,
+              "replacements_allowed": 1,
+              "median_predicted_advantage": 0.0006895970363537834,
+              "median_swap_cost": 0.0038004387263953715,
+              "fills": 134,
+              "traded_rmb": 7211546.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 1396897700,
+                "commission_cents": 420010,
+                "stamp_cents": 361487,
+                "transfer_fee_cents": 13981,
+                "dividend_tax_cents": 48035,
+                "trades": 355,
+                "slippage_cents": 2202100,
+                "extra_tick_cents": 2202100
+              },
+              "pass_rate_pct": 0.7575757575757576
+            }
+          }
+        },
+        "FIXED_EXISTING_EQ": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -4.258016499999995,
+            "cagr_pct": -0.6157886708930138,
+            "max_dd_pct": -23.05284977825206,
+            "sharpe": 0.0217994996652421,
+            "calmar": -0.02671204110625601,
+            "period_oneway_turnover_pct": 3231.875737639954,
+            "ann_oneway_turnover_pct_true": 455.51189779200286,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.346139770299091,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1914839.67
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 80.05794761918632,
+            "cagr_pct": 16.711764180983458,
+            "max_dd_pct": -21.826113759541943,
+            "sharpe": 1.0809373351295286,
+            "calmar": 0.7656774982984502,
+            "period_oneway_turnover_pct": 2368.3469819227257,
+            "ann_oneway_turnover_pct_true": 618.9416518631746,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6026425764295135,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 3447821.01
+          }
+        },
+        "FIXED_EXISTING_EQ_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 34.85600099999999,
+            "cagr_pct": 4.336370324891359,
+            "max_dd_pct": -21.867528200020104,
+            "sharpe": 0.3720249648246413,
+            "calmar": 0.19830180554596802,
+            "period_oneway_turnover_pct": 529.1718940184654,
+            "ann_oneway_turnover_pct_true": 74.58334208064568,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.100630341349628,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 2697120.02,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 24,
+              "order_intents": 243,
+              "proposed_replacements": 149,
+              "replacements_allowed": 12,
+              "median_predicted_advantage": 0.0016473460175282957,
+              "median_swap_cost": 0.005270332602646423,
+              "fills": 235,
+              "traded_rmb": 25757495.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 1,
+                "gross": 8452320700,
+                "commission_cents": 2160190,
+                "stamp_cents": 2608389,
+                "transfer_fee_cents": 84531,
+                "dividend_tax_cents": 4129261,
+                "trades": 387,
+                "slippage_cents": 8200080,
+                "extra_tick_cents": 7770680
+              },
+              "pass_rate_pct": 8.053691275167786
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 108.59150087062126,
+            "cagr_pct": 21.311368233299287,
+            "max_dd_pct": -16.759254490278362,
+            "sharpe": 1.2846884129924774,
+            "calmar": 1.2716179138911874,
+            "period_oneway_turnover_pct": 740.7125306937866,
+            "ann_oneway_turnover_pct_true": 193.57714085086,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6625226029861881,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 5625963.13,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 38,
+              "order_intents": 157,
+              "proposed_replacements": 99,
+              "replacements_allowed": 19,
+              "median_predicted_advantage": 0.0017002543165950913,
+              "median_swap_cost": 0.004091226110067205,
+              "fills": 152,
+              "traded_rmb": 58765712.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 1,
+                "gross": 8452320700,
+                "commission_cents": 2160190,
+                "stamp_cents": 2608389,
+                "transfer_fee_cents": 84531,
+                "dividend_tax_cents": 4129261,
+                "trades": 387,
+                "slippage_cents": 8200080,
+                "extra_tick_cents": 7770680
+              },
+              "pass_rate_pct": 19.19191919191919
+            }
+          }
+        },
+        "RIDGE_EXISTING": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -9.631830500000005,
+            "cagr_pct": -1.4274068054140776,
+            "max_dd_pct": -46.833950230637925,
+            "sharpe": 0.03671277721938363,
+            "calmar": -0.030478035663972114,
+            "period_oneway_turnover_pct": 3523.113292740688,
+            "ann_oneway_turnover_pct_true": 496.5599399203532,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.759937714375061,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1807363.39
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 107.17838154285064,
+            "cagr_pct": 21.094873871736052,
+            "max_dd_pct": -13.032930545592137,
+            "sharpe": 1.2315217528412672,
+            "calmar": 1.6185825434994392,
+            "period_oneway_turnover_pct": 1735.069114448018,
+            "ann_oneway_turnover_pct_true": 453.4413884410587,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.5837155907468442,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 3744466.22
+          }
+        },
+        "RIDGE_EXISTING_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -21.510200999999995,
+            "cagr_pct": -3.379736177301207,
+            "max_dd_pct": -58.37963770038853,
+            "sharpe": -0.1156083748315191,
+            "calmar": -0.05789238012483784,
+            "period_oneway_turnover_pct": 674.5070559486766,
+            "ann_oneway_turnover_pct_true": 95.06738936492704,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.086518092063619,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1569795.98,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 44,
+              "order_intents": 251,
+              "proposed_replacements": 171,
+              "replacements_allowed": 14,
+              "median_predicted_advantage": 0.001498340852908318,
+              "median_swap_cost": 0.004728253292267133,
+              "fills": 235,
+              "traded_rmb": 28895777.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 14,
+                "gross": 4152278412,
+                "commission_cents": 1093771,
+                "stamp_cents": 1661420,
+                "transfer_fee_cents": 41518,
+                "dividend_tax_cents": 1963739,
+                "trades": 376,
+                "slippage_cents": 4345116,
+                "extra_tick_cents": 4004396
+              },
+              "pass_rate_pct": 8.187134502923977
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 119.53436968286795,
+            "cagr_pct": 22.952267923480107,
+            "max_dd_pct": -15.567996683305163,
+            "sharpe": 1.3490688153904422,
+            "calmar": 1.474323793252969,
+            "period_oneway_turnover_pct": 277.4648595438685,
+            "ann_oneway_turnover_pct_true": 72.51241469720969,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6659548383530649,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 3446241.71,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 14,
+              "order_intents": 145,
+              "proposed_replacements": 102,
+              "replacements_allowed": 7,
+              "median_predicted_advantage": 0.0012534021101916417,
+              "median_swap_cost": 0.003404448827150083,
+              "fills": 141,
+              "traded_rmb": 12627007.12,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 14,
+                "gross": 4152278412,
+                "commission_cents": 1093771,
+                "stamp_cents": 1661420,
+                "transfer_fee_cents": 41518,
+                "dividend_tax_cents": 1963739,
+                "trades": 376,
+                "slippage_cents": 4345116,
+                "extra_tick_cents": 4004396
+              },
+              "pass_rate_pct": 6.862745098039215
+            }
+          }
+        },
+        "N5_RIDGE_PLUS_NATIVE_BUFFER": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 69.1965265,
+            "cagr_pct": 7.750994744376438,
+            "max_dd_pct": -34.54584969873733,
+            "sharpe": 0.4539623571398482,
+            "calmar": 0.22436833402478856,
+            "period_oneway_turnover_pct": 3736.7034150914424,
+            "ann_oneway_turnover_pct_true": 526.6640806360682,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.601177913549964,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 3383930.53
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 97.73382315859776,
+            "cagr_pct": 19.61926535937748,
+            "max_dd_pct": -16.985175710062993,
+            "sharpe": 1.1519480747243307,
+            "calmar": 1.1550816838329143,
+            "period_oneway_turnover_pct": 2087.206912998206,
+            "ann_oneway_turnover_pct_true": 545.4687612803087,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.7049938734166113,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 6691175.21
+          }
+        },
+        "N5_RIDGE_PLUS_NATIVE": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 36.8848925,
+            "cagr_pct": 4.557775842406797,
+            "max_dd_pct": -40.97532403704093,
+            "sharpe": 0.3164315929363145,
+            "calmar": 0.11123220986090684,
+            "period_oneway_turnover_pct": 957.2923816584965,
+            "ann_oneway_turnover_pct_true": 134.92414464843108,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.212141281797397,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 2737697.85,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 50,
+              "order_intents": 254,
+              "proposed_replacements": 151,
+              "replacements_allowed": 19,
+              "median_predicted_advantage": 0.0013808659820995356,
+              "median_swap_cost": 0.004207965414211554,
+              "fills": 256,
+              "traded_rmb": 47823398.3,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 14,
+                "gross": 8312198830,
+                "commission_cents": 2110981,
+                "stamp_cents": 3140174,
+                "transfer_fee_cents": 83135,
+                "dividend_tax_cents": 3202287,
+                "trades": 400,
+                "slippage_cents": 6874290,
+                "extra_tick_cents": 5995690
+              },
+              "pass_rate_pct": 12.582781456953642
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 116.1135112116189,
+            "cagr_pct": 22.445913538445737,
+            "max_dd_pct": -14.662509677942948,
+            "sharpe": 1.3179753149198357,
+            "calmar": 1.5308370825638051,
+            "period_oneway_turnover_pct": 456.0526702253543,
+            "ann_oneway_turnover_pct_true": 119.18439113880748,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6360476535676829,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 5916534.95,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 22,
+              "order_intents": 149,
+              "proposed_replacements": 107,
+              "replacements_allowed": 11,
+              "median_predicted_advantage": 0.001307723753917957,
+              "median_swap_cost": 0.0032263783966625325,
+              "fills": 144,
+              "traded_rmb": 35298590.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 14,
+                "gross": 8312198830,
+                "commission_cents": 2110981,
+                "stamp_cents": 3140174,
+                "transfer_fee_cents": 83135,
+                "dividend_tax_cents": 3202287,
+                "trades": 400,
+                "slippage_cents": 6874290,
+                "extra_tick_cents": 5995690
+              },
+              "pass_rate_pct": 10.280373831775702
+            }
+          }
+        }
+      }
+    },
+    "60D": {
+      "450000": {
+        "VALUEDIV_MONTHLY": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 35.69187777777778,
+            "cagr_pct": 4.427930402937896,
+            "max_dd_pct": -36.57916096411606,
+            "sharpe": 0.32568238975125585,
+            "calmar": 0.12105062790482453,
+            "period_oneway_turnover_pct": 1490.0313848451112,
+            "ann_oneway_turnover_pct_true": 210.0102476019318,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.183459914265883,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 610613.45
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 119.17134645494625,
+            "cagr_pct": 22.89881040987638,
+            "max_dd_pct": -22.428708480707304,
+            "sharpe": 1.342849642318043,
+            "calmar": 1.020959830548132,
+            "period_oneway_turnover_pct": 746.7434586918243,
+            "ann_oneway_turnover_pct_true": 195.15325810304697,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.7790067882938906,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1338289.72
+          }
+        },
+        "VALUEDIV_MONTHLY_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 28.543279999999992,
+            "cagr_pct": 3.6287107879285907,
+            "max_dd_pct": -40.51672664012486,
+            "sharpe": 0.2939281840644287,
+            "calmar": 0.08956080830910403,
+            "period_oneway_turnover_pct": 501.29381036333695,
+            "ann_oneway_turnover_pct_true": 70.65410722651575,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.27719393261484,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 578444.76,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 20,
+              "order_intents": 241,
+              "proposed_replacements": 109,
+              "replacements_allowed": 9,
+              "median_predicted_advantage": 0.0012626427264016936,
+              "median_swap_cost": 0.004718330561960846,
+              "fills": 208,
+              "traded_rmb": 5949536.4,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 982945140,
+                "commission_cents": 347927,
+                "stamp_cents": 358646,
+                "transfer_fee_cents": 9834,
+                "dividend_tax_cents": 183117,
+                "trades": 344,
+                "slippage_cents": 1272740,
+                "extra_tick_cents": 1265040
+              },
+              "pass_rate_pct": 8.256880733944953
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 109.3986606430664,
+            "cagr_pct": 21.43454287275315,
+            "max_dd_pct": -17.1881196754729,
+            "sharpe": 1.1938103406632572,
+            "calmar": 1.2470557150785846,
+            "period_oneway_turnover_pct": 212.5615755754103,
+            "ann_oneway_turnover_pct_true": 55.550649340442,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.79078340380672,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1211255.58,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 8,
+              "order_intents": 142,
+              "proposed_replacements": 76,
+              "replacements_allowed": 4,
+              "median_predicted_advantage": 0.001274139948696721,
+              "median_swap_cost": 0.003440614011730892,
+              "fills": 136,
+              "traded_rmb": 3879915.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 982945140,
+                "commission_cents": 347927,
+                "stamp_cents": 358646,
+                "transfer_fee_cents": 9834,
+                "dividend_tax_cents": 183117,
+                "trades": 344,
+                "slippage_cents": 1272740,
+                "extra_tick_cents": 1265040
+              },
+              "pass_rate_pct": 5.2631578947368425
+            }
+          }
+        },
+        "FIXED_EXISTING_EQ": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -4.568966666666663,
+            "cagr_pct": -0.6616727627308694,
+            "max_dd_pct": -22.93853856479312,
+            "sharpe": 0.018118106444446974,
+            "calmar": -0.028845462881686285,
+            "period_oneway_turnover_pct": 3226.6084352876223,
+            "ann_oneway_turnover_pct_true": 454.76950573069576,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.459662535163835,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 429439.65
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 80.1297434924791,
+            "cagr_pct": 16.72399099826565,
+            "max_dd_pct": -21.72806058497755,
+            "sharpe": 1.0831589157041166,
+            "calmar": 0.7696955249576376,
+            "period_oneway_turnover_pct": 2362.4427424355977,
+            "ann_oneway_turnover_pct_true": 617.3986432715061,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.8284986584339296,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 773548.54
+          }
+        },
+        "FIXED_EXISTING_EQ_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -1.4894222222222253,
+            "cagr_pct": -0.21279443795305664,
+            "max_dd_pct": -23.878363883866648,
+            "sharpe": 0.04642607370631201,
+            "calmar": -0.008911600434099701,
+            "period_oneway_turnover_pct": 1135.4952663348195,
+            "ann_oneway_turnover_pct_true": 160.04068401457562,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.26850308462825,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 443297.6,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 60,
+              "order_intents": 261,
+              "proposed_replacements": 127,
+              "replacements_allowed": 29,
+              "median_predicted_advantage": 0.0019498723263646732,
+              "median_swap_cost": 0.0055955091568842315,
+              "fills": 240,
+              "traded_rmb": 10070301.4,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 2774320240,
+                "commission_cents": 799143,
+                "stamp_cents": 941324,
+                "transfer_fee_cents": 27748,
+                "dividend_tax_cents": 1445351,
+                "trades": 395,
+                "slippage_cents": 2862560,
+                "extra_tick_cents": 2755760
+              },
+              "pass_rate_pct": 22.834645669291337
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 124.78190723342513,
+            "cagr_pct": 23.717818771360342,
+            "max_dd_pct": -18.66517276902535,
+            "sharpe": 1.3886548931260068,
+            "calmar": 1.2706991285245322,
+            "period_oneway_turnover_pct": 1225.6378723394887,
+            "ann_oneway_turnover_pct_true": 320.307089747469,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.8467203591274014,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 996452.8,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 66,
+              "order_intents": 171,
+              "proposed_replacements": 89,
+              "replacements_allowed": 33,
+              "median_predicted_advantage": 0.0026401681263905803,
+              "median_swap_cost": 0.003793124289824239,
+              "fills": 155,
+              "traded_rmb": 17672901.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 2774320240,
+                "commission_cents": 799143,
+                "stamp_cents": 941324,
+                "transfer_fee_cents": 27748,
+                "dividend_tax_cents": 1445351,
+                "trades": 395,
+                "slippage_cents": 2862560,
+                "extra_tick_cents": 2755760
+              },
+              "pass_rate_pct": 37.07865168539326
+            }
+          }
+        },
+        "RIDGE_EXISTING": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 10.079995555555566,
+            "cagr_pct": 1.3726297632993711,
+            "max_dd_pct": -45.95074720667597,
+            "sharpe": 0.17915829056421817,
+            "calmar": 0.02987176154341073,
+            "period_oneway_turnover_pct": 2553.4352326576673,
+            "ann_oneway_turnover_pct_true": 359.8901143291529,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.931132011241589,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 495359.98
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 44.391506960251405,
+            "cagr_pct": 10.13433267628512,
+            "max_dd_pct": -34.38619397408629,
+            "sharpe": 0.5422932956069152,
+            "calmar": 0.2947209767944203,
+            "period_oneway_turnover_pct": 1686.7640960357796,
+            "ann_oneway_turnover_pct_true": 440.8173987480115,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 1.391225272000236,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 715257.74
+          }
+        },
+        "RIDGE_EXISTING_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 20.942693333333338,
+            "cagr_pct": 2.7359840893724563,
+            "max_dd_pct": -44.17998430055399,
+            "sharpe": 0.2366263793754774,
+            "calmar": 0.06192813629719078,
+            "period_oneway_turnover_pct": 1946.7287969130518,
+            "ann_oneway_turnover_pct_true": 274.37878209257923,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.735987509372963,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 544242.12,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 108,
+              "order_intents": 284,
+              "proposed_replacements": 79,
+              "replacements_allowed": 49,
+              "median_predicted_advantage": 0.003272234946797508,
+              "median_swap_cost": 0.002927562979646313,
+              "fills": 253,
+              "traded_rmb": 22580347.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 3616681800,
+                "commission_cents": 978981,
+                "stamp_cents": 1487330,
+                "transfer_fee_cents": 36169,
+                "dividend_tax_cents": 1735313,
+                "trades": 413,
+                "slippage_cents": 2778500,
+                "extra_tick_cents": 2386600
+              },
+              "pass_rate_pct": 62.0253164556962
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 38.89499585221372,
+            "cagr_pct": 9.016874539428965,
+            "max_dd_pct": -38.05037494067868,
+            "sharpe": 0.4872407725409311,
+            "calmar": 0.2369720286195986,
+            "period_oneway_turnover_pct": 1034.6097125569954,
+            "ann_oneway_turnover_pct_true": 270.38396375679577,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 1.2630455960864173,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 755925.07,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 60,
+              "order_intents": 168,
+              "proposed_replacements": 68,
+              "replacements_allowed": 30,
+              "median_predicted_advantage": 0.002834303485764297,
+              "median_swap_cost": 0.0028169820553351696,
+              "fills": 160,
+              "traded_rmb": 13586471.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 3616681800,
+                "commission_cents": 978981,
+                "stamp_cents": 1487330,
+                "transfer_fee_cents": 36169,
+                "dividend_tax_cents": 1735313,
+                "trades": 413,
+                "slippage_cents": 2778500,
+                "extra_tick_cents": 2386600
+              },
+              "pass_rate_pct": 44.11764705882353
+            }
+          }
+        },
+        "N5_RIDGE_PLUS_NATIVE_BUFFER": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -16.457797777777785,
+            "cagr_pct": -2.5203050816933747,
+            "max_dd_pct": -47.01343528680715,
+            "sharpe": 0.021699529547412114,
+            "calmar": -0.053608188091726613,
+            "period_oneway_turnover_pct": 2832.213472762049,
+            "ann_oneway_turnover_pct_true": 399.1820969181223,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 12.048615443784264,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 375939.91
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 75.92153756700107,
+            "cagr_pct": 16.001184499191723,
+            "max_dd_pct": -27.11233628453832,
+            "sharpe": 0.7535103154461752,
+            "calmar": 0.5901809542070675,
+            "period_oneway_turnover_pct": 2219.4176628144446,
+            "ann_oneway_turnover_pct_true": 580.0205987052868,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 1.3783582012899507,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 661359.27
+          }
+        },
+        "N5_RIDGE_PLUS_NATIVE": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 26.38988888888889,
+            "cagr_pct": 3.3804850734338476,
+            "max_dd_pct": -37.98860727662161,
+            "sharpe": 0.2626810467810928,
+            "calmar": 0.08898681251508307,
+            "period_oneway_turnover_pct": 2214.7575610515273,
+            "ann_oneway_turnover_pct_true": 312.1556958500114,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.468543005069357,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 568754.5,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 122,
+              "order_intents": 292,
+              "proposed_replacements": 91,
+              "replacements_allowed": 57,
+              "median_predicted_advantage": 0.0042169887085486135,
+              "median_swap_cost": 0.0035252403038246957,
+              "fills": 263,
+              "traded_rmb": 23212463.5,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 4748440850,
+                "commission_cents": 1255826,
+                "stamp_cents": 1803913,
+                "transfer_fee_cents": 47479,
+                "dividend_tax_cents": 1699694,
+                "trades": 435,
+                "slippage_cents": 3373800,
+                "extra_tick_cents": 2771750
+              },
+              "pass_rate_pct": 62.637362637362635
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 87.22286680808679,
+            "cagr_pct": 17.914628486970628,
+            "max_dd_pct": -24.51957876356693,
+            "sharpe": 0.8692169443727161,
+            "calmar": 0.7306254589328247,
+            "period_oneway_turnover_pct": 1584.4030158556786,
+            "ann_oneway_turnover_pct_true": 414.0664469082875,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 1.3273697679183485,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1064838.48,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 84,
+              "order_intents": 181,
+              "proposed_replacements": 72,
+              "replacements_allowed": 43,
+              "median_predicted_advantage": 0.003365360282316247,
+              "median_swap_cost": 0.002753639862869213,
+              "fills": 172,
+              "traded_rmb": 24271945.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 0,
+                "gross": 4748440850,
+                "commission_cents": 1255826,
+                "stamp_cents": 1803913,
+                "transfer_fee_cents": 47479,
+                "dividend_tax_cents": 1699694,
+                "trades": 435,
+                "slippage_cents": 3373800,
+                "extra_tick_cents": 2771750
+              },
+              "pass_rate_pct": 59.72222222222222
+            }
+          }
+        }
+      },
+      "2000000": {
+        "VALUEDIV_MONTHLY": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 34.5840615,
+            "cagr_pct": 4.30647768919914,
+            "max_dd_pct": -36.797193720472606,
+            "sharpe": 0.3194333556171986,
+            "calmar": 0.11703277488802559,
+            "period_oneway_turnover_pct": 1490.9922341893302,
+            "ann_oneway_turnover_pct_true": 210.14567307735464,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.186582798909823,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 2691681.23
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 119.50065572957911,
+            "cagr_pct": 22.947306072539963,
+            "max_dd_pct": -22.4459601196365,
+            "sharpe": 1.3439992927350293,
+            "calmar": 1.0223356875906089,
+            "period_oneway_turnover_pct": 747.2180118385859,
+            "ann_oneway_turnover_pct_true": 195.27727739194145,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6729396370400873,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 5908257.95
+          }
+        },
+        "VALUEDIV_MONTHLY_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 29.847248999999998,
+            "cagr_pct": 3.777292736587934,
+            "max_dd_pct": -40.69106408090195,
+            "sharpe": 0.30217914184542893,
+            "calmar": 0.09282855638962703,
+            "period_oneway_turnover_pct": 502.0988633121799,
+            "ann_oneway_turnover_pct_true": 70.76757421173416,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.228035963669376,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 2596944.98,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 20,
+              "order_intents": 241,
+              "proposed_replacements": 109,
+              "replacements_allowed": 9,
+              "median_predicted_advantage": 0.0012626427264016936,
+              "median_swap_cost": 0.004716386597496317,
+              "fills": 229,
+              "traded_rmb": 26681328.6,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 3,
+                "gross": 4415998460,
+                "commission_cents": 1149332,
+                "stamp_cents": 1610510,
+                "transfer_fee_cents": 44172,
+                "dividend_tax_cents": 824243,
+                "trades": 368,
+                "slippage_cents": 5716569,
+                "extra_tick_cents": 5681669
+              },
+              "pass_rate_pct": 8.256880733944953
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 109.67536670722997,
+            "cagr_pct": 21.476688353266017,
+            "max_dd_pct": -17.199656991647483,
+            "sharpe": 1.194620086089448,
+            "calmar": 1.2486695731022746,
+            "period_oneway_turnover_pct": 213.1407901442145,
+            "ann_oneway_turnover_pct_true": 55.70202075043186,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6801073877417291,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 5445153.91,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 8,
+              "order_intents": 142,
+              "proposed_replacements": 76,
+              "replacements_allowed": 4,
+              "median_predicted_advantage": 0.001274139948696721,
+              "median_swap_cost": 0.003433701435395113,
+              "fills": 139,
+              "traded_rmb": 17478656.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 3,
+                "gross": 4415998460,
+                "commission_cents": 1149332,
+                "stamp_cents": 1610510,
+                "transfer_fee_cents": 44172,
+                "dividend_tax_cents": 824243,
+                "trades": 368,
+                "slippage_cents": 5716569,
+                "extra_tick_cents": 5681669
+              },
+              "pass_rate_pct": 5.2631578947368425
+            }
+          }
+        },
+        "FIXED_EXISTING_EQ": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -4.258016499999995,
+            "cagr_pct": -0.6157886708930138,
+            "max_dd_pct": -23.05284977825206,
+            "sharpe": 0.0217994996652421,
+            "calmar": -0.02671204110625601,
+            "period_oneway_turnover_pct": 3231.875737639954,
+            "ann_oneway_turnover_pct_true": 455.51189779200286,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.346139770299091,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1914839.67
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 80.05794761918632,
+            "cagr_pct": 16.711764180983458,
+            "max_dd_pct": -21.826113759541943,
+            "sharpe": 1.0809373351295286,
+            "calmar": 0.7656774982984502,
+            "period_oneway_turnover_pct": 2368.3469819227257,
+            "ann_oneway_turnover_pct_true": 618.9416518631746,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6026425764295135,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 3447821.01
+          }
+        },
+        "FIXED_EXISTING_EQ_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -1.4092490000000013,
+            "cagr_pct": -0.20126998863113643,
+            "max_dd_pct": -23.936857917495125,
+            "sharpe": 0.04752105791393046,
+            "calmar": -0.008408371279341176,
+            "period_oneway_turnover_pct": 1138.3623143451744,
+            "ann_oneway_turnover_pct_true": 160.44477581335596,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.124872051207031,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1971815.02,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 60,
+              "order_intents": 261,
+              "proposed_replacements": 127,
+              "replacements_allowed": 29,
+              "median_predicted_advantage": 0.0019498723263646732,
+              "median_swap_cost": 0.0055935057995530404,
+              "fills": 251,
+              "traded_rmb": 44877992.2,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 1,
+                "gross": 12386909720,
+                "commission_cents": 3150788,
+                "stamp_cents": 4200559,
+                "transfer_fee_cents": 123871,
+                "dividend_tax_cents": 6447308,
+                "trades": 415,
+                "slippage_cents": 12759180,
+                "extra_tick_cents": 12278380
+              },
+              "pass_rate_pct": 22.834645669291337
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 125.15274429748486,
+            "cagr_pct": 23.771418862281777,
+            "max_dd_pct": -18.705364293902704,
+            "sharpe": 1.3898465233836785,
+            "calmar": 1.2708343172995797,
+            "period_oneway_turnover_pct": 1230.5278697054239,
+            "ann_oneway_turnover_pct_true": 321.5850372232317,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.6355588037227103,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 4439595.63,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 66,
+              "order_intents": 171,
+              "proposed_replacements": 89,
+              "replacements_allowed": 33,
+              "median_predicted_advantage": 0.0026401681263905803,
+              "median_swap_cost": 0.003797110103779304,
+              "fills": 164,
+              "traded_rmb": 78991105.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 1,
+                "gross": 12386909720,
+                "commission_cents": 3150788,
+                "stamp_cents": 4200559,
+                "transfer_fee_cents": 123871,
+                "dividend_tax_cents": 6447308,
+                "trades": 415,
+                "slippage_cents": 12759180,
+                "extra_tick_cents": 12278380
+              },
+              "pass_rate_pct": 37.07865168539326
+            }
+          }
+        },
+        "RIDGE_EXISTING": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 6.577126999999994,
+            "cagr_pct": 0.9083354031828028,
+            "max_dd_pct": -48.61884158453329,
+            "sharpe": 0.161496031220154,
+            "calmar": 0.018682785800305125,
+            "period_oneway_turnover_pct": 2602.9637036689983,
+            "ann_oneway_turnover_pct_true": 366.8708306860207,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 11.088819924269076,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 2131542.54
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 39.045376030825075,
+            "cagr_pct": 9.047877266519944,
+            "max_dd_pct": -35.50734720209584,
+            "sharpe": 0.4978648555403631,
+            "calmar": 0.2548170443435968,
+            "period_oneway_turnover_pct": 1695.3484327502515,
+            "ann_oneway_turnover_pct_true": 443.06082151788434,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.8642458092514506,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 2963811.34
+          }
+        },
+        "RIDGE_EXISTING_COST": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": 18.402710499999998,
+            "cagr_pct": 2.4269040866409464,
+            "max_dd_pct": -46.16955862421857,
+            "sharpe": 0.22455723056546778,
+            "calmar": 0.05256502680465082,
+            "period_oneway_turnover_pct": 1977.1525675435198,
+            "ann_oneway_turnover_pct_true": 278.6668149944856,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.984917815194652,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 2368054.21,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 108,
+              "order_intents": 284,
+              "proposed_replacements": 79,
+              "replacements_allowed": 49,
+              "median_predicted_advantage": 0.003272234946797508,
+              "median_swap_cost": 0.0029305420318078545,
+              "fills": 289,
+              "traded_rmb": 101400370.7,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 14,
+                "gross": 16100449670,
+                "commission_cents": 4053927,
+                "stamp_cents": 6639177,
+                "transfer_fee_cents": 161007,
+                "dividend_tax_cents": 7630636,
+                "trades": 453,
+                "slippage_cents": 12269330,
+                "extra_tick_cents": 10506440
+              },
+              "pass_rate_pct": 62.0253164556962
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 39.23692059397577,
+            "cagr_pct": 9.08733076385575,
+            "max_dd_pct": -38.383176255174014,
+            "sharpe": 0.4878723166845457,
+            "calmar": 0.23675296446137095,
+            "period_oneway_turnover_pct": 1043.1644006999845,
+            "ann_oneway_turnover_pct_true": 272.61963819589226,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.7630865710853441,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 3297205.76,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 60,
+              "order_intents": 168,
+              "proposed_replacements": 68,
+              "replacements_allowed": 30,
+              "median_predicted_advantage": 0.002834303485764297,
+              "median_swap_cost": 0.002825647020276465,
+              "fills": 164,
+              "traded_rmb": 59604126.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 14,
+                "gross": 16100449670,
+                "commission_cents": 4053927,
+                "stamp_cents": 6639177,
+                "transfer_fee_cents": 161007,
+                "dividend_tax_cents": 7630636,
+                "trades": 453,
+                "slippage_cents": 12269330,
+                "extra_tick_cents": 10506440
+              },
+              "pass_rate_pct": 44.11764705882353
+            }
+          }
+        },
+        "N5_RIDGE_PLUS_NATIVE_BUFFER": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -7.916188999999996,
+            "cagr_pct": -1.163890655700972,
+            "max_dd_pct": -48.80912734897777,
+            "sharpe": 0.08332075081699586,
+            "calmar": -0.023845758343092934,
+            "period_oneway_turnover_pct": 2938.1969734764048,
+            "ann_oneway_turnover_pct_true": 414.1197830991788,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.647372822978358,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1841676.22
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 74.32413174124603,
+            "cagr_pct": 15.723473572512825,
+            "max_dd_pct": -27.285731075209817,
+            "sharpe": 0.7408698721914364,
+            "calmar": 0.5762526035741161,
+            "period_oneway_turnover_pct": 2231.491215462451,
+            "ann_oneway_turnover_pct_true": 583.175890002066,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.8763261927960903,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 3210486.08
+          }
+        },
+        "N5_RIDGE_PLUS_NATIVE": {
+          "IS": {
+            "first": "2016-01-04",
+            "last": "2023-01-20",
+            "sessions": 1717,
+            "net_return_pct": -5.055689500000005,
+            "cagr_pct": -0.7337522409155861,
+            "max_dd_pct": -40.64882080748566,
+            "sharpe": 0.09906218923646436,
+            "calmar": -0.018051009262745017,
+            "period_oneway_turnover_pct": 2208.66917389054,
+            "ann_oneway_turnover_pct_true": 311.2975772169544,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 10.658529156743063,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 1898886.21,
+            "gate": {
+              "scored_candidates": 21544,
+              "signal_dates": 77,
+              "target_slot_changes": 124,
+              "order_intents": 293,
+              "proposed_replacements": 92,
+              "replacements_allowed": 58,
+              "median_predicted_advantage": 0.004241810541109734,
+              "median_swap_cost": 0.003497983165808921,
+              "fills": 296,
+              "traded_rmb": 93835683.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 13,
+                "gross": 17527309900,
+                "commission_cents": 4416100,
+                "stamp_cents": 6821379,
+                "transfer_fee_cents": 175276,
+                "dividend_tax_cents": 6221699,
+                "trades": 475,
+                "slippage_cents": 12939700,
+                "extra_tick_cents": 10768200
+              },
+              "pass_rate_pct": 63.04347826086956
+            }
+          },
+          "OOS": {
+            "first": "2023-01-30",
+            "last": "2026-11-20",
+            "sessions": 926,
+            "net_return_pct": 87.20608066346429,
+            "cagr_pct": 17.911850376351126,
+            "max_dd_pct": -24.66498911099404,
+            "sharpe": 0.8653334634126153,
+            "calmar": 0.7262054848573678,
+            "period_oneway_turnover_pct": 1595.5797418812017,
+            "ann_oneway_turnover_pct_true": 416.98736234908296,
+            "lot_idle_mean_pct": null,
+            "cash_mean_pct": 0.9045198240075113,
+            "defense_net_rmb": 0.0,
+            "trend_net_rmb": 0.0,
+            "nav_end_rmb": 3554830.45,
+            "gate": {
+              "scored_candidates": 12222,
+              "signal_dates": 46,
+              "target_slot_changes": 84,
+              "order_intents": 181,
+              "proposed_replacements": 72,
+              "replacements_allowed": 43,
+              "median_predicted_advantage": 0.003365360282316247,
+              "median_swap_cost": 0.0027546407234773015,
+              "fills": 179,
+              "traded_rmb": 81437416.0,
+              "full_window_costs_cents": {
+                "cash_interest_cents": 0,
+                "rebalance_events": 123,
+                "liquidity_cap_hits": 13,
+                "gross": 17527309900,
+                "commission_cents": 4416100,
+                "stamp_cents": 6821379,
+                "transfer_fee_cents": 175276,
+                "dividend_tax_cents": 6221699,
+                "trades": 475,
+                "slippage_cents": 12939700,
+                "extra_tick_cents": 10768200
+              },
+              "pass_rate_pct": 59.72222222222222
+            }
+          }
+        }
+      }
+    }
+  },
+  "contrasts": {
+    "COST_2X2": [
+      {
+        "track": "20D",
+        "capital": "450000",
+        "key": "Fixed gate",
+        "effects": {
+          "IS": {
+            "net": 38.88938666666666,
+            "cagr": 4.939120444647937,
+            "max_dd": 1.0505360124973393,
+            "calmar": 0.22426976766679407
+          },
+          "OOS": {
+            "net": 28.301399491340263,
+            "cagr": 4.5628643884046305,
+            "max_dd": 5.025277775395086,
+            "calmar": 0.5047541059420657
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.28301399491341006,
+          "p_upper": 0.2537313432835821,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": 0.5047541059420844,
+          "p_upper": 0.23383084577114427,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "20D",
+        "capital": "450000",
+        "key": "Ridge gate",
+        "effects": {
+          "IS": {
+            "net": -19.447799999999994,
+            "cagr": -3.312849572826748,
+            "max_dd": -10.544231498502619,
+            "calmar": -0.05357008150540266
+          },
+          "OOS": {
+            "net": 35.26368675564467,
+            "cagr": 5.109493206887539,
+            "max_dd": -4.755695418905006,
+            "calmar": -0.14555285845830834
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.3526368675564444,
+          "p_upper": 0.19402985074626866,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -0.14555285845831678,
+          "p_upper": 0.5771144278606966,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "20D",
+        "capital": "450000",
+        "key": "Ridge vs Fixed（均带门槛）",
+        "effects": {
+          "IS": {
+            "net": -62.82507333333333,
+            "cagr": -8.928915036340236,
+            "max_dd": -34.1635531239147,
+            "calmar": -0.2784098222842653
+          },
+          "OOS": {
+            "net": 33.82038692149912,
+            "cagr": 4.888237391278459,
+            "max_dd": -1.0697102841059412,
+            "calmar": 0.19833714358183396
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.33820386921498935,
+          "p_upper": 0.17412935323383086,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": 0.19833714358182108,
+          "p_upper": 0.40298507462686567,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "20D",
+        "capital": "450000",
+        "key": "交互差 Ridge gate − Fixed gate",
+        "effects": {
+          "IS": {
+            "net": -58.33718666666665,
+            "cagr": -8.251970017474685,
+            "max_dd": -11.594767510999958,
+            "calmar": -0.27783984917219673
+          },
+          "OOS": {
+            "net": 6.962287264304408,
+            "cagr": 0.5466288184829082,
+            "max_dd": -9.780973194300092,
+            "calmar": -0.650306964400374
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "two-sided",
+        "net": {
+          "delta": 0.06962287264303435,
+          "p_upper": 0.8955223880597015,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -0.6503069644004011,
+          "p_upper": 0.5074626865671642,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "60D",
+        "capital": "450000",
+        "key": "Fixed gate",
+        "effects": {
+          "IS": {
+            "net": 3.0795444444444375,
+            "cagr": 0.44887832477781275,
+            "max_dd": -0.9398253190735275,
+            "calmar": 0.019933862447586582
+          },
+          "OOS": {
+            "net": 44.65216374094604,
+            "cagr": 6.993827773094694,
+            "max_dd": 3.062887815952198,
+            "calmar": 0.5010036035668946
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.4465216374094647,
+          "p_upper": 0.12437810945273632,
+          "holm_p": 0.9950248756218906
+        },
+        "calmar": {
+          "delta": 0.5010036035668952,
+          "p_upper": 0.15422885572139303,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "60D",
+        "capital": "450000",
+        "key": "Ridge gate",
+        "effects": {
+          "IS": {
+            "net": 10.862697777777772,
+            "cagr": 1.3633543260730852,
+            "max_dd": 1.7707629061219805,
+            "calmar": 0.03205637475378005
+          },
+          "OOS": {
+            "net": -5.496511108037687,
+            "cagr": -1.117458136856154,
+            "max_dd": -3.66418096659239,
+            "calmar": -0.05774894817482168
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": -0.05496511108037949,
+          "p_upper": 0.5572139303482587,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -0.05774894817482312,
+          "p_upper": 0.6119402985074627,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "60D",
+        "capital": "450000",
+        "key": "Ridge vs Fixed（均带门槛）",
+        "effects": {
+          "IS": {
+            "net": 22.432115555555562,
+            "cagr": 2.948778527325513,
+            "max_dd": -20.301620416687342,
+            "calmar": 0.07083973673129049
+          },
+          "OOS": {
+            "net": -85.8869113812114,
+            "cagr": -14.700944231931377,
+            "max_dd": -19.38520217165333,
+            "calmar": -1.0337270999049335
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": -0.8588691138121134,
+          "p_upper": 0.8955223880597015,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -1.0337270999049273,
+          "p_upper": 0.9601990049751243,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "60D",
+        "capital": "450000",
+        "key": "交互差 Ridge gate − Fixed gate",
+        "effects": {
+          "IS": {
+            "net": 7.783153333333335,
+            "cagr": 0.9144760012952724,
+            "max_dd": 2.710588225195508,
+            "calmar": 0.012122512306193468
+          },
+          "OOS": {
+            "net": -50.148674848983724,
+            "cagr": -8.111285909950848,
+            "max_dd": -6.727068782544588,
+            "calmar": -0.5587525517417162
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "two-sided",
+        "net": {
+          "delta": -0.5014867484898442,
+          "p_upper": 0.3034825870646766,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -0.5587525517417183,
+          "p_upper": 0.2736318407960199,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "20D",
+        "capital": "2000000",
+        "key": "Fixed gate",
+        "effects": {
+          "IS": {
+            "net": 39.11401749999999,
+            "cagr": 4.952158995784373,
+            "max_dd": 1.1853215782319566,
+            "calmar": 0.22501384665222401
+          },
+          "OOS": {
+            "net": 28.533553251434938,
+            "cagr": 4.599604052315829,
+            "max_dd": 5.066859269263581,
+            "calmar": 0.5059404155927372
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.2853355325143514,
+          "p_upper": 0.2537313432835821,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": 0.5059404155927375,
+          "p_upper": 0.23383084577114427,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "20D",
+        "capital": "2000000",
+        "key": "Ridge gate",
+        "effects": {
+          "IS": {
+            "net": -11.87837049999999,
+            "cagr": -1.9523293718871293,
+            "max_dd": -11.545687469750604,
+            "calmar": -0.027414344460865728
+          },
+          "OOS": {
+            "net": 12.355988140017303,
+            "cagr": 1.8573940517440555,
+            "max_dd": -2.5350661377130255,
+            "calmar": -0.14425875024647028
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.12355988140017482,
+          "p_upper": 0.35323383084577115,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -0.14425875024647583,
+          "p_upper": 0.5472636815920398,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "20D",
+        "capital": "2000000",
+        "key": "Ridge vs Fixed（均带门槛）",
+        "effects": {
+          "IS": {
+            "net": -56.36620199999999,
+            "cagr": -7.716106502192566,
+            "max_dd": -36.512109500368425,
+            "calmar": -0.2561941856708059
+          },
+          "OOS": {
+            "net": 10.942868812246687,
+            "cagr": 1.6408996901808202,
+            "max_dd": 1.1912578069731996,
+            "calmar": 0.20270587936178153
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.10942868812245754,
+          "p_upper": 0.3781094527363184,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": 0.20270587936176732,
+          "p_upper": 0.3880597014925373,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "20D",
+        "capital": "2000000",
+        "key": "交互差 Ridge gate − Fixed gate",
+        "effects": {
+          "IS": {
+            "net": -50.99238799999998,
+            "cagr": -6.904488367671503,
+            "max_dd": -12.73100904798256,
+            "calmar": -0.25242819111308973
+          },
+          "OOS": {
+            "net": -16.177565111417636,
+            "cagr": -2.7422100005717738,
+            "max_dd": -7.601925406976607,
+            "calmar": -0.6501991658392074
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "two-sided",
+        "net": {
+          "delta": -0.16177565111417658,
+          "p_upper": 0.7611940298507462,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -0.6501991658392133,
+          "p_upper": 0.5373134328358209,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "60D",
+        "capital": "2000000",
+        "key": "Fixed gate",
+        "effects": {
+          "IS": {
+            "net": 2.8487674999999935,
+            "cagr": 0.4145186822618774,
+            "max_dd": -0.8840081392430648,
+            "calmar": 0.018303669826914833
+          },
+          "OOS": {
+            "net": 45.094796678298536,
+            "cagr": 7.059654681298319,
+            "max_dd": 3.120749465639239,
+            "calmar": 0.5051568190011295
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.4509479667829843,
+          "p_upper": 0.12437810945273632,
+          "holm_p": 0.9950248756218906
+        },
+        "calmar": {
+          "delta": 0.5051568190011325,
+          "p_upper": 0.14925373134328357,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "60D",
+        "capital": "2000000",
+        "key": "Ridge gate",
+        "effects": {
+          "IS": {
+            "net": 11.825583500000004,
+            "cagr": 1.5185686834581436,
+            "max_dd": 2.4492829603147257,
+            "calmar": 0.0338822410043457
+          },
+          "OOS": {
+            "net": 0.19154456315069268,
+            "cagr": 0.039453497335806276,
+            "max_dd": -2.8758290530781707,
+            "calmar": -0.01806407988222586
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.0019154456315093604,
+          "p_upper": 0.4975124378109453,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -0.018064079882225526,
+          "p_upper": 0.5323383084577115,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "60D",
+        "capital": "2000000",
+        "key": "Ridge vs Fixed（均带门槛）",
+        "effects": {
+          "IS": {
+            "net": 19.8119595,
+            "cagr": 2.628174075272083,
+            "max_dd": -22.232700706723442,
+            "calmar": 0.06097339808399199
+          },
+          "OOS": {
+            "net": -85.91582370350909,
+            "cagr": -14.684088098426027,
+            "max_dd": -19.67781196127131,
+            "calmar": -1.034081352838209
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": -0.8591582370350896,
+          "p_upper": 0.8855721393034826,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -1.0340813528382116,
+          "p_upper": 0.9601990049751243,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "60D",
+        "capital": "2000000",
+        "key": "交互差 Ridge gate − Fixed gate",
+        "effects": {
+          "IS": {
+            "net": 8.97681600000001,
+            "cagr": 1.1040500011962662,
+            "max_dd": 3.3332910995577905,
+            "calmar": 0.015578571177430865
+          },
+          "OOS": {
+            "net": -44.90325211514784,
+            "cagr": -7.020201183962513,
+            "max_dd": -5.99657851871741,
+            "calmar": -0.5232208988833553
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "two-sided",
+        "net": {
+          "delta": -0.44903252115147496,
+          "p_upper": 0.3482587064676617,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -0.523220898883358,
+          "p_upper": 0.29850746268656714,
+          "holm_p": 1.0
+        }
+      }
+    ],
+    "VALUEDIV_N5": [
+      {
+        "track": "20D",
+        "capital": "450000",
+        "key": "VALUEDIV_MONTHLY gate",
+        "effects": {
+          "IS": {
+            "net": -0.07281111111110761,
+            "cagr": -0.007956295709465877,
+            "max_dd": 4.08693967262078,
+            "calmar": 0.014981133899818297
+          },
+          "OOS": {
+            "net": 29.248061304500226,
+            "cagr": 4.112622117849508,
+            "max_dd": 6.13538125641406,
+            "calmar": 0.6368619363560533
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.2924806130450084,
+          "p_upper": 0.34328358208955223,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": 0.6368619363560637,
+          "p_upper": 0.1890547263681592,
+          "holm_p": 0.945273631840796
+        }
+      },
+      {
+        "track": "20D",
+        "capital": "450000",
+        "key": "N5_RIDGE_PLUS_NATIVE gate",
+        "effects": {
+          "IS": {
+            "net": -19.17204888888888,
+            "cagr": -1.9199720970235035,
+            "max_dd": -6.684582756615214,
+            "calmar": -0.08237508305463144
+          },
+          "OOS": {
+            "net": 15.821210821561522,
+            "cagr": 2.425240488802995,
+            "max_dd": 2.3344137631513444,
+            "calmar": 0.3538878139903163
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.1582121082156156,
+          "p_upper": 0.32338308457711445,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": 0.3538878139903221,
+          "p_upper": 0.208955223880597,
+          "holm_p": 0.945273631840796
+        }
+      },
+      {
+        "track": "20D",
+        "capital": "450000",
+        "key": "N5 vs Ridge（均带门槛）",
+        "effects": {
+          "IS": {
+            "net": 69.28119555555556,
+            "cagr": 9.626158476616364,
+            "max_dd": 15.984110480124897,
+            "calmar": 0.2071434491528384
+          },
+          "OOS": {
+            "net": -26.52998860812886,
+            "cagr": -3.7875749702169976,
+            "max_dd": 3.152570336506612,
+            "calmar": 0.05851528364556513
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": -0.2652998860812916,
+          "p_upper": 0.681592039800995,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": 0.05851528364556913,
+          "p_upper": 0.44776119402985076,
+          "holm_p": 0.945273631840796
+        }
+      },
+      {
+        "track": "60D",
+        "capital": "450000",
+        "key": "VALUEDIV_MONTHLY gate",
+        "effects": {
+          "IS": {
+            "net": -7.148597777777791,
+            "cagr": -0.7992196150093056,
+            "max_dd": -3.937565676008795,
+            "calmar": -0.0314898195957205
+          },
+          "OOS": {
+            "net": -9.772685811879839,
+            "cagr": -1.4642675371232308,
+            "max_dd": 5.2405888052344025,
+            "calmar": 0.2260958845304526
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": -0.09772685811880244,
+          "p_upper": 0.5920398009950248,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": 0.22609588453046103,
+          "p_upper": 0.2885572139303483,
+          "holm_p": 0.945273631840796
+        }
+      },
+      {
+        "track": "60D",
+        "capital": "450000",
+        "key": "N5_RIDGE_PLUS_NATIVE gate",
+        "effects": {
+          "IS": {
+            "net": 42.847686666666675,
+            "cagr": 5.900790155127222,
+            "max_dd": 9.024828010185544,
+            "calmar": 0.14259500060680969
+          },
+          "OOS": {
+            "net": 11.301329241085725,
+            "cagr": 1.913443987778905,
+            "max_dd": 2.5927575209713893,
+            "calmar": 0.1404445047257572
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.11301329241085312,
+          "p_upper": 0.3383084577114428,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": 0.14044450472575465,
+          "p_upper": 0.24875621890547264,
+          "holm_p": 0.945273631840796
+        }
+      },
+      {
+        "track": "60D",
+        "capital": "450000",
+        "key": "N5 vs Ridge（均带门槛）",
+        "effects": {
+          "IS": {
+            "net": 5.4471955555555525,
+            "cagr": 0.6445009840613913,
+            "max_dd": 6.191377023932382,
+            "calmar": 0.02705867621789229
+          },
+          "OOS": {
+            "net": 48.327870955873074,
+            "cagr": 8.897753947541663,
+            "max_dd": 13.53079617711175,
+            "calmar": 0.4936534303132261
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.48327870955872254,
+          "p_upper": 0.15920398009950248,
+          "holm_p": 0.9552238805970149
+        },
+        "calmar": {
+          "delta": 0.49365343031322145,
+          "p_upper": 0.13432835820895522,
+          "holm_p": 0.8059701492537313
+        }
+      },
+      {
+        "track": "20D",
+        "capital": "2000000",
+        "key": "VALUEDIV_MONTHLY gate",
+        "effects": {
+          "IS": {
+            "net": 1.2463969999999946,
+            "cagr": 0.13658574283377245,
+            "max_dd": 4.272798769063378,
+            "calmar": 0.01957432998420207
+          },
+          "OOS": {
+            "net": 29.148931211187943,
+            "cagr": 4.095040118942773,
+            "max_dd": 6.141688975108085,
+            "calmar": 0.6362693461313638
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.29148931211187534,
+          "p_upper": 0.34328358208955223,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": 0.6362693461313633,
+          "p_upper": 0.1890547263681592,
+          "holm_p": 0.8955223880597014
+        }
+      },
+      {
+        "track": "20D",
+        "capital": "2000000",
+        "key": "N5_RIDGE_PLUS_NATIVE gate",
+        "effects": {
+          "IS": {
+            "net": -32.311634000000005,
+            "cagr": -3.193218901969641,
+            "max_dd": -6.429474338303599,
+            "calmar": -0.11313612416388172
+          },
+          "OOS": {
+            "net": 18.37968805302114,
+            "cagr": 2.8266481790682576,
+            "max_dd": 2.322666032120045,
+            "calmar": 0.3757553987308908
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.18379688053019771,
+          "p_upper": 0.27860696517412936,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": 0.3757553987308655,
+          "p_upper": 0.1791044776119403,
+          "holm_p": 0.8955223880597014
+        }
+      },
+      {
+        "track": "20D",
+        "capital": "2000000",
+        "key": "N5 vs Ridge（均带门槛）",
+        "effects": {
+          "IS": {
+            "net": 58.395093499999994,
+            "cagr": 7.937512019708004,
+            "max_dd": 17.4043136633476,
+            "calmar": 0.1691245899857447
+          },
+          "OOS": {
+            "net": -3.4208584712490477,
+            "cagr": -0.5063543850343706,
+            "max_dd": 0.9054870053622146,
+            "calmar": 0.05651328931083621
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": -0.03420858471248733,
+          "p_upper": 0.5472636815920398,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": 0.0565132893108391,
+          "p_upper": 0.4626865671641791,
+          "holm_p": 0.8955223880597014
+        }
+      },
+      {
+        "track": "60D",
+        "capital": "2000000",
+        "key": "VALUEDIV_MONTHLY gate",
+        "effects": {
+          "IS": {
+            "net": -4.736812499999999,
+            "cagr": -0.5291849526112058,
+            "max_dd": -3.8938703604293465,
+            "calmar": -0.024204218498398558
+          },
+          "OOS": {
+            "net": -9.82528902234914,
+            "cagr": -1.470617719273946,
+            "max_dd": 5.246303127989016,
+            "calmar": 0.22633388551166567
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": -0.09825289022349892,
+          "p_upper": 0.5920398009950248,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": 0.22633388551166322,
+          "p_upper": 0.2935323383084577,
+          "holm_p": 0.8955223880597014
+        }
+      },
+      {
+        "track": "60D",
+        "capital": "2000000",
+        "key": "N5_RIDGE_PLUS_NATIVE gate",
+        "effects": {
+          "IS": {
+            "net": 2.8604994999999906,
+            "cagr": 0.43013841478538595,
+            "max_dd": 8.160306541492105,
+            "calmar": 0.005794749080347918
+          },
+          "OOS": {
+            "net": 12.881948922218257,
+            "cagr": 2.1883768038383007,
+            "max_dd": 2.620741964215778,
+            "calmar": 0.14995288128325168
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.1288194892221901,
+          "p_upper": 0.3283582089552239,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": 0.14995288128325734,
+          "p_upper": 0.21890547263681592,
+          "holm_p": 0.8955223880597014
+        }
+      },
+      {
+        "track": "60D",
+        "capital": "2000000",
+        "key": "N5 vs Ridge（均带门槛）",
+        "effects": {
+          "IS": {
+            "net": -23.458400000000005,
+            "cagr": -3.1606563275565325,
+            "max_dd": 5.520737816732904,
+            "calmar": -0.07061603606739583
+          },
+          "OOS": {
+            "net": 47.969160069488524,
+            "cagr": 8.824519612495376,
+            "max_dd": 13.718187144179975,
+            "calmar": 0.48945252039599685
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.4796916006948859,
+          "p_upper": 0.1691542288557214,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": 0.48945252039599907,
+          "p_upper": 0.13432835820895522,
+          "holm_p": 0.8059701492537313
+        }
+      }
+    ],
+    "60D_vs_20D": [
+      {
+        "track": "60D − 20D",
+        "capital": "450000",
+        "key": "VALUEDIV_MONTHLY_COST",
+        "effects": {
+          "IS": {
+            "net": -7.0757866666666835,
+            "cagr": -0.7912633192998397,
+            "max_dd": -8.024505348629575,
+            "calmar": -0.0464709534955388
+          },
+          "OOS": {
+            "net": -39.020747116380065,
+            "cagr": -5.576889654972739,
+            "max_dd": -0.8947924511796579,
+            "calmar": -0.41076605182560066
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "two-sided",
+        "net": {
+          "delta": -0.3902074711638108,
+          "p_upper": 0.5522388059701493,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -0.41076605182560266,
+          "p_upper": 0.572139303482587,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "60D − 20D",
+        "capital": "450000",
+        "key": "FIXED_EXISTING_EQ_COST",
+        "effects": {
+          "IS": {
+            "net": -35.80984222222222,
+            "cagr": -4.490242119870125,
+            "max_dd": -1.9903613315708668,
+            "calmar": -0.20433590521920747
+          },
+          "OOS": {
+            "net": 16.350764249605774,
+            "cagr": 2.430963384690063,
+            "max_dd": -1.9623899594428877,
+            "calmar": -0.003750502375171161
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "two-sided",
+        "net": {
+          "delta": 0.16350764249605465,
+          "p_upper": 0.6019900497512438,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -0.0037505023751891464,
+          "p_upper": 0.9950248756218906,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "60D − 20D",
+        "capital": "450000",
+        "key": "RIDGE_EXISTING_COST",
+        "effects": {
+          "IS": {
+            "net": 49.44734666666667,
+            "cagr": 7.387451443795623,
+            "max_dd": 11.871571375656494,
+            "calmar": 0.1449136537963483
+          },
+          "OOS": {
+            "net": -103.35653405310475,
+            "cagr": -17.158218238519773,
+            "max_dd": -20.277881846990276,
+            "calmar": -1.2358147458619386
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "two-sided",
+        "net": {
+          "delta": -1.033565340531048,
+          "p_upper": 0.208955223880597,
+          "holm_p": 0.835820895522388
+        },
+        "calmar": {
+          "delta": -1.2358147458619375,
+          "p_upper": 0.06965174129353234,
+          "holm_p": 0.27860696517412936
+        }
+      },
+      {
+        "track": "60D − 20D",
+        "capital": "450000",
+        "key": "N5_RIDGE_PLUS_NATIVE",
+        "effects": {
+          "IS": {
+            "net": -14.386653333333335,
+            "cagr": -1.5942060487593501,
+            "max_dd": 2.078837919463979,
+            "calmar": -0.0351711191385978
+          },
+          "OOS": {
+            "net": -28.498674489102825,
+            "cagr": -4.472889320761112,
+            "max_dd": -9.899656006385138,
+            "calmar": -0.8006765991942777
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "two-sided",
+        "net": {
+          "delta": -0.2849867448910339,
+          "p_upper": 0.7213930348258707,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -0.8006765991942852,
+          "p_upper": 0.4577114427860697,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "60D − 20D",
+        "capital": "2000000",
+        "key": "VALUEDIV_MONTHLY_COST",
+        "effects": {
+          "IS": {
+            "net": -5.983209499999994,
+            "cagr": -0.6657706954449782,
+            "max_dd": -8.166669129492725,
+            "calmar": -0.04377854848260063
+          },
+          "OOS": {
+            "net": -38.97422023353708,
+            "cagr": -5.565657838216719,
+            "max_dd": -0.8953858471190692,
+            "calmar": -0.4099354606196981
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "two-sided",
+        "net": {
+          "delta": -0.38974220233537427,
+          "p_upper": 0.5522388059701493,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -0.4099354606197001,
+          "p_upper": 0.572139303482587,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "60D − 20D",
+        "capital": "2000000",
+        "key": "FIXED_EXISTING_EQ_COST",
+        "effects": {
+          "IS": {
+            "net": -36.265249999999995,
+            "cagr": -4.537640313522495,
+            "max_dd": -2.0693297174750214,
+            "calmar": -0.2067101768253092
+          },
+          "OOS": {
+            "net": 16.561243426863598,
+            "cagr": 2.46005062898249,
+            "max_dd": -1.946109803624342,
+            "calmar": -0.0007835965916076493
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "two-sided",
+        "net": {
+          "delta": 0.16561243426863292,
+          "p_upper": 0.6019900497512438,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -0.0007835965916049847,
+          "p_upper": 1.0,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "60D − 20D",
+        "capital": "2000000",
+        "key": "RIDGE_EXISTING_COST",
+        "effects": {
+          "IS": {
+            "net": 39.91291149999999,
+            "cagr": 5.806640263942153,
+            "max_dd": 12.210079076169961,
+            "calmar": 0.11045740692948866
+          },
+          "OOS": {
+            "net": -80.29744908889218,
+            "cagr": -13.864937159624358,
+            "max_dd": -22.815179571868853,
+            "calmar": -1.2375708287915979
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "two-sided",
+        "net": {
+          "delta": -0.8029744908889143,
+          "p_upper": 0.3333333333333333,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -1.2375708287915839,
+          "p_upper": 0.08955223880597014,
+          "holm_p": 0.3582089552238806
+        }
+      },
+      {
+        "track": "60D − 20D",
+        "capital": "2000000",
+        "key": "N5_RIDGE_PLUS_NATIVE",
+        "effects": {
+          "IS": {
+            "net": -41.940582000000006,
+            "cagr": -5.291528083322383,
+            "max_dd": 0.32650322955526434,
+            "calmar": -0.12928321912365187
+          },
+          "OOS": {
+            "net": -28.907430548154608,
+            "cagr": -4.534063162094611,
+            "max_dd": -10.002479433051091,
+            "calmar": -0.8046315977064373
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "two-sided",
+        "net": {
+          "delta": -0.289074305481541,
+          "p_upper": 0.7114427860696517,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -0.8046315977064239,
+          "p_upper": 0.4626865671641791,
+          "holm_p": 1.0
+        }
+      }
+    ],
+    "LEGACY_COST_2X2": [
+      {
+        "track": "旧版",
+        "capital": "450000",
+        "key": "Fixed gate",
+        "effects": {
+          "IS": {
+            "net": 41.33562222222222,
+            "cagr": 4.976518733565816,
+            "max_dd": 4.161824594891971,
+            "calmar": 0.26437401441160513
+          },
+          "OOS": {
+            "net": 38.813146096586394,
+            "cagr": 6.14594861476143,
+            "max_dd": 6.593414562039069,
+            "calmar": 0.7385743398232762
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.3881314609658637,
+          "p_upper": 0.22388059701492538,
+          "holm_p": 0.6716417910447762
+        },
+        "calmar": {
+          "delta": 0.7385743398232705,
+          "p_upper": 0.17412935323383086,
+          "holm_p": 0.5223880597014926
+        }
+      },
+      {
+        "track": "旧版",
+        "capital": "450000",
+        "key": "Ridge gate",
+        "effects": {
+          "IS": {
+            "net": -3.63167333333333,
+            "cagr": -0.5925520617312108,
+            "max_dd": 5.712831906195383,
+            "calmar": -0.02226645865519971
+          },
+          "OOS": {
+            "net": -115.89741438320043,
+            "cagr": -23.82721786790033,
+            "max_dd": -25.79566796458326,
+            "calmar": -1.671151752928411
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": -1.1589741438320007,
+          "p_upper": 0.9751243781094527,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -1.6711517529284012,
+          "p_upper": 0.9800995024875622,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "旧版",
+        "capital": "450000",
+        "key": "Ridge vs Fixed（均带门槛）",
+        "effects": {
+          "IS": {
+            "net": -59.70836444444444,
+            "cagr": -7.774920367650051,
+            "max_dd": -19.215793795947786,
+            "calmar": -0.3414647943153077
+          },
+          "OOS": {
+            "net": -130.25047606917815,
+            "cagr": -25.998485442671083,
+            "max_dd": -23.627037589698364,
+            "calmar": -1.5870277645649706
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": -1.3025047606917775,
+          "p_upper": 0.9800995024875622,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -1.5870277645649624,
+          "p_upper": 0.9850746268656716,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "旧版",
+        "capital": "450000",
+        "key": "交互差 Ridge gate − Fixed gate",
+        "effects": {
+          "IS": {
+            "net": -44.96729555555555,
+            "cagr": -5.569070795297026,
+            "max_dd": 1.5510073113034117,
+            "calmar": -0.28664047306680485
+          },
+          "OOS": {
+            "net": -154.7105604797868,
+            "cagr": -29.97316648266176,
+            "max_dd": -32.38908252662233,
+            "calmar": -2.4097260927516873
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "two-sided",
+        "net": {
+          "delta": -1.5471056047978644,
+          "p_upper": 0.03980099502487562,
+          "holm_p": 0.15920398009950248
+        },
+        "calmar": {
+          "delta": -2.4097260927516717,
+          "p_upper": 0.01990049751243781,
+          "holm_p": 0.07960199004975124
+        }
+      },
+      {
+        "track": "旧版",
+        "capital": "2000000",
+        "key": "Fixed gate",
+        "effects": {
+          "IS": {
+            "net": 41.38660599999999,
+            "cagr": 4.966127999962255,
+            "max_dd": 4.352622996198896,
+            "calmar": 0.2666775564618393
+          },
+          "OOS": {
+            "net": 38.81946447936761,
+            "cagr": 6.144154610197106,
+            "max_dd": 6.612449454286795,
+            "calmar": 0.736034541069831
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": 0.38819464479367904,
+          "p_upper": 0.22388059701492538,
+          "holm_p": 0.6716417910447762
+        },
+        "calmar": {
+          "delta": 0.7360345410698311,
+          "p_upper": 0.1791044776119403,
+          "holm_p": 0.5373134328358209
+        }
+      },
+      {
+        "track": "旧版",
+        "capital": "2000000",
+        "key": "Ridge gate",
+        "effects": {
+          "IS": {
+            "net": 1.4010454999999986,
+            "cagr": 0.23594742761381404,
+            "max_dd": 6.644818149077082,
+            "calmar": -0.004942737740979794
+          },
+          "OOS": {
+            "net": -117.72424304951117,
+            "cagr": -24.337110327822096,
+            "max_dd": -26.965357140013147,
+            "calmar": -1.6785539059888452
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": -1.1772424304951108,
+          "p_upper": 0.9751243781094527,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -1.6785539059888388,
+          "p_upper": 0.9800995024875622,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "旧版",
+        "capital": "2000000",
+        "key": "Ridge vs Fixed（均带门槛）",
+        "effects": {
+          "IS": {
+            "net": -60.7747535,
+            "cagr": -7.921862555693304,
+            "max_dd": -19.775134226155902,
+            "calmar": -0.34818604323227254
+          },
+          "OOS": {
+            "net": -132.06029231427283,
+            "cagr": -26.50478913801949,
+            "max_dd": -24.775028838538205,
+            "calmar": -1.5925679058821804
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "positive",
+        "net": {
+          "delta": -1.3206029231427276,
+          "p_upper": 0.9800995024875622,
+          "holm_p": 1.0
+        },
+        "calmar": {
+          "delta": -1.5925679058821798,
+          "p_upper": 0.9850746268656716,
+          "holm_p": 1.0
+        }
+      },
+      {
+        "track": "旧版",
+        "capital": "2000000",
+        "key": "交互差 Ridge gate − Fixed gate",
+        "effects": {
+          "IS": {
+            "net": -39.98556049999999,
+            "cagr": -4.730180572348441,
+            "max_dd": 2.292195152878186,
+            "calmar": -0.27162029420281913
+          },
+          "OOS": {
+            "net": -156.54370752887877,
+            "cagr": -30.4812649380192,
+            "max_dd": -33.57780659429994,
+            "calmar": -2.4145884470586765
+          }
+        },
+        "draws": 200,
+        "block_sessions": 20,
+        "sessions": 926,
+        "alternative": "two-sided",
+        "net": {
+          "delta": -1.5654370752887898,
+          "p_upper": 0.03980099502487562,
+          "holm_p": 0.15920398009950248
+        },
+        "calmar": {
+          "delta": -2.41458844705867,
+          "p_upper": 0.01990049751243781,
+          "holm_p": 0.07960199004975124
+        }
+      }
+    ]
+  },
+  "multiple_testing": {
+    "COST_2X2": {
+      "450000": {
+        "contrasts": 8,
+        "tested": {
+          "net": 8,
+          "calmar": 8
+        }
+      },
+      "2000000": {
+        "contrasts": 8,
+        "tested": {
+          "net": 8,
+          "calmar": 8
+        }
+      }
+    },
+    "VALUEDIV_N5": {
+      "450000": {
+        "contrasts": 6,
+        "tested": {
+          "net": 6,
+          "calmar": 6
+        }
+      },
+      "2000000": {
+        "contrasts": 6,
+        "tested": {
+          "net": 6,
+          "calmar": 6
+        }
+      }
+    },
+    "60D_vs_20D": {
+      "450000": {
+        "contrasts": 4,
+        "tested": {
+          "net": 4,
+          "calmar": 4
+        }
+      },
+      "2000000": {
+        "contrasts": 4,
+        "tested": {
+          "net": 4,
+          "calmar": 4
+        }
+      }
+    },
+    "LEGACY_COST_2X2": {
+      "450000": {
+        "contrasts": 4,
+        "tested": {
+          "net": 4,
+          "calmar": 4
+        }
+      },
+      "2000000": {
+        "contrasts": 4,
+        "tested": {
+          "net": 4,
+          "calmar": 4
+        }
+      }
+    }
+  },
+  "tail_labels": {
+    "20": {
+      "reasons": {
+        "scheduled_open": 36739,
+        "delayed_open": 206,
+        "delisting_terminal_value": 5
+      },
+      "tail_preserving": {
+        "count": 36950,
+        "mean": 0.00471297193093842,
+        "p10": -0.10955191870070762,
+        "p50": -0.004166666666666596,
+        "p90": 0.12548212876225506
+      },
+      "conditional_exits": {
+        "count": 36744,
+        "mean": 0.005024848201108409,
+        "p10": -0.10897500750441927,
+        "p50": -0.004168114431318037,
+        "p90": 0.12547580227849547
+      },
+      "constrained": {
+        "count": 211,
+        "mean": -0.04859811543552423,
+        "p10": -0.34243697478991597,
+        "p50": -0.0023696682464454666,
+        "p90": 0.12972972972972974
+      }
+    },
+    "60": {
+      "reasons": {
+        "scheduled_open": 36060,
+        "delayed_open": 321,
+        "delisting_terminal_value": 11
+      },
+      "tail_preserving": {
+        "count": 36392,
+        "mean": 0.013927165113197823,
+        "p10": -0.17831656261664086,
+        "p50": -0.00800235721652015,
+        "p90": 0.22039857042964806
+      },
+      "conditional_exits": {
+        "count": 36065,
+        "mean": 0.014853465603549484,
+        "p10": -0.17715974574948587,
+        "p50": -0.007736943907156624,
+        "p90": 0.22076792772444948
+      },
+      "constrained": {
+        "count": 332,
+        "mean": -0.08409793540402424,
+        "p10": -0.4040340218991535,
+        "p50": -0.04648615155365121,
+        "p90": 0.18046858729607793
+      }
+    }
+  },
+  "coverage": {
+    "stock_issues": 0,
+    "etf_issues": 0,
+    "stock_coverage": {
+      "stocks": 667,
+      "membership_rows": 42600,
+      "sessions": 2887,
+      "first": "2015-01-05",
+      "last": "2026-11-20"
+    },
+    "etf_coverage": {
+      "510050.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "510300.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "510500.SH": {
+        "rows": 2885,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "159915.SZ": {
+        "rows": 2886,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "588000.SH": {
+        "rows": 1459,
+        "first": "2020-11-16",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      }
+    },
+    "production_replay": "not_executed_v2_research_only"
+  },
+  "conclusions": {
+    "gate_effects": [
+      {
+        "track": "20D",
+        "capital": "450000",
+        "model": "VALUEDIV_MONTHLY_COST",
+        "delta_net_pp": {
+          "IS": -0.07281111111110761,
+          "OOS": 29.248061304500226
+        },
+        "oos_net_holm_p": 1.0,
+        "positive_both": false,
+        "positive_oos_holm": false
+      },
+      {
+        "track": "60D",
+        "capital": "450000",
+        "model": "VALUEDIV_MONTHLY_COST",
+        "delta_net_pp": {
+          "IS": -7.148597777777791,
+          "OOS": -9.772685811879839
+        },
+        "oos_net_holm_p": 1.0,
+        "positive_both": false,
+        "positive_oos_holm": false
+      },
+      {
+        "track": "20D",
+        "capital": "450000",
+        "model": "FIXED_EXISTING_EQ_COST",
+        "delta_net_pp": {
+          "IS": 38.88938666666666,
+          "OOS": 28.301399491340263
+        },
+        "oos_net_holm_p": 1.0,
+        "positive_both": true,
+        "positive_oos_holm": false
+      },
+      {
+        "track": "60D",
+        "capital": "450000",
+        "model": "FIXED_EXISTING_EQ_COST",
+        "delta_net_pp": {
+          "IS": 3.0795444444444375,
+          "OOS": 44.65216374094604
+        },
+        "oos_net_holm_p": 0.9950248756218906,
+        "positive_both": true,
+        "positive_oos_holm": false
+      },
+      {
+        "track": "20D",
+        "capital": "450000",
+        "model": "RIDGE_EXISTING_COST",
+        "delta_net_pp": {
+          "IS": -19.447799999999994,
+          "OOS": 35.26368675564467
+        },
+        "oos_net_holm_p": 1.0,
+        "positive_both": false,
+        "positive_oos_holm": false
+      },
+      {
+        "track": "60D",
+        "capital": "450000",
+        "model": "RIDGE_EXISTING_COST",
+        "delta_net_pp": {
+          "IS": 10.862697777777772,
+          "OOS": -5.496511108037687
+        },
+        "oos_net_holm_p": 1.0,
+        "positive_both": false,
+        "positive_oos_holm": false
+      },
+      {
+        "track": "20D",
+        "capital": "450000",
+        "model": "N5_RIDGE_PLUS_NATIVE",
+        "delta_net_pp": {
+          "IS": -19.17204888888888,
+          "OOS": 15.821210821561522
+        },
+        "oos_net_holm_p": 1.0,
+        "positive_both": false,
+        "positive_oos_holm": false
+      },
+      {
+        "track": "60D",
+        "capital": "450000",
+        "model": "N5_RIDGE_PLUS_NATIVE",
+        "delta_net_pp": {
+          "IS": 42.847686666666675,
+          "OOS": 11.301329241085725
+        },
+        "oos_net_holm_p": 1.0,
+        "positive_both": true,
+        "positive_oos_holm": false
+      },
+      {
+        "track": "20D",
+        "capital": "2000000",
+        "model": "VALUEDIV_MONTHLY_COST",
+        "delta_net_pp": {
+          "IS": 1.2463969999999946,
+          "OOS": 29.148931211187943
+        },
+        "oos_net_holm_p": 1.0,
+        "positive_both": true,
+        "positive_oos_holm": false
+      },
+      {
+        "track": "60D",
+        "capital": "2000000",
+        "model": "VALUEDIV_MONTHLY_COST",
+        "delta_net_pp": {
+          "IS": -4.736812499999999,
+          "OOS": -9.82528902234914
+        },
+        "oos_net_holm_p": 1.0,
+        "positive_both": false,
+        "positive_oos_holm": false
+      },
+      {
+        "track": "20D",
+        "capital": "2000000",
+        "model": "FIXED_EXISTING_EQ_COST",
+        "delta_net_pp": {
+          "IS": 39.11401749999999,
+          "OOS": 28.533553251434938
+        },
+        "oos_net_holm_p": 1.0,
+        "positive_both": true,
+        "positive_oos_holm": false
+      },
+      {
+        "track": "60D",
+        "capital": "2000000",
+        "model": "FIXED_EXISTING_EQ_COST",
+        "delta_net_pp": {
+          "IS": 2.8487674999999935,
+          "OOS": 45.094796678298536
+        },
+        "oos_net_holm_p": 0.9950248756218906,
+        "positive_both": true,
+        "positive_oos_holm": false
+      },
+      {
+        "track": "20D",
+        "capital": "2000000",
+        "model": "RIDGE_EXISTING_COST",
+        "delta_net_pp": {
+          "IS": -11.87837049999999,
+          "OOS": 12.355988140017303
+        },
+        "oos_net_holm_p": 1.0,
+        "positive_both": false,
+        "positive_oos_holm": false
+      },
+      {
+        "track": "60D",
+        "capital": "2000000",
+        "model": "RIDGE_EXISTING_COST",
+        "delta_net_pp": {
+          "IS": 11.825583500000004,
+          "OOS": 0.19154456315069268
+        },
+        "oos_net_holm_p": 1.0,
+        "positive_both": true,
+        "positive_oos_holm": false
+      },
+      {
+        "track": "20D",
+        "capital": "2000000",
+        "model": "N5_RIDGE_PLUS_NATIVE",
+        "delta_net_pp": {
+          "IS": -32.311634000000005,
+          "OOS": 18.37968805302114
+        },
+        "oos_net_holm_p": 1.0,
+        "positive_both": false,
+        "positive_oos_holm": false
+      },
+      {
+        "track": "60D",
+        "capital": "2000000",
+        "model": "N5_RIDGE_PLUS_NATIVE",
+        "delta_net_pp": {
+          "IS": 2.8604994999999906,
+          "OOS": 12.881948922218257
+        },
+        "oos_net_holm_p": 1.0,
+        "positive_both": true,
+        "positive_oos_holm": false
+      }
+    ],
+    "horizon_tradeoff": [
+      {
+        "capital": "450000",
+        "model": "VALUEDIV_MONTHLY_COST",
+        "lower_turnover": {
+          "IS": "20D",
+          "OOS": "20D"
+        },
+        "higher_calmar": {
+          "IS": "20D",
+          "OOS": "20D"
+        },
+        "jointly_better": "20D"
+      },
+      {
+        "capital": "450000",
+        "model": "FIXED_EXISTING_EQ_COST",
+        "lower_turnover": {
+          "IS": "20D",
+          "OOS": "20D"
+        },
+        "higher_calmar": {
+          "IS": "20D",
+          "OOS": "20D"
+        },
+        "jointly_better": "20D"
+      },
+      {
+        "capital": "450000",
+        "model": "RIDGE_EXISTING_COST",
+        "lower_turnover": {
+          "IS": "20D",
+          "OOS": "20D"
+        },
+        "higher_calmar": {
+          "IS": "60D",
+          "OOS": "20D"
+        },
+        "jointly_better": null
+      },
+      {
+        "capital": "450000",
+        "model": "N5_RIDGE_PLUS_NATIVE",
+        "lower_turnover": {
+          "IS": "20D",
+          "OOS": "20D"
+        },
+        "higher_calmar": {
+          "IS": "20D",
+          "OOS": "20D"
+        },
+        "jointly_better": "20D"
+      },
+      {
+        "capital": "2000000",
+        "model": "VALUEDIV_MONTHLY_COST",
+        "lower_turnover": {
+          "IS": "20D",
+          "OOS": "20D"
+        },
+        "higher_calmar": {
+          "IS": "20D",
+          "OOS": "20D"
+        },
+        "jointly_better": "20D"
+      },
+      {
+        "capital": "2000000",
+        "model": "FIXED_EXISTING_EQ_COST",
+        "lower_turnover": {
+          "IS": "20D",
+          "OOS": "20D"
+        },
+        "higher_calmar": {
+          "IS": "20D",
+          "OOS": "20D"
+        },
+        "jointly_better": "20D"
+      },
+      {
+        "capital": "2000000",
+        "model": "RIDGE_EXISTING_COST",
+        "lower_turnover": {
+          "IS": "20D",
+          "OOS": "20D"
+        },
+        "higher_calmar": {
+          "IS": "60D",
+          "OOS": "20D"
+        },
+        "jointly_better": null
+      },
+      {
+        "capital": "2000000",
+        "model": "N5_RIDGE_PLUS_NATIVE",
+        "lower_turnover": {
+          "IS": "20D",
+          "OOS": "20D"
+        },
+        "higher_calmar": {
+          "IS": "20D",
+          "OOS": "20D"
+        },
+        "jointly_better": "20D"
+      }
+    ]
+  },
+  "native_sample_counts": {
+    "de_ratio_90d": 40509,
+    "net_insider_90d": 40509,
+    "eps_rev_60d": 26724,
+    "upgrade_ratio_90d": 26564
+  },
+  "oos_first": "2023-01-30",
+  "oos_last": "2026-11-20",
+  "oos_sessions": 926,
+  "matched_signals": 123,
+  "first_matched_signal": "2016-08-31",
+  "first_legacy_signal": "2016-03-31",
+  "legacy_alpha": 100000.0,
+  "legacy_n5_forecast_sha256": "9ac34ff37fb5a11e3e9d5286fad00d8f0d55e9d535c596d1d3ec086b70359372",
+  "legacy_median_abs_weight": 1.4315690973294307e-08,
+  "legacy_reconciled": true,
+  "is_lock_sha256": "c2812d4bf25d7c1da55bded4b42dcfde6414e20a54b73d307d4d0388be5074a2",
+  "market_http_requests": 0,
+  "evidence_sha256": {
+    "forecast_audit.json": "d3d7e8c390de398119181681485f4a520ebc20b816c3028a6ecfd5ebd83fb291",
+    "swap_decisions.csv": "29ec5bbef9dc87972af06370e05c8dd1b6967c2387290da3ef3aaae2271b2d57",
+    "daily_books.csv.gz": "baabc8824d3bd0aa66eb96344bf0ea556d247b8eda72734305fd7b1efba2499e",
+    ".oos_started": "9d30a7f3c080053a991552e2f80b89bd79b60a56b678d5b9ba851697fa0be3b0",
+    "report.md": "c11a037f640c0ec07dbcb4840f2bae2c440f35cbe5a4fd2f6139e9209aa44335"
+  },
+  "frozen_sha256": {
+    "engine.py": "090dc7f92ca6f90f4e76ad07a5606dfbbac7a044e87ab572215dce54d38bda80",
+    "offline/engine.js": "26094e36ba5c79a243cce72fa5604e723fd485f851da237360b6228bc05ef945",
+    "engine_integrity.json": "441c57845c62484caeef7ef87b610371e3ab40d71b649bc2807be5adc70f18c0"
+  }
+}
