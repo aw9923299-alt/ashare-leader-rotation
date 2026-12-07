@@ -74,6 +74,8 @@ export const api = {
     read(http.GET("/api/v1/shadow/daily-brief", {params: {query}, signal})),
   observerSummary: (query: QueryOf<"getObserverSummary">, signal?: AbortSignal) =>
     read(http.GET("/api/v1/observer/summary", {params: {query}, signal})),
+  observerNav: (query: QueryOf<"getObserverNav">, signal?: AbortSignal) =>
+    read(http.GET("/api/v1/observer/nav", {params: {query}, signal})),
   nav: (query: QueryOf<"getShadowNav">, signal?: AbortSignal) =>
     read(http.GET("/api/v1/shadow/nav", {params: {query}, signal})),
   holdings: (query: QueryOf<"getShadowHoldings">, signal?: AbortSignal) =>

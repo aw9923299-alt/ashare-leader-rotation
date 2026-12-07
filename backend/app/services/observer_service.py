@@ -127,13 +127,15 @@ def three_pillar(settings, capital, as_of, *, include_nav=False):
             col = view.fund_cols[code]
             allocations.append(dict(code=code, name=name, as_of=ends[-1], weight_pct=100 * weights.get(col, 0),
                                     **phase15.momentum_metrics(momentum, i, col)))
-    anchor = phase15.anchors(settings.reports_dir)
+    anchor = phase15.anchors(settings.reports_dir, capital)
     lines, tickets = [], []
     reference = meta.get("reference", {})
     next_index = bisect_right(calendar, focus)
     opening = calendar[next_index] if next_index < len(calendar) else None
     qdii = phase15.NOTICE if any(a["code"] == phase15.NASDAQ and a["weight_pct"] > 0 for a in allocations) else None
     for route in phase15.ROUTES:
+        v3 = route == phase15.V3
+        key = f"{route}/{capital}"
         series = [row for row in points if row["route"] == route]
         latest = series[-1] if series else {}
         observing = synced and latest.get("day") == focus
@@ -141,16 +143,22 @@ def three_pillar(settings, capital, as_of, *, include_nav=False):
         for point in series:
             peak = max(peak, point["nav_cents"])
             max_dd = min(max_dd, 100 * (point["nav_cents"] / peak - 1))
-        lines.append(dict(route=route, risk_label=phase15.RISK_LABEL, anchors=anchor[route],
+        state = reference.get("v3", {}).get(key, {}) if v3 and observing and reference.get("as_of") == focus else {}
+        v3_fields = {name: state.get(name) for name in ("weak_bond_active", "attack_target_comparison")} if v3 else {}
+        label = phase15.V3_LABEL if v3 else phase15.RISK_LABEL
+        lines.append(dict(route=route, risk_label=label, anchors=anchor[route],
                           status="observing" if observing else "awaiting_local_replay" if synced else sync,
                           as_of=latest.get("day") if observing else None, nav_cents=latest["nav_cents"] if observing else None,
                           cumulative_return_pct=100 * (latest["nav_cents"] / (capital * 100) - 1) if observing else None,
-                          max_drawdown_pct=max_dd if observing else None, forward_sessions=len(series) if observing else None))
-        items = reference.get("items", {}).get(f"{route}/{capital}", []) if observing else []
-        tickets.append(dict(route=route, label=phase15.TICKET_LABEL,
+                          max_drawdown_pct=max_dd if observing else None, forward_sessions=len(series) if observing else None,
+                          **v3_fields))
+        items = reference.get("items", {}).get(key, []) if observing else []
+        if v3:
+            v3_fields["next_open_attack_target_comparison"] = state.get("next_open_attack_target_comparison")
+        tickets.append(dict(route=route, label=phase15.V3_LABEL if v3 else phase15.TICKET_LABEL,
                             status=("ready" if items else "no_orders_due") if observing else "pending_sidecar_sync",
-                            as_of=focus, opening_day=opening, items=items, qdii_premium_notice=qdii))
-    return dict(primary_key=phase15.PRIMARY, low_vol_key=phase15.LOW_VOL, macro_key=phase15.MACRO,
+                            as_of=focus, opening_day=opening, items=items, qdii_premium_notice=qdii, **v3_fields))
+    return dict(primary_key=phase15.PRIMARY, low_vol_key=phase15.LOW_VOL, macro_key=phase15.MACRO, v3_key=phase15.V3,
                 xasset_quotes_status=sync, xasset_quotes_as_of=cutoff, etf_coverage=coverage, lines=lines,
                 macro_allocations=allocations, next_monthly_rebalance_day=next(
                     (d for d in phase15.calendar_ends(calendar) if d > max(focus, allocations[0]["as_of"])), None),

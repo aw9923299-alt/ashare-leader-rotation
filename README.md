@@ -19,6 +19,46 @@ A 股跨行业龙头周频趋势轮动研究台 v4.0，包含独立的宽基 ETF
 
 **v4.1 离线前端**沿用文件名 `rotation_quant_lab_v4_0_offline.html`。五个页面共用冻结引擎，股票矩阵按 `universe.csv` 扩展。宏观展示桶用于筛选和配色，跨桶策略按配置中的原桶执行。[参考原型](docs/ui/rotation_quant_lab_v4_1_ui_prototype.html)中的数据为演示数据。
 
+## Phase 20–25 研究裁决与权威报告索引
+
+| 阶段 | 研究或验收裁决 | 权威归档 |
+| --- | --- | --- |
+| Phase 20 · 研究湖与极值择时 | 卫星策略通过影子候选门禁 | [报告](reports/phase20_lake_and_extremes/phase20_report.md) |
+| Phase 21 · 多市场研究湖 | 工程离线验收通过。后续美股 ETF 复核为 `OOS_INCONCLUSIVE`，见 Phase 23 签发清单 | [签发状态](reports/phase21_multimarket_lake/phase21_status.json) |
+| Phase 22 · 雷达与池内极值扫描 | PIT300 签发扫描通过，供看板诊断 | [签发清单](reports/phase22_radar_upgrade/phase22_manifest.json) |
+| Phase 23 · 数据中心 | 离线验收通过，美股 ETF 分钟线复核为 `OOS_INCONCLUSIVE` | [签发清单](reports/phase23_data_center/phase23_manifest.json) |
+| Phase 24 · 期货 CTA | `ARCHIVE_ONLY` | [严格日线报告](reports/phase24_futures_cta/strict_daily_20261206/phase24_report.md) |
+| Phase 25A · 零 HTTP 审计 | `THREE_PILLAR_V3` 进入并行前瞻观察，温和趋势与 B4 淘汰。阶段根目录是 `(3,5)` 历史快照 | [retain=6 重签报告](reports/phase25a_zero_http_audit/corrected_retain6/phase25a_report.md) |
+| Phase 25 · 本土因子与月频擂台 | 全族 Holm 不显著，暂不上线 | [PR #33 复核报告](reports/phase25_native_factors/pr33_revalidation_20261206/phase25_report.md) |
+| Phase 25 · 成本校准与低换手归因 | 预测量纲已修正，暂不上线。`FIXED + MAX_1_SWAP` 留作储备 | [成本实验工作树归档](reports/phase25_native_factors/cost_calibration_v2/turnover_attribution/report.md) |
+| `THREE_PILLAR_V3` · 执行压测 | 滑点压力下稳健，T+2 轻度衰减，OOS ADV 零命中。放行并行前瞻观察 | [压测报告](reports/three_pillar_v3_stress/report.md) |
+
+## THREE_PILLAR_V3 并行前瞻观察
+
+V3 接入 `observer_v15`，使用两档资金并写入观察 SQLite 的独立路由。弱市周信号将权益腿进攻 ETF 的目标切到 `511010.SH`，恢复时回到原宽基选择。看板和参考票分别显示当前实际持债状态与已确认的进攻目标。`weak_bond_active` 为空时表示当前会话的观察账本尚未齐备。
+
+在 Windows 本地仓库根目录，用 Python 3.11 和已配置的 `PHASE7A_DIR` 刷新。如运行环境单独设置了 `PHASE7A_DB`，沿用该只读源。
+
+```powershell
+./.venv/Scripts/python.exe -B -X utf8 scripts/run_phase15_observer.py
+$summary = Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/observer/summary?capital_rmb=450000'
+$summary.three_pillar.lines | Where-Object route -eq 'THREE_PILLAR_V3'
+$summary.three_pillar.reference_tickets | Where-Object route -eq 'THREE_PILLAR_V3'
+```
+
+阿里云 Compose 影子盘合并并更新代码后，在部署仓库根目录执行以下命令。首次刷新复用已核验侧车缓存。
+
+```bash
+docker compose build cockpit
+docker compose run --rm --no-deps --entrypoint python worker -B -X utf8 scripts/run_phase15_observer.py
+docker compose up -d cockpit
+curl -fsS 'http://127.0.0.1:8000/api/v1/observer/summary?capital_rmb=450000' |
+  jq '.three_pillar | {primary_key, v3_key, v3: (.lines[] | select(.route == "THREE_PILLAR_V3")),
+    ticket: (.reference_tickets[] | select(.route == "THREE_PILLAR_V3"))}'
+```
+
+刷新输出应显示 `market_http_requests=0`。分别用 `450000` 和 `2000000` 查询，核对 `primary_key`、`v3_key`、V3 的 IS/OOS/W_Bear 参考锚点及参考票。已核验侧车覆盖最新已入账会话时，通过 `/api/v1/observer/nav` 核对 V3 曲线点。`pending_sidecar_sync` 表示等待既有侧车同步。已启用 API 认证的环境使用现有认证访问。例行 `DailyAll` 沿用现有侧车刷新入口。 [OpenAPI 契约](backend/openapi_phase25.json)
+
 ## 原包导入基线
 
 2026-11-23 从 `rotation_v4_0_python_backend.zip` 导入，原策略、配置与研究结果保留；两份冻结引擎的字节哈希与初始化蓝图一致。详见 [初始化与验证记录](docs/INITIALIZATION.md)。

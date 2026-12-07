@@ -1,10 +1,12 @@
 import shutil
+import subprocess
 import time
 import unittest
 from contextlib import ExitStack
 from dataclasses import replace
 from tempfile import TemporaryDirectory
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -108,7 +110,16 @@ class ApiContract(unittest.TestCase):
                          headers={**headers,"Origin":"http://elsewhere.invalid"}).status_code,403)
         with lock(self.settings.ops_lock):
             self.assertEqual(self.client.post(path,json={"action":"Ingest"},headers=headers).status_code,409)
-        response = self.client.post(path,json={"action":"Ingest"},headers=headers)
+        popen = subprocess.Popen
+
+        def start_worker(*args, **kwargs):
+            process = popen(*args, **kwargs)
+            # The terminal job state is written before the subprocess releases stdout.
+            self.addCleanup(process.wait, timeout=20)
+            return process
+
+        with patch("backend.app.services.ops_service.subprocess.Popen", side_effect=start_worker):
+            response = self.client.post(path,json={"action":"Ingest"},headers=headers)
         self.assertEqual(response.status_code,202,response.text)
         job = response.json()
         job_id = job["id"]

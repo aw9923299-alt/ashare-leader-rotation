@@ -1,5 +1,8 @@
 """Phase 15 accepts only local evidence and mocked market transport."""
+from collections import defaultdict
 from contextlib import closing
+import csv
+from hashlib import sha256
 from dataclasses import replace
 from datetime import date
 import gzip
@@ -25,6 +28,72 @@ from research.v2.unified_book import STOCK, Account, Settings as BookSettings, t
 from scripts import collect_xasset_sidecar as sidecar, poll_local_shadow as poll
 from scripts.run_phase5a_multi_shadow import forbid_http
 from scripts.run_phase15_observer import protection, verify_offline
+from scripts.run_three_pillar_v3_stress import contexts
+
+V3 = "THREE_PILLAR_V3"
+LEGACY_BOOK_SHA256 = {
+    "MACRO_GNB_SHARPE_INVVOL/450000": "809d20c4766ec085995e083919f1bec63a4e991c6cff349a9df1f495e5ba852a",
+    "THREE_PILLAR_60_40/450000": "979706f84607c1355102dd648019171df6f929b312e3e94fbde521eda0c4bbd2",
+    "THREE_PILLAR_50_50/450000": "a5149897273688d131c5369304ca257ee483f349bb478855b20048d7c2064fe2",
+    "MACRO_GNB_SHARPE_INVVOL/2000000": "fc0de7740de25eb655aa0facf20e5897a3d099cdc90a03a51fa516418afb39c1",
+    "THREE_PILLAR_60_40/2000000": "f2a71ded4269164027fd4a6f7bacfb2e4bf5b8a192c6fe027212e2be92d22cdf",
+    "THREE_PILLAR_50_50/2000000": "82fd8f9b1ba1e41066844df4607281a19a76ee3adc26b465a2f9730a6ac6d1ee",
+}
+
+
+class V3SignedReplay(unittest.TestCase):
+    def test_v3_matches_s0_and_switches_at_the_next_open(self):
+        path = ROOT / "reports/three_pillar_v3_stress/daily_books.csv.gz"
+        verdict = json.loads(path.with_name("verdict.json").read_text(encoding="utf-8"))
+        self.assertEqual(digest(path), verdict["evidence_sha256"][path.name])
+        signed = defaultdict(list)
+        with gzip.open(path, "rt", encoding="utf-8", newline="") as stream:
+            for row in csv.DictReader(stream):
+                if row["scenario"] == "S0_BASE_L3" and row["strategy"] == V3:
+                    signed[int(row["capital_rmb"])].append(
+                        (row["session"], int(row["nav_cents"]), int(row["cash_cents"]), int(row["gross_cents"]))
+                    )
+        with forbid_http() as network:
+            (market, _, defense, attack, industries, _), _, _ = contexts(ROOT)
+            market.names = {}  # The research context stores codes without display names.
+            start, end = signed[450000][0][0], signed[450000][-1][0]
+            books = observer.simulate(market, (start, end), defense, attack, industries)
+            for capital, expected in signed.items():
+                book, _ = books[V3, capital]
+                self.assertEqual(list(zip(market.days[book["first"]:book["end"]], book["nav"],
+                                          book["cash"], book["daily_gross"], strict=True)), expected)
+
+            # Allow the slice to build positions before the signed weak and recovery weeks.
+            start = "2019-12-02"
+            for signal, opening, weak in (("2020-02-07", "2020-02-10", True),
+                                          ("2020-02-14", "2020-02-17", False)):
+                at_signal = observer.simulate(market, (start, signal), defense, attack, industries)
+                at_open = observer.simulate(market, (start, opening), defense, attack, industries)
+                ticket = observer.reference_tickets(at_signal, [signal, opening], signal,
+                                                    (market, start, defense, attack, industries))
+                for capital in (450000, 2000000):
+                    book, legs = at_open[V3, capital]
+                    state = book["v3_status"]
+                    target = state["attack_target_comparison"]
+                    holdings = legs["E4M"]["closing_positions"]
+                    held_bond = any(row["code"] == "511010.SH" and row["shares"] > 0 for row in holdings)
+                    self.assertEqual(state["weak_bond_active"], held_bond)
+                    if weak:
+                        self.assertTrue(held_bond)
+                    self.assertEqual(target["signal_day"], signal)
+                    self.assertEqual(target["intended_opening_day"], opening)
+                    self.assertEqual(target["v3_codes"], ["511010.SH"] if weak else target["primary_codes"])
+                    self.assertNotIn("511010.SH", target["primary_codes"])
+                    key = f"{V3}/{capital}"
+                    self.assertEqual(ticket["v3"][key]["next_open_attack_target_comparison"], target)
+                    self.assertEqual(ticket["v3"][key]["weak_bond_active"], not weak)
+                    if weak:
+                        self.assertTrue(any(order["leg"] == "E4M" and order["code"] == "511010.SH"
+                                            and order["shares_delta"] > 0 for order in ticket["items"][key]))
+                    else:
+                        self.assertTrue(target["v3_codes"])
+                        self.assertNotIn("511010.SH", target["v3_codes"])
+            self.assertEqual(network["attempts"], 0)
 
 
 class OpeningPreview(unittest.TestCase):
@@ -59,7 +128,7 @@ class OpeningPreview(unittest.TestCase):
 class Phase15Acceptance(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.live = ROOT / "reports/phase7a_service_shadow/shadow_v7a.sqlite3"
+        cls.live = Settings.from_env().database
         cls.panel = observer.signed_funds()[1]
 
     def setUp(self):
@@ -83,8 +152,10 @@ class Phase15Acceptance(unittest.TestCase):
         self.assertEqual(len(measured), 414)
         self.assertEqual(manifest.get("after", measured), measured)
         result = verify_offline()
-        self.assertEqual((result["sessions"], result["max_diff_cents"], result["daily_rows"]), (73, 0, 438))
+        self.assertEqual((result["sessions"], result["max_diff_cents"], result["daily_rows"]), (73, 0, 584))
         self.assertEqual(result["market_http_requests"], 0)
+        self.assertEqual(result["legacy_book_sha256"], LEGACY_BOOK_SHA256)
+        self.assertEqual(result["legacy_daily_rows"], 438)
         self.assertTrue(result["restart_idempotent"] and all(row["daily_cash_conservation"] for row in result["rows"]))
         self.assertEqual({row["route"] for row in result["rows"]}, set(observer.ROUTES))
 
@@ -170,6 +241,17 @@ class Phase15Acceptance(unittest.TestCase):
         self.assertEqual(pillar["primary_key"], observer.PRIMARY)
         self.assertEqual(pillar["low_vol_key"], observer.LOW_VOL)
         self.assertEqual(pillar["macro_key"], observer.MACRO)
+        self.assertEqual(pillar["v3_key"], V3)
+        v3, = [line for line in pillar["lines"] if line["route"] == V3]
+        ticket, = [row for row in pillar["reference_tickets"] if row["route"] == V3]
+        self.assertEqual(set(v3["anchors"]), {"IS", "OOS", "W_Bear"})
+        self.assertIsNone(v3["weak_bond_active"])
+        self.assertIn("非现役主账本指令", ticket["label"])
+        self.assertTrue(all("weak_bond_active" not in line for line in pillar["lines"] if line["route"] != V3))
+        self.assertTrue(all("weak_bond_active" not in row for row in pillar["reference_tickets"] if row["route"] != V3))
+        spec = self.client.get("/openapi.json").json()["components"]["schemas"]
+        self.assertEqual(spec["ThreePillar"]["properties"]["v3_key"]["const"], V3)
+        self.assertIn("weak_bond_active", spec["V3PillarLine"]["properties"])
         self.assertEqual(pillar["xasset_quotes_status"], "pending_sidecar_sync")
         self.assertEqual({r["latest_verified_day"] for r in pillar["etf_coverage"]}, {fs.FREEZE})
         self.assertEqual({r["as_of"] for r in pillar["macro_allocations"]}, {"2026-10-30"})
@@ -208,7 +290,10 @@ class Phase15Acceptance(unittest.TestCase):
         self.assertEqual(observer.refresh(self.config), first)
         self.assertEqual(digest(path), db_sha)
         pillar = self.get("observer/nav")["three_pillar"]
-        self.assertEqual(len(pillar["points"]), 6)
+        self.assertEqual(len(pillar["points"]), 8)
+        self.assertEqual(sum(r["route"] == V3 for r in pillar["points"]), 2)
+        v3_ticket, = [row for row in pillar["reference_tickets"] if row["route"] == V3]
+        self.assertIsInstance(v3_ticket["weak_bond_active"], bool)
         self.assertEqual({r["day"] for r in pillar["points"]}, set(days))
         self.assertTrue(all(r["forward_sessions"] == 2 for r in pillar["lines"]))
         radar = self.get("market/radar")

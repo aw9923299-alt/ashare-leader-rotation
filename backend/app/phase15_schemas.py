@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 PillarRoute = Literal["THREE_PILLAR_60_40", "THREE_PILLAR_50_50", "MACRO_GNB_SHARPE_INVVOL"]
+V3Route = Literal["THREE_PILLAR_V3"]
 
 
 class PillarAnchor(BaseModel):
@@ -27,6 +28,24 @@ class PillarLine(BaseModel):
     max_drawdown_pct: float | None
     forward_sessions: int | None
     anchors: dict[Literal["W1", "OOS", "STRESS_2018"], PillarAnchor]
+
+
+class V3PillarAnchor(PillarAnchor):
+    net_return_pct: float
+
+
+class AttackTargetComparison(BaseModel):
+    signal_day: date
+    intended_opening_day: date
+    primary_codes: list[str]
+    v3_codes: list[str]
+
+
+class V3PillarLine(PillarLine):
+    route: V3Route
+    anchors: dict[Literal["IS", "OOS", "W_Bear"], V3PillarAnchor]
+    weak_bond_active: bool | None
+    attack_target_comparison: AttackTargetComparison | None
 
 
 class MacroAllocation(BaseModel):
@@ -65,6 +84,13 @@ class ReferenceTicket(BaseModel):
     qdii_premium_notice: str | None
 
 
+class V3ReferenceTicket(ReferenceTicket):
+    route: V3Route
+    weak_bond_active: bool | None
+    attack_target_comparison: AttackTargetComparison | None
+    next_open_attack_target_comparison: AttackTargetComparison | None
+
+
 class PillarFriction(BaseModel):
     level: Literal["L3"]
     etf_min_slippage_rmb: float
@@ -76,7 +102,7 @@ class PillarFriction(BaseModel):
 
 
 class PillarPoint(BaseModel):
-    route: PillarRoute
+    route: Literal["THREE_PILLAR_60_40", "THREE_PILLAR_50_50", "MACRO_GNB_SHARPE_INVVOL", "THREE_PILLAR_V3"]
     day: date
     nav_cents: int
     cash_cents: int
@@ -86,14 +112,15 @@ class ThreePillar(BaseModel):
     primary_key: Literal["THREE_PILLAR_60_40"]
     low_vol_key: Literal["THREE_PILLAR_50_50"]
     macro_key: Literal["MACRO_GNB_SHARPE_INVVOL"]
+    v3_key: V3Route
     xasset_quotes_status: Literal["pending_sidecar_sync", "synced"]
     xasset_quotes_as_of: date
     etf_coverage: list[SidecarCoverage]
-    lines: list[PillarLine]
+    lines: list[PillarLine | V3PillarLine]
     macro_allocations: list[MacroAllocation]
     next_monthly_rebalance_day: date | None
     qdii_premium_notice: str | None
-    reference_tickets: list[ReferenceTicket]
+    reference_tickets: list[ReferenceTicket | V3ReferenceTicket]
     friction: PillarFriction
     points: list[PillarPoint] = []
 
