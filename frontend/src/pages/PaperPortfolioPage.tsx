@@ -3,6 +3,7 @@ import {Check, Ellipsis, Plus, RefreshCw, X} from "lucide-react";
 import {useEffect, useRef, useState, type FormEvent, type ReactNode} from "react";
 import {api, errorMessage, type PaperSchema} from "../api/client";
 import {paperCompareQuery, paperModelsQuery, paperPortfoliosQuery, useRefreshPaper} from "../api/queries";
+import DefaultModelSignals, {defaultModels} from "../components/DefaultModelSignals";
 import EChartBox, {type ChartOption} from "../components/EChartBox";
 import {Empty, PageHeading, Panel, QueryNotice, Segmented, Select} from "../components/ui";
 import {useWritable} from "../state";
@@ -273,6 +274,7 @@ export default function PaperPortfolioPage() {
   const models = useQuery(paperModelsQuery);
   const [filter, setFilter] = useState<(typeof filters)[number][0]>("active");
   const [selected, select] = useState<string>();
+  const [signalKey, setSignalKey] = useState<Model["key"]>();
   const [checks, setChecks] = useState<string[] | null>(null);
   const [menu, setMenu] = useState<string>();
   const [dialog, setDialog] = useState<DialogState>();
@@ -297,6 +299,8 @@ export default function PaperPortfolioPage() {
   const list = portfolios.data ?? [];
   const catalog = models.data?.items ?? [];
   const defaultKeys = models.data?.default_comparison_models ?? [];
+  const suite = defaultModels(models.data);
+  const signalModel = suite.find(model => model.key === signalKey) ?? suite[0];
   const defaultIds = defaultKeys.flatMap(key => {
     const match = list.find(p => p.is_default_suite && p.status === "active" && p.model_key === key);
     return match ? [match.id] : [];
@@ -373,9 +377,11 @@ export default function PaperPortfolioPage() {
       </article>)}
     </div>
     {portfolios.data && !visible.length && <div className="paper-empty">
-      <Empty label={filter === "archived" ? "暂无已归档仓位" : "暂无活跃模拟仓位"} />
+      <Empty label={filter === "archived" ? "暂无已归档仓位" : filter === "all" ? "暂无模拟仓位" : "暂无活跃模拟仓位"} />
       {filter !== "archived" && bootstrapButton}
     </div>}
+    {portfolios.data && !list.length && filter !== "archived" && signalModel &&
+      <DefaultModelSignals models={suite} selected={signalModel} onSelect={setSignalKey} />}
     {ids.length >= 2 && <Comparison ids={ids} models={catalog} />}
     {active && <PaperPortfolioDetails key={active.id} portfolio={active} model={catalog.find(m => m.key === active.model_key)}
       previewEpoch={previewEpoch} syncing={sync.isPending} />}

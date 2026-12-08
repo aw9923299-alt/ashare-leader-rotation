@@ -339,7 +339,6 @@ def observer_models(settings, sessions, calendar):
         # Build this prefix before projecting. No subsequent bars, shares, or disclosures enter.
         entries = covered[:i + 1]
         base = observer.forward_market(entries)
-        market = observer.xasset_tape(base, panel, actions, entries, packets)
         prev = len(base.days) - 1
         prior_week = max((t for t in base.weeks if t < prev), default=prev)
         if previous_weak is None:
@@ -352,7 +351,9 @@ def observer_models(settings, sessions, calendar):
         if monthly:
             momentum = observer.OpenSessionMomentum(base.etf.adjusted, base.etf.opened)
             attack = tuple(base.etf.codes[c] for c in momentum.rank(prev, range(len(base.etf.codes)), ETFSignal(240, 20)))
-            macro = observer.current_targets(market.etf, {prev})
+            macro = observer.current_targets(observer.xasset_tape(base, panel, actions, entries, packets).etf, {prev})
+        names = base.names
+        del base
         for key, model in models.items():
             if not any(day in curve for curve in model.official_by_capital.values()):
                 continue
@@ -374,11 +375,11 @@ def observer_models(settings, sessions, calendar):
                                           row["weight_pct"] / 100 * (1 - equity_pct))
                        for row in macro if row["weight_pct"]}
             if equity_pct:
-                weights.update({code: Target(code, market.names.get(code, code), "stock", equity_pct / 6) for code in stocks})
+                weights.update({code: Target(code, names.get(code, code), "stock", equity_pct / 6) for code in stocks})
                 for code in picks:
                     amount = equity_pct * (.25 if weak else .5) / len(picks)
                     held = weights.get(code)
-                    weights[code] = Target(code, observer.MACRO_NAMES.get(code, market.names.get(code, code)), "etf",
+                    weights[code] = Target(code, observer.MACRO_NAMES.get(code, names.get(code, code)), "etf",
                                            amount + (held.weight if held else 0))
             targets = list(weights.values())
             if targets and sum(t.weight for t in targets) > 1:

@@ -160,6 +160,9 @@ it("initializes the default suite and selects all six portfolios for PK", async 
   const user = userEvent.setup();
   const actions = await screen.findAllByRole("button", {name: /一键初始化 6 模型默认对比库/});
   expect(actions).toHaveLength(2);
+  expect(screen.getByText("暂无活跃模拟仓位")).toBeVisible();
+  expect(within(screen.getByRole("group", {name: "主模型"})).getAllByRole("button")).toHaveLength(6);
+  expect(screen.queryByRole("alert")).toBeNull();
   await user.click(actions[0]);
   const dialog = within(screen.getByRole("dialog"));
   expect(dialog.getByLabelText("每仓初始资金（元）")).toHaveValue(450000);
