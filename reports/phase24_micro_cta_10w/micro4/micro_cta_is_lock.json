@@ -1,0 +1,267 @@
+{
+  "preset": "micro4",
+  "capital": 100000,
+  "winner": {
+    "model": "M3_TSMOM_CARRY_WSR_HALF",
+    "tier": "TIER_1LOT_K4"
+  },
+  "candidates": [
+    {
+      "model": "M1_TSMOM",
+      "tier": "TIER_1LOT_K4",
+      "status": "ok",
+      "sessions": 1717,
+      "first": "2016-01-04",
+      "last": "2023-01-20",
+      "net": 0.2523561000000023,
+      "annual_return": 0.03244650172096053,
+      "max_drawdown": -0.2543255170336758,
+      "calmar": 0.12757863268853287,
+      "annual_volatility": 0.1286894593386778,
+      "sharpe": 0.31078986553744065,
+      "active_session_ratio": 0.947582993593477,
+      "avg_margin_ratio": 0.1179227096364485,
+      "max_margin_ratio": 0.19885040414096558,
+      "avg_leverage": 0.8275715182372273,
+      "max_leverage": 1.4017478780309545,
+      "max_open_margin_ratio": 0.19893300602324648,
+      "max_open_leverage": 1.403277640244148,
+      "fills": 463,
+      "traded_lots": 463,
+      "friction_rmb": 13394.39,
+      "fee_rmb": 2114.39,
+      "slippage_rmb": 11280.0,
+      "friction_over_initial_capital": 0.1339439,
+      "blocked_orders": 0,
+      "bucket_pnl": {
+        "agri": 3384.93,
+        "black_building": 30497.25,
+        "energy_chem": -8646.57
+      },
+      "missing_limit_orders": 0,
+      "official_lock_orders": 0,
+      "unavailable_open_orders": 0
+    },
+    {
+      "model": "M1_TSMOM",
+      "tier": "TIER_2LOT_K3",
+      "status": "ineligible",
+      "reason": "2021-05-19: hard margin/leverage constraint violated at settlement"
+    },
+    {
+      "model": "M2_TSMOM_CARRY",
+      "tier": "TIER_1LOT_K4",
+      "status": "ok",
+      "sessions": 1717,
+      "first": "2016-01-04",
+      "last": "2023-01-20",
+      "net": 0.1372689000000049,
+      "annual_return": 0.01842011792773457,
+      "max_drawdown": -0.3387760358635231,
+      "calmar": 0.05437255288964762,
+      "annual_volatility": 0.11466531390443975,
+      "sharpe": 0.2154985271774004,
+      "active_session_ratio": 0.953407105416424,
+      "avg_margin_ratio": 0.10440175240317756,
+      "max_margin_ratio": 0.20211898740242512,
+      "avg_leverage": 0.7340648657624212,
+      "max_leverage": 1.4259799344816235,
+      "max_open_margin_ratio": 0.2016457049456958,
+      "max_open_leverage": 1.4223018009249038,
+      "fills": 374,
+      "traded_lots": 374,
+      "friction_rmb": 11233.11,
+      "fee_rmb": 1713.11,
+      "slippage_rmb": 9520.0,
+      "friction_over_initial_capital": 0.1123311,
+      "blocked_orders": 0,
+      "bucket_pnl": {
+        "agri": 9310.23,
+        "black_building": 10278.4,
+        "energy_chem": -5861.74
+      },
+      "missing_limit_orders": 0,
+      "official_lock_orders": 0,
+      "unavailable_open_orders": 0
+    },
+    {
+      "model": "M2_TSMOM_CARRY",
+      "tier": "TIER_2LOT_K3",
+      "status": "ok",
+      "sessions": 1717,
+      "first": "2016-01-04",
+      "last": "2023-01-20",
+      "net": 0.16365630000000153,
+      "annual_return": 0.02174027592580452,
+      "max_drawdown": -0.3513009772504756,
+      "calmar": 0.06188504255228367,
+      "annual_volatility": 0.15663430607820317,
+      "sharpe": 0.21464968104666124,
+      "active_session_ratio": 0.953407105416424,
+      "avg_margin_ratio": 0.12642318297278612,
+      "max_margin_ratio": 0.29569566684574344,
+      "avg_leverage": 0.888939457738452,
+      "max_leverage": 1.974064625593983,
+      "max_open_margin_ratio": 0.29644354604293166,
+      "max_open_leverage": 1.9833814055342598,
+      "fills": 491,
+      "traded_lots": 504,
+      "friction_rmb": 15034.37,
+      "fee_rmb": 2354.37,
+      "slippage_rmb": 12680.0,
+      "friction_over_initial_capital": 0.1503437,
+      "blocked_orders": 0,
+      "bucket_pnl": {
+        "agri": -886.63,
+        "black_building": 35132.91,
+        "energy_chem": -17880.65
+      },
+      "missing_limit_orders": 0,
+      "official_lock_orders": 0,
+      "unavailable_open_orders": 0
+    },
+    {
+      "model": "M3_TSMOM_CARRY_WSR_HALF",
+      "tier": "TIER_1LOT_K4",
+      "status": "ok",
+      "sessions": 1717,
+      "first": "2016-01-04",
+      "last": "2023-01-20",
+      "net": 0.3845613999999957,
+      "annual_return": 0.0472543453618981,
+      "max_drawdown": -0.26079158998851804,
+      "calmar": 0.18119581756443365,
+      "annual_volatility": 0.10093927793046736,
+      "sharpe": 0.5048700671637211,
+      "active_session_ratio": 0.9487478159580663,
+      "avg_margin_ratio": 0.0843181774257884,
+      "max_margin_ratio": 0.17595070056220233,
+      "avg_leverage": 0.5936615646210818,
+      "max_leverage": 1.2375333333179994,
+      "max_open_margin_ratio": 0.17576202642481506,
+      "max_open_leverage": 1.2382090840289866,
+      "fills": 310,
+      "traded_lots": 310,
+      "friction_rmb": 9193.86,
+      "fee_rmb": 1433.86,
+      "slippage_rmb": 7760.0,
+      "friction_over_initial_capital": 0.09193860000000001,
+      "blocked_orders": 1,
+      "bucket_pnl": {
+        "agri": 12245.19,
+        "black_building": 32294.79,
+        "energy_chem": -6083.84
+      },
+      "missing_limit_orders": 0,
+      "official_lock_orders": 1,
+      "unavailable_open_orders": 0
+    },
+    {
+      "model": "M3_TSMOM_CARRY_WSR_HALF",
+      "tier": "TIER_2LOT_K3",
+      "status": "ok",
+      "sessions": 1717,
+      "first": "2016-01-04",
+      "last": "2023-01-20",
+      "net": 0.18600300000000214,
+      "annual_return": 0.024501871279344334,
+      "max_drawdown": -0.34180277587805397,
+      "calmar": 0.07168423725173591,
+      "annual_volatility": 0.13760121377002443,
+      "sharpe": 0.24354267251006986,
+      "active_session_ratio": 0.9487478159580663,
+      "avg_margin_ratio": 0.10320386067337392,
+      "max_margin_ratio": 0.2870463514965728,
+      "avg_leverage": 0.7261626715329477,
+      "max_leverage": 1.916321785976005,
+      "max_open_margin_ratio": 0.287729852538328,
+      "max_open_leverage": 1.9208131684222,
+      "fills": 402,
+      "traded_lots": 412,
+      "friction_rmb": 12289.7,
+      "fee_rmb": 1969.7,
+      "slippage_rmb": 10320.0,
+      "friction_over_initial_capital": 0.122897,
+      "blocked_orders": 1,
+      "bucket_pnl": {
+        "agri": 4947.82,
+        "black_building": 34022.27,
+        "energy_chem": -20369.79
+      },
+      "missing_limit_orders": 0,
+      "official_lock_orders": 1,
+      "unavailable_open_orders": 0
+    }
+  ],
+  "start": "2016-01-04",
+  "is_end": "2023-01-20",
+  "oos_start": "2023-01-21",
+  "warmup_sessions": 65,
+  "buckets": {
+    "black_building": [
+      "RB",
+      "FG"
+    ],
+    "energy_chem": [
+      "MA"
+    ],
+    "agri": [
+      "M"
+    ]
+  },
+  "candidate_order": [
+    [
+      "M1_TSMOM",
+      "TIER_1LOT_K4"
+    ],
+    [
+      "M1_TSMOM",
+      "TIER_2LOT_K3"
+    ],
+    [
+      "M2_TSMOM_CARRY",
+      "TIER_1LOT_K4"
+    ],
+    [
+      "M2_TSMOM_CARRY",
+      "TIER_2LOT_K3"
+    ],
+    [
+      "M3_TSMOM_CARRY_WSR_HALF",
+      "TIER_1LOT_K4"
+    ],
+    [
+      "M3_TSMOM_CARRY_WSR_HALF",
+      "TIER_2LOT_K3"
+    ]
+  ],
+  "selection_order": [
+    "calmar_desc",
+    "net_desc",
+    "candidate_order"
+  ],
+  "gates": {
+    "min_active_session_ratio": 0.3,
+    "min_fills": 20,
+    "max_missing_limit_orders": 0
+  },
+  "rules": {
+    "entry": 0.45,
+    "retain": 0.2,
+    "add": 1.25,
+    "single_lot_cap": 0.45,
+    "bucket_cap": 2,
+    "margin_cap": 0.3,
+    "leverage_cap": 2.0,
+    "tiers": {
+      "TIER_1LOT_K4": [
+        4,
+        1
+      ],
+      "TIER_2LOT_K3": [
+        3,
+        2
+      ]
+    }
+  }
+}

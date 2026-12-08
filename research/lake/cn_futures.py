@@ -8,7 +8,7 @@ import re
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from research.cn_futures.products import (ALL_PRODUCTS, LEGACY_PRODUCTS, MACRO_CTA_BUCKETS,
+from research.cn_futures.products import (ALL_PRODUCT_SPECS, ALL_PRODUCTS, LEGACY_PRODUCTS, MACRO_CTA_BUCKETS,
                                           MACRO_PRODUCTS, PRESETS, PRODUCT_SPECS, VOL_SESSIONS)
 from research.lake.offline import dump, load
 from research.lake.phase21_storage import (atomic_parquet, day, open_catalog, parquet_view,
@@ -301,7 +301,7 @@ def register_futures(conn, root):
 
 def synchronize(root, client, products, start, end, *, resume=False, on_progress=None, mode="auto", audit=None,
                 czce_workbook=None, ine_report=None):
-    if not products or not set(products) <= PRODUCT_SPECS.keys() or start > end:
+    if not products or not set(products) <= ALL_PRODUCT_SPECS.keys() or start > end:
         raise ValueError("Invalid futures products or date window")
     selected = sync_mode(mode, start, end)
     diagnostics = {} if audit is None else audit
@@ -381,7 +381,7 @@ def _ingest(root, client, products, start, end, resume, *, on_progress=None, mod
 
 
 def warehouse_observation(product, current, rows, *, czce_workbook=None, ine_report=None):
-    exchange = PRODUCT_SPECS[product].exchange
+    exchange = ALL_PRODUCT_SPECS[product].exchange
     scope = warehouse_scope(rows, product, exchange)
     aliases = {product: "|".join(EXCHANGES[exchange])}
     try:
@@ -410,7 +410,7 @@ def daily_backfill(client, checkpoint, requested_contracts, metadata, start, end
         active = {row["underlying"] for row in metadata if row["list_date"] <= current <= row["delist_date"]}
         all_exchanges = {}
         observed = set()
-        for exchange in sorted({PRODUCT_SPECS[product].exchange for product in active}):
+        for exchange in sorted({ALL_PRODUCT_SPECS[product].exchange for product in active}):
             batch = daily_batch(client, checkpoint, exchange, stamp, requested_contracts, all_exchanges, resume=resume)
             raw_bars = normalize_untraded_quotes(batch, requested_contracts)
             rows = list(daily_rows(raw_bars, current, exchange, requested_contracts))
@@ -418,7 +418,7 @@ def daily_backfill(client, checkpoint, requested_contracts, metadata, start, end
             bar_parts[exchange, current.year].extend(rows)
         if observed and active - observed:
             raise ValueError("Incomplete futures product coverage in an observed session")
-        receipt_products = {product for product in observed if not PRODUCT_SPECS[product].cash_settled}
+        receipt_products = {product for product in observed if not ALL_PRODUCT_SPECS[product].cash_settled}
         if not receipt_products:
             if on_progress:
                 on_progress(stage, completed, len(sessions), "无当日适用仓单的行情", {"current_item": str(current)})
@@ -517,7 +517,7 @@ def range_backfill(client, checkpoint, contracts, start, end, resume, on_progres
         if active - products:
             raise RangeAdmissionError("incomplete_daily_product_coverage")
         for product in sorted(products):
-            if not PRODUCT_SPECS[product].cash_settled:
+            if not ALL_PRODUCT_SPECS[product].cash_settled:
                 receipt_days[product].add(current)
     work = [(product, left, right) for product, days in sorted(receipt_days.items())
             for left, right in window_slices(min(days), max(days), WSR_WINDOW_DAYS)]

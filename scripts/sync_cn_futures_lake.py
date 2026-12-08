@@ -12,7 +12,8 @@ from urllib.request import Request, build_opener
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from research.lake.cn_futures import PRESETS, SYNC_MODES, RangeAdmissionError, synchronize
+from research.cn_futures.products import MICRO_PRESETS, PRESETS
+from research.lake.cn_futures import SYNC_MODES, RangeAdmissionError, synchronize
 from research.lake.czce_warehouse import MAX_WORKBOOK_BYTES, local_workbook
 from research.lake.ine_warehouse import local_sc_report
 from research.lake.offline import dump
@@ -22,7 +23,8 @@ from tushare_client import NoRedirect, TushareClient, TushareError
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--preset", choices=PRESETS, default="legacy8")
+    presets = PRESETS | MICRO_PRESETS
+    parser.add_argument("--preset", choices=presets, default="legacy8")
     parser.add_argument("--products", help="Comma-separated product codes overriding the preset")
     parser.add_argument("--start-date", type=date.fromisoformat, required=True)
     parser.add_argument("--end-date", type=date.fromisoformat, required=True)
@@ -60,7 +62,7 @@ def main():
         client.cache = root / "cn_futures/provider_cache"
         if not client.configured:
             raise ValueError("Missing Tushare configuration")
-        products = tuple(code.strip().upper() for code in args.products.split(",")) if args.products else PRESETS[args.preset]
+        products = tuple(code.strip().upper() for code in args.products.split(",")) if args.products else presets[args.preset]
         def workbook(current):
             return local_workbook(root,current,official_download)
 

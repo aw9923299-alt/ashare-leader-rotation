@@ -38,3 +38,13 @@ PRODUCT_SPECS = {
     "LH": ProductSpec("DCE", .16, 5), "M": ProductSpec("DCE", .12, 1),
     "P": ProductSpec("DCE", .14, 2), "IF": ProductSpec("CFFEX", .16, .2, True),
 }
+
+MICRO_PRODUCT_SPECS = {
+    "TA": ProductSpec("CZCE", .12, 2., fee_rate=.00015),
+    "C": ProductSpec("DCE", .12, 1., fee_rate=.00015),
+}
+ALL_PRODUCT_SPECS = PRODUCT_SPECS | MICRO_PRODUCT_SPECS
+MICRO4_BUCKETS = {"black_building": ("RB", "FG"), "energy_chem": ("MA",), "agri": ("M",)}
+MICRO6_BUCKETS = {"black_building": ("RB", "FG"), "energy_chem": ("MA", "TA"), "agri": ("M", "C")}
+MICRO_PRESETS = {"micro4": ("RB", "FG", "MA", "M"), "micro6": ("RB", "FG", "MA", "M", "TA", "C")}
+MICRO_BUCKETS = {"micro4": MICRO4_BUCKETS, "micro6": MICRO6_BUCKETS}
