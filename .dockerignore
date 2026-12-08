@@ -78,4 +78,5 @@ reports/phase11_workbench
 *.duckdb.wal
 *.parquet
 **/wallet/
+**/paper/
 **/*.tar.gz

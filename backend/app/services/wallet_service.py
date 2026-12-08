@@ -76,17 +76,16 @@ CREATE INDEX IF NOT EXISTS idx_trade_plans_status_day
 
 
 def isolated_sqlite_path(root, directory, filename, protected):
-    folder = root / directory
+    base = root.resolve()
+    folder = base / directory
     path = folder / filename
-    if folder.resolve().parent != root.resolve():
-        raise IntegrityError("SQLite directory leaves the configured runtime directory")
     for item in (folder, path, Path(str(path) + "-wal"), Path(str(path) + "-shm"), Path(str(path) + "-journal")):
-        if item.is_symlink() or (item.exists() and item.resolve() != item.absolute()):
+        if item.is_symlink() or not item.resolve().is_relative_to(base):
             raise IntegrityError("SQLite storage refuses linked paths")
         if item.is_file() and (item.stat().st_nlink != 1 or
                                any(other.is_file() and item.samefile(other) for other in protected)):
             raise IntegrityError("SQLite storage must not alias a protected ledger")
-    return path.absolute()
+    return path
 
 
 def wallet_path(settings):

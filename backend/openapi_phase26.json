@@ -846,7 +846,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PaperConflict"
+                    }
+                  ],
+                  "title": "Response 409 Executepaperrebalance"
                 }
               }
             },
@@ -1476,7 +1484,8 @@
               "limit_down",
               "below_lot",
               "insufficient_cash",
-              "liquidity_cap"
+              "liquidity_cap",
+              "t1_locked"
             ],
             "title": "Reason"
           },
@@ -1622,6 +1631,50 @@
           "drawdown_pct"
         ],
         "title": "PaperComparePoint"
+      },
+      "PaperConflict": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "conflict",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/PaperConflictDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "detail"
+        ],
+        "title": "PaperConflict"
+      },
+      "PaperConflictDetail": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "blockers": {
+            "items": {
+              "$ref": "#/components/schemas/PaperBlocker"
+            },
+            "type": "array",
+            "title": "Blockers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message",
+          "blockers"
+        ],
+        "title": "PaperConflictDetail"
       },
       "PaperContribution": {
         "properties": {
@@ -1896,7 +1949,8 @@
               "initial_build",
               "model_signal",
               "auto_sync",
-              "manual_override"
+              "manual_override",
+              "delist_settlement"
             ],
             "title": "Reason"
           },
@@ -2558,6 +2612,10 @@
           "weak_bond_active": {
             "type": "boolean",
             "title": "Weak Bond Active"
+          },
+          "is_provisional": {
+            "type": "boolean",
+            "title": "Is Provisional"
           }
         },
         "type": "object",
@@ -2571,7 +2629,8 @@
           "official_model_nav_norm",
           "turnover_cents",
           "holding_count",
-          "weak_bond_active"
+          "weak_bond_active",
+          "is_provisional"
         ],
         "title": "PaperNav"
       },
@@ -2711,6 +2770,33 @@
             "type": "boolean",
             "title": "Auto Rebalance"
           },
+          "auto_rebalance_since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Rebalance Since"
+          },
+          "official_reference_capital_rmb": {
+            "type": "integer",
+            "title": "Official Reference Capital Rmb"
+          },
+          "official_reference_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Reference Note"
+          },
           "slippage_mode": {
             "type": "string",
             "enum": [
@@ -2786,6 +2872,9 @@
           "start_day",
           "last_synced_day",
           "auto_rebalance",
+          "auto_rebalance_since",
+          "official_reference_capital_rmb",
+          "official_reference_note",
           "slippage_mode",
           "status",
           "is_default_suite",

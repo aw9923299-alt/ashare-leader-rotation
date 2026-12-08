@@ -72,6 +72,10 @@ docker compose logs --tail 100 shadow-scheduler
 
 日更打印的 `queued` 表示共享运行目录已收到请求。一批连续请求可以合并，消费进程会补齐缺失交易日；重新启动后会续跑尚未确认完成的请求。通过 `docker compose logs paper-sync` 或运行目录的 `paper/sync_status.json` 查看对应 `request_id` 的完成状态，成功回执包含 `market_http_requests=0` 和写入笔数。
 
+升级已有模拟仓时，先使用下方命令热备，再让 cockpit 和 paper-sync 使用同一版本镜像与运行目录。旧库首次写入会在单个 SQLite 事务内建公司行为表、补调仓状态、自动调仓生效日和暂估标记，并重建成交原因约束以接收退市清算。旧调仓记录按已完成迁移，旧净值保留，暂估修复从新记账的暂估标记起生效。写入等待时间由 `PHASE7A_SQLITE_TIMEOUT_MS` 配置，默认 30,000 毫秒。
+
+损坏的同步请求会记录失败状态和错误摘要。连续失败使用 30 秒起、最高 300 秒的指数退避。修复请求后可由日更重新入队。带 `--include-runtime` 的部署包会对已有模拟库生成独立的 SQLite 一致性快照，部署包与热备应使用受限目录及传输渠道。
+
 Phase 19 在主任务成功后依次运行 `SyncHardData` 与 `SyncCsi800Observer`，同步失败会留下告警并保留主任务的退出码。两步也可单独执行。
 
 ```bash
@@ -146,7 +150,7 @@ docker compose run --rm --no-deps --entrypoint python worker -B -X utf8 \
 
 ### 每日 SQLite 热备
 
-启用 `PHASE7A_SQLITE_WAL=1`。在阿里云宿主机安装 `sqlite3`，以有权读取运行库及 WAL 的用户执行下列脚本。将它保存为 `/opt/ashare/backup-sqlite.sh`，按实际位置替换运行和备份目录。每次生成一个目录，里含同一批次的影子库及已初始化的钱包库、三柱观察库。各库通过 SQLite 在线备份生成一致性快照。 [SQLite CLI](https://www.sqlite.org/cli.html)
+启用 `PHASE7A_SQLITE_WAL=1`。在阿里云宿主机安装 `sqlite3`，以有权读取运行库及 WAL 的用户执行下列脚本。将它保存为 `/opt/ashare/backup-sqlite.sh`，按实际位置替换运行和备份目录。每次生成一个目录，包含同批次的影子库和已初始化的钱包库、三柱观察库及模拟仓库。各库通过 SQLite 在线备份生成一致性快照。 [SQLite CLI](https://www.sqlite.org/cli.html)
 
 ```bash
 #!/usr/bin/env bash
@@ -166,6 +170,11 @@ fi
 if [[ -f "$runtime/observer_v15/observer_v15.sqlite3" ]]; then
   sqlite3 -readonly -cmd '.timeout 30000' "$runtime/observer_v15/observer_v15.sqlite3" \
     ".backup \"$stage/observer_v15.sqlite3\""
+fi
+if [[ -f "$runtime/paper/paper_portfolios.sqlite3" ]]; then
+  mkdir -p "$stage/paper"
+  sqlite3 -readonly -cmd '.timeout 30000' "$runtime/paper/paper_portfolios.sqlite3" \
+    ".backup \"$stage/paper/paper_portfolios.sqlite3\""
 fi
 mv -T "$stage" "$backups/$stamp"
 ```

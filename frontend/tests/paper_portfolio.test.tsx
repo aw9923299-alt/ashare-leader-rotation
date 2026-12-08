@@ -6,7 +6,8 @@ import PaperPortfolioPage from "../src/pages/PaperPortfolioPage";
 import {WritableContext} from "../src/state";
 
 vi.mock("../src/components/EChartBox", () => ({
-  default: ({label}: {label: string}) => <div role="img" aria-label={label} />,
+  default: ({label, option}: {label: string; option: unknown}) =>
+    <div role="img" aria-label={label} data-option={JSON.stringify(option)} />,
 }));
 
 const day = "2026-12-04";
@@ -22,11 +23,13 @@ const leg = {code: "600001.SH", name: "样本", asset_class: "stock", side: "BUY
 const plan = {preview_token: "plan", trade_day: day, signal_day: "2026-12-03", diff_legs: [leg], blockers: [],
   estimated_cash_after_cents: 44899499, estimated_idle_cash_pct: 99, total_fee_cents: 501, total_slippage_cents: 100};
 
-function mount(writable: boolean, suite?: "empty" | "ready") {
+function mount(writable: boolean, suite?: "empty" | "ready" | "duplicate", previewPlan: typeof plan = plan) {
   const writes: {method: string; path: string; body: unknown}[] = [];
   const defaults = suiteKeys.map((key, index) => ({...one, id: "default-" + index, name: "默认对比 · " + key,
     model_key: key, is_default_suite: true}));
-  const portfolios = suite === "ready" ? [...defaults].reverse() : suite === "empty" ? [] : [{...one}, {...two}];
+  const portfolios = suite === "ready" ? [...defaults].reverse() : suite === "empty" ? [] :
+    suite === "duplicate" ? [{...one, id: "same-id-" + one.id}, {...two, id: "same-id-" + two.id, name: one.name}]
+      : [{...one}, {...two}];
   vi.stubGlobal("fetch", vi.fn(async (request: Request) => {
     const url = new URL(request.url);
     const path = url.pathname;
@@ -44,7 +47,7 @@ function mount(writable: boolean, suite?: "empty" | "ready") {
     }
     if (path.endsWith("/models")) return Response.json({
       default_comparison_models: suiteKeys,
-      items: suite ? suiteKeys.map(key => ({...model, key, name: key, in_default_comparison: true}))
+      items: suite && suite !== "duplicate" ? suiteKeys.map(key => ({...model, key, name: key, in_default_comparison: true}))
         : [{...model, in_default_comparison: true}, {...model, key: "E4M", name: "E4M 主力", in_default_comparison: true}],
     });
     if (path.endsWith("/portfolios") && request.method === "GET") return Response.json(portfolios);
@@ -53,11 +56,15 @@ function mount(writable: boolean, suite?: "empty" | "ready") {
     if (path.endsWith("/compare")) {
       const items = (url.searchParams.get("ids") ?? "").split(",")
         .map(id => portfolios.find(p => p.id === id)).filter(p => p !== undefined);
-      return Response.json({align: "common", common_start_day: day, common_end_day: day,
+      return Response.json({align: url.searchParams.get("align"), common_start_day: day, common_end_day: day,
         items: items.map(portfolio => ({portfolio, metrics: {calmar: defaults.findIndex(p => p.id === portfolio.id)},
-          curve: [{day, nav_norm: 1, drawdown_pct: 0, benchmark_nav_norm: 1}], official_gap_bp: 0}))});
+          curve: [{day, nav_norm: 1, drawdown_pct: 0, benchmark_nav_norm: 1},
+            ...(suite === "duplicate" && portfolio.id.endsWith(two.id)
+              ? [{day: "2026-12-07", nav_norm: 1.1, drawdown_pct: 0, benchmark_nav_norm: 1.05}] : [])],
+          official_gap_bp: 0}))});
     }
-    if (path.endsWith("/rebalance-preview") || path.endsWith("/rebalance")) return Response.json(plan);
+    if (path.endsWith("/rebalance-preview") || path.endsWith("/rebalance")) return Response.json(previewPlan);
+    if (path.endsWith("/sync")) return Response.json({nav_days_written: 1, fills_written: 0, skipped: {}});
     return Response.json({portfolio: one});
   }));
   const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
@@ -81,6 +88,9 @@ it("creates a model portfolio, confirms an overridden trade, compares and manage
 
   await user.click(await screen.findByRole("button", {name: "生成调仓预览"}));
   await user.type(await screen.findByLabelText("600001.SH 成交价"), "10.05");
+  expect(screen.getByRole("button", {name: "确认执行调仓"})).toBeDisabled();
+  await user.click(screen.getByRole("button", {name: "按覆写价重算预览"}));
+  await waitFor(() => expect(screen.getByRole("button", {name: "确认执行调仓"})).toBeEnabled());
   await user.click(screen.getByRole("button", {name: "确认执行调仓"}));
   await waitFor(() => expect(writes.find(w => w.path.endsWith("/rebalance"))?.body)
     .toMatchObject({price_overrides: {"600001.SH": 10.05}, preview_token: "plan"}));
@@ -99,6 +109,44 @@ it("creates a model portfolio, confirms an overridden trade, compares and manage
   await user.click(within(screen.getByRole("dialog")).getByRole("button", {name: "确认删除"}));
   await waitFor(() => expect(writes.some(w => w.method === "DELETE")).toBe(true));
 }, 15000);
+
+it("confirms an unchanged target with no blockers", async () => {
+  const writes = mount(true, undefined, {...plan, diff_legs: []});
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", {name: "生成调仓预览"}));
+  await user.click(await screen.findByRole("button", {name: "确认无需调仓"}));
+  await waitFor(() => expect(writes.find(w => w.path.endsWith("/rebalance"))?.body)
+    .toMatchObject({preview_token: "plan"}));
+});
+
+it("clears the preview on date change and immediate sync", async () => {
+  mount(true);
+  const user = userEvent.setup();
+  const button = await screen.findByRole("button", {name: "生成调仓预览"});
+  await user.click(button);
+  expect(await screen.findByRole("heading", {name: "调仓预览"})).toBeVisible();
+  await user.type(screen.getByLabelText("指定成交日（可选）"), "2026-12-03");
+  expect(screen.queryByRole("heading", {name: "调仓预览"})).toBeNull();
+  await user.click(button);
+  expect(await screen.findByRole("heading", {name: "调仓预览"})).toBeVisible();
+  await user.click(screen.getByRole("button", {name: "立即同步盯市"}));
+  expect(screen.queryByRole("heading", {name: "调仓预览"})).toBeNull();
+});
+
+it("gives same-name portfolios distinct legends and keeps the longest inception benchmark", async () => {
+  mount(true, "duplicate");
+  const user = userEvent.setup();
+  const [first, second] = await screen.findAllByRole("checkbox", {name: "三柱试跑 参与 PK"});
+  await user.click(first);
+  await user.click(second);
+  await user.click(await screen.findByRole("button", {name: "各自建仓日归一"}));
+  await waitFor(() => {
+    const chart = screen.getByRole("img", {name: "多仓归一净值"});
+    const {series} = JSON.parse(chart.getAttribute("data-option") ?? "{}");
+    expect(new Set(series.slice(0, 2).map((line: {name: string}) => line.name)).size).toBe(2);
+    expect(series[2].data).toEqual([[1, 1], [2, 1.05]]);
+  });
+});
 
 it("keeps portfolio writes disabled in read-only mode", async () => {
   mount(false);

@@ -161,6 +161,7 @@ jobs:
           python -B -X utf8 -m unittest -v tests/test_phase24_futures_cta.py
           python -B -X utf8 -m unittest -v tests/test_phase25a_zero_http_audit.py
           python -B -X utf8 -m unittest -v tests/test_phase25_native_arena.py
+          python -B -X utf8 -m unittest -v tests/test_paper_portfolios.py tests/test_paper_sync_dispatch.py
 
       - name: Verify and build the frontend
         working-directory: frontend

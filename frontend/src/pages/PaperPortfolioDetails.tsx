@@ -15,7 +15,8 @@ type Leg = PaperSchema["PaperLeg"];
 type Fill = PaperSchema["PaperFill"];
 type Rebalance = PaperSchema["PaperRebalanceRequest"];
 const tabs = [["signal", "信号与调仓"], ["positions", "当前持仓与暴露"], ["analytics", "量化能力复盘"], ["fills", "成交流水"]] as const;
-const reasons = {initial_build: "初始建仓", model_signal: "模型信号", auto_sync: "自动跟随", manual_override: "人工覆写"};
+const reasons = {initial_build: "初始建仓", model_signal: "模型信号", auto_sync: "自动跟随",
+  manual_override: "人工覆写", delist_settlement: "退市清算"};
 const decimalFormat = new Intl.NumberFormat("zh-CN", {maximumFractionDigits: 2, minimumFractionDigits: 2});
 export const decimal = (v?: number | null) => v == null || !Number.isFinite(v) ? "—" : decimalFormat.format(v);
 export const pct = (v?: number | null) => v == null || !Number.isFinite(v) ? "—" : decimal(v) + "%";
@@ -29,22 +30,28 @@ const fees = [
   {title: "滑点", numeric: true, render: (leg: Leg) => money(leg.slippage_cents)},
 ];
 
-function SignalTab({portfolio, model, positions}: {portfolio: Portfolio; model?: Model; positions: Analytics["positions"]}) {
+function SignalTab({portfolio, model, positions, syncing}: {
+  portfolio: Portfolio; model?: Model; positions: Analytics["positions"]; syncing: boolean;
+}) {
   const writable = useWritable();
-  const mayRebalance = writable && portfolio.status === "active" && model?.available;
+  const mayRebalance = writable && !syncing && portfolio.status === "active" && model?.available;
   const refresh = useRefreshPaper();
   const [overrides, setOverrides] = useState<Record<string, string>>({});
   const [tradeDay, setTradeDay] = useState("");
   const [plan, setPlan] = useState<PaperSchema["PaperPreview"]>();
+  const [previewStale, setPreviewStale] = useState(false);
   const preview = useMutation({
     mutationFn: (body: Rebalance) => api.previewPaperRebalance(portfolio.id, body),
-    onSuccess: setPlan,
+    onSuccess: next => {setPlan(next); setPreviewStale(false);},
   });
   const execution = useMutation({
     mutationFn: (body: Rebalance) => api.executePaperRebalance(portfolio.id, body),
     onSuccess: async () => {setPlan(undefined); setOverrides({}); await refresh();},
   });
   const waiting = preview.isPending || execution.isPending;
+  const noChange = plan && !plan.diff_legs.length && !plan.blockers.length && !plan.waiting_reason;
+  const canConfirm = mayRebalance && !waiting && !previewStale && plan?.preview_token
+    && (noChange || plan.diff_legs.length > 0 && !plan.blockers.some(b => b.reason === "missing_quote"));
   const pByCode = new Map(positions.map(p => [p.code, p]));
   const tByCode = new Map(model?.target_positions.map(t => [t.code, t]) ?? []);
   const view = [...new Set([...tByCode.keys(), ...pByCode.keys()])].sort().map(code => {
@@ -60,7 +67,7 @@ function SignalTab({portfolio, model, positions}: {portfolio: Portfolio; model?:
   });
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (plan?.preview_token && mayRebalance && !waiting) {
+    if (canConfirm && plan?.preview_token) {
       execution.mutate({...options(), preview_token: plan.preview_token});
     }
   }
@@ -83,14 +90,16 @@ function SignalTab({portfolio, model, positions}: {portfolio: Portfolio; model?:
     <div className="paper-control-row paper-rebalance-actions">
       <label className="field">指定成交日（可选）<input type="date" value={tradeDay} min={portfolio.start_day}
         disabled={!mayRebalance || waiting} onChange={e => {
-          setTradeDay(e.currentTarget.value); setPlan(undefined); setOverrides({});
+          setTradeDay(e.currentTarget.value); setPlan(undefined); setOverrides({}); setPreviewStale(false);
         }} /></label>
       <button className="button workbench-primary" type="button" disabled={!mayRebalance || waiting}
         onClick={() => {execution.reset(); setPlan(undefined); setOverrides({}); preview.mutate({trade_day: tradeDay || undefined});}}>
         生成调仓预览
       </button>
     </div>
-    {execution.data && <p className="notice" role="status">已落账 {execution.data.diff_legs.length} 笔。成交后现金 {money(execution.data.estimated_cash_after_cents)}。</p>}
+    {execution.data && <p className="notice" role="status">{execution.data.diff_legs.length
+      ? `已落账 ${execution.data.diff_legs.length} 笔。成交后现金 ${money(execution.data.estimated_cash_after_cents)}。`
+      : "已确认无需调仓。"}</p>}
     {(preview.error || execution.error) && <p className="notice error-notice" role="alert">{errorMessage((execution.error ?? preview.error)!)}</p>}
     {plan && <form onSubmit={submit} className="paper-preview">
       <h3>调仓预览</h3>
@@ -111,7 +120,7 @@ function SignalTab({portfolio, model, positions}: {portfolio: Portfolio; model?:
           {title: "人工成交价", render: l => <input type="number" min={l.asset_class === "etf" ? .001 : .01}
             step={l.asset_class === "etf" ? .001 : .01} value={overrides[l.code] ?? ""} placeholder={price(l, l.price_ticks)}
             aria-label={l.code + " 成交价"} className="paper-price" disabled={!mayRebalance || waiting}
-            onChange={e => setOverrides({...overrides, [l.code]: e.currentTarget.value})} />},
+            onChange={e => {setOverrides({...overrides, [l.code]: e.currentTarget.value}); setPreviewStale(true);}} />},
         ]} />
       <dl className="paper-card-kpis paper-preview-kpis">
         <div><dt>余量现金</dt><dd>{money(plan.estimated_cash_after_cents)}</dd></div>
@@ -120,10 +129,12 @@ function SignalTab({portfolio, model, positions}: {portfolio: Portfolio; model?:
         <div><dt>总滑点</dt><dd>{money(plan.total_slippage_cents)}</dd></div>
       </dl>
       <div className="paper-control-row">
-        <button type="button" className="button" disabled={!mayRebalance || waiting || !Object.values(overrides).some(Boolean)}
+        <button type="button" className="button" disabled={!mayRebalance || waiting || !previewStale}
           onClick={() => preview.mutate(options())}>按覆写价重算预览</button>
-        <button type="submit" className="button workbench-primary" disabled={!mayRebalance || waiting || !plan.preview_token
-          || !plan.diff_legs.length || plan.blockers.some(b => b.reason === "missing_quote")}>确认执行调仓</button>
+        <button type="submit" className="button workbench-primary" disabled={!canConfirm}>
+          {noChange ? "确认无需调仓" : "确认执行调仓"}
+        </button>
+        {previewStale && <span role="status">成交价已修改，请先按覆写价重算预览。</span>}
       </div>
     </form>}
   </>;
@@ -184,6 +195,7 @@ function AnalyticsTab({data}: {data: Analytics}) {
     {m.max_drawdown_start_day && <p className="muted">最大回撤区间 {m.max_drawdown_start_day} 至 {m.max_drawdown_end_day}</p>}
     <dl className="paper-metric-grid">{summary.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     <h3>实盘执行偏差拆解</h3>
+    {data.portfolio.official_reference_note && <p className="muted">{data.portfolio.official_reference_note}</p>}
     <p className="muted">{t.sessions ? `官方净值重叠 ${t.sessions} 日 · ${t.first_day} 至 ${t.last_day}` : "暂无与官方模型重叠的净值"}</p>
     <dl className="paper-metric-grid">
       {[["跟踪误差", pct(t.tracking_error_pct)], ["累计收益差", basis(t.cumulative_gap_bp)],
@@ -237,7 +249,9 @@ function FillsTab({id}: {id: string}) {
   </>;
 }
 
-export default function PaperPortfolioDetails({portfolio, model}: {portfolio: Portfolio; model?: Model}) {
+export default function PaperPortfolioDetails({portfolio, model, previewEpoch, syncing}: {
+  portfolio: Portfolio; model?: Model; previewEpoch: number; syncing: boolean;
+}) {
   const [tab, setTab] = useState<(typeof tabs)[number][0]>("signal");
   const query = useQuery(paperAnalyticsQuery(portfolio.id));
   const data = query.data;
@@ -247,7 +261,8 @@ export default function PaperPortfolioDetails({portfolio, model}: {portfolio: Po
         onClick={() => setTab(key)}>{label}</button>)}
     </nav>
     {tab !== "fills" && <QueryNotice query={query} />}
-    {data && tab === "signal" && <SignalTab portfolio={portfolio} model={model} positions={data.positions} />}
+    {data && tab === "signal" && <SignalTab key={previewEpoch} portfolio={portfolio} model={model}
+      positions={data.positions} syncing={syncing} />}
     {data && tab === "positions" && <PositionsTab data={data} />}
     {data && tab === "analytics" && <AnalyticsTab data={data} />}
     {tab === "fills" && <FillsTab id={portfolio.id} />}

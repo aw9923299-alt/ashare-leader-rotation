@@ -19,6 +19,7 @@ const slipOptions = [["l3_2bp", "标准 L3 · 2bp，至少 1 跳"], ["stress_7bp
 const filters = [["active", "活跃"], ["archived", "已归档"], ["all", "全部"]] as const;
 const alignments = [["common", "公共起点对齐"], ["inception", "各自建仓日归一"]] as const;
 const startModes = [["latest", "最新交易日前瞻"], ["backfill", "本地历史回溯起跑"]] as const;
+const backfillNote = "历史回溯将重放区间内模型信号，后续是否自动跟单由自动调仓开关决定。";
 const compareSorts = [["default", "默认顺序"], ["calmar", "Calmar"], ["total_return_pct", "累计收益"],
   ["max_drawdown_pct", "最大回撤"]] as const;
 const readOnly = "后端处于只读保护模式";
@@ -98,7 +99,8 @@ function PortfolioForm({portfolio, models, writable, close, select}: {
         {startMode === "backfill" && <label className="field">历史起跑交易日<input type="date" required value={day}
           min={model?.history_start_day ?? undefined} max={model?.history_end_day ?? undefined}
           onChange={e => setDay(e.currentTarget.value)} />
-          <small>{model?.history_start_day ?? "—"} 至 {model?.history_end_day ?? "—"}</small></label>}
+          <small>{model?.history_start_day ?? "—"} 至 {model?.history_end_day ?? "—"}</small>
+          <small>{backfillNote}</small></label>}
       </>}
       <Select label="摩擦口径" value={slip} options={slipOptions} onChange={setSlip} />
       <label className="paper-check"><input type="checkbox" checked={auto} onChange={e => setAuto(e.currentTarget.checked)} />
@@ -144,6 +146,7 @@ function BootstrapForm({writable, close, done}: {
       {startMode === "backfill" && <label className="field">历史起跑交易日（可选）
         <input type="date" value={day} onChange={e => setDay(e.currentTarget.value)} />
         <small>留空时按可用模型选取共同最早起跑日。</small>
+        <small>{backfillNote}</small>
       </label>}
       <Select label="摩擦口径" value={slip} options={slipOptions} onChange={setSlip} />
       <label className="paper-check"><input type="checkbox" checked={auto} onChange={e => setAuto(e.currentTarget.checked)} />
@@ -186,18 +189,34 @@ const ranking: {label: string; value: (m: Metric, gap: number | null) => number 
 function compareOption(data: Compare, drawdown: boolean, models: Model[]): ChartOption {
   const common = data.align === "common";
   const palettes = ["#50d4a2", "#7ea4ff", "#ffc061", "#cb98ff", "#ff8097", "#43d6ef"];
-  const legendName = (portfolio: Portfolio) => portfolio.is_default_suite
+  const baseName = (portfolio: Portfolio) => portfolio.is_default_suite
     ? models.find(model => model.key === portfolio.model_key)?.name ?? portfolio.model_key : portfolio.name;
+  const idsByName = new Map<string, string[]>();
+  for (const {portfolio} of data.items) {
+    const name = baseName(portfolio);
+    idsByName.set(name, [...(idsByName.get(name) ?? []), portfolio.id]);
+  }
+  const legendName = (portfolio: Portfolio) => {
+    const name = baseName(portfolio);
+    const ids = idsByName.get(name) ?? [];
+    if (ids.length < 2) return name;
+    let length = 8;
+    while (length < portfolio.id.length && ids.some(id => id !== portfolio.id && id.startsWith(portfolio.id.slice(0, length)))) {
+      length += 1;
+    }
+    return name + " · " + portfolio.id.slice(0, length);
+  };
   const series: NonNullable<ChartOption["series"]> = data.items.map((item, index) => ({
     type: "line", name: legendName(item.portfolio), showSymbol: false, color: palettes[index % palettes.length],
     data: item.curve.map((p, i) => [common ? p.day : i + 1, drawdown ? p.drawdown_pct : p.nav_norm]),
   }));
   if (!drawdown) {
-    const uniqueStarts = new Set<string>();
+    const longestByStart = new Map<string, Compare["items"][number]>();
     for (const item of data.items) {
       const first = item.curve[0]?.day;
-      if (!first || uniqueStarts.has(first)) continue;
-      uniqueStarts.add(first);
+      if (first && item.curve.length > (longestByStart.get(first)?.curve.length ?? 0)) longestByStart.set(first, item);
+    }
+    for (const item of longestByStart.values()) {
       series.push({type: "line", name: common ? "沪深 300" : "沪深 300（" + legendName(item.portfolio) + "）", showSymbol: false,
         lineStyle: {type: "dashed", color: "#a4b0c1"}, color: "#a4b0c1",
         data: item.curve.map((p, i) => [common ? p.day : i + 1, p.benchmark_nav_norm]),
@@ -258,6 +277,7 @@ export default function PaperPortfolioPage() {
   const [menu, setMenu] = useState<string>();
   const [dialog, setDialog] = useState<DialogState>();
   const [bootstrapResult, setBootstrapResult] = useState<BootstrapResult>();
+  const [previewEpoch, setPreviewEpoch] = useState(0);
   const refresh = useRefreshPaper();
   const sync = useMutation({mutationFn: api.syncPaperPortfolios, onSuccess: refresh});
   const manage = useMutation({
@@ -296,7 +316,7 @@ export default function PaperPortfolioPage() {
       actions={<>
         {bootstrapButton}
         <button className="button" type="button" disabled={!writable || sync.isPending}
-          title={!writable ? readOnly : undefined} onClick={() => sync.mutate()}>
+          title={!writable ? readOnly : undefined} onClick={() => {setPreviewEpoch(value => value + 1); sync.mutate();}}>
           <RefreshCw size={16} className={sync.isPending ? "animate-spin" : ""} aria-hidden="true" />立即同步盯市
         </button>
         <button className="button workbench-primary" type="button" disabled={!writable || !models.data}
@@ -357,7 +377,8 @@ export default function PaperPortfolioPage() {
       {filter !== "archived" && bootstrapButton}
     </div>}
     {ids.length >= 2 && <Comparison ids={ids} models={catalog} />}
-    {active && <PaperPortfolioDetails key={active.id} portfolio={active} model={catalog.find(m => m.key === active.model_key)} />}
+    {active && <PaperPortfolioDetails key={active.id} portfolio={active} model={catalog.find(m => m.key === active.model_key)}
+      previewEpoch={previewEpoch} syncing={sync.isPending} />}
     {dialog && (dialog.mode === "bootstrap"
       ? <Modal title="初始化默认对比库" close={() => setDialog(undefined)}>
           <BootstrapForm writable={writable} close={() => setDialog(undefined)} done={async result => {
