@@ -49,10 +49,13 @@ docker compose run --rm --no-deps worker Status
 docker compose run --rm --no-deps worker VerifyOffline
 docker compose run --rm --no-deps worker SyncSidecar
 docker compose run --rm --no-deps worker DailyAll --date YYYY-MM-DD
-docker compose run --rm --no-deps worker DailyAll --notify-on-pending
+docker compose --profile ops up -d shadow-scheduler
+docker compose logs --tail 100 shadow-scheduler
 ```
 
-`DailyAll` 先采集再入账，`Collect` 只采集，`Ingest` 从现有日包入账。计划任务按上海时区运行，日期参数用于明确指定补采日。采集退出码 `10` 表示上游未发布。入账成功后尝试补齐三柱 60/40 侧车，最近核验日及告警见 `observer_v15/sidecar_sync_status.json` 与运维页。日更末尾写入模拟仓同步请求并退出，由独立的 `paper-sync` 服务补算盯市和已授权自动调仓。侧车与模拟仓同步各自记录结果，主任务退出码由入账决定。通知脚本用最终业务退出码判断告警，通知送达错误写入标准错误。
+常驻 `shadow-scheduler` 由 Python 应用按上海时间在工作日 19:00 调度。数据未齐或运行失败时，20:30 和 22:00 自动重试。每次从影子账本最后入账日开始，按已核验的交易日历复用完整日包、补采缺口并逐日离线入账。运行回执记录在共享运行目录下的 `ops/shadow_scheduler_status.json`，进程重启后根据回执与账本续跑。无日期参数的 `DailyAll` 可手动追平至已收盘日。带 `--date` 的 `DailyAll` 用于指定日期的运维，`Collect` 只采集，`Ingest` 从现有日包入账。退出码 `10` 表示上游未发布。
+
+入账成功后尝试补齐三柱 60/40 侧车，最近核验日及告警见 `observer_v15/sidecar_sync_status.json` 与运维页。日更末尾写入模拟仓同步请求并退出，由独立的 `paper-sync` 服务补算盯市和已授权自动调仓。侧车与模拟仓同步各自记录结果，主任务退出码由入账决定。通知脚本用最终业务退出码判断告警，通知送达错误写入标准错误。
 
 ### Phase 26 模拟持仓
 
@@ -89,7 +92,7 @@ python3.11 scripts/notify_shadow_event.py --status-dir deploy-runtime/shadow \
   --exit-code 0 --action DailyAll --date YYYY-MM-DD --dry-run
 ```
 
-[systemd 模板](systemd/)采用工作日 19:00、20:30 和 22:00 三个时槽，只有 22:00 报告持续待发布。将模板复制到 `/etc/systemd/system/`，修改其中的工作目录和 Docker 路径，执行 `systemctl daemon-reload`，再启用 `ashare-shadow-retry.timer` 和 `ashare-shadow-final.timer`。用 `systemctl list-timers` 核对上海时区下的触发时间，通过 `journalctl -u 'ashare-shadow*.service'` 查看执行情况。
+从旧 systemd 方案迁移时，确认 `shadow-scheduler` 日志出现 `scheduler_ready`，再停用 `ashare-shadow-retry.timer` 和 `ashare-shadow-final.timer`，避免双重触发。查看调度容器日志里的 `updated_sessions` 与当日回执，确认最新会话已入账。
 
 不用容器时，导入运行包后，从环境或进程管理器设置部署变量及仓库外的 `PHASE7A_DIR`。使用已有依赖运行 `bash deploy/run_daily_shadow.sh BuildFrontend`，再用 `bash deploy/run_daily_shadow.sh ServeApi` 启动。为日更模拟仓同步，通过进程管理器独立运行 `./.venv/bin/python -B -X utf8 -m scripts.sync_paper_portfolios --worker`，并使用同一个 `PHASE7A_DIR`。其余运维命令同名。独立安装 Python 依赖使用 `deploy/requirements-cloud.txt`。
 

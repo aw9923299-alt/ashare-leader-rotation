@@ -83,11 +83,17 @@ case "$action" in
         if [[ -n $day ]]; then sync_args=(--date "$day"); fi
         exec "$python_bin" -B -X utf8 -m scripts.sync_phase19_csi800_observer "${sync_args[@]}" ;;
     DailyAll|Collect)
+        catchup_args=()
         if [[ -z $day ]]; then
-            day=$("$python_bin" -B -X utf8 -c 'from datetime import datetime; from zoneinfo import ZoneInfo; print(datetime.now(ZoneInfo("Asia/Shanghai")).date())')
+            if [[ $action == DailyAll ]]; then
+                day=$("$python_bin" -B -X utf8 -c 'from datetime import datetime, timedelta; from zoneinfo import ZoneInfo; now = datetime.now(ZoneInfo("Asia/Shanghai")); print(now.date() - timedelta(days=now.hour < 15))')
+                catchup_args=(--scheduled-catchup)
+            else
+                day=$("$python_bin" -B -X utf8 -c 'from datetime import datetime; from zoneinfo import ZoneInfo; print(datetime.now(ZoneInfo("Asia/Shanghai")).date())')
+            fi
         fi
         code=0
-        "$python_bin" -B -X utf8 -m backend.app.services.ops_service --action "$action" --date "$day" || code=$?
+        "$python_bin" -B -X utf8 -m backend.app.services.ops_service --action "$action" --date "$day" "${catchup_args[@]}" || code=$?
         if [[ -n ${SHADOW_NOTIFY_WEBHOOK_URL:-} || -n ${SHADOW_SMTP_HOST:-} ||
               -n ${SHADOW_WECOM_CORP_ID:-} || -n ${SHADOW_SERVERCHAN_SENDKEY:-} ||
               -n ${SHADOW_PUSHPLUS_TOKEN:-} ]]; then

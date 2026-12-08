@@ -144,7 +144,7 @@ def read_log(settings, job_id, max_bytes):
         return dict(id=job_id,text=file.read(max_bytes).decode("utf-8",errors="replace"),truncated=size>max_bytes)
 
 
-def execute(request, *, export_v1=None):
+def execute(request, *, export_v1=None, scheduled_catchup=False):
     environment = {
         **os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8",
         "PYTHONUNBUFFERED": "1",
@@ -156,7 +156,13 @@ def execute(request, *, export_v1=None):
             cwd=ROOT, env=environment, stdin=subprocess.DEVNULL, check=False,
         ).returncode
 
-    if request.action in (Action.DAILY,Action.COLLECT):
+    if scheduled_catchup:
+        from scripts.catch_up_shadow import catch_up, output_root
+
+        code = catch_up(output_root(), request.day.isoformat(), run)
+        if code:
+            return code
+    elif request.action in (Action.DAILY,Action.COLLECT):
         args = ["--profile","v7a"]
         if request.day:
             args += ["--date",request.day.isoformat()]
@@ -168,8 +174,9 @@ def execute(request, *, export_v1=None):
             print(f"{state} (exit={code})", flush=True)
             return code
     if request.action in (Action.DAILY,Action.INGEST,Action.VERIFY):
-        arg = "--verify-offline" if request.action==Action.VERIFY else "--ingest-ready"
-        code = run("run_phase7a_shadow.py", [arg])
+        if not scheduled_catchup:
+            arg = "--verify-offline" if request.action==Action.VERIFY else "--ingest-ready"
+            code = run("run_phase7a_shadow.py", [arg])
         if code == 0 and request.action == Action.DAILY:
             try:
                 sidecar_exit = run("collect_xasset_sidecar.py", [])
@@ -212,7 +219,11 @@ def main():
     parser.add_argument("--action",choices=list(Action))
     parser.add_argument("--date")
     parser.add_argument("--export-phase3d-v1")
+    parser.add_argument("--scheduled-catchup", action="store_true")
     args = parser.parse_args()
+    if args.scheduled_catchup and (args.job_id or args.action != Action.DAILY or not args.date
+                                   or args.export_phase3d_v1):
+        parser.error("--scheduled-catchup requires DailyAll and a date cutoff")
     settings = Settings.from_env()
     if args.job_id:
         return work(settings,args.job_id)
@@ -224,7 +235,7 @@ def main():
                 raise Busy("another shadow job is queued or running")
             with lock(settings.ops_lock):
                 # Hold both locks through a direct CLI invocation.
-                return execute(request,export_v1=args.export_phase3d_v1)
+                return execute(request, export_v1=args.export_phase3d_v1, scheduled_catchup=args.scheduled_catchup)
 
 
 if __name__=="__main__":
