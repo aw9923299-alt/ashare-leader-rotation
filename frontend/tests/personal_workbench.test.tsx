@@ -40,6 +40,7 @@ const recommendation: Schema["ModelRecommendation"] = {
     estimated_amount_rmb: 2000, cash_sufficient: true, post_trade_industry_weight_pct: 30},
   invalidation_rules: ["收盘跌破 MA60 时复核。"], risk_notes: [],
 };
+const mainModels = ["THREE_PILLAR_V3", "THREE_PILLAR_60_40", "E4M", "DEF50", "MACRO_GNB_SHARPE_INVVOL", "C3"];
 
 beforeEach(() => {localStorage.clear();});
 
@@ -79,6 +80,10 @@ function mount(path: string, readOnly = false, overheat?: Schema["OverheatLockHi
     if (p.endsWith("/workbench/futures/snapshot") || p.endsWith("/wallet/snapshot")) return Response.json({status: "saved", day: date});
     if (p.endsWith("/recommendations")) return Response.json({scope, as_of: date, using_real_wallet: true,
       items: scope === "cn_future" ? [] : [recommendation]});
+    if (p.endsWith("/paper/models")) return Response.json({default_comparison_models: mainModels,
+      items: [...mainModels].reverse().map(key => ({key, name: key, available: true, latest_signal_day: date,
+        target_positions: key === "THREE_PILLAR_V3"
+          ? [{code: "511010.SH", name: "国债 ETF", asset_class: "etf", target_weight_pct: 18}] : []}))});
     if (p.endsWith("/market/universe")) return Response.json({as_of: date, pool_size: 1, industries: ["银行"], items: [
       {code: stock.symbol, name: stock.name, industry: "银行", status: "open", held_in: ["DEF50", "V5"], ch4_rank: 14},
     ]});
@@ -203,6 +208,17 @@ it("shows model reasons and three-way factors, adds a recommendation and toggles
   await userEvent.click(screen.getByRole("checkbox", {name: "显示研究列"}));
   expect(within(matrix).getByText("CH-4 排名")).toBeVisible();
   expect(within(matrix).getByText("DEF50 / V5")).toBeVisible();
+});
+
+it("shows the six primary models and switches to each model's own targets", async () => {
+  mount("/recommendations");
+  const picker = within(await screen.findByRole("group", {name: "主模型"}));
+  expect(picker.getAllByRole("button").map(button => button.textContent)).toEqual(mainModels);
+  await userEvent.click(picker.getByRole("button", {name: "THREE_PILLAR_V3"}));
+  expect(within(screen.getByRole("region", {name: "模型目标持仓"})).getByText(/国债 ETF/)).toBeVisible();
+  expect(screen.queryByRole("navigation", {name: "推荐队列"})).toBeNull();
+  await userEvent.click(picker.getByRole("button", {name: "E4M"}));
+  expect(await screen.findByRole("navigation", {name: "推荐队列"})).toBeVisible();
 });
 
 it("records a fill and reloads the synchronized position quantity through normal navigation", async () => {

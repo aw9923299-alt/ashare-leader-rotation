@@ -516,6 +516,9 @@ button, input, select, a { outline-offset: 4px; }
 .allocation-slider input { width: 100%; accent-color: var(--mint); }
 .scenario-result .button, .sizing-card .button { margin-top: 10px; }
 .recommendation-grid { display: grid; grid-template-columns: minmax(190px, .72fr) minmax(0, 1.8fr); gap: 14px; align-items: start; }
+.main-model-signals { display: grid; gap: 12px; }
+.main-model-signals .segmented { justify-self: start; flex-wrap: wrap; }
+.main-model-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
 .recommendation-queue { padding: 12px; max-height: min(735px, calc(100dvh - 215px)); overflow: auto; }
 .recommendation-detail > :not(.panel-heading) { margin-inline: 15px; }
 .recommendation-detail > :last-child { margin-bottom: 14px; }

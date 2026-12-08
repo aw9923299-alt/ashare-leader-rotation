@@ -1,7 +1,7 @@
 """Hand off paper sync from DailyAll to an independent, offline worker."""
 
 import argparse
-from datetime import date
+from datetime import date, datetime, timezone
 import json
 import time
 from uuid import uuid4
@@ -10,6 +10,7 @@ from backend.app.config import Settings
 from backend.app.services.phase19_offline import forbid_http
 from core.integrity import IntegrityError, require_runtime_guard
 from research.v2.audit import now, write_json
+from scripts.phase26_storage import checked_path
 
 
 REQUEST = "sync_request.json"
@@ -111,6 +112,58 @@ def serve(settings):
             time.sleep(POLL_SECONDS)
 
 
+def bootstrap_with_receipt(settings, args, parser, audit):
+    from pydantic import ValidationError
+
+    from backend.app.phase26_schemas import Phase26BootstrapDefaultRequest
+    from backend.app.services import paper_portfolio_service as paper
+
+    run_id = uuid4().hex
+    started = datetime.now(timezone.utc)
+    base = settings.shadow_dir.resolve(strict=True)
+    directory = "paper/bootstrap_receipts"
+    checked_path(base, directory, directory=True).mkdir(parents=True, exist_ok=True)
+    relative = f"{directory}/{started:%Y%m%dT%H%M%S%fZ}-{run_id}.json"
+    receipt = dict(run_id=run_id, started_at=started.isoformat(), finished_at=None, exit_code=None,
+                   parameters={"capital": args.capital, "start_mode": args.start_mode},
+                   bootstrap={"state": "running"}, sync={"state": "not_started"})
+
+    def record():
+        write_json(checked_path(base, relative), receipt | audit)
+
+    record()
+    stage = "bootstrap"
+    try:
+        options = {key: value for key, value in {"initial_cash_rmb": args.capital,
+                                                "start_mode": args.start_mode}.items() if value is not None}
+        try:
+            request = Phase26BootstrapDefaultRequest(**options)
+        except ValidationError as exc:
+            parser.error(str(exc))
+        receipt["effective_parameters"] = request.model_dump(mode="json")
+        bootstrap = paper.bootstrap_default(settings, request)
+        receipt["bootstrap"] = {"state": "succeeded", "result": bootstrap}
+        stage = "sync"
+        receipt[stage] = {"state": "running"}
+        record()
+        synced = paper.sync(settings, default_suite_only=True)
+        if audit["market_http_requests"]:
+            raise RuntimeError("Paper sync attempted network access")
+    except BaseException as exc:
+        receipt[stage] = {"state": "failed", "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
+        code = exc.code if isinstance(exc, SystemExit) else 130 if isinstance(exc, KeyboardInterrupt) else 1
+        receipt.update(exit_code=code, finished_at=now())
+        try:
+            record()
+        except (OSError, ValueError, RuntimeError) as receipt_error:
+            exc.add_note(f"Could not finalize bootstrap receipt: {receipt_error}")
+        raise
+    receipt[stage] = {"state": "succeeded", "result": synced}
+    receipt.update(exit_code=0, finished_at=now())
+    record()
+    return bootstrap | {"sync": synced}
+
+
 def main():
     require_runtime_guard()
     parser = argparse.ArgumentParser(description=__doc__)
@@ -134,19 +187,7 @@ def main():
     else:
         with forbid_http() as audit:
             if args.bootstrap_default:
-                from pydantic import ValidationError
-
-                from backend.app.phase26_schemas import Phase26BootstrapDefaultRequest
-                from backend.app.services import paper_portfolio_service as paper
-
-                options = {key: value for key, value in {"initial_cash_rmb": args.capital,
-                                                         "start_mode": args.start_mode}.items() if value is not None}
-                try:
-                    request = Phase26BootstrapDefaultRequest(**options)
-                except ValidationError as exc:
-                    parser.error(str(exc))
-                result = paper.bootstrap_default(settings, request)
-                result["sync"] = paper.sync(settings, default_suite_only=True)
+                result = bootstrap_with_receipt(settings, args, parser, audit)
             else:
                 result = sync_once(settings)
             result.update(audit)

@@ -187,6 +187,13 @@ class PaperPortfolios(unittest.TestCase):
         self.assertEqual({m["key"] for m in items if m["in_default_comparison"]}, set(SUITE))
         self.assertFalse(paper.paper_path(self.settings).exists())
 
+    def test_empty_portfolio_list_does_not_load_market(self):
+        with patch.object(paper, "load_market", side_effect=AssertionError("empty list must not load market")):
+            self.assertEqual(self.call("GET", "/portfolios?status=all"), [])
+            with paper.connection(self.settings, write=True):
+                pass
+            self.assertEqual(self.call("GET", "/portfolios?status=active"), [])
+
     def provide_suite(self, keys=SUITE):
         self.market.days[:] = DAYS[:5]
         self.market.models.clear()
@@ -506,7 +513,7 @@ class PaperPortfolios(unittest.TestCase):
         def market_prefix(entries):
             prefix = [calendar[0], *(day for day, _ in entries)]
             return SimpleNamespace(days=prefix, weeks=list(range(len(prefix))), weak=[False] * len(prefix),
-                                   stock=SimpleNamespace(codes=[A]), member=None,
+                                   stock=SimpleNamespace(codes=[A]), member=None, names={},
                                    etf=SimpleNamespace(codes=[broad], adjusted=None, opened=None))
 
         macro = [{"code": observer.GOLD, "name": "黄金", "weight_pct": 100}]

@@ -387,13 +387,16 @@ def portfolios(settings, status):
     with connection(settings) as db:
         if db is None:
             return []
-        market = load_market(settings)
         sql = "SELECT * FROM paper_portfolios"
         args = ()
         if status != "all":
             sql += " WHERE status=?"
             args = (status,)
-        return [portfolio_view(db, row, market) for row in rows(db, sql + " ORDER BY created_at,id", args)]
+        accounts = rows(db, sql + " ORDER BY created_at,id", args)
+        if not accounts:
+            return []
+        market = load_market(settings)
+        return [portfolio_view(db, row, market) for row in accounts]
 
 
 def price_ticks(value, asset_class):

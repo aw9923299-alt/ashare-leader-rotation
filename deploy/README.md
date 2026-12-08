@@ -150,37 +150,29 @@ docker compose run --rm --no-deps --entrypoint python worker -B -X utf8 \
 
 ### 每日 SQLite 热备
 
-启用 `PHASE7A_SQLITE_WAL=1`。在阿里云宿主机安装 `sqlite3`，以有权读取运行库及 WAL 的用户执行下列脚本。将它保存为 `/opt/ashare/backup-sqlite.sh`，按实际位置替换运行和备份目录。每次生成一个目录，包含同批次的影子库和已初始化的钱包库、三柱观察库及模拟仓库。各库通过 SQLite 在线备份生成一致性快照。 [SQLite CLI](https://www.sqlite.org/cli.html)
+在宿主机使用项目的 Python 3.11 虚拟环境，以有权读取运行库和 SQLite WAL 的用户执行。下面的定时脚本可保存为 `/opt/ashare/backup-phase26.sh`。按实际位置修改路径，并由发布流程提供 `ASHARE_RELEASE` 标签。影子库和模拟仓库必需，已启用钱包或三柱观察器的部署分别加 `--require-wallet`、`--require-observer`。
 
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-runtime=/opt/ashare/deploy-runtime/shadow
-backups=/var/backups/ashare
-stamp=$(TZ=Asia/Shanghai date +%Y%m%d-%H%M%S)
-mkdir -p "$backups"
-stage=$(mktemp -d "$backups/.sqlite-$stamp.XXXXXX")
-sqlite3 -readonly -cmd '.timeout 30000' "$runtime/shadow_v7a.sqlite3" \
-  ".backup \"$stage/shadow_v7a.sqlite3\""
-if [[ -f "$runtime/wallet/wallet_user.sqlite3" ]]; then
-  sqlite3 -readonly -cmd '.timeout 30000' "$runtime/wallet/wallet_user.sqlite3" \
-    ".backup \"$stage/wallet_user.sqlite3\""
-fi
-if [[ -f "$runtime/observer_v15/observer_v15.sqlite3" ]]; then
-  sqlite3 -readonly -cmd '.timeout 30000' "$runtime/observer_v15/observer_v15.sqlite3" \
-    ".backup \"$stage/observer_v15.sqlite3\""
-fi
-if [[ -f "$runtime/paper/paper_portfolios.sqlite3" ]]; then
-  mkdir -p "$stage/paper"
-  sqlite3 -readonly -cmd '.timeout 30000' "$runtime/paper/paper_portfolios.sqlite3" \
-    ".backup \"$stage/paper/paper_portfolios.sqlite3\""
-fi
-mv -T "$stage" "$backups/$stamp"
+cd /opt/ashare
+./.venv/bin/python -B -X utf8 scripts/backup_phase26.py create \
+  --root /opt/ashare/deploy-runtime/shadow --dest /var/backups/ashare \
+  --release "${ASHARE_RELEASE:-$(git rev-parse HEAD)}" --timeout 30
 ```
 
-在使用 UTC 的主机 crontab 中加入以下命令，每天北京时间 01:20 执行。将失败批次保留在临时目录中以便排查，定期验证可从备份恢复。
+在使用 UTC 的主机 crontab 中加入以下命令，每天北京时间 01:20 执行。确认此时日更和模拟仓队列已完成，并避开手工写入窗口。各库独立取得 SQLite 一致性快照。需要同一业务时点的演练或迁移时，先暂停并确认所有写入者已退出。
 
 ```cron
-20 17 * * * /bin/bash /opt/ashare/backup-sqlite.sh
+20 17 * * * /bin/bash /opt/ashare/backup-phase26.sh
 ```
+
+通过独立可信渠道异机保存 `create` 输出的 `manifest_sha256` 和批次 ID。将批次复制到备份机后，可在没有源运行目录的情况下验包。
+
+```bash
+./.venv/bin/python -B -X utf8 scripts/backup_phase26.py verify /path/to/batch \
+  --manifest-sha256 "$TRUSTED_MANIFEST_SHA256"
+```
+
+队列损坏或采样期间发生代次切换时，常规备份退出 `1`，未发布批次。先检查队列状态并在写入平稳后重试。必须立即抢救数据库时，显式追加 `--db-only`，批次清单会标明两份队列文件未观察。恢复时只复制批次内 `data/` 的数据库，并按手册重新入队。 [Phase 26 恢复手册](../docs/phase26_recovery_runbook.md)
