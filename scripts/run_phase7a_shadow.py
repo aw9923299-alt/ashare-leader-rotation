@@ -52,7 +52,7 @@ def bridge_parity(new):
                 exact_packet_bytes_and_provenance=True,provenance_mode=fs.CATCHUP)
 
 
-def ingest(out):
+def ingest(out, *, through=None):
     db_path = (out/DB_NAME).resolve()
     use_wal = os.environ.get("PHASE7A_SQLITE_WAL") == "1"
     if use_wal and (out.resolve().is_relative_to(fs.ROOT) or db_path.parent != out.resolve()
@@ -72,6 +72,10 @@ def ingest(out):
                 book.append(path,evidence_root=fs.OUT)
             bridge = bridge_parity(book.db)
             for path in sorted((out/"daypacks").glob("*/session.json")):
+                if through is not None:
+                    if path.parent.name > through:
+                        continue
+                    fs.require(fs.load(path)["day"] == path.parent.name, "日包日期与目录不符")
                 book.append(path)
             result = shared.export(book)
         fs.require(network["attempts"]==0,"入账禁止访问行情网络")
@@ -85,12 +89,15 @@ def main():
     actions = parser.add_mutually_exclusive_group(required=True)
     for action in ("verify-offline","ingest-ready","status","healthcheck"):
         actions.add_argument(f"--{action}",action="store_true")
+    parser.add_argument("--through", type=fs.iso, help="离线入账日期上限，含该日")
     args = parser.parse_args()
+    if args.through and (not args.ingest_ready or args.through < BRIDGE[-1]):
+        parser.error("--through 仅用于 --ingest-ready，且不得早于签发桥接日")
     out = output_root()
     if args.verify_offline:
         result = shared.verify(out,profile="v7a")
     elif args.ingest_ready:
-        result = ingest(out)
+        result = ingest(out, through=args.through)
     elif args.status:
         result = fs.load(out/"shadow_status.json")
     else:
