@@ -208,8 +208,9 @@ def allocate(signals, streak, campaign, target_vol, capital, equity, products):
     return targets
 
 
-def transaction(product, quote, lots):
-    spec = PRODUCT_SPECS[product]
+def transaction(product, quote, lots, *, spec=None):
+    if spec is None:
+        spec = PRODUCT_SPECS[product]
     offset = 2 * spec.tick_size
     price = quote.open + (offset if lots > 0 else -offset)
     if price <= 0:

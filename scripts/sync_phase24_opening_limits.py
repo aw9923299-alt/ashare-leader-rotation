@@ -1,4 +1,4 @@
-"""Collect Tushare's dated, pre-open contract limits for the macro17 study."""
+"""Collect Tushare's dated, pre-open contract limits for domestic futures studies."""
 
 import argparse
 from datetime import date, timedelta
@@ -12,9 +12,10 @@ import pyarrow as pa
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from research.lake.cn_futures import MACRO_PRODUCTS, PRODUCT_SPECS, standard_code, window_slices
+from research.cn_futures.products import ALL_PRODUCT_SPECS, MACRO_PRODUCTS, MICRO_PRESETS, PRESETS
+from research.lake.cn_futures import standard_code, window_slices
 from research.lake.offline import dump
-from research.lake.phase21_storage import atomic_parquet, require_unique
+from research.lake.phase21_storage import atomic_parquet, require_unique, upsert
 from research.lake.schemas import D, F, S, lake_root, schema
 from tushare_client import TushareClient, TushareError
 
@@ -36,7 +37,7 @@ def limits_for(client, product, first, last):
         return
     for row in response:
         day, code = date.fromisoformat(str(row["trade_date"])), row["ts_code"]
-        if not first <= day <= last or not standard_code(code, product, PRODUCT_SPECS[product].exchange):
+        if not first <= day <= last or not standard_code(code, product, ALL_PRODUCT_SPECS[product].exchange):
             raise ValueError(f"Unexpected ft_limit key: {product} {day} {code}")
         up, down = (float(row[key]) if row[key] is not None else float("nan") for key in FIELDS[-2:])
         if not (isfinite(up) and isfinite(down) and 0 < down < up):
@@ -49,16 +50,27 @@ def main():
     parser.add_argument("--start-date", required=True, type=date.fromisoformat)
     parser.add_argument("--end-date", required=True, type=date.fromisoformat)
     parser.add_argument("--settings-root", type=Path)
+    presets = PRESETS | MICRO_PRESETS
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--preset", choices=presets)
+    selection.add_argument("--products", help="Comma-separated product codes, e.g. TA,C")
     args = parser.parse_args()
     if args.start_date > args.end_date:
         parser.error("Inverted date window")
+    products = (tuple(code.strip().upper() for code in args.products.split(",")) if args.products is not None
+                else presets[args.preset] if args.preset else MACRO_PRODUCTS)
+    if len(set(products)) != len(products) or not set(products) <= ALL_PRODUCT_SPECS.keys():
+        parser.error("Invalid or duplicate futures product")
     repo = Path(__file__).resolve().parents[1]
     root = lake_root(repo) / "cn_futures" / "opening_limits"
     client = TushareClient(args.settings_root or repo)
     client.cache = root / "provider_cache"
+    incremental = args.products is not None or args.preset is not None
+    if incremental:
+        root /= "incremental"
     records = []
     try:
-        for product in MACRO_PRODUCTS:
+        for product in products:
             product_rows = [row for first, last in window_slices(args.start_date, args.end_date, 300)
                             for row in limits_for(client, product, first, last)]
             if not product_rows:
@@ -66,9 +78,13 @@ def main():
             print(json.dumps(dict(product=product, rows=len(product_rows))), flush=True)
             records.extend(product_rows)
         require_unique(records, ("trade_date", "contract_code"))
-        atomic_parquet(root / "part.parquet", pa.Table.from_pylist(records, schema=LIMITS))
+        if incremental:
+            upsert(root / "part.parquet", LIMITS, ("trade_date", "contract_code"), records)
+        else:
+            atomic_parquet(root / "part.parquet", pa.Table.from_pylist(records, schema=LIMITS))
         dump(root / "receipt.json", dict(api="ft_limit", start=args.start_date.isoformat(), end=args.end_date.isoformat(),
-                                        rows=len(records), source_receipts=client.receipts))
+                                        rows=len(records), source_receipts=client.receipts,
+                                        **(dict(products=list(products)) if incremental else {})))
     except (ValueError, TushareError) as exc:
         print(json.dumps(dict(status="failed", reason=str(exc))), flush=True)
         return 1

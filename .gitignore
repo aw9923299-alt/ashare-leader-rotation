@@ -85,6 +85,7 @@ Thumbs.db
 /reports/phase*/*.exit
 /reports/phase*/**/*.log
 /reports/phase*/**/*.exit
+/reports/phase24_micro_cta_10w/**/.publish.lock
 !/reports/phase*/**/evidence/**/*.log
 !/reports/phase*/**/evidence/**/*.exit
 /data/pit_phase*/raw/
