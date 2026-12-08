@@ -134,7 +134,8 @@ def record_event(day, e):
                 announced=iso(e.get("announced") or e.get("imp_ann_date") or e.get("ann_date")),
                 cash_per_share=next((float(e[k]) for k in ("holder_cash", "cash", "div_cash") if e.get(k) is not None), None),
                 shares_per_share=float(e["bonus"]) if "bonus" in e else None,
-                pay_date=iso(e.get("pay_date")), ratio_numerator=top, ratio_denominator=bottom)
+                pay_date=iso(e.get("pay_date")), div_listdate=iso(e.get("div_listdate") or e.get("share_date")),
+                ratio_numerator=top, ratio_denominator=bottom)
 
 
 class MarketView:
@@ -271,13 +272,14 @@ class MarketView:
 
     def price(self, code, i):
         data, opened, j = self.series(code)
-        if self.delisted.get(code, "9999") <= self.dates[i]:
+        dates = self.fund_dates if code in self.fund_cols else self.dates
+        if self.delisted.get(code, "9999") <= dates[i]:
             return None, None
         valid = np.flatnonzero(opened[:i + 1])
         if not len(valid):
             return None, None
         k = int(valid[-1])
-        return number(data["close"][k, j]), self.dates[k]
+        return number(data["close"][k, j]), dates[k]
 
 
 def market_view(settings):

@@ -2,6 +2,7 @@
 
 from bisect import bisect_right
 from dataclasses import dataclass, field
+from decimal import Decimal, ROUND_HALF_UP
 from functools import lru_cache
 import csv
 import json
@@ -11,13 +12,13 @@ from threading import RLock
 from core.integrity import IntegrityError
 from research.pit import etf_ledger, multi_shadow_ledger as shadow
 from research.v2 import phase15_three_pillar_observer as observer
-from scripts.run_phase5a_multi_shadow import proxy_parts
 
 from ..db import read_snapshot
 from . import market_service
 
 
 REFERENCE_CAPITAL = 450_000
+LARGE_REFERENCE_CAPITAL = 2_000_000
 OBSERVER = "三柱观察"
 SHADOW = "现役影子"
 CATALOG = {
@@ -35,6 +36,17 @@ SOURCE_ERRORS = (OSError, sqlite3.Error, IntegrityError, KeyError, IndexError, V
 MARKET_LOCK = RLock()
 
 
+def distribution_terms(event, etf):
+    kind = event.get("kind", event.get("type", "ex"))
+    cash = event.get("cash_per_share") or event.get("holder_cash") or event.get("cash") or 0
+    per_share = Decimal(str(cash)) if kind in {"ex", "cash", "cash_dividend"} else Decimal(0)
+    bonus = Decimal(str(event.get("shares_per_share") or event.get("bonus") or 0))
+    top = event.get("ratio_numerator") or event.get("numerator")
+    bottom = event.get("ratio_denominator") or event.get("denominator")
+    factor = Decimal(str(top)) / Decimal(str(bottom)) if etf and top and bottom else 1 + bonus
+    return per_share, factor
+
+
 @dataclass(frozen=True)
 class Target:
     code: str
@@ -49,6 +61,8 @@ class Signal:
     targets: tuple[Target, ...]
     weak_bond: bool = False
     opening: str | None = None
+    rebalance_scope: frozenset[str] | None = None
+    attack_codes: frozenset[str] = frozenset()
 
 
 @dataclass
@@ -58,10 +72,17 @@ class Model:
     official: dict[str, float]
     reason: str | None = None
     anchors: dict = field(default_factory=dict)
+    official_by_capital: dict[int, dict[str, float]] = field(default_factory=dict)
 
     @property
     def latest(self):
         return self.signals[-1] if self.signals else None
+
+    def reference(self, cash_cents):
+        if cash_cents >= 100_000_000 and self.official_by_capital.get(LARGE_REFERENCE_CAPITAL):
+            return LARGE_REFERENCE_CAPITAL, self.official_by_capital[LARGE_REFERENCE_CAPITAL], None
+        note = "200 万元官方曲线缺失，使用 45 万元档" if cash_cents >= 100_000_000 else None
+        return REFERENCE_CAPITAL, self.official, note
 
 
 @dataclass(frozen=True)
@@ -79,9 +100,14 @@ class Market:
     bars: dict
     benchmark: dict[str, float]
     view: market_service.MarketView | None = None
+    events: dict = field(default_factory=dict)
+    delisted: dict[str, str] = field(default_factory=dict)
 
     def __post_init__(self):
         self._indices = {day: i for i, day in enumerate(self.view.dates)} if self.view is not None else {}
+        if self.view is not None:
+            self.events = self.view.events
+            self.delisted = self.view.delisted
 
     def model(self, key):
         return self.models.get(key) or Model(key, [], {}, "缺少已入账的本地模型信号")
@@ -117,7 +143,22 @@ class Market:
             return None
         return Bar(opening if opened[i] else None, ticks("close"), *limits)
 
-    def close(self, day, code):
+    def close(self, day, code, *, etf=False):
+        price, quoted = self.raw_close(day, code)
+        return self.adjust_mark(code, price, quoted, day, etf=etf), quoted
+
+    def adjust_mark(self, code, price, quoted, day, *, etf=False):
+        if price is None or quoted == day:
+            return price
+        etf = code in self.view.fund_cols if self.view is not None else etf
+        adjusted = Decimal(price)
+        for event in sorted(self.events.get(code, ()), key=lambda event: event["day"]):
+            if quoted < event["day"] <= day:
+                cash, factor = distribution_terms(event, etf)
+                adjusted = (adjusted - cash * (1000 if etf else 100)) / factor
+        return max(0, int(adjusted.to_integral_value(ROUND_HALF_UP)))
+
+    def raw_close(self, day, code):
         i = self._indices.get(day)
         if i is not None:
             if code not in self.view.cols and code not in self.view.fund_cols:
@@ -129,6 +170,19 @@ class Market:
             if bar and bar.close:
                 return bar.close, d
         return None, None
+
+    def settlement_price(self, day, code):
+        if self.view is not None and code in self.view.cols:
+            i = bisect_right(self.view.dates, day) - 1
+            if i >= 0 and self.view.dates[i] == day:
+                i -= 1
+            if i >= 0:
+                price, _ = self.view.price(code, i)
+                return int(price * 100 + .5) if price else None
+        for date in reversed(self.days[:bisect_right(self.days, day)]):
+            if date < day and (bar := self.bar(date, code)) and bar.close:
+                return bar.close
+        return None
 
     def industry(self, day, code):
         i = self._indices.get(day)
@@ -159,29 +213,17 @@ def scheduled_shadow(signals):
     }
 
 
-@lru_cache(maxsize=1)
-def shadow_snapshot():
-    return shadow.Snapshot()
-
-
-def shadow_projections(entries, following, state, active, holdings):
-    day, parts = entries[-1]
-    proxy = shadow.Market(shadow_snapshot(), shadow.fs.FREEZE, [*entries, (following, proxy_parts(day, following, parts))])
-    books, attacks = proxy.books(REFERENCE_CAPITAL, include_v5=True)
-    attack_i = max((i for i in proxy.attack if i < len(proxy.days) - 1), default=None)
-    codes = tuple(proxy.etf.codes[j] for j in proxy.attack[attack_i]) if attack_i is not None else ()
+def shadow_projections(day, following, state, active, rankings, names):
+    """Project committed rankings at the signal close, independently of reference fills."""
     result = {}
     for key in active:
-        positions = {code: int(shares) for code, shares in holdings.get(key, ())}
-        for asset, code, side, shares, *_ in shadow.fills_for(proxy, key, books[key], attacks.get(key), following):
-            if asset == "stock":
-                positions[code] = positions.get(code, 0) + (shares if side == "buy" else -shares)
-        stocks = tuple(code for code in sorted(positions) if positions[code] > 0)
-        weight = 1 / 5 if key == shadow.C3 else .5 / 3
-        targets = [Target(code, proxy.names.get(code, code), "stock", weight) for code in stocks]
+        rank_key, slots, budget = ("core", 5, 1.) if key == shadow.C3 else ("defense", 3, .5)
+        stocks = list(dict.fromkeys(rankings.get(rank_key, ())))[:slots]
+        targets = [Target(code, names.get(code, code), "stock", budget / slots) for code in stocks]
+        codes = tuple(dict.fromkeys(rankings.get("attack", ())))
         if codes and key in (shadow.E4M, shadow.V5):
             cap = (state["vol_monitor"]["effective_attack_cap_pct"] if key == shadow.V5 else state["m200"]["attack_cap_pct"])
-            targets.extend(Target(code, proxy.names.get(code, code), "etf", float(cap) / 100 / len(codes))
+            targets.extend(Target(code, names.get(code, code), "etf", min(.5, max(0., float(cap) / 100)) / len(codes))
                            for code in codes if cap)
         result[key] = Signal(day, tuple(targets), opening=following)
     return result
@@ -224,28 +266,30 @@ def read_shadow(settings):
         sessions = [(day, json.loads(parts), json.loads(state)) for day, parts, state in
                     db.execute("SELECT day,parts,signals FROM sessions ORDER BY day")]
         official = {key: {} for key, info in CATALOG.items() if info[1] == SHADOW}
-        for day, key, nav in db.execute("SELECT day,account,nav_cents FROM daily WHERE capital=? ORDER BY day",
-                                       (REFERENCE_CAPITAL,)):
+        for day, key, capital, nav in db.execute("SELECT day,account,capital,nav_cents FROM daily ORDER BY day"):
             if key in official:
-                official[key][day] = nav
-        holdings = {}
-        for day, key, code, shares in db.execute("SELECT day,account,code,shares FROM holdings "
-                                                 "WHERE capital=? AND asset='stock'", (REFERENCE_CAPITAL,)):
-            holdings.setdefault(day, {}).setdefault(key, []).append((code, shares))
-    return sessions, official, holdings
+                official[key].setdefault(capital, {})[day] = nav
+    return sessions, official
 
 
-def shadow_models(settings, sessions, official, holdings, calendar):
+def shadow_models(settings, sessions, official, calendar):
     anchors = shadow_anchors(settings.reports_dir)
-    result = {key: Model(key, [], nav, anchors=anchors.get(key, {})) for key, nav in official.items()}
-    for i, (day, _, state) in enumerate(sessions):
-        active = [key for key, due in scheduled_shadow(state).items() if due and day in official[key]]
+    result = {key: Model(key, [], nav.get(REFERENCE_CAPITAL, {}), anchors=anchors.get(key, {}), official_by_capital=nav)
+              for key, nav in official.items()}
+    rankings, names = {}, {}
+    for day, parts, state in sessions:
+        for sleeve in ("defense", "core", "attack"):
+            if state.get(sleeve + "_due"):
+                rankings[sleeve] = state[sleeve]
+        for section in ("stocks_opening", "etf_quotes"):
+            names.update({code: row["name"] for code, row in parts.get(section, {}).get("rows", {}).items() if row.get("name")})
+        active = [key for key, due in scheduled_shadow(state).items()
+                  if due and any(day in curve for curve in official.get(key, {}).values())]
         j = bisect_right(calendar, day)
         if not active or j == len(calendar):
             continue
         try:
-            projections = shadow_projections([(d, p) for d, p, _ in sessions[:i + 1]], calendar[j],
-                                             state, active, holdings.get(day, {}))
+            projections = shadow_projections(day, calendar[j], state, active, rankings, names)
         except SOURCE_ERRORS:
             for key in active:
                 result[key].reason = "影子信号预览依赖的本地证据缺失或无法核验"
@@ -260,15 +304,15 @@ def observer_models(settings, sessions, calendar):
     path = observer.journal_path(settings.shadow_dir, settings.database)
     with read_snapshot(path) as db:
         official = {key: {} for key in observer.ROUTES}
-        for key, day, nav in db.execute("SELECT route,day,nav_cents FROM daily WHERE capital=? ORDER BY day",
-                                       (REFERENCE_CAPITAL,)):
+        for key, day, capital, nav in db.execute("SELECT route,day,capital,nav_cents FROM daily ORDER BY day"):
             if key in official:
-                official[key][day] = nav
+                official[key].setdefault(capital, {})[day] = nav
     try:
         anchors = observer.anchors(settings.reports_dir, REFERENCE_CAPITAL)
     except SOURCE_ERRORS:
         anchors = {}
-    models = {k: Model(k, [], nav, anchors=anchors.get(k, {})) for k, nav in official.items()}
+    models = {k: Model(k, [], nav.get(REFERENCE_CAPITAL, {}), anchors=anchors.get(k, {}), official_by_capital=nav)
+              for k, nav in official.items()}
     if not any(official.values()):
         return models
     packets = observer.quote_prefix(settings.shadow_dir, calendar)
@@ -279,6 +323,9 @@ def observer_models(settings, sessions, calendar):
     ends = set(observer.calendar_ends(calendar))
     from research.pit.etf_ledger import Signal as ETFSignal
 
+    stocks, attack, macro = (), (), ()
+    previous_weak = None
+    prior_by_route = {}
     for i, (day, _) in enumerate(covered):
         j = bisect_right(calendar, day)
         if j == len(calendar):
@@ -286,50 +333,61 @@ def observer_models(settings, sessions, calendar):
         following = calendar[j]
         weekly = observer.fs.week(day) != observer.fs.week(following)
         monthly = day in ends
-        if not (weekly or monthly or day[:4] != following[:4]):
+        annual = day[:4] != following[:4]
+        if not (weekly or monthly or annual):
             continue
         # Build this prefix before projecting. No subsequent bars, shares, or disclosures enter.
         entries = covered[:i + 1]
         base = observer.forward_market(entries)
         market = observer.xasset_tape(base, panel, actions, entries, packets)
-        market.month_end = set(base.month_end) | {t for t, d in enumerate(base.days) if d in ends}
-        defense = {t: observer.stock_order(base.stock, base.member, t, composite=False) for t in base.weeks}
-        momentum = observer.OpenSessionMomentum(base.etf.adjusted, base.etf.opened)
-        attack = {t: momentum.rank(t, range(len(base.etf.codes)), ETFSignal(240, 20)) for t in market.month_end}
-        industry = observer.industries_for(observer.fs.ROOT, base.stock.codes)
-        proxy = observer.opening_proxy(market, following, entries, packets)
-        books = observer.simulate(proxy, (entries[0][0], following), defense, attack, industry)
-        macro = observer.current_targets(market.etf, market.month_end)
         prev = len(base.days) - 1
-        weak = bool(base.weak[max(t for t in base.weeks if t <= prev)])
+        prior_week = max((t for t in base.weeks if t < prev), default=prev)
+        if previous_weak is None:
+            previous_weak = bool(base.weak[prior_week])
+        weak = bool(base.weak[prev]) if weekly else previous_weak
+        if weekly:
+            ranked = tuple(base.stock.codes[c] for c in observer.stock_order(base.stock, base.member, prev, composite=False))
+            retained = tuple(code for code in ranked[:5] if code in stocks)
+            stocks = (retained + tuple(code for code in ranked if code not in retained))[:3]
+        if monthly:
+            momentum = observer.OpenSessionMomentum(base.etf.adjusted, base.etf.opened)
+            attack = tuple(base.etf.codes[c] for c in momentum.rank(prev, range(len(base.etf.codes)), ETFSignal(240, 20)))
+            macro = observer.current_targets(market.etf, {prev})
         for key, model in models.items():
-            if day not in model.official or (key == observer.MACRO and not (monthly or day[:4] != following[:4])):
+            if not any(day in curve for curve in model.official_by_capital.values()):
                 continue
-            book, legs = books[key, REFERENCE_CAPITAL]
-            equity_pct = .6 if key == observer.V3 else observer.MIXES.get(key, 0) / 100
+            equity_pct = observer.MIXES[observer.PRIMARY if key == observer.V3 else key] / 100 if key != observer.MACRO else 0
+            picks = (observer.BOND,) if key == observer.V3 and weak and (weekly or monthly or key in prior_by_route) else attack
+            previous_picks = prior_by_route.get(key, ())
+            scope = set()
+            if annual:
+                scope.update(("defense", "attack", "macro"))
+            if monthly:
+                scope.update(("attack", "macro"))
+            if equity_pct and weekly:
+                scope.add("defense")
+                if weak != previous_weak or picks != previous_picks:
+                    scope.add("attack")
+            if not scope or (key == observer.MACRO and "macro" not in scope):
+                continue
             weights = {row["code"]: Target(row["code"], row["name"], "etf",
                                           row["weight_pct"] / 100 * (1 - equity_pct))
                        for row in macro if row["weight_pct"]}
-            weak_bond = False
             if equity_pct:
-                equity = next(leg for name, leg in legs.items() if name != observer.MACRO)
-                codes = [p["code"] for p in equity["closing_positions"] if p["asset"] == "stock"]
-                codes = [base.stock.codes[c] for c in equity["forecasts"][prev]] if prev in equity["forecasts"] else codes
-                weights.update({code: Target(code, market.names.get(code, code), "stock", equity_pct / 6) for code in codes})
-                latest_attack = max((t for t in attack if t <= prev), default=None)
-                picks = [base.etf.codes[c] for c in attack[latest_attack]] if latest_attack is not None else []
-                if key == observer.V3:
-                    state = book["v3_status"]
-                    comparison = state.get("attack_target_comparison")
-                    if comparison:
-                        picks = comparison["v3_codes"]
-                    weak_bond = observer.BOND in picks
+                weights.update({code: Target(code, market.names.get(code, code), "stock", equity_pct / 6) for code in stocks})
                 for code in picks:
                     amount = equity_pct * (.25 if weak else .5) / len(picks)
                     held = weights.get(code)
                     weights[code] = Target(code, observer.MACRO_NAMES.get(code, market.names.get(code, code)), "etf",
                                            amount + (held.weight if held else 0))
-            model.signals.append(Signal(day, tuple(weights.values()), weak_bond, following))
+            targets = list(weights.values())
+            if targets and sum(t.weight for t in targets) > 1:
+                last = targets[-1]
+                targets[-1] = Target(last.code, last.name, last.asset_class, 1 - sum(t.weight for t in targets[:-1]))
+            model.signals.append(Signal(day, tuple(targets), bool(equity_pct and observer.BOND in picks),
+                                        following, frozenset(scope), frozenset((*picks, *previous_picks))))
+            prior_by_route[key] = picks
+        previous_weak = weak
     return models
 
 
@@ -351,9 +409,9 @@ def load_market(settings):
 def _load_market(settings, _shadow_stamp, _observer_stamp, _quotes_stamp):
     models, sessions, view = {}, [], None
     try:
-        sessions, official, holdings = read_shadow(settings)
+        sessions, official = read_shadow(settings)
         calendar = observer.combined_calendar(p["calendar"]["sessions"] for _, p, _ in sessions)
-        models.update(shadow_models(settings, sessions, official, holdings, calendar))
+        models.update(shadow_models(settings, sessions, official, calendar))
     except SOURCE_ERRORS:
         calendar = []
         models.update({key: Model(key, [], {}, "影子账本缺失或无法读取")

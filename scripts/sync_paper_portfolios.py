@@ -17,15 +17,21 @@ STATUS = "sync_status.json"
 LOCK = "sync_worker.lock"
 POLL_SECONDS = 2
 RETRY_SECONDS = 30
+MAX_RETRY_SECONDS = 300
 
 
 def queue_dir(settings):
-    directory = settings.shadow_dir / "paper"
-    if directory.is_symlink() or directory.resolve() != directory.absolute():
+    base = settings.shadow_dir.resolve()
+    directory = base / "paper"
+    if directory.is_symlink() or not directory.resolve().is_relative_to(base):
         raise IntegrityError("Paper sync directory refuses linked paths")
+    protected = (settings.database, base / "shadow_v7a.sqlite3", base / "observer_v15/observer_v15.sqlite3",
+                 base / "wallet/wallet_user.sqlite3", directory / "paper_portfolios.sqlite3")
     for name in (REQUEST, STATUS, LOCK):
         path = directory / name
-        if path.is_symlink() or (path.exists() and (not path.is_file() or path.stat().st_nlink != 1)):
+        if (path.is_symlink() or not path.resolve().is_relative_to(base)
+                or (path.exists() and (not path.is_file() or path.stat().st_nlink != 1
+                    or any(other.is_file() and path.samefile(other) for other in protected)))):
             raise IntegrityError("Paper sync queue refuses linked paths")
     return directory
 
@@ -58,19 +64,26 @@ def process_pending(settings):
 
     try:
         with lock(directory / LOCK):
-            row = json.loads(request.read_bytes())
-            previous = json.loads(status.read_bytes()) if status.is_file() else {}
-            if previous.get("request_id") == row["request_id"] and previous.get("state") == "succeeded":
-                return None
-            started = row | {"started_at": now()}
-            write_json(status, started | {"state": "running"})
+            started = {"started_at": now()}
             with forbid_http() as audit:
                 try:
+                    row = json.loads(request.read_bytes())
+                    if not isinstance(row, dict) or not isinstance(row.get("request_id"), str):
+                        raise ValueError("Missing queue request_id")
+                    started.update({key: row[key] for key in ("request_id", "day", "requested_at")})
+                    try:
+                        previous = json.loads(status.read_bytes()) if status.is_file() else {}
+                    except (ValueError, UnicodeError):
+                        previous = {}
+                    if (isinstance(previous, dict) and previous.get("request_id") == row["request_id"]
+                            and previous.get("state") == "succeeded"):
+                        return None
+                    write_json(status, started | {"state": "running"})
                     outcome = sync_once(settings)
                     if audit["market_http_requests"]:
                         raise RuntimeError("Paper sync attempted network access")
                 except Exception as exc:
-                    outcome = {"state": "failed", "error": type(exc).__name__}
+                    outcome = {"state": "failed", "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
                 else:
                     outcome = outcome | {"state": "succeeded"}
             result = started | outcome | audit | {"finished_at": now()}
@@ -82,11 +95,20 @@ def process_pending(settings):
 
 
 def serve(settings):
+    retry = RETRY_SECONDS
     while True:
-        result = process_pending(settings)
+        try:
+            result = process_pending(settings)
+        except (OSError, IntegrityError) as exc:
+            result = {"state": "failed", "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
         if result:
             print(json.dumps(result, ensure_ascii=False), flush=True)
-        time.sleep(RETRY_SECONDS if result and result["state"] == "failed" else POLL_SECONDS)
+        if result and result["state"] == "failed":
+            time.sleep(retry)
+            retry = min(retry * 2, MAX_RETRY_SECONDS)
+        else:
+            retry = RETRY_SECONDS
+            time.sleep(POLL_SECONDS)
 
 
 def main():

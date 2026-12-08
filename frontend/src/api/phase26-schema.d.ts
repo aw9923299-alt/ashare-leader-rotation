@@ -246,7 +246,7 @@ export interface components {
              * Reason
              * @enum {string}
              */
-            reason: "missing_quote" | "suspended" | "limit_up" | "limit_down" | "below_lot" | "insufficient_cash" | "liquidity_cap";
+            reason: "missing_quote" | "suspended" | "limit_up" | "limit_down" | "below_lot" | "insufficient_cash" | "liquidity_cap" | "t1_locked";
             /** Detail */
             detail: string;
         };
@@ -292,6 +292,24 @@ export interface components {
             benchmark_nav_norm: number | null;
             /** Drawdown Pct */
             drawdown_pct: number;
+        };
+        /** PaperConflict */
+        PaperConflict: {
+            /**
+             * Code
+             * @constant
+             */
+            code: "conflict";
+            /** Message */
+            message: string;
+            detail: components["schemas"]["PaperConflictDetail"];
+        };
+        /** PaperConflictDetail */
+        PaperConflictDetail: {
+            /** Message */
+            message: string;
+            /** Blockers */
+            blockers: components["schemas"]["PaperBlocker"][];
         };
         /** PaperContribution */
         PaperContribution: {
@@ -425,7 +443,7 @@ export interface components {
              * Reason
              * @enum {string}
              */
-            reason: "initial_build" | "model_signal" | "auto_sync" | "manual_override";
+            reason: "initial_build" | "model_signal" | "auto_sync" | "manual_override" | "delist_settlement";
             /** Created At */
             created_at: string;
         };
@@ -634,6 +652,8 @@ export interface components {
             holding_count: number;
             /** Weak Bond Active */
             weak_bond_active: boolean;
+            /** Is Provisional */
+            is_provisional: boolean;
         };
         /** PaperPatch */
         PaperPatch: {
@@ -680,6 +700,12 @@ export interface components {
             last_synced_day: string | null;
             /** Auto Rebalance */
             auto_rebalance: boolean;
+            /** Auto Rebalance Since */
+            auto_rebalance_since: string | null;
+            /** Official Reference Capital Rmb */
+            official_reference_capital_rmb: number;
+            /** Official Reference Note */
+            official_reference_note: string | null;
             /**
              * Slippage Mode
              * @enum {string}
@@ -1509,7 +1535,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["PaperConflict"];
                 };
             };
             /** @description Unprocessable Entity */

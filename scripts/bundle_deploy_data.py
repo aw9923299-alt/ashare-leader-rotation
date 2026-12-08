@@ -22,6 +22,7 @@ BUNDLE_MANIFEST = "deploy_bundle_manifest.json"
 SIGNED_MANIFEST = "reports/phase7c_hardening/phase7c_manifest.json"
 SIGNED_LEDGER = Path("reports/phase7a_service_shadow/shadow_v7a.sqlite3")
 RUNTIME_DIR = Path("deploy-runtime/shadow")
+PAPER_LEDGER = "paper/paper_portfolios.sqlite3"
 RUNTIME_SUBDIRS = ("daypacks", "factor_staging", "raw", "collection_status")
 RUNTIME_FILES = (
     "phase7a_manifest.json", "last_collection_status.json", "shadow_status.json",
@@ -123,13 +124,21 @@ def export_bundle(root, destination, include_runtime=False):
             original_db = safe_path(source, SIGNED_LEDGER.name)
             if not original_db.is_file():
                 raise FileNotFoundError(SIGNED_LEDGER.name)
-            # SQLite backup incorporates committed WAL pages into a standalone database.
-            db = work/SIGNED_LEDGER.name
-            with closing(sqlite3.connect(original_db.as_uri()+"?mode=ro", uri=True)) as original:
-                with closing(sqlite3.connect(db)) as snapshot:
-                    original.backup(snapshot)
-                    snapshot.execute("PRAGMA journal_mode=DELETE")
-            sources[(RUNTIME_DIR/db.name).as_posix()] = db
+            paper_db = safe_path(source, PAPER_LEDGER)
+            databases = {SIGNED_LEDGER.name: original_db}
+            if paper_db.is_file():
+                databases[PAPER_LEDGER] = paper_db
+            if destination in databases.values():
+                raise ValueError("Bundle output must be separate from runtime databases")
+            for name, original_path in databases.items():
+                # Online backup includes committed WAL pages in the standalone snapshot.
+                db = work / name
+                db.parent.mkdir(exist_ok=True)
+                with closing(sqlite3.connect(original_path.as_uri()+"?mode=ro", uri=True)) as original:
+                    with closing(sqlite3.connect(db)) as snapshot:
+                        original.backup(snapshot)
+                        snapshot.execute("PRAGMA journal_mode=DELETE")
+                sources[(RUNTIME_DIR / name).as_posix()] = db
             sources.update(((RUNTIME_DIR/name).as_posix(), path) for name, path in runtime_sources(source))
             if destination in sources.values():
                 raise ValueError("Bundle output must be separate from runtime assets")

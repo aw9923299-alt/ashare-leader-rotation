@@ -14,7 +14,7 @@ PaperStatus = Literal["active", "archived"]
 PaperSlippage = Literal["l3_2bp", "stress_7bp"]
 PaperAsset = Literal["stock", "etf"]
 PaperSide = Literal["BUY", "SELL"]
-PaperReason = Literal["initial_build", "model_signal", "auto_sync", "manual_override"]
+PaperReason = Literal["initial_build", "model_signal", "auto_sync", "manual_override", "delist_settlement"]
 PaperName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 PAPER_CODE = r"^[0-9]{6}\.(SH|SZ|BJ)$"
 
@@ -135,6 +135,9 @@ class PaperPortfolio(PaperResponse):
     start_day: date
     last_synced_day: date | None
     auto_rebalance: bool
+    auto_rebalance_since: date | None
+    official_reference_capital_rmb: int
+    official_reference_note: str | None
     slippage_mode: PaperSlippage
     status: PaperStatus
     is_default_suite: bool
@@ -168,8 +171,19 @@ class PaperBlocker(BaseModel):
     code: str
     side: PaperSide
     reason: Literal["missing_quote", "suspended", "limit_up", "limit_down", "below_lot",
-                    "insufficient_cash", "liquidity_cap"]
+                    "insufficient_cash", "liquidity_cap", "t1_locked"]
     detail: str
+
+
+class PaperConflictDetail(BaseModel):
+    message: str
+    blockers: list[PaperBlocker]
+
+
+class PaperConflict(BaseModel):
+    code: Literal["conflict"]
+    message: str
+    detail: PaperConflictDetail
 
 
 class PaperPreview(PaperResponse):
@@ -233,6 +247,7 @@ class PaperNav(BaseModel):
     turnover_cents: int
     holding_count: int
     weak_bond_active: bool
+    is_provisional: bool
 
 
 class PaperPosition(BaseModel):

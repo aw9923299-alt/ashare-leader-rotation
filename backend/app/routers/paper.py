@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import Response
 
 from ..phase26_schemas import (
-    PaperAnalytics, PaperCompare, PaperCreate, PaperDeleted, PaperFills, PaperModels, PaperMutation,
+    PaperAnalytics, PaperCompare, PaperConflict, PaperCreate, PaperDeleted, PaperFills, PaperModels, PaperMutation,
     PaperPatch, PaperPortfolio, PaperPreview, PaperRebalanceRequest, PaperSync,
     Phase26BootstrapDefaultRequest, Phase26BootstrapDefaultResponse,
 )
@@ -65,7 +65,8 @@ def preview(request: Request, portfolio_id: str, payload: PaperRebalanceRequest 
 
 
 @router.post("/portfolios/{portfolio_id}/rebalance", response_model=PaperPreview,
-             operation_id="executePaperRebalance", **WRITE)
+             operation_id="executePaperRebalance", dependencies=WRITE["dependencies"],
+             responses=WRITE["responses"] | {409: {"model": Error | PaperConflict}})
 def rebalance(request: Request, portfolio_id: str, payload: PaperRebalanceRequest | None = None):
     return service.rebalance(request.app.state.settings, portfolio_id, payload or PaperRebalanceRequest(), execute=True)
 

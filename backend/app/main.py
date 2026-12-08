@@ -135,7 +135,14 @@ def create_app(settings=None):
     @app.exception_handler(HTTPException)
     async def http_error(request, exc):
         code = {403:"forbidden",404:"not_found",409:"conflict"}.get(exc.status_code,"http_error")
+        if isinstance(exc.detail, dict) and request.url.path.startswith("/api/v1/paper/"):
+            return JSONResponse(status_code=exc.status_code,
+                                content={"code": code, "message": exc.detail["message"], "detail": exc.detail})
         return _error(exc.status_code,code,str(exc.detail))
+
+    @app.exception_handler(sqlite3.IntegrityError)
+    async def sqlite_conflict(request, exc):
+        return _error(409, "conflict", "数据库记录冲突，请刷新后重试")
 
     @app.exception_handler(Busy)
     async def busy(request,exc):
