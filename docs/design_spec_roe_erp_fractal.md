@@ -1,5 +1,7 @@
 # 设计规范：路线 A（行业中性盈利质量）与路线 C（ERP 底部解锁阀及严格确认分型止损）数学定义
 
+> 只读修订索引：[PR #28 实施补遗 v1.1](design_spec_roe_erp_fractal_addendum_v1_1.md)。
+
 - **文档状态**：`DRAFT / PRE-REGISTERED MATH SPEC`（事前锁定设计规范，仅归档定义，暂不改动现役策略参数）
 - **适用范围**：`PIT300_ex688`（及后续 `PIT500 / PIT800` 扩池）L3 真实摩擦研究层（`research/v2` / `v3`）
 - **隔离声明**：本规范严禁触碰冻结引擎（`engine.py`、`offline/engine.js`）、历史 OpenAPI 契约及既有签发账本；所有研究脚本须在 `forbid_http()`、`market_http_requests == 0` 条件下通过因果不变量测试，并在 `IS (2016-01-04 ~ 2023-01-20)` 唯一落锁、`OOS (2023-01-21 ~ 2026-11-20)` 只读一次加 200 次 20 日块配对置换裁决。
