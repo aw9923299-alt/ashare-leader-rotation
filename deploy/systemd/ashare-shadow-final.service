@@ -7,5 +7,6 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 WorkingDirectory=/opt/ashare-leader-rotation
+ExecStartPre=-/usr/bin/docker compose up -d --no-deps --no-build paper-sync
 ExecStart=/usr/bin/docker compose run --rm --no-deps worker DailyAll --notify-on-pending
 SuccessExitStatus=10

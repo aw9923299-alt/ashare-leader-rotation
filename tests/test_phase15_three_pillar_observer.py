@@ -1,6 +1,7 @@
 """Phase 15 accepts only local evidence and mocked market transport."""
 from collections import defaultdict
 from contextlib import closing
+from builtins import __import__ as python_import
 import csv
 from hashlib import sha256
 from dataclasses import replace
@@ -42,6 +43,30 @@ LEGACY_BOOK_SHA256 = {
 
 
 class V3SignedReplay(unittest.TestCase):
+    def test_observer_replay_does_not_import_the_research_lake(self):
+        days = ["2026-11-26", "2026-11-27", "2026-11-30"]
+        codes = (*fs.ETF, observer.BOND)
+        market = SimpleNamespace(days=days, month_end=(),
+                                 etf=SimpleNamespace(codes=codes, adjusted=np.ones((3, len(codes))),
+                                                     opened=np.ones((3, len(codes)), dtype=bool)))
+
+        def runtime_import(name, *args, **kwargs):
+            if name.startswith(("research.lake", "research.v2.phase25a_zero_http_audit")):
+                raise ModuleNotFoundError("research packages absent from cockpit runtime")
+            return python_import(name, *args, **kwargs)
+
+        def defense_replay(*args, attack_override=None):
+            if attack_override is not None:
+                self.assertEqual(attack_override(0, .5, (0,)), (codes.index(observer.BOND),))
+                self.assertEqual(attack_override(1, 1., (0,)), (0,))
+            return {"closing_positions": []}
+
+        with patch("builtins.__import__", side_effect=runtime_import), patch.object(
+                observer, "defense_replay", side_effect=defense_replay), patch.object(
+                observer, "macro_replay", return_value={}), patch.object(observer, "blend", side_effect=lambda *_: {}):
+            books = observer.simulate(market, (days[0], days[1]), {}, {0: (0,), 2: (1,)}, ())
+        self.assertEqual(set(route for route, _ in books), set(observer.ROUTES))
+
     def test_v3_matches_s0_and_switches_at_the_next_open(self):
         path = ROOT / "reports/three_pillar_v3_stress/daily_books.csv.gz"
         verdict = json.loads(path.with_name("verdict.json").read_text(encoding="utf-8"))

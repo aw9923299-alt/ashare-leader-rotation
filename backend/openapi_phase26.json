@@ -1,0 +1,3412 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Phase 26 Paper Trading",
+    "version": "26.0"
+  },
+  "paths": {
+    "/api/v1/paper/models": {
+      "get": {
+        "tags": [
+          "Paper Trading"
+        ],
+        "summary": "Models",
+        "operationId": "getPaperModels",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperModels"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/paper/portfolios": {
+      "get": {
+        "tags": [
+          "Paper Trading"
+        ],
+        "summary": "Portfolios",
+        "operationId": "getPaperPortfolios",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "archived",
+                "all"
+              ],
+              "type": "string",
+              "default": "active",
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PaperPortfolio"
+                  },
+                  "title": "Response Getpaperportfolios"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Paper Trading"
+        ],
+        "summary": "Create",
+        "operationId": "createPaperPortfolio",
+        "parameters": [
+          {
+            "name": "x-shadow-ops",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Shadow-Ops"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaperCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperMutation"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/paper/portfolios/bootstrap-default": {
+      "post": {
+        "tags": [
+          "Paper Trading"
+        ],
+        "summary": "Bootstrap Default",
+        "operationId": "bootstrapDefaultPaperPortfolios",
+        "parameters": [
+          {
+            "name": "x-shadow-ops",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Shadow-Ops"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Phase26BootstrapDefaultRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Phase26BootstrapDefaultResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/paper/portfolios/{portfolio_id}": {
+      "patch": {
+        "tags": [
+          "Paper Trading"
+        ],
+        "summary": "Patch",
+        "operationId": "patchPaperPortfolio",
+        "parameters": [
+          {
+            "name": "portfolio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Portfolio Id"
+            }
+          },
+          {
+            "name": "x-shadow-ops",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Shadow-Ops"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaperPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperMutation"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Paper Trading"
+        ],
+        "summary": "Delete",
+        "operationId": "deletePaperPortfolio",
+        "parameters": [
+          {
+            "name": "portfolio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Portfolio Id"
+            }
+          },
+          {
+            "name": "x-shadow-ops",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Shadow-Ops"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperDeleted"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/paper/portfolios/{portfolio_id}/rebalance-preview": {
+      "post": {
+        "tags": [
+          "Paper Trading"
+        ],
+        "summary": "Preview",
+        "operationId": "previewPaperRebalance",
+        "parameters": [
+          {
+            "name": "portfolio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Portfolio Id"
+            }
+          },
+          {
+            "name": "x-shadow-ops",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Shadow-Ops"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PaperRebalanceRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/paper/portfolios/{portfolio_id}/rebalance": {
+      "post": {
+        "tags": [
+          "Paper Trading"
+        ],
+        "summary": "Rebalance",
+        "operationId": "executePaperRebalance",
+        "parameters": [
+          {
+            "name": "portfolio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Portfolio Id"
+            }
+          },
+          {
+            "name": "x-shadow-ops",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Shadow-Ops"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PaperRebalanceRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/paper/sync": {
+      "post": {
+        "tags": [
+          "Paper Trading"
+        ],
+        "summary": "Sync",
+        "operationId": "syncPaperPortfolios",
+        "parameters": [
+          {
+            "name": "x-shadow-ops",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Shadow-Ops"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperSync"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/paper/portfolios/{portfolio_id}/analytics": {
+      "get": {
+        "tags": [
+          "Paper Trading"
+        ],
+        "summary": "Analytics",
+        "operationId": "getPaperAnalytics",
+        "parameters": [
+          {
+            "name": "portfolio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Portfolio Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperAnalytics"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/api/v1/paper/portfolios/{portfolio_id}/fills": {
+      "get": {
+        "tags": [
+          "Paper Trading"
+        ],
+        "summary": "Fills",
+        "operationId": "getPaperFills",
+        "parameters": [
+          {
+            "name": "portfolio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Portfolio Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "type": "string",
+              "default": "json",
+              "title": "Format"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperFills"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/api/v1/paper/compare": {
+      "get": {
+        "tags": [
+          "Paper Trading"
+        ],
+        "summary": "Compare",
+        "operationId": "comparePaperPortfolios",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 600,
+              "title": "Ids"
+            }
+          },
+          {
+            "name": "align",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "common",
+                "inception"
+              ],
+              "type": "string",
+              "default": "common",
+              "title": "Align"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperCompare"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "Error"
+      },
+      "PaperAnalytics": {
+        "properties": {
+          "market_http_requests": {
+            "type": "integer",
+            "const": 0,
+            "title": "Market Http Requests",
+            "default": 0
+          },
+          "portfolio": {
+            "$ref": "#/components/schemas/PaperPortfolio"
+          },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/PaperPosition"
+            },
+            "type": "array",
+            "title": "Positions"
+          },
+          "curve": {
+            "items": {
+              "$ref": "#/components/schemas/PaperNav"
+            },
+            "type": "array",
+            "title": "Curve"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/PaperMetrics"
+          },
+          "fifo": {
+            "$ref": "#/components/schemas/PaperFIFO"
+          },
+          "tracking": {
+            "$ref": "#/components/schemas/PaperTracking"
+          },
+          "assets": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Assets"
+          },
+          "industries": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Industries"
+          },
+          "monthly": {
+            "items": {
+              "$ref": "#/components/schemas/PaperMonth"
+            },
+            "type": "array",
+            "title": "Monthly"
+          },
+          "top": {
+            "items": {
+              "$ref": "#/components/schemas/PaperContribution"
+            },
+            "type": "array",
+            "title": "Top"
+          },
+          "bottom": {
+            "items": {
+              "$ref": "#/components/schemas/PaperContribution"
+            },
+            "type": "array",
+            "title": "Bottom"
+          }
+        },
+        "type": "object",
+        "required": [
+          "portfolio",
+          "positions",
+          "curve",
+          "metrics",
+          "fifo",
+          "tracking",
+          "assets",
+          "industries",
+          "monthly",
+          "top",
+          "bottom"
+        ],
+        "title": "PaperAnalytics"
+      },
+      "PaperAnchor": {
+        "properties": {
+          "first": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First"
+          },
+          "last": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last"
+          },
+          "sessions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sessions"
+          },
+          "cagr_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cagr Pct"
+          },
+          "max_dd_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Dd Pct"
+          },
+          "calmar": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calmar"
+          }
+        },
+        "type": "object",
+        "title": "PaperAnchor"
+      },
+      "PaperBlocker": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "BUY",
+              "SELL"
+            ],
+            "title": "Side"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "missing_quote",
+              "suspended",
+              "limit_up",
+              "limit_down",
+              "below_lot",
+              "insufficient_cash",
+              "liquidity_cap"
+            ],
+            "title": "Reason"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "side",
+          "reason",
+          "detail"
+        ],
+        "title": "PaperBlocker"
+      },
+      "PaperCompare": {
+        "properties": {
+          "market_http_requests": {
+            "type": "integer",
+            "const": 0,
+            "title": "Market Http Requests",
+            "default": 0
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "common",
+              "inception"
+            ],
+            "title": "Align"
+          },
+          "common_start_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Common Start Day"
+          },
+          "common_end_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Common End Day"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PaperCompareItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "align",
+          "common_start_day",
+          "common_end_day",
+          "items"
+        ],
+        "title": "PaperCompare"
+      },
+      "PaperCompareItem": {
+        "properties": {
+          "portfolio": {
+            "$ref": "#/components/schemas/PaperPortfolio"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/PaperMetrics"
+          },
+          "curve": {
+            "items": {
+              "$ref": "#/components/schemas/PaperComparePoint"
+            },
+            "type": "array",
+            "title": "Curve"
+          },
+          "official_gap_bp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Gap Bp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "portfolio",
+          "metrics",
+          "curve",
+          "official_gap_bp"
+        ],
+        "title": "PaperCompareItem"
+      },
+      "PaperComparePoint": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "nav_norm": {
+            "type": "number",
+            "title": "Nav Norm"
+          },
+          "benchmark_nav_norm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark Nav Norm"
+          },
+          "drawdown_pct": {
+            "type": "number",
+            "title": "Drawdown Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "nav_norm",
+          "benchmark_nav_norm",
+          "drawdown_pct"
+        ],
+        "title": "PaperComparePoint"
+      },
+      "PaperContribution": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "realized_pnl_cents": {
+            "type": "integer",
+            "title": "Realized Pnl Cents"
+          },
+          "unrealized_pnl_cents": {
+            "type": "integer",
+            "title": "Unrealized Pnl Cents"
+          },
+          "total_pnl_cents": {
+            "type": "integer",
+            "title": "Total Pnl Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "realized_pnl_cents",
+          "unrealized_pnl_cents",
+          "total_pnl_cents"
+        ],
+        "title": "PaperContribution"
+      },
+      "PaperCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "model_key": {
+            "type": "string",
+            "enum": [
+              "THREE_PILLAR_V3",
+              "THREE_PILLAR_60_40",
+              "THREE_PILLAR_50_50",
+              "MACRO_GNB_SHARPE_INVVOL",
+              "E4M",
+              "DEF50",
+              "V5",
+              "C3"
+            ],
+            "title": "Model Key"
+          },
+          "benchmark_key": {
+            "type": "string",
+            "const": "CSI300_Index",
+            "title": "Benchmark Key",
+            "default": "CSI300_Index"
+          },
+          "initial_cash_cents": {
+            "type": "integer",
+            "maximum": 100000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Initial Cash Cents"
+          },
+          "start_mode": {
+            "type": "string",
+            "enum": [
+              "latest",
+              "backfill"
+            ],
+            "title": "Start Mode",
+            "default": "latest"
+          },
+          "start_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Day"
+          },
+          "auto_rebalance": {
+            "type": "boolean",
+            "title": "Auto Rebalance",
+            "default": false
+          },
+          "execute_immediately": {
+            "type": "boolean",
+            "title": "Execute Immediately",
+            "default": false
+          },
+          "slippage_mode": {
+            "type": "string",
+            "enum": [
+              "l3_2bp",
+              "stress_7bp"
+            ],
+            "title": "Slippage Mode",
+            "default": "l3_2bp"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "model_key",
+          "initial_cash_cents"
+        ],
+        "title": "PaperCreate"
+      },
+      "PaperDeleted": {
+        "properties": {
+          "market_http_requests": {
+            "type": "integer",
+            "const": 0,
+            "title": "Market Http Requests",
+            "default": 0
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "PaperDeleted"
+      },
+      "PaperFIFO": {
+        "properties": {
+          "closed_trades": {
+            "type": "integer",
+            "title": "Closed Trades"
+          },
+          "trade_win_rate_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Win Rate Pct"
+          },
+          "profit_loss_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profit Loss Ratio"
+          },
+          "avg_holding_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Holding Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "closed_trades",
+          "trade_win_rate_pct",
+          "profit_loss_ratio",
+          "avg_holding_days"
+        ],
+        "title": "PaperFIFO"
+      },
+      "PaperFill": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "asset_class": {
+            "type": "string",
+            "enum": [
+              "stock",
+              "etf"
+            ],
+            "title": "Asset Class"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "BUY",
+              "SELL"
+            ],
+            "title": "Side"
+          },
+          "shares": {
+            "type": "integer",
+            "title": "Shares"
+          },
+          "price_ticks": {
+            "type": "integer",
+            "title": "Price Ticks"
+          },
+          "reference_price_ticks": {
+            "type": "integer",
+            "title": "Reference Price Ticks"
+          },
+          "gross_cents": {
+            "type": "integer",
+            "title": "Gross Cents"
+          },
+          "commission_cents": {
+            "type": "integer",
+            "title": "Commission Cents"
+          },
+          "stamp_cents": {
+            "type": "integer",
+            "title": "Stamp Cents"
+          },
+          "transfer_fee_cents": {
+            "type": "integer",
+            "title": "Transfer Fee Cents"
+          },
+          "slippage_cents": {
+            "type": "integer",
+            "title": "Slippage Cents"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "portfolio_id": {
+            "type": "string",
+            "title": "Portfolio Id"
+          },
+          "signal_day": {
+            "type": "string",
+            "format": "date",
+            "title": "Signal Day"
+          },
+          "trade_day": {
+            "type": "string",
+            "format": "date",
+            "title": "Trade Day"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "initial_build",
+              "model_signal",
+              "auto_sync",
+              "manual_override"
+            ],
+            "title": "Reason"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "asset_class",
+          "side",
+          "shares",
+          "price_ticks",
+          "reference_price_ticks",
+          "gross_cents",
+          "commission_cents",
+          "stamp_cents",
+          "transfer_fee_cents",
+          "slippage_cents",
+          "id",
+          "portfolio_id",
+          "signal_day",
+          "trade_day",
+          "reason",
+          "created_at"
+        ],
+        "title": "PaperFill"
+      },
+      "PaperFills": {
+        "properties": {
+          "market_http_requests": {
+            "type": "integer",
+            "const": 0,
+            "title": "Market Http Requests",
+            "default": 0
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PaperFill"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "offset",
+          "limit",
+          "has_more"
+        ],
+        "title": "PaperFills"
+      },
+      "PaperLeg": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "asset_class": {
+            "type": "string",
+            "enum": [
+              "stock",
+              "etf"
+            ],
+            "title": "Asset Class"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "BUY",
+              "SELL"
+            ],
+            "title": "Side"
+          },
+          "shares": {
+            "type": "integer",
+            "title": "Shares"
+          },
+          "price_ticks": {
+            "type": "integer",
+            "title": "Price Ticks"
+          },
+          "reference_price_ticks": {
+            "type": "integer",
+            "title": "Reference Price Ticks"
+          },
+          "gross_cents": {
+            "type": "integer",
+            "title": "Gross Cents"
+          },
+          "commission_cents": {
+            "type": "integer",
+            "title": "Commission Cents"
+          },
+          "stamp_cents": {
+            "type": "integer",
+            "title": "Stamp Cents"
+          },
+          "transfer_fee_cents": {
+            "type": "integer",
+            "title": "Transfer Fee Cents"
+          },
+          "slippage_cents": {
+            "type": "integer",
+            "title": "Slippage Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "asset_class",
+          "side",
+          "shares",
+          "price_ticks",
+          "reference_price_ticks",
+          "gross_cents",
+          "commission_cents",
+          "stamp_cents",
+          "transfer_fee_cents",
+          "slippage_cents"
+        ],
+        "title": "PaperLeg"
+      },
+      "PaperMetrics": {
+        "properties": {
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          },
+          "short_sample": {
+            "type": "boolean",
+            "title": "Short Sample"
+          },
+          "sample_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Note"
+          },
+          "total_return_pct": {
+            "type": "number",
+            "title": "Total Return Pct"
+          },
+          "cagr_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cagr Pct"
+          },
+          "max_drawdown_pct": {
+            "type": "number",
+            "title": "Max Drawdown Pct"
+          },
+          "max_drawdown_start_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Drawdown Start Day"
+          },
+          "max_drawdown_end_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Drawdown End Day"
+          },
+          "calmar": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calmar"
+          },
+          "sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sharpe"
+          },
+          "sortino": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sortino"
+          },
+          "annual_volatility_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Volatility Pct"
+          },
+          "annual_oneway_turnover_pct": {
+            "type": "number",
+            "title": "Annual Oneway Turnover Pct"
+          },
+          "fee_cents": {
+            "type": "integer",
+            "title": "Fee Cents"
+          },
+          "slippage_cents": {
+            "type": "integer",
+            "title": "Slippage Cents"
+          },
+          "fee_initial_pct": {
+            "type": "number",
+            "title": "Fee Initial Pct"
+          },
+          "fee_average_nav_pct": {
+            "type": "number",
+            "title": "Fee Average Nav Pct"
+          },
+          "slippage_initial_pct": {
+            "type": "number",
+            "title": "Slippage Initial Pct"
+          },
+          "slippage_average_nav_pct": {
+            "type": "number",
+            "title": "Slippage Average Nav Pct"
+          },
+          "cumulative_excess_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cumulative Excess Pct"
+          },
+          "annual_excess_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Excess Pct"
+          },
+          "information_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Information Ratio"
+          },
+          "daily_win_rate_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Win Rate Pct"
+          },
+          "monthly_win_rate_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Win Rate Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessions",
+          "short_sample",
+          "sample_note",
+          "total_return_pct",
+          "cagr_pct",
+          "max_drawdown_pct",
+          "max_drawdown_start_day",
+          "max_drawdown_end_day",
+          "calmar",
+          "sharpe",
+          "sortino",
+          "annual_volatility_pct",
+          "annual_oneway_turnover_pct",
+          "fee_cents",
+          "slippage_cents",
+          "fee_initial_pct",
+          "fee_average_nav_pct",
+          "slippage_initial_pct",
+          "slippage_average_nav_pct",
+          "cumulative_excess_pct",
+          "annual_excess_pct",
+          "information_ratio",
+          "daily_win_rate_pct",
+          "monthly_win_rate_pct"
+        ],
+        "title": "PaperMetrics"
+      },
+      "PaperModel": {
+        "properties": {
+          "market_http_requests": {
+            "type": "integer",
+            "const": 0,
+            "title": "Market Http Requests",
+            "default": 0
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "THREE_PILLAR_V3",
+              "THREE_PILLAR_60_40",
+              "THREE_PILLAR_50_50",
+              "MACRO_GNB_SHARPE_INVVOL",
+              "E4M",
+              "DEF50",
+              "V5",
+              "C3"
+            ],
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "risk_label": {
+            "type": "string",
+            "title": "Risk Label"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "recommended": {
+            "type": "boolean",
+            "title": "Recommended"
+          },
+          "in_default_comparison": {
+            "type": "boolean",
+            "title": "In Default Comparison"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "latest_signal_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Signal Day"
+          },
+          "next_open_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Open Day"
+          },
+          "history_start_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History Start Day"
+          },
+          "history_end_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History End Day"
+          },
+          "target_positions": {
+            "items": {
+              "$ref": "#/components/schemas/PaperTarget"
+            },
+            "type": "array",
+            "title": "Target Positions"
+          },
+          "weak_bond_active": {
+            "type": "boolean",
+            "title": "Weak Bond Active"
+          },
+          "anchors": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PaperAnchor"
+            },
+            "type": "object",
+            "title": "Anchors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "category",
+          "risk_label",
+          "description",
+          "recommended",
+          "in_default_comparison",
+          "available",
+          "unavailable_reason",
+          "latest_signal_day",
+          "next_open_day",
+          "history_start_day",
+          "history_end_day",
+          "target_positions",
+          "weak_bond_active",
+          "anchors"
+        ],
+        "title": "PaperModel"
+      },
+      "PaperModels": {
+        "properties": {
+          "market_http_requests": {
+            "type": "integer",
+            "const": 0,
+            "title": "Market Http Requests",
+            "default": 0
+          },
+          "default_comparison_models": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "THREE_PILLAR_V3",
+                "THREE_PILLAR_60_40",
+                "THREE_PILLAR_50_50",
+                "MACRO_GNB_SHARPE_INVVOL",
+                "E4M",
+                "DEF50",
+                "V5",
+                "C3"
+              ]
+            },
+            "type": "array",
+            "title": "Default Comparison Models"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PaperModel"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "default_comparison_models",
+          "items"
+        ],
+        "title": "PaperModels"
+      },
+      "PaperMonth": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "return_pct": {
+            "type": "number",
+            "title": "Return Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "return_pct"
+        ],
+        "title": "PaperMonth"
+      },
+      "PaperMutation": {
+        "properties": {
+          "market_http_requests": {
+            "type": "integer",
+            "const": 0,
+            "title": "Market Http Requests",
+            "default": 0
+          },
+          "portfolio": {
+            "$ref": "#/components/schemas/PaperPortfolio"
+          },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaperPreview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "portfolio"
+        ],
+        "title": "PaperMutation"
+      },
+      "PaperNav": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "nav_cents": {
+            "type": "integer",
+            "title": "Nav Cents"
+          },
+          "cash_cents": {
+            "type": "integer",
+            "title": "Cash Cents"
+          },
+          "holdings_value_cents": {
+            "type": "integer",
+            "title": "Holdings Value Cents"
+          },
+          "daily_return": {
+            "type": "number",
+            "title": "Daily Return"
+          },
+          "benchmark_nav_norm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark Nav Norm"
+          },
+          "official_model_nav_norm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Model Nav Norm"
+          },
+          "turnover_cents": {
+            "type": "integer",
+            "title": "Turnover Cents"
+          },
+          "holding_count": {
+            "type": "integer",
+            "title": "Holding Count"
+          },
+          "weak_bond_active": {
+            "type": "boolean",
+            "title": "Weak Bond Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "nav_cents",
+          "cash_cents",
+          "holdings_value_cents",
+          "daily_return",
+          "benchmark_nav_norm",
+          "official_model_nav_norm",
+          "turnover_cents",
+          "holding_count",
+          "weak_bond_active"
+        ],
+        "title": "PaperNav"
+      },
+      "PaperPatch": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "auto_rebalance": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Rebalance"
+          },
+          "slippage_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "l3_2bp",
+                  "stress_7bp"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slippage Mode"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "archived"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PaperPatch"
+      },
+      "PaperPortfolio": {
+        "properties": {
+          "market_http_requests": {
+            "type": "integer",
+            "const": 0,
+            "title": "Market Http Requests",
+            "default": 0
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "model_key": {
+            "type": "string",
+            "enum": [
+              "THREE_PILLAR_V3",
+              "THREE_PILLAR_60_40",
+              "THREE_PILLAR_50_50",
+              "MACRO_GNB_SHARPE_INVVOL",
+              "E4M",
+              "DEF50",
+              "V5",
+              "C3"
+            ],
+            "title": "Model Key"
+          },
+          "benchmark_key": {
+            "type": "string",
+            "title": "Benchmark Key"
+          },
+          "initial_cash_cents": {
+            "type": "integer",
+            "title": "Initial Cash Cents"
+          },
+          "cash_cents": {
+            "type": "integer",
+            "title": "Cash Cents"
+          },
+          "start_day": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Day"
+          },
+          "last_synced_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Synced Day"
+          },
+          "auto_rebalance": {
+            "type": "boolean",
+            "title": "Auto Rebalance"
+          },
+          "slippage_mode": {
+            "type": "string",
+            "enum": [
+              "l3_2bp",
+              "stress_7bp"
+            ],
+            "title": "Slippage Mode"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status"
+          },
+          "is_default_suite": {
+            "type": "boolean",
+            "title": "Is Default Suite"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          },
+          "nav_cents": {
+            "type": "integer",
+            "title": "Nav Cents"
+          },
+          "total_return_pct": {
+            "type": "number",
+            "title": "Total Return Pct"
+          },
+          "max_drawdown_pct": {
+            "type": "number",
+            "title": "Max Drawdown Pct"
+          },
+          "pending_rebalance": {
+            "type": "boolean",
+            "title": "Pending Rebalance"
+          },
+          "qdii_premium_notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qdii Premium Notice"
+          },
+          "weak_bond_active": {
+            "type": "boolean",
+            "title": "Weak Bond Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "model_key",
+          "benchmark_key",
+          "initial_cash_cents",
+          "cash_cents",
+          "start_day",
+          "last_synced_day",
+          "auto_rebalance",
+          "slippage_mode",
+          "status",
+          "is_default_suite",
+          "notes",
+          "created_at",
+          "updated_at",
+          "nav_cents",
+          "total_return_pct",
+          "max_drawdown_pct",
+          "pending_rebalance",
+          "qdii_premium_notice",
+          "weak_bond_active"
+        ],
+        "title": "PaperPortfolio"
+      },
+      "PaperPosition": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "asset_class": {
+            "type": "string",
+            "enum": [
+              "stock",
+              "etf"
+            ],
+            "title": "Asset Class"
+          },
+          "shares": {
+            "type": "integer",
+            "title": "Shares"
+          },
+          "avg_cost_cents": {
+            "type": "integer",
+            "title": "Avg Cost Cents"
+          },
+          "avg_cost_rmb": {
+            "type": "number",
+            "title": "Avg Cost Rmb"
+          },
+          "updated_day": {
+            "type": "string",
+            "format": "date",
+            "title": "Updated Day"
+          },
+          "last_price_rmb": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Price Rmb"
+          },
+          "mark_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mark Day"
+          },
+          "market_value_cents": {
+            "type": "integer",
+            "title": "Market Value Cents"
+          },
+          "unrealized_pnl_cents": {
+            "type": "integer",
+            "title": "Unrealized Pnl Cents"
+          },
+          "weight_pct": {
+            "type": "number",
+            "title": "Weight Pct"
+          },
+          "in_model_target": {
+            "type": "boolean",
+            "title": "In Model Target"
+          },
+          "industry": {
+            "type": "string",
+            "title": "Industry"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "asset_class",
+          "shares",
+          "avg_cost_cents",
+          "avg_cost_rmb",
+          "updated_day",
+          "last_price_rmb",
+          "mark_day",
+          "market_value_cents",
+          "unrealized_pnl_cents",
+          "weight_pct",
+          "in_model_target",
+          "industry"
+        ],
+        "title": "PaperPosition"
+      },
+      "PaperPreview": {
+        "properties": {
+          "market_http_requests": {
+            "type": "integer",
+            "const": 0,
+            "title": "Market Http Requests",
+            "default": 0
+          },
+          "portfolio_id": {
+            "type": "string",
+            "title": "Portfolio Id"
+          },
+          "signal_day": {
+            "type": "string",
+            "format": "date",
+            "title": "Signal Day"
+          },
+          "trade_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Day"
+          },
+          "next_open_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Open Day"
+          },
+          "preview_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview Token"
+          },
+          "waiting_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting Reason"
+          },
+          "weak_bond_active": {
+            "type": "boolean",
+            "title": "Weak Bond Active"
+          },
+          "diff_legs": {
+            "items": {
+              "$ref": "#/components/schemas/PaperLeg"
+            },
+            "type": "array",
+            "title": "Diff Legs"
+          },
+          "blockers": {
+            "items": {
+              "$ref": "#/components/schemas/PaperBlocker"
+            },
+            "type": "array",
+            "title": "Blockers"
+          },
+          "estimated_cash_after_cents": {
+            "type": "integer",
+            "title": "Estimated Cash After Cents"
+          },
+          "estimated_idle_cash_pct": {
+            "type": "number",
+            "title": "Estimated Idle Cash Pct"
+          },
+          "total_fee_cents": {
+            "type": "integer",
+            "title": "Total Fee Cents"
+          },
+          "total_slippage_cents": {
+            "type": "integer",
+            "title": "Total Slippage Cents"
+          },
+          "qdii_premium_notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qdii Premium Notice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "portfolio_id",
+          "signal_day",
+          "trade_day",
+          "next_open_day",
+          "preview_token",
+          "waiting_reason",
+          "weak_bond_active",
+          "diff_legs",
+          "blockers",
+          "estimated_cash_after_cents",
+          "estimated_idle_cash_pct",
+          "total_fee_cents",
+          "total_slippage_cents",
+          "qdii_premium_notice"
+        ],
+        "title": "PaperPreview"
+      },
+      "PaperRebalanceRequest": {
+        "properties": {
+          "trade_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Day"
+          },
+          "preview_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview Token"
+          },
+          "price_overrides": {
+            "additionalProperties": {
+              "type": "number",
+              "maximum": 1000000.0,
+              "exclusiveMinimum": 0.0
+            },
+            "propertyNames": {
+              "pattern": "^[0-9]{6}\\.(SH|SZ|BJ)$"
+            },
+            "type": "object",
+            "maxProperties": 300,
+            "title": "Price Overrides"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PaperRebalanceRequest"
+      },
+      "PaperSync": {
+        "properties": {
+          "market_http_requests": {
+            "type": "integer",
+            "const": 0,
+            "title": "Market Http Requests",
+            "default": 0
+          },
+          "portfolios_synced": {
+            "type": "integer",
+            "title": "Portfolios Synced"
+          },
+          "fills_written": {
+            "type": "integer",
+            "title": "Fills Written"
+          },
+          "nav_days_written": {
+            "type": "integer",
+            "title": "Nav Days Written"
+          },
+          "skipped": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Skipped"
+          }
+        },
+        "type": "object",
+        "required": [
+          "portfolios_synced",
+          "fills_written",
+          "nav_days_written",
+          "skipped"
+        ],
+        "title": "PaperSync"
+      },
+      "PaperTarget": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "asset_class": {
+            "type": "string",
+            "enum": [
+              "stock",
+              "etf"
+            ],
+            "title": "Asset Class"
+          },
+          "target_weight_pct": {
+            "type": "number",
+            "title": "Target Weight Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "asset_class",
+          "target_weight_pct"
+        ],
+        "title": "PaperTarget"
+      },
+      "PaperTracking": {
+        "properties": {
+          "first_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Day"
+          },
+          "last_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Day"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          },
+          "tracking_error_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tracking Error Pct"
+          },
+          "cumulative_gap_bp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cumulative Gap Bp"
+          },
+          "round_lot_idle_cash_bp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round Lot Idle Cash Bp"
+          },
+          "extra_slippage_override_bp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra Slippage Override Bp"
+          },
+          "delay_missed_bp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delay Missed Bp"
+          },
+          "model_basis_residual_bp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Basis Residual Bp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_day",
+          "last_day",
+          "sessions",
+          "tracking_error_pct",
+          "cumulative_gap_bp",
+          "round_lot_idle_cash_bp",
+          "extra_slippage_override_bp",
+          "delay_missed_bp",
+          "model_basis_residual_bp"
+        ],
+        "title": "PaperTracking"
+      },
+      "Phase26BootstrapDefaultItem": {
+        "properties": {
+          "model_key": {
+            "type": "string",
+            "enum": [
+              "THREE_PILLAR_V3",
+              "THREE_PILLAR_60_40",
+              "THREE_PILLAR_50_50",
+              "MACRO_GNB_SHARPE_INVVOL",
+              "E4M",
+              "DEF50",
+              "V5",
+              "C3"
+            ],
+            "title": "Model Key"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "created",
+              "existing",
+              "skipped_unavailable"
+            ],
+            "title": "Status"
+          },
+          "portfolio_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portfolio Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_key",
+          "status",
+          "portfolio_id",
+          "reason"
+        ],
+        "title": "Phase26BootstrapDefaultItem"
+      },
+      "Phase26BootstrapDefaultRequest": {
+        "properties": {
+          "initial_cash_rmb": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Initial Cash Rmb",
+            "default": 450000
+          },
+          "start_mode": {
+            "type": "string",
+            "enum": [
+              "latest",
+              "backfill"
+            ],
+            "title": "Start Mode",
+            "default": "backfill"
+          },
+          "start_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Day"
+          },
+          "slippage_mode": {
+            "type": "string",
+            "enum": [
+              "l3_2bp",
+              "stress_7bp"
+            ],
+            "title": "Slippage Mode",
+            "default": "l3_2bp"
+          },
+          "auto_rebalance": {
+            "type": "boolean",
+            "title": "Auto Rebalance",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Phase26BootstrapDefaultRequest"
+      },
+      "Phase26BootstrapDefaultResponse": {
+        "properties": {
+          "market_http_requests": {
+            "type": "integer",
+            "const": 0,
+            "title": "Market Http Requests",
+            "default": 0
+          },
+          "created_count": {
+            "type": "integer",
+            "title": "Created Count"
+          },
+          "existing_count": {
+            "type": "integer",
+            "title": "Existing Count"
+          },
+          "skipped_count": {
+            "type": "integer",
+            "title": "Skipped Count"
+          },
+          "start_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Day"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Phase26BootstrapDefaultItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "created_count",
+          "existing_count",
+          "skipped_count",
+          "start_day",
+          "items"
+        ],
+        "title": "Phase26BootstrapDefaultResponse"
+      }
+    }
+  }
+}

@@ -66,6 +66,11 @@ Thumbs.db
 /data/pit_phase9b/.pit.lock
 **/wallet/wallet_user.sqlite3
 **/wallet/wallet_user.sqlite3-*
+**/paper/paper_portfolios.sqlite3
+**/paper/paper_portfolios.sqlite3-*
+**/paper/sync_request.json
+**/paper/sync_status.json
+**/paper/sync_worker.lock
 /reports/phase7a_service_shadow/observer_v12/
 /reports/phase7a_service_shadow/observer_v15/
 /reports/phase7a_service_shadow/observer/

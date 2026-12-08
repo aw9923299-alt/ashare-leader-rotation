@@ -1,5 +1,5 @@
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, ArrowRight, ChartNoAxesCombined, ChevronDown, ClipboardList, Database, FlaskConical, Gauge, Layers3, Plus, Radar, RefreshCw, ShieldCheck, Wallet } from "lucide-react";
+import { Activity, ArrowRight, ChartNoAxesCombined, ChevronDown, ClipboardList, Database, FlaskConical, Gauge, Layers3, Plus, Radar, RefreshCw, ShieldCheck, Wallet, WalletCards } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { healthQuery, type AssetScope } from "./api/queries";
@@ -10,6 +10,7 @@ import { text } from "./utils/format";
 
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const PositionsPage = lazy(() => import("./pages/PositionsPage"));
+const PaperPortfolioPage = lazy(() => import("./pages/PaperPortfolioPage"));
 const RecommendationsPage = lazy(() => import("./pages/RecommendationsPage"));
 const PlansPage = lazy(() => import("./pages/PlansPage"));
 const TicketsPage = lazy(() => import("./pages/TicketsPage"));
@@ -27,6 +28,7 @@ const QuickPositionModal = lazy(() => import("./components/QuickPositionModal"))
 const personalNavigation = [
   {to: "/", title: "总览驾驶舱", icon: Gauge},
   {to: "/positions", title: "我的持仓", icon: Wallet},
+  {to: "/paper", title: "模拟持仓", icon: WalletCards},
   {to: "/recommendations", title: "模型推荐", icon: ChartNoAxesCombined},
   {to: "/plans", title: "交易计划", icon: ClipboardList},
 ] as const;
@@ -139,6 +141,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<DashboardPage />} />
               <Route path="/positions" element={<PositionsPage key={scope} onUpdate={() => setQuick(true)} />} />
+              <Route path="/paper" element={<PaperPortfolioPage />} />
               <Route path="/recommendations" element={<RecommendationsPage selected={security} />} />
               <Route path="/plans" element={<PlansPage />} />
               <Route path="/accuracy" element={<AccuracyPage />} />

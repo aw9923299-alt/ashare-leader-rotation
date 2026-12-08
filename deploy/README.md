@@ -40,7 +40,7 @@ curl --fail http://127.0.0.1:8000/api/v1/health
 
 证书在 Caddy 或 Nginx 层终结。采用 [Caddy 模板](Caddyfile.example) 时，替换域名并按部署环境加载。Nginx 对应配置应主动覆盖 `Host`、`X-Forwarded-Host` 和 `X-Forwarded-Proto`，并指向宿主机 `127.0.0.1:8000`。确实只有受信反代能访问后端时，可设 `PHASE7A_TRUST_PROXY_HEADERS=1`，让运维接口按外部 HTTPS 源核验请求。若需 Uvicorn 记录真实客户端 IP，另设置 `PHASE7A_UVICORN_FORWARDED_ALLOW_IPS` 为后端看到的实际代理 IP。Tailscale 接入可以使用其 HTTPS Serve 并保留同样的回环端口绑定。
 
-在外部运行目录可显式设置 `PHASE7A_SQLITE_WAL=1`。容器共享同一份本机文件系统上的运行目录，SQLite 读连接使用 `mode=ro`，进程仍需要访问 WAL 及共享内存文件。保留已签发的仓库内 SQLite 原库。更换运行账本前停止 cockpit 和 worker。
+在外部运行目录可显式设置 `PHASE7A_SQLITE_WAL=1`。容器共享同一份本机文件系统上的运行目录，SQLite 读连接使用 `mode=ro`，进程仍需要访问 WAL 及共享内存文件。保留已签发的仓库内 SQLite 原库。更换运行账本前停止 cockpit、worker 和 paper-sync。
 
 ## 日常运维
 
@@ -52,7 +52,22 @@ docker compose run --rm --no-deps worker DailyAll --date YYYY-MM-DD
 docker compose run --rm --no-deps worker DailyAll --notify-on-pending
 ```
 
-`DailyAll` 先采集再入账，`Collect` 只采集，`Ingest` 从现有日包入账。计划任务按上海时区运行，日期参数用于明确指定补采日。采集退出码 `10` 表示上游未发布。入账成功后尝试补齐三柱 60/40 侧车，最近核验日及告警见 `observer_v15/sidecar_sync_status.json` 与运维页。侧车退出码独立于主任务。通知脚本用最终业务退出码判断告警，通知送达错误写入标准错误，原业务退出码仍传回计划任务。
+`DailyAll` 先采集再入账，`Collect` 只采集，`Ingest` 从现有日包入账。计划任务按上海时区运行，日期参数用于明确指定补采日。采集退出码 `10` 表示上游未发布。入账成功后尝试补齐三柱 60/40 侧车，最近核验日及告警见 `observer_v15/sidecar_sync_status.json` 与运维页。日更末尾写入模拟仓同步请求并退出，由独立的 `paper-sync` 服务补算盯市和已授权自动调仓。侧车与模拟仓同步各自记录结果，主任务退出码由入账决定。通知脚本用最终业务退出码判断告警，通知送达错误写入标准错误。
+
+### Phase 26 模拟持仓
+
+1. 更新 cockpit 和 worker 到包含 Phase 26 的镜像。保持共享 `SHADOW_RUNTIME_DIR` 指向已有入账会话和侧车的运行目录，容器用户需要能在其中创建 `paper/` 并写入 SQLite WAL。启动 cockpit 时 Compose 同时启动禁网的 `paper-sync`。只运行定时入账的主机可用 `docker compose up -d paper-sync` 单独启动。
+2. 从现有侧车离线刷新 V3，核对输出的 `market_http_requests=0` 和 `xasset_quotes_status`。该命令写入部署运行目录里的观察库。随后在禁网的 `paper-sync` 容器里初始化默认对比库，每仓默认 45 万元，按可用模型的共同历史起点回溯。
+
+   ```bash
+   docker compose run --rm --no-deps --entrypoint python paper-sync -B -X utf8 scripts/run_phase15_observer.py
+   docker compose run --rm --no-deps paper-sync --bootstrap-default --capital 450000 --start-mode backfill
+   ```
+
+3. 用工作台现有认证访问 `/api/v1/paper/models`，确认 V3 与 E4M 为可用，并核对信号日。创建模拟仓要求受认证的可写工作台，公网只读实例可直接查阅已有仓；在授权的可写实例中打开 `/paper` 创建仓位。
+4. 打开 `/paper`，页面默认选中已初始化的活跃默认仓，按模型库顺序比较。CLI 回执列出创建、已存在与跳过明细。行情补齐后重复运行初始化即可补仓，既有活跃默认仓保留原配置。也可在可写工作台点击「一键初始化 6 模型默认对比库」。
+
+日更打印的 `queued` 表示共享运行目录已收到请求。一批连续请求可以合并，消费进程会补齐缺失交易日；重新启动后会续跑尚未确认完成的请求。通过 `docker compose logs paper-sync` 或运行目录的 `paper/sync_status.json` 查看对应 `request_id` 的完成状态，成功回执包含 `market_http_requests=0` 和写入笔数。
 
 Phase 19 在主任务成功后依次运行 `SyncHardData` 与 `SyncCsi800Observer`，同步失败会留下告警并保留主任务的退出码。两步也可单独执行。
 
@@ -76,7 +91,7 @@ python3.11 scripts/notify_shadow_event.py --status-dir deploy-runtime/shadow \
 
 [systemd 模板](systemd/)采用工作日 19:00、20:30 和 22:00 三个时槽，只有 22:00 报告持续待发布。将模板复制到 `/etc/systemd/system/`，修改其中的工作目录和 Docker 路径，执行 `systemctl daemon-reload`，再启用 `ashare-shadow-retry.timer` 和 `ashare-shadow-final.timer`。用 `systemctl list-timers` 核对上海时区下的触发时间，通过 `journalctl -u 'ashare-shadow*.service'` 查看执行情况。
 
-不用容器时，导入运行包后，从环境或进程管理器设置部署变量及仓库外的 `PHASE7A_DIR`。使用已有依赖运行 `bash deploy/run_daily_shadow.sh BuildFrontend`，再用 `bash deploy/run_daily_shadow.sh ServeApi` 启动。其余运维命令同名。独立安装 Python 依赖使用 `deploy/requirements-cloud.txt`。
+不用容器时，导入运行包后，从环境或进程管理器设置部署变量及仓库外的 `PHASE7A_DIR`。使用已有依赖运行 `bash deploy/run_daily_shadow.sh BuildFrontend`，再用 `bash deploy/run_daily_shadow.sh ServeApi` 启动。为日更模拟仓同步，通过进程管理器独立运行 `./.venv/bin/python -B -X utf8 -m scripts.sync_paper_portfolios --worker`，并使用同一个 `PHASE7A_DIR`。其余运维命令同名。独立安装 Python 依赖使用 `deploy/requirements-cloud.txt`。
 
 ## 阿里云 2C4G + Tailscale 异地组网 + 微信调仓推送配置指南
 

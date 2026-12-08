@@ -178,12 +178,13 @@ def simulate(market, span, defense, attack, industries):
     momentum = ETFMomentum(market.etf.adjusted, market.etf.opened)
     schedule = {i: macro_weights(MACRO, momentum, i, market.etf.codes)
                 for i in sorted(market.month_end) if market.days[i] <= span[1]}
-    from research.v2.phase25a_zero_http_audit import umbrella_rules
-
+    # The observer runs only the signed U1_WEAK_BOND branch. Its alternate
+    # research scenarios and research-lake dependencies are unnecessary here.
+    bond = market.etf.codes.index(BOND)
+    if sum(code in fs.ETF for code in market.etf.codes) != len(fs.ETF):
+        raise ValueError("Expected the five signed broad-market ETFs")
     end = bisect_right(market.days, span[1])
-    attack_prefix = {i: picks for i, picks in attack.items() if i < end}
-    rules, _ = umbrella_rules(market, attack_prefix, schedule, end)
-    v3_attack, weak_bond = rules["U1_WEAK_BOND"]
+    v3_attack = {i: picks for i, picks in attack.items() if i < end}
     books = {}
     for capital in CAPITALS:
         macro = macro_replay(market, span, capital, settings, MACRO, schedule)
@@ -198,7 +199,7 @@ def simulate(market, span, defense, attack, industries):
 
         def record_v3_target(signal, active, primary_picks):
             nonlocal comparison
-            v3_picks = weak_bond(signal, active, primary_picks)
+            v3_picks = (bond,) if active == .5 else primary_picks
             comparison = dict(signal_day=market.days[signal], intended_opening_day=market.days[signal + 1],
                               primary_codes=[market.etf.codes[i] for i in primary_picks],
                               v3_codes=[market.etf.codes[i] for i in v3_picks])

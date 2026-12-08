@@ -238,7 +238,8 @@ it("keeps daily links visible, remembers the research disclosure, and expands it
   const initial = mount("/");
   const nav = screen.getByRole("navigation", {name: "主要导航"});
   expect(within(nav).getByRole("group", {name: "个人工作台"})).toBeVisible();
-  expect(within(nav).getAllByRole("link")).toHaveLength(4);
+  expect(within(nav).getByRole("link", {name: "模拟持仓"})).toHaveAttribute("href", "/paper");
+  expect(within(nav).getAllByRole("link")).toHaveLength(5);
   const toggle = within(nav).getByRole("button", {name: /研究与后台/});
   expect(toggle).toHaveAttribute("aria-expanded", "false");
   await userEvent.click(toggle);

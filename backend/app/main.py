@@ -18,7 +18,7 @@ from core.integrity import IntegrityError, require_runtime_guard
 
 from .config import Settings
 from .openapi_contracts import install_openapi_contracts
-from .routers import audit, data_center, health, live, market, observer, ops, research, shadow, tickets, wallet, workbench
+from .routers import audit, data_center, health, live, market, observer, ops, paper, research, shadow, tickets, wallet, workbench
 from .schemas import Error
 from .services.auto_refresh import lifespan
 from .services.execution_guard_service import ExecutionGuard
@@ -156,7 +156,7 @@ def create_app(settings=None):
             log.error("Failed %s (%s)",request.url.path,type(exc).__name__,exc_info=exc)
         return _error(500,"internal_error","unexpected backend error")
 
-    for module in (health,shadow,tickets,research,ops,market,wallet,observer,audit,live,workbench,data_center):
+    for module in (health,shadow,tickets,research,ops,market,wallet,observer,audit,live,workbench,data_center,paper):
         app.include_router(module.router,prefix="/api/v1",
                            responses={422:{"model":Error},503:{"model":Error},500:{"model":Error}})
     install_openapi_contracts(app)
