@@ -1,0 +1,102 @@
+{
+  "checked_on": "2026-12-09",
+  "paper_url": "https://doi.org/10.1016/j.jfineco.2019.03.008",
+  "author_page": "https://fnce.wharton.upenn.edu/profile/stambaug/",
+  "release_page": "https://www.mingshiim.com/database",
+  "release_id": "202610",
+  "workbook": {
+    "file": "CH3_factors_daily_202610.xlsx",
+    "url": "https://www.mingshiim.com/static/CH3_factors_daily_202610.xlsx",
+    "sha256": "fc0f13669e35ae13e793c69bc6726c83416de5fa608f342291be39714d592dd6",
+    "sheet": "Returnseries",
+    "columns": [
+      "date",
+      "rf_dly",
+      "mktrf",
+      "SMB",
+      "VMG"
+    ],
+    "rows": 6499,
+    "first": "2000-01-04",
+    "last": "2026-10-30",
+    "frequency": "daily",
+    "unit": "decimal",
+    "last_modified_http": "Fri, 20 Nov 2026 02:04:15 GMT"
+  },
+  "monthly_crosscheck": {
+    "url": "https://www.mingshiim.com/static/CH3_factors_monthly_202610.xlsx",
+    "sha256": "57291f3702dae934c2564ced2da5837f4d4b64ac24a087a37a789eb4f21615c3",
+    "sheet": "Returnseries",
+    "columns": [
+      "mnthdt",
+      "rf_mon",
+      "mktrf",
+      "SMB",
+      "VMG"
+    ],
+    "rows": 322,
+    "first": "2000-01-31",
+    "last": "2026-10-31",
+    "frequency": "monthly",
+    "unit": "decimal"
+  },
+  "normalized_csv": {
+    "file": "ch3_factors.csv",
+    "sha256": "26b1e28e1cb3685a16b798a75293805d6a913f91c1f852782805a966ddf09361",
+    "unit": "decimal",
+    "frequency": "daily"
+  },
+  "normalization": "Reorder source columns, map mktrf to mkt_rf and rf_dly to rf, and render YYYYMMDD as ISO dates. Preserve every numeric value exactly.",
+  "unit_crosscheck": "Verify decimal scale against the published Section 5.1 centesimal monthly statistics for 2000–2016 and the same-vintage monthly workbook. MKT is already excess of the source deposit RF.",
+  "checks": {
+    "overlap_months": 322,
+    "daily_compounded_vs_monthly_correlations": {
+      "mkt_rf": 0.9999977121757967,
+      "smb": 0.9962919162971599,
+      "vmg": 0.995769449370961,
+      "rf": 0.5232334667625207
+    },
+    "monthly_2000_2016_means_percent": {
+      "mkt_rf": 0.7014705882352941,
+      "smb": 1.011862745098039,
+      "vmg": 1.109705882352941,
+      "rf": 0.20745098039215712
+    },
+    "monthly_2000_2016_std_percent": {
+      "mkt_rf": 8.122367511037181,
+      "smb": 4.512788228671033,
+      "vmg": 3.7941359877268828,
+      "rf": 0.05234757416730581
+    },
+    "IS": {
+      "strategy_sessions": 1717,
+      "common_sessions": 1717,
+      "common_first": "2016-01-04",
+      "common_last": "2023-01-20",
+      "unmatched_sessions": []
+    },
+    "Historical OOS": {
+      "strategy_sessions": 926,
+      "common_sessions": 911,
+      "common_first": "2023-01-30",
+      "common_last": "2026-10-30",
+      "unmatched_sessions": [
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-16",
+        "2026-11-17",
+        "2026-11-18",
+        "2026-11-19",
+        "2026-11-20"
+      ]
+    }
+  }
+}
