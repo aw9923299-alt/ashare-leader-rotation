@@ -60,6 +60,7 @@ class PaperPortfolios(unittest.TestCase):
              for key in ("THREE_PILLAR_V3", "E4M")},
             {(day, code): Bar(1000, 1050, 1100, 900) for day in DAYS for code in (A, B, C, D)},
             {day: 100 + i for i, day in enumerate(DAYS)},
+            membership={(day, code): True for day in DAYS for code in (A, B, C, D)},
         )
         self.enterContext(patch.object(paper, "load_market", return_value=self.market))
 
@@ -92,6 +93,7 @@ class PaperPortfolios(unittest.TestCase):
         self.market.models["THREE_PILLAR_V3"].signals[-1] = Signal(DAYS[2], (
             target(B, .8), target(C, .1), target(D, .001), target("600005.SH", .01)))
         self.market.bars[DAYS[3], "600005.SH"] = Bar(None, None, None, None)
+        self.market.membership[DAYS[3], "600005.SH"] = True
         plan = self.call("POST", f"/portfolios/{first}/rebalance-preview", {})
         self.assertEqual([(leg["code"], leg["side"]) for leg in plan["diff_legs"] if leg["shares"]],
                          [(A, "SELL"), (B, "BUY")])
@@ -245,6 +247,7 @@ class PaperPortfolios(unittest.TestCase):
             self.assertFalse(row["auto_rebalance"])
         self.provide_suite()
         self.market.models[SUITE[0]].signals.append(Signal(DAYS[2], (target("600099.SH", .8),)))
+        self.market.membership[DAYS[3], "600099.SH"] = True
         backfilled = self.call("POST", BOOTSTRAP)
         self.assertEqual((backfilled["created_count"], backfilled["existing_count"], backfilled["skipped_count"]), (2, 3, 1))
         self.assertIn("缺少", backfilled["items"][0]["reason"])

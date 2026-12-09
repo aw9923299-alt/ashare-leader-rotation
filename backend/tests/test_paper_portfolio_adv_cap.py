@@ -28,7 +28,7 @@ def market(monkeypatch):
     model = Model("E4M", [Signal(DAYS[0], (target,))], dict.fromkeys(DAYS, 100.0))
     market = Market(list(DAYS[:3]), {"E4M": model}, {
         (day, CODE): Bar(1000, 1000, 1100, 900) for day in DAYS
-    }, dict.fromkeys(DAYS, 100.0))
+    }, dict.fromkeys(DAYS, 100.0), membership={(day, CODE): True for day in DAYS})
     monkeypatch.setattr(paper, "load_market", lambda settings: market)
     monkeypatch.setattr(market, "adv_cap", lambda day, code: EXECUTED_CENTS)
     return market

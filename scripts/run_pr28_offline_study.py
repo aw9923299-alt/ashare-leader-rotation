@@ -425,7 +425,7 @@ def protocol_hashes():
         "docs/design_spec_roe_erp_fractal.md","docs/design_spec_roe_erp_fractal_addendum_v1_1.md",
         "core/factor_court.py","core/research_ledger.py","research/v2/pr28_roe_erp_fractal.py",
         "research/v2/pr28_experiment.py","research/v2/phase14_books.py","research/v2/phase25a_zero_http_audit.py",
-        "research/v2/phase25_arena.py","research/v2/frictions.py","research/v2/unified_book.py",
+        "research/v2/phase25_arena.py","research/v2/frictions.py","research/v2/unified_book.py","research/v2/eligibility.py",
         "research/v2/phase10_factors.py","research/v2/inputs.py","research/v2/phase20_satellite.py",
         "research/v2/phase20_extremes_resonance.py","scripts/run_phase9b_xasset_tr.py",
         "scripts/run_pr28_offline_study.py","research/v2/pr28_is_evidence.py",

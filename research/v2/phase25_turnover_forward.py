@@ -82,7 +82,7 @@ def code_hashes():
              "scripts/seal_pr43_forward_lock.py","scripts/build_pr43_monthly_pack.py",
              "research/v2/phase25_arena.py","research/v2/phase25_turnover_attribution.py",
              "research/v2/phase25_cost_calibration.py","research/v2/phase10_factors.py",
-             "research/v2/unified_book.py","research/v2/frictions.py")
+             "research/v2/unified_book.py","research/v2/frictions.py","research/v2/eligibility.py")
     return {name:sha256_file(ROOT/name) for name in names if (ROOT/name).is_file()}
 
 

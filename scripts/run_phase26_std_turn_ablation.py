@@ -86,7 +86,7 @@ def binding(paths):
         "research/v2/phase20_extremes_resonance.py", "research/v2/phase20_satellite.py",
         "research/v2/phase25_arena.py", "research/v2/phase25_cost_calibration.py", "research/v2/phase25_turnover_attribution.py",
         "research/v2/phase25a_zero_http_audit.py", "research/v2/phase26_std_turn.py", "research/v2/signed_baselines.py",
-        "research/v2/unified_book.py", "scripts/run_phase25_cost_calibration.py", "scripts/run_phase25_turnover_attribution.py",
+        "research/v2/unified_book.py", "research/v2/eligibility.py", "scripts/run_phase25_cost_calibration.py", "scripts/run_phase25_turnover_attribution.py",
         "scripts/run_phase25_ridge_carry_gate.py", "scripts/run_phase26_std_turn_ablation.py", "tests/test_phase26_std_turn.py",
     )
     published = ("is_lock.json", "verdict.json", "forecast_audit.json", "daily_books.csv.gz")

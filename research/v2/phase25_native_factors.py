@@ -52,32 +52,39 @@ def attach_native(db, market, frames):
             for key in NATIVE_COLUMNS}
 
 
-def training_samples(stock, frames, monthly, end, keys=EXISTING, labels=None):
+def training_samples(stock, frames, monthly, end, keys=EXISTING, labels=None, *, constituent_required=True):
     samples = {}
     for i in sorted(frames.keys() & monthly):
         if i + HORIZON + 1 >= end:
             continue
         names, fields = frames[i]
-        y = labels[i, HORIZON] if labels is not None else tail_preserving_horizon_returns(stock, i+1, end=end)
+        y = (labels[i, HORIZON] if labels is not None else
+             tail_preserving_horizon_returns(stock, i+1, end=end, constituent_required=constituent_required))
+        if getattr(y, "constituent_required", None) is not constituent_required:
+            raise ValueError("Cached entry labels lack the matching membership requirement")
         available = y.available_session[names]
         eligible = np.isfinite(fields["ValueDiv_v2"])
         samples[i] = feature_matrix(fields, keys), np.where(eligible, y.returns[names], np.nan), available
     return samples
 
 
-def tail_audit(stock, frames, monthly, end):
+def tail_audit(stock, frames, monthly, end, *, constituent_required=True):
     labels, outcomes = {}, {}
     for horizon in HORIZONS:
         count = Counter()
+        entry_blockers = Counter()
         sample, original = [], []
         constrained_returns = []
         for i in sorted(monthly & frames.keys()):
             if i+1+horizon >= end:
                 continue
-            result = tail_preserving_horizon_returns(stock, i+1, horizon, end=end)
+            result = tail_preserving_horizon_returns(stock, i+1, horizon, end=end,
+                                                    constituent_required=constituent_required)
             labels[i,horizon] = result
             if stock.days[i] < SPANS["W1"][0]:
                 continue
+            candidates = np.asarray(frames[i][0], dtype=int)
+            entry_blockers.update(reason for reason in result.entry_blocker[candidates] if reason is not None)
             keep = np.isfinite(result.returns)
             previous = open_returns(stock, i+1, i+1+horizon)
             sample.extend(result.returns[keep])
@@ -89,7 +96,8 @@ def tail_audit(stock, frames, monthly, end):
                 return dict(count=0)
             q = np.quantile(values, (.1,.5,.9))
             return dict(count=len(values), mean=float(np.mean(values)), p10=float(q[0]), p50=float(q[1]), p90=float(q[2]))
-        outcomes[str(horizon)] = dict(reasons=dict(count), tail_preserving=distribution(sample),
+        outcomes[str(horizon)] = dict(reasons=dict(count), entry_blockers=dict(entry_blockers),
+                                      tail_preserving=distribution(sample),
                                       conditional_exits=distribution(original), constrained=distribution(constrained_returns))
     return labels, outcomes
 

@@ -40,6 +40,7 @@ EXISTING_OUT = NATIVE_OUT/"price_only"
 RIDGE, FIXED, MONTHLY, WEEKLY = ("RIDGE_EXISTING", "FIXED_EXISTING_EQ", "VALUEDIV_MONTHLY", "VALUEDIV_WEEKLY")
 PAIRED_DRAWS = 49_999
 PROTOCOL = dict(windows=SPANS, labels=(20,60), alpha_grid=ALPHAS, alpha_validation_years=VALIDATION_YEARS,
+                stock_label_universe="PIT300_ex688, confirmed member at signal and execution",
                 purge="entry+20 and actual availability both strictly before the signal",
                 label_exit="unlocked shares sold at the first admissible open from the horizon; locked shares settle separately",
                 fit_model="expanding Ridge with intercept, MSE on chronological IS-only split",
@@ -95,7 +96,7 @@ def is_lock(paths, days, native):
     frames, _ = feature_frames(market, industries, end)
     samples = training_samples(market.stock, frames, market.month_end, end)
     fitted = lock_ridge_alpha(samples, days, end)
-    files = ("research/v2/phase25_arena.py", "research/v2/phase25_native_factors.py",
+    files = ("research/v2/phase25_arena.py", "research/v2/phase25_native_factors.py", "research/v2/eligibility.py",
              "research/lake/cn_native_factors.py", "scripts/run_phase25_native_study.py")
     return dict(protocol=json.loads(json.dumps(PROTOCOL)), ridge=fitted, first=days[first], last=days[end-1],
                 sessions=end-first, native_coverage=native,

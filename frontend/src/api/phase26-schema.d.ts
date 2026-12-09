@@ -246,7 +246,7 @@ export interface components {
              * Reason
              * @enum {string}
              */
-            reason: "missing_quote" | "suspended" | "limit_up" | "limit_down" | "below_lot" | "insufficient_cash" | "liquidity_cap" | "t1_locked";
+            reason: "missing_quote" | "suspended" | "limit_up" | "limit_down" | "below_lot" | "insufficient_cash" | "liquidity_cap" | "t1_locked" | "not_constituent" | "membership_unknown";
             /** Detail */
             detail: string;
         };

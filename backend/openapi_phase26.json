@@ -1485,7 +1485,9 @@
               "below_lot",
               "insufficient_cash",
               "liquidity_cap",
-              "t1_locked"
+              "t1_locked",
+              "not_constituent",
+              "membership_unknown"
             ],
             "title": "Reason"
           },

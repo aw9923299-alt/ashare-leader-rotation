@@ -458,8 +458,9 @@ class Branch:
             attempts[c] = dict(code=c,held_before=position.shares if position else 0,
                                locked_before=position.locked if position else 0,signal=self.signal,
                                cause=self.cause.get(c,"rebalance_exit"),target_shares=self.plan.get(c,(0,0))[1])
+        buy_blockers = {}
         if self.pending:
-            targets(account,market,i,(self.pending,set()),(self.chosen,()),(open_after,0),(SLOTS,1),self.plan)
+            buy_blockers = targets(account,market,i,(self.pending,set()),(self.chosen,()),(open_after,0),(SLOTS,1),self.plan)
         book.finish(i,self.pending)
         fills, fees_total, slip_total, terminal_total = [],0,0,0
         for raw in account.fills:
@@ -486,6 +487,8 @@ class Branch:
             row["pending"] = c in self.pending
             if traded:
                 row["outcome"] = "partial" if row["pending"] else "filled"
+            elif c in buy_blockers:
+                row["outcome"] = buy_blockers[c]
             elif not quote["opened"]:
                 row["outcome"] = "suspended"
             elif c in self.chosen and quote["upper_cents"] and quote["open_cents"] >= quote["upper_cents"]:

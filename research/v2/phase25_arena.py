@@ -9,6 +9,7 @@ import json
 import numpy as np
 
 from core.factor_court import midranks
+from research.v2.eligibility import execution_buy_blockers, membership_row
 from research.v2.frictions import SLIP_TICK, affordable, execution_price, fees
 from research.v2.phase10_factors import Features, StockBook, ratio
 from research.v2.unified_book import STOCK, targets
@@ -30,9 +31,11 @@ class HorizonLabels:
     reason: np.ndarray
     exit_session: np.ndarray
     available_session: np.ndarray
+    entry_blocker: np.ndarray
+    constituent_required: bool
 
 
-def tail_preserving_horizon_returns(tape, entry, horizon=HORIZON, *, end=None):
+def tail_preserving_horizon_returns(tape, entry, horizon=HORIZON, *, end=None, constituent_required=True):
     """Keep every signal-eligible, executable entry and mark or settle blocked exits."""
     end = len(tape.days) if end is None else end
     due = entry + horizon
@@ -44,10 +47,21 @@ def tail_preserving_horizon_returns(tape, entry, horizon=HORIZON, *, end=None):
     reason = np.full(n, "not_entered", dtype=object)
     exits = np.full(n, -1, dtype=int)
     available = exits.copy()
-    rows = HorizonLabels(result, constrained, reason, exits, available)
     opens = tape.panel["open"]
-    mask = tape.member[entry-1] & tape.opened[entry-1] & tape.buyable[entry] & (
-        np.isfinite(opens[entry]) & (opens[entry] > 0)) & ~np.asarray(tape.star)
+    members = getattr(tape, "member", None) if constituent_required else None
+    signal_blocker = execution_buy_blockers(constituent_required, membership_row(members, entry-1), n)
+    entry_blocker = execution_buy_blockers(constituent_required, membership_row(members, entry), n)
+    # Establish signal eligibility first, then test execution-session evidence and prices.
+    executable = np.isfinite(opens[entry]) & (opens[entry] > 0)
+    entry_allowed = np.equal(entry_blocker, None)
+    entry_blocker[entry_allowed & ~tape.buyable[entry]] = "entry_not_buyable"
+    entry_blocker[entry_allowed & ~executable] = "invalid_open_price"
+    entry_blocker[~tape.opened[entry-1]] = "signal_not_open"
+    entry_blocker[np.asarray(tape.star, dtype=bool)] = "unsupported_board"
+    signal_rejected = np.not_equal(signal_blocker, None)
+    entry_blocker[signal_rejected] = signal_blocker[signal_rejected]
+    mask = np.equal(entry_blocker, None)
+    rows = HorizonLabels(result, constrained, reason, exits, available, entry_blocker, constituent_required)
     if due >= end:
         reason[mask] = "horizon_not_mature"
         return rows

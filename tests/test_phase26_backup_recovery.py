@@ -42,7 +42,8 @@ def settings_at(root):
 
 def market_at(days):
     model = Model(MODEL, [Signal(DAYS[0], (Target(CODE, CODE, "stock", .8),))], dict.fromkeys(DAYS, 100.0))
-    return Market(list(days), {MODEL: model}, {(day, CODE): Bar(1000, 1000, 1100, 900) for day in DAYS}, {})
+    return Market(list(days), {MODEL: model}, {(day, CODE): Bar(1000, 1000, 1100, 900) for day in DAYS}, {},
+                  membership={(day, CODE): True for day in DAYS})
 
 
 def crash_worker(root, where):

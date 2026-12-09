@@ -90,8 +90,11 @@ BLOCKERS = {"missing_quote": "当日开盘行情尚未入账", "suspended": "开
             "limit_up": "开盘涨停，无法买入", "limit_down": "开盘跌停，无法卖出",
             "below_lot": "目标差额不足一手", "insufficient_cash": "可用资金不足以完成目标订单（含费用）",
             "liquidity_cap": "订单触及前五日均成交额 1% 的上限",
+            "not_constituent": "该股票在执行日已不属于策略成分池，不能买入",
+            "membership_unknown": "缺少该股票执行日的成分资格证据，暂不能买入",
             "t1_locked": "T+1 交收限制，当日买入或未上市送转股暂不可卖出"}
-RETRYABLE_BLOCKERS = {"limit_up", "limit_down", "suspended", "liquidity_cap", "insufficient_cash", "t1_locked"}
+RETRYABLE_BLOCKERS = {"limit_up", "limit_down", "suspended", "liquidity_cap", "insufficient_cash", "t1_locked",
+                      "membership_unknown"}
 SCHEMA_VERSION = 1
 QDII = observer.NASDAQ
 
@@ -468,7 +471,7 @@ def starting_signal(market, model, start):
 
 
 def plan_orders(market, day, signal, held, cash, mode, overrides, today_bought=None, only_codes=None, *,
-                min_trade_cents=0, min_drift_pct=0, traded_cents=None):
+                min_trade_cents=0, min_drift_pct=0, traded_cents=None, constituent_required=False):
     prior = max((d for d in market.days if d < day), default=signal.day)
     targets = {t.code: t for t in signal.targets if t.weight > 0 and market.delisted.get(t.code, "9999") > day}
     allowed = scoped_codes(signal, held) if only_codes is None else only_codes
@@ -480,6 +483,7 @@ def plan_orders(market, day, signal, held, cash, mode, overrides, today_bought=N
     nav = cash + sum(notional(marks[code], p["shares"], p["asset_class"] == "etf") for code, p in held.items())
     orders, legs, blockers = [], [], []
     skipped, required = [], set()
+    ineligible_buys = set()
     opening_cash = cash
 
     def block(code, side, reason, detail=None):
@@ -492,7 +496,10 @@ def plan_orders(market, day, signal, held, cash, mode, overrides, today_bought=N
         mark = marks[code]
         bar = market.bar(day, code)
         if target and not mark:
-            block(code, "BUY", "suspended" if bar else "missing_quote")
+            reason = market.buy_blocker(day, code, constituent_required=constituent_required, etf=etf) if not n else None
+            if reason:
+                ineligible_buys.add(code)
+            block(code, "BUY", reason or ("suspended" if bar else "missing_quote"))
             continue
         # Position targets use the open or the last known mark for suspended instruments.
         amount = int((Decimal(nav) * Decimal(str(target.weight))).to_integral_value(ROUND_HALF_UP)) if target else 0
@@ -503,6 +510,10 @@ def plan_orders(market, day, signal, held, cash, mode, overrides, today_bought=N
             block(code, "BUY", "below_lot")
         if delta:
             side = "SELL" if delta < 0 else "BUY"
+            if delta > 0 and (reason := market.buy_blocker(day, code, constituent_required=constituent_required, etf=etf)):
+                ineligible_buys.add(code)
+                block(code, side, reason)
+                continue
             # Only full exits can include an odd lot.
             quantity = abs(delta) if not want else abs(delta) // 100 * 100
             t1_locked = False
@@ -532,7 +543,7 @@ def plan_orders(market, day, signal, held, cash, mode, overrides, today_bought=N
                 block(code, side, "below_lot")
 
     planned_codes = {code for _, code, *_ in orders}
-    if set(overrides) - planned_codes:
+    if set(overrides) - planned_codes - ineligible_buys:
         raise HTTPException(422, "覆写标的须属于本次差额调仓单")
 
     # Cash released from all executable sells is usable before any buy.
@@ -592,7 +603,7 @@ def plan_orders(market, day, signal, held, cash, mode, overrides, today_bought=N
         # A skipped sale can remove cash that would fund a new position. Preserve
         # the original executable legs if either mandatory side would fill less.
         original = plan_orders(market, day, signal, held, opening_cash, mode, overrides, today_bought, only_codes,
-                               traded_cents=traded_cents)
+                               traded_cents=traded_cents, constituent_required=constituent_required)
         filled = {leg["code"]: leg["shares"] for leg in legs}
         if any(leg["code"] in required and filled.get(leg["code"], 0) < leg["shares"]
                for leg in original["diff_legs"]):
@@ -728,7 +739,8 @@ def build_plan(db, account, market, payload, *, settings, signal=None, day=None,
                                       WHERE portfolio_id=? AND trade_day=? GROUP BY code""", (uid, day)))
     base = plan_orders(market, day, signal, held, account["cash_cents"], account["slippage_mode"], overrides,
                        sale_locks(db, uid, day, staged), retry_codes,
-                       min_trade_cents=min_trade_cents, min_drift_pct=min_drift_pct, traded_cents=traded_cents)
+                       min_trade_cents=min_trade_cents, min_drift_pct=min_drift_pct, traded_cents=traded_cents,
+                       constituent_required=model.constituent_required)
     token = sha256(json.dumps([uid, signal.day, day, account["updated_at"], sorted((p["code"], p["shares"]) for p in held.values()),
                                [(t.code, t.weight) for t in signal.targets], overrides, base], sort_keys=True).encode()).hexdigest()
     if payload and payload.preview_token and token != payload.preview_token:
@@ -1007,7 +1019,8 @@ def rebalance(settings, uid, payload, *, execute):
                     or any(b["reason"] == "missing_quote" for b in plan["blockers"])):
                 conflict = {"message": "本次调仓受阻", "blockers": plan["blockers"]}
             started = db.execute("SELECT 1 FROM paper_fills WHERE portfolio_id=? LIMIT 1", (uid,)).fetchone()
-            if not plan["diff_legs"] and any(b["reason"] == "liquidity_cap" for b in plan["blockers"]):
+            if not plan["diff_legs"] and any(b["reason"] in {"liquidity_cap", "not_constituent", "membership_unknown"}
+                                             for b in plan["blockers"]):
                 save_rebalance_status(db, uid, plan)
             elif not conflict or (not plan["diff_legs"] and any(
                     b["reason"] in RETRYABLE_BLOCKERS | {"missing_quote"} for b in plan["blockers"])):

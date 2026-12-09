@@ -12,6 +12,7 @@ from threading import RLock
 from core.integrity import IntegrityError
 from research.pit import etf_ledger, multi_shadow_ledger as shadow
 from research.v2 import phase15_three_pillar_observer as observer
+from research.v2.eligibility import CONSTITUENT_STOCK_MODELS, execution_buy_blocker, membership_at
 
 from ..db import read_snapshot
 from . import market_service
@@ -73,6 +74,11 @@ class Model:
     reason: str | None = None
     anchors: dict = field(default_factory=dict)
     official_by_capital: dict[int, dict[str, float]] = field(default_factory=dict)
+    constituent_required: bool | None = None
+
+    def __post_init__(self):
+        if self.constituent_required is None:
+            self.constituent_required = self.key in CONSTITUENT_STOCK_MODELS
 
     @property
     def latest(self):
@@ -102,6 +108,7 @@ class Market:
     view: market_service.MarketView | None = None
     events: dict = field(default_factory=dict)
     delisted: dict[str, str] = field(default_factory=dict)
+    membership: dict[tuple[str, str], bool | None] | None = None
 
     def __post_init__(self):
         self._indices = {day: i for i, day in enumerate(self.view.dates)} if self.view is not None else {}
@@ -116,6 +123,17 @@ class Market:
         if signal.opening:
             return signal.opening
         return next((d for d in self.days if d > signal.day), None)
+
+    def buy_blocker(self, day, code, *, constituent_required, etf):
+        if not constituent_required or etf:
+            return None
+        if self.membership is not None:
+            member = self.membership.get((day, code))
+        else:
+            i = self._indices.get(day)
+            j = self.view.cols.get(code) if self.view is not None else None
+            member = membership_at(self.view.member, i, j) if i is not None and j is not None else None
+        return execution_buy_blocker(True, member)
 
     def bar(self, day, code):
         if (day, code) in self.bars:

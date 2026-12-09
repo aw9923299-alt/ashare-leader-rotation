@@ -45,6 +45,7 @@ PERIODS = {name: SPANS[name] for name in ("IS", "OOS")}
 SEED = 250206
 METRICS = dict(net="net_return_pct", cagr="cagr_pct", max_dd="max_dd_pct", calmar="calmar")
 PROTOCOL = dict(
+    stock_label_universe="PIT300_ex688, confirmed member at signal and execution",
     spans=PERIODS, tracks=TRACKS, capital_rmb=CAPITALS, alpha_grid=CALIBRATED_ALPHAS,
     alpha_validation_years=VALIDATION_YEARS, warmup_alpha=WARMUP_ALPHA, minimum_train_months=MIN_TRAIN_MONTHS,
     ridge="X_centered.T @ X_centered / N + alpha I, unpenalized intercept; N5 shares the existing-feature alpha",
@@ -77,7 +78,7 @@ def protected_hashes():
 
 
 def identity(paths, lake, native, protected):
-    files = ("research/v2/phase25_cost_calibration.py", "research/v2/phase25_arena.py",
+    files = ("research/v2/phase25_cost_calibration.py", "research/v2/phase25_arena.py", "research/v2/eligibility.py",
              "research/v2/phase25_native_factors.py", "research/v2/phase25a_zero_http_audit.py",
              "research/lake/cn_native_factors.py", "scripts/run_phase25_cost_calibration.py",
              "scripts/run_phase25_native_study.py")

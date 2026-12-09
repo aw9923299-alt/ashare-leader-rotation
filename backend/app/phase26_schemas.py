@@ -171,7 +171,7 @@ class PaperBlocker(BaseModel):
     code: str
     side: PaperSide
     reason: Literal["missing_quote", "suspended", "limit_up", "limit_down", "below_lot",
-                    "insufficient_cash", "liquidity_cap", "t1_locked"]
+                    "insufficient_cash", "liquidity_cap", "t1_locked", "not_constituent", "membership_unknown"]
     detail: str
 
 

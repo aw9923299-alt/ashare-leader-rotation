@@ -179,7 +179,8 @@ def fifo(trades, held, days, actions=()):
                 avg_holding_days=mean(holding) if holding else None), pnl
 
 
-def fractional_orders(market, day, signal, held, cash, prior):
+def fractional_orders(market, day, signal, held, cash, prior, *, constituent_required=False,
+                      only_codes=None, membership_retries=None):
     from research.v2.frictions import fees
     from .paper_portfolio_service import opening_mark, order_capacity, scoped_codes, slipped
 
@@ -190,11 +191,21 @@ def fractional_orders(market, day, signal, held, cash, prior):
              for code, asset in assets.items()}
     equity = cash + sum(shares * marks[code] for code, (shares, _) in held.items())
     orders = []
-    for code in scoped_codes(signal, {code: {"asset_class": asset} for code, asset in assets.items()}):
+    scope = scoped_codes(signal, {code: {"asset_class": asset} for code, asset in assets.items()})
+    scope.intersection_update(assets)
+    if only_codes is not None:
+        scope.intersection_update(only_codes)
+    for code in scope:
         old, asset = held.get(code, (0., assets[code]))
         bar, mark = market.bar(day, code), marks[code]
         wanted = equity * target[code].weight / mark if code in target and mark else 0.
         buy = wanted > old
+        if buy or (not old and not mark and code in target and target[code].weight > 0):
+            reason = market.buy_blocker(day, code, constituent_required=constituent_required, etf=asset == "etf")
+            if reason:
+                if reason == "membership_unknown" and membership_retries is not None:
+                    membership_retries.add(code)
+                continue
         if not bar or not bar.opening or wanted == old:
             continue
         limit = bar.upper if buy else bar.lower
@@ -267,6 +278,7 @@ def tracking(market, model, account, curve, trades):
     standard_nav, fractional_nav = {}, {}
     standard_actions, standard_fills = [], []
     pending, retry_codes = None, None
+    fractional_pending, fractional_retry = None, None
     prior = next((d for d in reversed(market.days) if d < account["start_day"]), account["start_day"])
     for p in curve:
         day = p["day"]
@@ -293,18 +305,27 @@ def tracking(market, model, account, curve, trades):
         signal = schedule.get(day)
         if signal:
             pending, retry_codes = signal, None
+            fractional_pending, fractional_retry = signal, None
         if pending:
             locked = {code: sum(event["shares_delta"] for event in standard_actions if event["code"] == code
                                 and event["unlock_day"] and day < event["unlock_day"]) for code in held}
-            plan = plan_orders(market, day, pending, held, cash, "l3_2bp", {}, locked, retry_codes)
+            plan = plan_orders(market, day, pending, held, cash, "l3_2bp", {}, locked, retry_codes,
+                               constituent_required=model.constituent_required)
             cash = plan["estimated_cash_after_cents"]
             apply_positions(held, plan["diff_legs"], day)
             standard_fills.extend(leg | {"trade_day": day} for leg in plan["diff_legs"])
             retry_codes = {b["code"] for b in plan["blockers"] if b["reason"] in RETRYABLE_BLOCKERS | {"missing_quote"}}
             if not retry_codes:
                 pending = None
-        if signal:
-            fractional_cash, fractional = fractional_orders(market, day, signal, fractional, fractional_cash, prior)
+        if fractional_pending:
+            missing_membership = set()
+            fractional_cash, fractional = fractional_orders(
+                market, day, fractional_pending, fractional, fractional_cash, prior,
+                constituent_required=model.constituent_required, only_codes=fractional_retry,
+                membership_retries=missing_membership)
+            fractional_retry = missing_membership
+            if not fractional_retry:
+                fractional_pending = None
         standard_nav[day] = cash + sum(notional(market.close(day, code, etf=p["asset_class"] == "etf")[0] or 0,
                                                 p["shares"], p["asset_class"] == "etf") for code, p in held.items())
         fractional_nav[day] = fractional_cash + sum(shares * (market.close(day, code, etf=asset == "etf")[0] or 0) /
