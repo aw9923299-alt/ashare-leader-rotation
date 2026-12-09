@@ -23,8 +23,9 @@ from core.publication import writer_lock
 from research.cn_futures.cta_backtest import Quote, Signal, WARMUP, has_opening_limits
 from research.cn_futures.listing import load_opening_limit_evidence, snapshot_gap_keys, validate_snapshot_gaps
 from research.cn_futures.micro_cta import (
-    ADD, BUCKET_CAP, ENTRY, LEVERAGE_CAP, LIMIT_COUNTERS, LONG_FIXED, MARGIN_CAP, MODELS,
-    RETAIN, SINGLE_LOT_CAP, TIERS, Contract, replay,
+    ADD, BIWEEKLY_SESSIONS, BUCKET_CAP, ENTRY, LEVERAGE_CAP, LIMIT_COUNTERS, LONG_FIXED, MARGIN_CAP, MODELS,
+    RETAIN, SCALED_ENTRY_LEVERAGE, SCALED_ENTRY_MARGIN, SCALED_LEVERAGE_CAP, SCALED_MAX_LOTS, SCALED_TIER,
+    SINGLE_LOT_CAP, SLOT_NOTIONAL_BUDGET, SLOT_VOL_BUDGET, TIERS, Contract, RiskViolation, replay,
 )
 from research.cn_futures.products import ALL_PRODUCT_SPECS, MICRO_BUCKETS, MICRO_PRESETS, VOL_SESSIONS
 from research.lake.catalog import connect, literal
@@ -45,6 +46,18 @@ CANDIDATES = [(model, tier) for model in MODELS for tier in TIERS]
 MIN_ACTIVE, MIN_FILLS = .30, 20
 BASELINE_CAPITAL = 450_000
 BENCHMARKS = ("E4M", "THREE_PILLAR_60_40")
+V2_CANDIDATES = {
+    name: dict(model=MODELS[-1], tier=tier, rebalance_freq=frequency)
+    for name, frequency, tier in (
+        ("V1_WEEKLY_1LOT_K4", "weekly", "TIER_1LOT_K4"),
+        ("V2_BIWEEKLY_1LOT_K4", "biweekly", "TIER_1LOT_K4"),
+        ("V2_MONTHLY_1LOT_K4", "monthly", "TIER_1LOT_K4"),
+        ("V2_BIWEEKLY_SCALED_K4", "biweekly", SCALED_TIER),
+    )
+}
+CASH_DIAGNOSTIC_RATE = .018
+GO_CAGR, GO_SHARPE, GO_CORR = .06, .6, .1
+PRESSURE_DAY = date(2021, 5, 19)
 
 
 def read_calendar(path):
@@ -413,12 +426,183 @@ def study_results(book, play, lock, coverage):
                 quarantined_opening_limits=quarantined, market_http_requests=0)
 
 
+def v2_metrics(book, begin, end):
+    rows = [row for row in book.daily if begin <= row["day"] <= end] if book else []
+    if not rows:
+        return None
+    returns = daily_returns(book)
+    result = window_metrics(book, returns, begin, end)
+    prior = next((row for row in reversed(book.daily) if row["day"] < begin), None)
+    initial = prior["equity"] if prior else book.capital
+    free_cash = initial - (prior["margin"] if prior else 0.)
+    rate = (1 + CASH_DIAGNOSTIC_RATE) ** (1 / VOL_SESSIONS) - 1
+    peak, spell, longest, interest = initial, 0, 0, 0.
+    roll_fills, roll_friction = 0, 0.
+    for row in rows:
+        equity = row["equity"]
+        if equity >= peak:
+            peak, spell = equity, 0
+        else:
+            spell += 1
+            longest = max(longest, spell)
+        interest += (free_cash + interest) * rate
+        free_cash = equity - row["margin"]
+        for fill in row["fills"]:
+            if fill.reason in ("roll", "expiry_roll"):
+                roll_fills += 1
+                roll_friction += fill.fee + fill.slippage
+    years = ((rows[-1]["day"] - rows[0]["day"]).days + 1) / 365.25
+    gross_pnl = round(rows[-1]["equity"] - initial + result["friction_rmb"], 2)
+    return dict(result, gross_pnl_rmb=gross_pnl,
+                friction_over_gross_profit=result["friction_rmb"] / gross_pnl if gross_pnl > 0 else None,
+                roll_fills=roll_fills, roll_fill_share=roll_fills / result["fills"] if result["fills"] else None,
+                roll_friction_rmb=round(roll_friction, 2),
+                roll_friction_share=roll_friction / result["friction_rmb"] if result["friction_rmb"] else None,
+                longest_underwater_sessions=longest, cash_diagnostic_interest_rmb=round(interest, 2),
+                cash_diagnostic_cagr=((rows[-1]["equity"] + interest) / initial) ** (1 / years) - 1)
+
+
+def stress_day(book, violation):
+    if violation and violation.get("day") == PRESSURE_DAY.isoformat():
+        return dict(status="risk_violation", **violation)
+    if book is None:
+        return dict(status="unobserved")
+    for row in book.daily:
+        if row["day"] == PRESSURE_DAY:
+            return dict(status="within_caps", equity=row["equity"], open_equity=row["open_equity"],
+                        daily_return=daily_returns(book)[PRESSURE_DAY], margin_ratio=row["margin_ratio"],
+                        leverage=row["leverage"], open_margin_ratio=row["open_margin"] / row["open_equity"],
+                        open_leverage=row["open_gross_notional"] / row["open_equity"],
+                        hard_margin_cap=MARGIN_CAP, hard_leverage_cap=book.leverage_cap,
+                        positions={p: list(position) for p, position in row["positions"].items()},
+                        risk_trim_fills=sum(f.reason == "risk_trim" for f in row["fills"]))
+    return dict(status="unobserved")
+
+
+def try_variant(play, candidate):
+    try:
+        return play(**V2_CANDIDATES[candidate]), None
+    except RiskViolation as exc:
+        return exc.book, dict(reason=str(exc), risk_violation=exc.diagnostic)
+    except ValueError as exc:
+        return None, dict(reason=str(exc))
+
+
+def lock_v2_candidates(play):
+    rows = []
+    for candidate, spec in V2_CANDIDATES.items():
+        book, failure = try_variant(play, candidate)
+        summary = v2_metrics(book, START, IS_END)
+        eligible = (not failure and summary["active_session_ratio"] >= MIN_ACTIVE
+                    and summary["fills"] >= MIN_FILLS and not summary["missing_limit_orders"])
+        rows.append(dict(candidate=candidate, **spec, IS=summary, status="ok" if eligible else "ineligible",
+                         pressure=stress_day(book, failure.get("risk_violation") if failure else None),
+                         **(failure or {})))
+    eligible = [row for row in rows if row["status"] == "ok"]
+    winner = max(eligible, default=None, key=lambda row: (
+        row["IS"]["calmar"] if row["IS"]["calmar"] is not None else
+        float("inf") if row["IS"]["net"] > 0 else float("-inf"), row["IS"]["net"]))
+    return rows, winner["candidate"] if winner else None
+
+
+def study_v2_results(play, lock, coverage):
+    baselines = read_benchmarks(END)[BASELINE_CAPITAL]
+    if missing := [name for name in BENCHMARKS if not baselines.get(name)]:
+        raise ValueError(f"Missing rebuilt signed benchmark NAV: {missing}")
+    contenders, winning_book = {}, None
+    for locked in lock["candidates"]:
+        candidate = locked["candidate"]
+        book, failure = try_variant(play, candidate)
+        if book is not None and v2_metrics(book, START, IS_END) != locked["IS"]:
+            raise ValueError(f"{candidate}: IS ledger differs on continuous W1 replay")
+        returns = daily_returns(book) if book is not None else {}
+        mixes = {name: {window: portfolio_comparison(baselines[name], returns, *SPANS[window])
+                        for window in ("IS", "OOS")} for name in BENCHMARKS}
+        contenders[candidate] = dict(
+            status="failed" if failure else "ok", IS=locked["IS"], OOS=v2_metrics(book, OOS_START, END),
+            W1=v2_metrics(book, START, END), pressure=locked["pressure"], mixes=mixes, **(failure or {}))
+        if candidate == lock["winner"]:
+            winning_book = book
+    champion = contenders[lock["winner"]]
+    oos = champion["OOS"] or {}
+    corr = champion["mixes"]["THREE_PILLAR_60_40"]["OOS"]["correlation"]
+    quarantined = [key for span in coverage["windows"].values() for key in span["quarantined_opening_limits"]]
+    gates = dict(
+        complete_legal_replay=champion["status"] == "ok",
+        oos_cagr_at_least_6pct=oos.get("annual_return") is not None and oos["annual_return"] >= GO_CAGR,
+        oos_sharpe_at_least_06=oos.get("sharpe") is not None and oos["sharpe"] >= GO_SHARPE,
+        oos_stock_corr_at_most_01=corr is not None and corr <= GO_CORR,
+        opening_limit_evidence=not quarantined and oos.get("missing_limit_orders") == 0,
+    )
+    return dict(verdict="GO" if all(gates.values()) else "ARCHIVE_ONLY", winner=lock["winner"],
+                preset=lock["preset"], capital=lock["capital"], gates=gates, candidates=contenders,
+                pressure_date=PRESSURE_DAY.isoformat(), cash_diagnostic_rate=CASH_DIAGNOSTIC_RATE,
+                benchmark_capital=BASELINE_CAPITAL, quarantined_opening_limits=quarantined,
+                market_http_requests=0), winning_book
+
+
+def v2_report_text(result):
+    def fmt(value, spec=".3f"):
+        return "—" if value is None else format(value, spec)
+
+    lines = [
+        f"# {result['preset']} Micro-CTA v2 终局验证", "",
+        f"初始资金 ¥{result['capital']:,.0f}。IS 锁定 `{result['winner']}`，裁决 `{result['verdict']}`。",
+        "所有候选的 OOS 指标在 IS 锁写入后计算。裁决只使用冠军的零现金收益账本。"
+        "辅助 CAGR 按上一会话结算后的可用现金，以 1.8% 年化、242 个会话计息。",
+        "摩擦占毛利按手续费与滑点合计除以扣费前的正利润计算。", "",
+        "| 候选 | 窗口 | 会话 | 净收益 | CAGR | 回撤 | 夏普 | Calmar | 最长水下（会话） | 平均杠杆 | 摩擦（元） | 摩擦/毛利 | 换月笔数占比 | E4M 相关 | 三柱相关 | 现金辅助 CAGR |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for name, candidate in result["candidates"].items():
+        for window in ("IS", "OOS"):
+            row = candidate[window]
+            if row is None:
+                lines.append(f"| {name} | {window} | — | — | — | — | — | — | — | — | — | — | — | — | — | — |")
+                continue
+            mix = candidate["mixes"]
+            lines.append(f"| {name} | {window} | {row['sessions']} | {fmt(row['net'], '.2%')} | "
+                         f"{fmt(row['annual_return'], '.2%')} | {fmt(row['max_drawdown'], '.2%')} | "
+                         f"{fmt(row['sharpe'])} | {fmt(row['calmar'])} | {row['longest_underwater_sessions']} | "
+                         f"{fmt(row['avg_leverage'])}x | {row['friction_rmb']:,.2f} | "
+                         f"{fmt(row['friction_over_gross_profit'], '.2%')} | {fmt(row['roll_fill_share'], '.2%')} | "
+                         f"{fmt(mix['E4M'][window]['correlation'])} | "
+                         f"{fmt(mix['THREE_PILLAR_60_40'][window]['correlation'])} | "
+                         f"{fmt(row['cash_diagnostic_cagr'], '.2%')} |")
+        if "reason" in candidate:
+            lines.append(f"\n`{name}` 回放终止。{candidate['reason']}\n")
+    lines += ["", f"## {result['pressure_date']} 压力会话", "",
+              "| 候选 | 日收益 | 开盘后 / 结算保证金 | 开盘后 / 结算杠杆 | 风控状态 |",
+              "| --- | ---: | ---: | ---: | --- |"]
+    for name, candidate in result["candidates"].items():
+        row = candidate["pressure"]
+        lines.append(f"| {name} | {fmt(row.get('daily_return'), '.2%')} | "
+                     f"{fmt(row.get('open_margin_ratio'), '.2%')} / {fmt(row.get('margin_ratio'), '.2%')} | "
+                     f"{fmt(row.get('open_leverage'))} / {fmt(row.get('leverage'))} | {row['status']} |")
+    mix = result["candidates"][result["winner"]]["mixes"]["THREE_PILLAR_60_40"]["OOS"]
+    stock, blended, test = mix["core"], mix["blended"], mix["sign_permutation"]
+    lines += ["", "## OOS 三柱 80/20 组合", "",
+              f"配对 {stock['sessions']} 会话，末日 {stock['last']}。回撤 "
+              f"{fmt(stock['max_drawdown'], '.2%')} → {fmt(blended['max_drawdown'], '.2%')}，Calmar "
+              f"{fmt(stock['calmar'])} → {fmt(blended['calmar'])}，"
+              f"20 日块符号置换单侧 p={fmt(test['p_upper'], '.4f')}（{test['draws']} 次）。",
+              "", "## 裁决门槛", ""]
+    lines.extend(f"- `{name}` {'通过' if passed else '未通过'}" for name, passed in result["gates"].items())
+    lines += ["", f"已知盘前板价隔离键 {len(result['quarantined_opening_limits'])} 个。市场 HTTP 请求 "
+              f"{result['market_http_requests']} 次。", "",
+              "[IS 锁](micro_cta_v2_is_lock.json) · [覆盖审计](micro_cta_v2_coverage_audit.json) · "
+              "[裁决与完整指标](micro_cta_v2_verdict.json)"]
+    return "\n".join(lines) + "\n"
+
+
 def run(args, network):
     require_runtime_guard()
     protected = verify_frozen_locks(ROOT, exact_lock_bytes=True)
-    if (args.out / "micro_cta_verdict.json").exists():
+    v2 = getattr(args, "study_mode", "v1") == "v2"
+    stem = "micro_cta_v2" if v2 else "micro_cta"
+    if (args.out / f"{stem}_verdict.json").exists():
         raise ValueError("Output already contains a Micro-CTA verdict. Choose a new directory.")
-    coverage_file = args.out / "micro_cta_coverage_audit.json"
+    coverage_file = args.out / f"{stem}_coverage_audit.json"
     coverage = dict(preset=args.preset, market_http_requests=0, windows={})
     products, buckets = MICRO_PRESETS[args.preset], MICRO_BUCKETS[args.preset]
     root = lake_root(ROOT)
@@ -447,10 +631,11 @@ def run(args, network):
                          last=max(d for d in days if begin <= d <= end).isoformat())
             return segment
 
-        def play_from(segment, sessions, model, tier):
+        def play_from(segment, sessions, model, tier, rebalance_freq="weekly"):
             panel, routes, tape, _, _, _, contracts = segment
             return replay(sessions, panel, tape, weekly, start=START, model=model, tier=tier,
-                          capital=args.capital, buckets=buckets, routes=routes, contracts=contracts, following=following)
+                          capital=args.capital, buckets=buckets, routes=routes, contracts=contracts,
+                          following=following, rebalance_freq=rebalance_freq)
 
         with connect(":memory:") as db:
             register_phase20(db, root)
@@ -460,7 +645,10 @@ def run(args, network):
             if not args.coverage_only:
                 if errors := coverage["windows"]["IS"]["errors"]:
                     raise ValueError("IS coverage failed. " + " | ".join(errors))
-                candidates, winner = lock_candidates(lambda model, tier: play_from(earlier, prefix, model, tier))
+                if v2:
+                    candidates, winner = lock_v2_candidates(lambda **spec: play_from(earlier, prefix, **spec))
+                else:
+                    candidates, winner = lock_candidates(lambda model, tier: play_from(earlier, prefix, model, tier))
                 coverage["is_candidates"] = candidates
                 if winner is None:
                     raise ValueError("No IS candidate passed the activity, fills and opening-limit gates")
@@ -474,7 +662,20 @@ def run(args, network):
                     rules=dict(entry=ENTRY, retain=RETAIN, add=ADD, single_lot_cap=SINGLE_LOT_CAP,
                                bucket_cap=BUCKET_CAP, margin_cap=MARGIN_CAP, leverage_cap=LEVERAGE_CAP,
                                tiers={name: list(tier) for name, tier in TIERS.items()}))
-                lock_path = args.out / "micro_cta_is_lock.json"
+                if v2:
+                    lock["candidate_order"] = list(V2_CANDIDATES)
+                    lock["rules"].update(scaled=dict(
+                        slots=4, max_lots=SCALED_MAX_LOTS, notional_budget=SLOT_NOTIONAL_BUDGET,
+                        volatility_budget=SLOT_VOL_BUDGET, leverage_cap=SCALED_LEVERAGE_CAP,
+                        entry_leverage_cap=SCALED_ENTRY_LEVERAGE, entry_margin_cap=SCALED_ENTRY_MARGIN))
+                    lock.update(study_mode="v2", biweekly_sessions=BIWEEKLY_SESSIONS,
+                                biweekly_anchor=START.isoformat(), formal_cash_yield=0,
+                                cash_diagnostic_rate=CASH_DIAGNOSTIC_RATE,
+                                go_thresholds=dict(oos_cagr=GO_CAGR, oos_sharpe=GO_SHARPE, stock_corr_max=GO_CORR),
+                                code_sha256={name: digest(ROOT / name) for name in
+                                             ("research/cn_futures/micro_cta.py",
+                                              "scripts/run_phase24_micro_cta_study.py")})
+                lock_path = args.out / f"{stem}_is_lock.json"
                 if lock_path.exists() and json.loads(lock_path.read_bytes()) != lock:
                     raise ValueError("Existing IS lock differs. Choose a new output directory.")
                 if not lock_path.exists():
@@ -498,25 +699,31 @@ def run(args, network):
             return coverage
         entire = tuple(left | right for left, right in zip(earlier, later, strict=True))
 
-        def play(model, tier):
-            return play_from(entire, days, model, tier)
+        def play(model, tier, rebalance_freq="weekly"):
+            return play_from(entire, days, model, tier, rebalance_freq)
 
-        book = play(**winner)
-        locked = next(row for row in candidates if all(row[k] == value for k, value in winner.items()))
-        replayed = window_metrics(book, daily_returns(book), START, IS_END)
-        if any(replayed[key] != locked[key] for key in replayed):
-            raise ValueError("Winner's IS ledger differs on continuous W1 replay")
-        result = study_results(book, play, lock, coverage)
+        if v2:
+            result, book = study_v2_results(play, lock, coverage)
+        else:
+            book = play(**winner)
+            locked = next(row for row in candidates if all(row[k] == value for k, value in winner.items()))
+            replayed = window_metrics(book, daily_returns(book), START, IS_END)
+            if any(replayed[key] != locked[key] for key in replayed):
+                raise ValueError("Winner's IS ledger differs on continuous W1 replay")
+            result = study_results(book, play, lock, coverage)
         if protected != verify_frozen_locks(ROOT, exact_lock_bytes=True) or network["market_http_requests"]:
             raise ValueError("Frozen identity or zero-HTTP guard failed")
         del coverage["is_candidates"]
         dump(coverage_file, coverage)
-        yearly = [dict(year=year, **row) for year, row in result["years"].items()]
-        daily = [dict(row, fills=[asdict(fill) for fill in row["fills"]]) for row in book.daily]
-        save_csv(args.out / "micro_cta_yearly.csv", yearly)
-        save_csv(args.out / "micro_cta_daily.csv.gz", daily, compressed=True)
-        (args.out / "micro_cta_report.md").write_text(report_text(result), encoding="utf-8", newline="\n")
-        dump(args.out / "micro_cta_verdict.json", result)
+        if not v2:
+            yearly = [dict(year=year, **row) for year, row in result["years"].items()]
+            save_csv(args.out / "micro_cta_yearly.csv", yearly)
+        if book is not None and book.daily:
+            daily = [dict(row, fills=[asdict(fill) for fill in row["fills"]]) for row in book.daily]
+            save_csv(args.out / f"{stem}_daily.csv.gz", daily, compressed=True)
+        report = v2_report_text(result) if v2 else report_text(result)
+        (args.out / f"{stem}_report.md").write_text(report, encoding="utf-8", newline="\n")
+        dump(args.out / f"{stem}_verdict.json", result)
         return result
     except (OSError, RuntimeError, ValueError, KeyError, DuckDBError) as exc:
         coverage.update(status="failed", error=str(exc), **network)
@@ -527,19 +734,24 @@ def run(args, network):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preset", choices=MICRO_PRESETS, default="micro4")
+    parser.add_argument("--study-mode", choices=("v1", "v2"), default="v1")
     parser.add_argument("--capital", type=float, default=100_000)
     parser.add_argument("--calendar", type=Path, default=lake_root(ROOT) / "phase24_calendar_20261203.csv")
     parser.add_argument("--opening-limits", type=Path, action="append",
                         help="Local official limit Parquet. Repeat for incremental partitions.")
     parser.add_argument("--opening-limit-evidence", type=Path, help="Verified CSV receipts for known quarantine keys")
     parser.add_argument("--coverage-only", action="store_true")
-    parser.add_argument("--out", type=Path, help="Default is reports/phase24_micro_cta_10w/<preset>")
+    parser.add_argument("--out", type=Path, help="Defaults under reports/phase24_micro_cta_10w, with a v2 subfolder for v2")
     args = parser.parse_args(argv)
-    args.out = (args.out or OUT / args.preset).resolve()
+    output_root = OUT / "v2" if args.study_mode == "v2" else OUT
+    args.out = (args.out or output_root / args.preset).resolve()
     if not isfinite(args.capital) or args.capital <= 0:
         parser.error("--capital must be finite and positive")
-    if args.out.is_relative_to(ROOT / "reports/phase24_futures_cta"):
+    parts = tuple(part.casefold() for part in args.out.parts)
+    if "phase24_futures_cta" in parts:
         parser.error("The historical Phase 24 archive is read-only")
+    if args.study_mode == "v2" and any(a == OUT.name and b in MICRO_PRESETS for a, b in zip(parts, parts[1:])):
+        parser.error("The historical Micro-CTA v1 archive is read-only")
     with forbid_http() as network:
         try:
             args.out.mkdir(parents=True, exist_ok=True)
