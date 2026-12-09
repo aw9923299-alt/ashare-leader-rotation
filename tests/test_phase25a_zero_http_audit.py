@@ -1,8 +1,13 @@
 """Regression checks for the audit's pre-registered decisions."""
 
+from collections import Counter
+from contextlib import ExitStack
 from datetime import date, timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import TestCase
+from unittest.mock import MagicMock, patch
 
 import numpy as np
 
@@ -14,6 +19,7 @@ from research.v2.phase20_satellite import blend_book
 from research.v2.phase25a_zero_http_audit import (U4_MACRO, UMBRELLAS, bond_or_cash, calm_features, calm_replay, cash_book,
                                                  adjust_family, chandelier_hit, match_is_cash_weight, paired_effect,
                                                  require_permutation_resolution, umbrella_rules, wilder_atr)
+from scripts import run_phase25a_audit_study as study
 
 
 class AuditTests(TestCase):
@@ -36,6 +42,98 @@ class AuditTests(TestCase):
         rows = [dict(draws=680, net={"p_upper": 1 / 681}, calmar={"p_upper": None}) for _ in range(34)]
         self.assertEqual(adjust_family(rows, alpha=.05)["tested"], {"net": 34, "calmar": 0})
         self.assertAlmostEqual(rows[0]["net"]["holm_p"], 34 / 681)
+
+    def test_run_rejects_underpowered_families_before_inputs_or_output_changes(self):
+        for controls, family_size, draws in ((study.B4_CONTROLS, 24, 200), (study.B4_CONTROLS, 24, 479),
+                                             (("CORE_100",), 14, 200)):
+            # With a smaller B4 family its check passes and the 14-way bond family must stop the run.
+            with self.subTest(m=family_size, draws=draws), TemporaryDirectory() as tmp:
+                out = Path(tmp)
+                lock = out / "phase25a_is_lock.json"
+                lock.write_bytes(b'{"protocol":{"prior":"retained"}}\n')
+                with (patch.object(study, "B4_CONTROLS", controls),
+                      patch.object(study, "protected_paths") as protected,
+                      patch.object(study, "signed_inputs") as inputs,
+                      patch.object(study, "evaluate") as evaluate):
+                    with self.assertRaisesRegex(ValueError, rf"m={family_size}, n_perm={draws}.*alpha=0.05"):
+                        study.run(out, out / "lake", False, self.audit, n_perm=draws)
+                    protected.assert_not_called()
+                    inputs.assert_not_called()
+                    evaluate.assert_not_called()
+                self.assertEqual({p.name: p.read_bytes() for p in out.iterdir()},
+                                 {lock.name: b'{"protocol":{"prior":"retained"}}\n'})
+
+    def test_run_accepts_480_and_rejects_marker_or_receipt_before_any_read(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            # Stop at the first signed-data reader. This is a boundary check without a signed data dependency.
+            with (patch.object(study, "protected_paths", return_value={}),
+                  patch.object(study, "signed_inputs", side_effect=LookupError("signed reader reached")) as inputs,
+                  patch.object(study, "evaluate") as evaluate):
+                with self.assertRaisesRegex(LookupError, "signed reader reached"):
+                    study.run(out, out / "lake", False, self.audit, n_perm=480)
+                inputs.assert_called_once_with(study.ROOT)
+                evaluate.assert_not_called()
+            self.assertEqual(list(out.iterdir()), [])
+            for existing in (".oos_started", "phase25a_verdict.json"):
+                with self.subTest(existing=existing):
+                    archive = out / existing
+                    archive.write_bytes(b"signed historical bytes\n")
+                    with (patch.object(study, "signed_inputs") as inputs, patch.object(study, "evaluate") as evaluate):
+                        with self.assertRaisesRegex(ValueError, "already opened"):
+                            study.run(out, out / "lake", False, self.audit, n_perm=480)
+                        inputs.assert_not_called()
+                        evaluate.assert_not_called()
+                    self.assertEqual({p.name: p.read_bytes() for p in out.iterdir()},
+                                     {existing: b"signed historical bytes\n"})
+                    archive.unlink()
+
+    def test_final_holm_uses_locked_family_including_unavailable_contrasts(self):
+        # Isolate the replay cost. Exercise evaluate's real contrast enumeration, pairing and final Holm wiring.
+        draws, alpha = 480, .06
+        sizes = {"B4": 24, "BOND_AND_MACRO": 14, "CALM": 6}
+        fit = {pool: {str(capital): {name: {"status": "unmatched"} for name in study.BOOKS}
+                      for capital in study.CAPITALS} for pool in study.POOLS}
+        lock = dict(protocol=dict(family_sizes=sizes, paired_draws=draws, significance_alpha=alpha, calm={}),
+                    b4={"hold_days": 5}, cash_controls=fit, e4m_v3=UMBRELLAS[0], macro_v3=study.MACRO)
+        book = dict(first=0, end=0, nav=[], fills=[])
+        e4m = dict.fromkeys(UMBRELLAS, book)
+        macro = dict.fromkeys((study.MACRO, U4_MACRO), book)
+        sources = {(name, cap): book for capital in study.CAPITALS
+                   for cap in (capital, capital * 4 // 5) for name in study.BOOKS}
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(study, "SIGNIFICANCE_ALPHA", alpha))
+            fixtures = dict(load_calm_rules={}, baselines=sources, b4_sources=(None, [], []),
+                            event_arrays=[], event_funnel={}, summary={}, replay=book, blend_book=book,
+                            baseline_context=(None, Settings("C3"), {}, {}, {}, {}),
+                            umbrella_rules={}, calm_features={}, umbrella_books=(e4m, macro),
+                            calm_replay=book, replay_stock=book, blend=book, benchmark_books=dict.fromkeys(study.BOOKS, book),
+                            calm_diagnostics={}, summarize_book={}, book_window=book)
+            for name, value in fixtures.items():
+                stack.enter_context(patch.object(study, name, return_value=value))
+
+            def single_metric(*args, n_perm, m, alpha):
+                return dict(draws=n_perm, net=dict(delta=1., p_upper=1 / (n_perm + 1)),
+                            calmar=dict(delta=None, p_upper=None))
+
+            paired = stack.enter_context(patch.object(study, "paired_effect", side_effect=single_metric))
+            holm = stack.enter_context(patch.object(study, "adjust_family", wraps=adjust_family))
+            result = study.evaluate(MagicMock(), {}, [], lock, {})
+        self.assertEqual(Counter(call.kwargs["m"] for call in paired.call_args_list), {24: 16, 14: 14, 6: 6})
+        self.assertTrue(all((call.kwargs["n_perm"], call.kwargs["alpha"]) == (draws, alpha)
+                            for call in paired.call_args_list))
+        self.assertCountEqual([call.kwargs for call in holm.call_args_list],
+                              [dict(m=m, n_perm=draws, alpha=alpha) for m in sizes.values()])
+        for family, m in sizes.items():
+            rows = result["paired_oos"][family]
+            self.assertEqual(len(rows), m)
+            for row in rows:
+                if row["net"]["p_upper"] is None:
+                    self.assertNotIn("holm_p", row["net"])
+                else:
+                    self.assertAlmostEqual(row["net"]["holm_p"], m / 481)
+                self.assertNotIn("holm_p", row["calmar"])
+        self.assertEqual(result["multiple_testing"]["B4"]["tested"], {"net": 16, "calmar": 0})
 
     def test_batched_block_exchange_preserves_scalar_test(self):
         # 107 sessions include a partial block, and 680 draws cross a batch boundary.

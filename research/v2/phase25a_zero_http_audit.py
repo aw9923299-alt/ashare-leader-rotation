@@ -337,16 +337,30 @@ def paired_effect(core, candidate, days, seed, *, n_perm=DRAWS, m=1, alpha=SIGNI
     return result
 
 
-def adjust_family(rows, *, alpha=SIGNIFICANCE_ALPHA):
+def adjust_family(rows, *, alpha=SIGNIFICANCE_ALPHA, m=None, n_perm=None):
+    """Use the locked family size when provided, including its untestable hypotheses."""
+    registered = m is not None or n_perm is not None
+    if registered:
+        require_permutation_resolution(m, n_perm, alpha)
+        if len(rows) != m:
+            raise ValueError("Paired contrasts differ from the registered family size")
+        for row in rows:
+            if (row.get("unavailable") is not None and row["draws"] == 0
+                    and all(row[metric]["p_upper"] is None for metric in ("net", "calmar"))):
+                continue
+            if row["draws"] != n_perm:
+                raise ValueError("Paired contrast differs from the registered draw count")
     eligible = {metric: [row for row in rows if row[metric]["p_upper"] is not None] for metric in ("net", "calmar")}
-    for valid in eligible.values():
-        for n_perm in {row["draws"] for row in valid}:
-            require_permutation_resolution(len(valid), n_perm, alpha)
+    if not registered:
+        for valid in eligible.values():
+            for draws in {row["draws"] for row in valid}:
+                require_permutation_resolution(len(valid), draws, alpha)
     for metric, valid in eligible.items():
         ranked = sorted((row[metric] for row in valid), key=lambda test: test["p_upper"])
+        family_size = m if registered else len(ranked)
         largest = 0.
         for rank, test in enumerate(ranked):
-            largest = max(largest, min(1., (len(ranked)-rank) * test["p_upper"]))
+            largest = max(largest, min(1., (family_size-rank) * test["p_upper"]))
             test["holm_p"] = largest
     return dict(contrasts=len(rows), tested={metric: len(valid) for metric, valid in eligible.items()})
 

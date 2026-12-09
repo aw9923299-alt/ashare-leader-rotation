@@ -12,6 +12,7 @@ if not __package__:
 
 from backend.app.services.phase19_offline import forbid_http
 from core.integrity import require_runtime_guard, verify_frozen_locks
+from core.publication import writer_lock
 from research.lake.build import (CN300_MANIFEST, CN800_MANIFEST, ETF5_MANIFEST, ETF9_MANIFEST,
                                  resolve_sources, verify_sources)
 from research.lake.catalog import DB_NAME, connect, literal
@@ -23,10 +24,11 @@ from research.v2.phase20_extremes_resonance import (POOLS, candidate_orders, eve
                                                    prepare_signals, windows)
 from research.v2.phase20_satellite import (BOOKS, CAPITALS, baseline_context, baselines, blend_book,
                                           book_window, replay, stock_market, summary)
-from research.v2.phase25a_zero_http_audit import (CALM_LOCK, DRAWS, SIGNIFICANCE_ALPHA, SPANS,
+from research.v2.phase25a_zero_http_audit import (BLOCK, CALM_LOCK, DRAWS, SIGNIFICANCE_ALPHA, SPANS,
                                                  U4_MACRO, UMBRELLAS, adjust_family, benchmark_books,
                                                  calm_diagnostics, calm_features, calm_replay, cash_book,
-                                                 load_calm_rules, match_is_cash_weight, paired_effect, summarize_book,
+                                                 load_calm_rules, match_is_cash_weight, paired_effect,
+                                                 require_permutation_resolution, summarize_book,
                                                  umbrella_books, umbrella_rules)
 from research.v2.signed_baselines import signed_inputs
 from research.v2.unified_book import replay as replay_stock
@@ -36,11 +38,29 @@ OUT = ROOT / "reports/phase25a_zero_http_audit"
 CALM = "T_CALM_IND_MOM"
 CALM_CONTROL = "IND_MOM_UNFILTERED"
 PHASE20_LOCK = ROOT / "reports/phase20_lake_and_extremes/phase20_is_lock.json"
+PHASE25A_DRAWS = 480
+B4_CONTROLS = ("CORE_100", "CORE_80_CASH_20", "IS_VOL_MATCHED_CASH")
+CALM_BLENDS = (("DEF50", .50), ("THREE_PILLAR", .70))
 PROTOCOL = dict(windows=SPANS, capital_rmb=CAPITALS, annual_transfer_fee=.001, cash_yield=0.,
                 b4_cash_weight="IS realized, same executed 80% core sleeve, cent rounding",
                 umbrella_candidates=UMBRELLAS, macro_candidates=(MACRO, U4_MACRO),
                 selection="mean IS Calmar across both capitals, declaration order in ties",
-                paired_draws=200, block_sessions=20, correction="Holm within candidate family and metric")
+                block_sessions=BLOCK, correction="Holm within registered candidate family and metric",
+                significance_rule="holm_p < significance_alpha")
+
+
+def preregistered_inference(n_perm):
+    sizes = dict(B4=len(POOLS) * len(CAPITALS) * len(BOOKS) * len(B4_CONTROLS),
+                 BOND_AND_MACRO=len(CAPITALS) * (len(UMBRELLAS) + 2),
+                 CALM=len(CAPITALS) * (1 + len(CALM_BLENDS)))
+    for size in sizes.values():
+        require_permutation_resolution(size, n_perm, SIGNIFICANCE_ALPHA)
+    return dict(paired_draws=n_perm, significance_alpha=SIGNIFICANCE_ALPHA, family_sizes=sizes)
+
+
+def check_inference_lock(protocol, inference):
+    if any(protocol.get(key) != value for key, value in inference.items()):
+        raise ValueError("Existing IS lock differs from the registered inference")
 
 
 def protected_paths():
@@ -58,8 +78,8 @@ def b4_sources(db, paths, pool, span, selection):
     return market, picks, exit_states(db, market.days, market.stock.codes)
 
 
-def lock_is(db, paths, days, hashes, industries, selection):
-    protocol = PROTOCOL | {"calm": load_calm_rules()}
+def lock_is(db, paths, days, hashes, industries, selection, inference):
+    protocol = PROTOCOL | inference | {"calm": load_calm_rules()}
     span = SPANS["IS"]
     ctx = baseline_context(ROOT, paths, days, end=span[1])
     weights = {}
@@ -135,13 +155,21 @@ def add_contrast(tests, family, candidate, benchmark, key, days, *, n_perm=DRAWS
 
 
 def evaluate(db, paths, days, lock, industries):
-    if lock.get("protocol", {}).get("calm") != load_calm_rules():
+    protocol = lock["protocol"]
+    inference = preregistered_inference(protocol["paired_draws"])
+    check_inference_lock(protocol, inference)
+    if protocol.get("calm") != load_calm_rules():
         raise ValueError("Effective calm configuration differs from the signed protocol lock")
     selection = lock["b4"]
     span = SPANS["W1"]
     signed = baselines(ROOT, paths, days)
-    tests = {family: [] for family in ("B4", "BOND_AND_MACRO", "CALM")}
-    analyses = {"b4": {}, "funnel": {}, "umbrella": {}, "calm": {}}
+    sizes, draws, alpha = protocol["family_sizes"], protocol["paired_draws"], protocol["significance_alpha"]
+    tests = {family: [] for family in sizes}
+    analyses = {"b4": {}, "funnel": {}, "umbrella": {}, "calm": {}, "inference": inference}
+
+    def contrast(family, candidate, benchmark, key):
+        add_contrast(tests, family, candidate, benchmark, key, days, n_perm=draws, m=sizes[family], alpha=alpha)
+
     for pool in POOLS:
         print(f"W1 {pool} B4 and signed-funnel replay", flush=True)
         market, picks, exits = b4_sources(db, paths, pool, span, selection)
@@ -166,9 +194,13 @@ def evaluate(db, paths, days, lock, industries):
                 fit = lock["cash_controls"][pool][str(capital)][name]
                 if fit["status"] == "matched":
                     controls["IS_VOL_MATCHED_CASH"] = blend_book(core, cash, days, capital, core_weight=fit["core_weight"])
-                for control, baseline in controls.items():
-                    if control != "CORE_80_B4_20":
-                        add_contrast(tests, "B4", mixed, baseline, f"{pool}/{capital}/{name}/B4 vs {control}", days)
+                for control in B4_CONTROLS:
+                    key = f"{pool}/{capital}/{name}/B4 vs {control}"
+                    if control == "IS_VOL_MATCHED_CASH" and fit["status"] != "matched":
+                        tests["B4"].append(dict(key=key, draws=0, unavailable=fit["status"],
+                                                net=dict(delta=None, p_upper=None), calmar=dict(delta=None, p_upper=None)))
+                    else:
+                        contrast("B4", mixed, controls[control], key)
                 rows[name] = dict(cash_fit=fit, books={key: summarize_book(book, days) for key,book in controls.items()})
             analyses["b4"][pool][str(capital)] = rows
         del labels, market, picks, exits
@@ -189,9 +221,9 @@ def evaluate(db, paths, days, lock, industries):
         for name, book in e4m.items():
             parent = macro_references.get(name)
             reference = e4m[parent] if parent else references["E4M_SIGNED"]
-            add_contrast(tests, "BOND_AND_MACRO", book, reference, f"{capital}/{name} vs {parent or 'E4M_SIGNED'}", days)
-        add_contrast(tests, "BOND_AND_MACRO", macro[U4_MACRO], macro[MACRO], f"{capital}/{U4_MACRO} vs {MACRO}", days)
-        add_contrast(tests, "BOND_AND_MACRO", mixed, references["THREE_PILLAR_60_40"], f"{capital}/THREE_PILLAR_V3", days)
+            contrast("BOND_AND_MACRO", book, reference, f"{capital}/{name} vs {parent or 'E4M_SIGNED'}")
+        contrast("BOND_AND_MACRO", macro[U4_MACRO], macro[MACRO], f"{capital}/{U4_MACRO} vs {MACRO}")
+        contrast("BOND_AND_MACRO", mixed, references["THREE_PILLAR_60_40"], f"{capital}/THREE_PILLAR_V3")
         analyses["umbrella"][str(capital)] = {name: summarize_book(book, days) for name, book in
                                              (e4m | macro | references | {"THREE_PILLAR_V3": mixed}).items()}
 
@@ -206,9 +238,9 @@ def evaluate(db, paths, days, lock, industries):
         def50["etf_forecasts"] = {}
         mixed_books = {CALM: calm, CALM_CONTROL: raw}
         contrasts = [(CALM, calm, raw)]
-        for name, core, weight in (("DEF50", def50, .50), ("THREE_PILLAR", references["THREE_PILLAR_60_40"], .70)):
+        for name, weight in CALM_BLENDS:
             retained = int(capital*weight)
-            base = core if name == "DEF50" else benchmark_books(ctx, span, retained)["THREE_PILLAR_60_40"]
+            base = def50 if name == "DEF50" else benchmark_books(ctx, span, retained)["THREE_PILLAR_60_40"]
             calm_leg = calm_replay(ctx, span, capital-retained, features[True], filtered=True)
             raw_leg = calm_replay(ctx, span, capital-retained, features[False], filtered=False)
             label = f"{name}_{int(weight*100)}_CALM"
@@ -217,11 +249,12 @@ def evaluate(db, paths, days, lock, industries):
             mixed_books[label + "_UNFILTERED_CONTROL"] = comparison
             contrasts.append((label, mixed_books[label], comparison))
         for label, book, reference in contrasts:
-            add_contrast(tests, "CALM", book, reference, f"{capital}/{label}", days)
+            contrast("CALM", book, reference, f"{capital}/{label}")
         analyses["calm"][str(capital)] = dict(books={key:summarize_book(book,days) for key,book in mixed_books.items()},
             diagnostics={label:{name:calm_diagnostics(book,days,s) for name,s in SPANS.items()}
                          for label,book in ((CALM,calm),(CALM_CONTROL,raw))})
-    analyses["multiple_testing"] = {family: adjust_family(rows) for family,rows in tests.items()}
+    analyses["multiple_testing"] = {family: adjust_family(rows, m=sizes[family], n_perm=draws, alpha=alpha)
+                                    for family, rows in tests.items()}
     analyses["paired_oos"] = tests
     analyses["verdict"] = {}
     for family, rows in tests.items():
@@ -229,9 +262,9 @@ def evaluate(db, paths, days, lock, industries):
         positive = [row["key"] for row in primary if any(
             row[metric]["delta"] is not None and row[metric]["delta"] > 0 for metric in ("net", "calmar"))]
         significant = [row["key"] for row in primary if any(
-            row[metric].get("holm_p", 1.) <= .05 and row[metric]["delta"] > 0 for metric in ("net", "calmar"))]
+            row[metric].get("holm_p", 1.) < alpha and row[metric]["delta"] > 0 for metric in ("net", "calmar"))]
         analyses["verdict"][family] = dict(
-            positive_net_or_calmar=positive, positive_holm_at_most_005=significant,
+            positive_net_or_calmar=positive, positive_holm_below_alpha=significant,
             primary_contrasts=len(primary))
     return analyses
 
@@ -288,7 +321,8 @@ def report(result):
             for name, windows_ in books.items():
                 lines.extend(f"| {capital} | {name} | {span} | {row_text(row)} |" for span,row in windows_.items())
     lines += ["", "## OOS 配对置换与多重检验", "",
-              "200 次 20 会话配对块交换，组内按度量分别做 Holm 校正。", "",
+              f"{result['inference']['paired_draws']} 次 {BLOCK} 会话配对块交换，按预注册家族分别校正净收益和 Calmar。"
+              f"判定显著要求 Holm p < {result['inference']['significance_alpha']:g}。", "",
               "| 组 | 对照 | 度量 | 增量 | 单侧 p | Holm p |", "| --- | --- | --- | ---: | ---: | ---: |"]
     for family, tests in result["paired_oos"].items():
         for test in tests:
@@ -310,8 +344,14 @@ def report(result):
     return "\n".join(lines)
 
 
-def run(out, lake, is_only, audit):
+def run(out, lake, is_only, audit, *, n_perm=PHASE25A_DRAWS):
     require_runtime_guard()
+    lockfile, receipt, marker = out/"phase25a_is_lock.json", out/"phase25a_verdict.json", out/".oos_started"
+    if receipt.exists() or marker.exists():
+        raise ValueError("OOS was already opened in this output directory")
+    inference = preregistered_inference(n_perm)
+    if lockfile.exists():
+        check_inference_lock(load(lockfile)["protocol"], inference)
     before = protected_paths()
     verified, days = signed_inputs(ROOT)
     paths = resolve_sources(ROOT, pit300=verified["PIT300"])
@@ -322,9 +362,6 @@ def run(out, lake, is_only, audit):
     if signed_b4["inputs"] != hashes or signed_b4["train"] != list(SPANS["IS"]):
         raise ValueError("Phase 20 B4 lock does not match the admitted sources")
     out.mkdir(parents=True, exist_ok=True)
-    lockfile, receipt = out/"phase25a_is_lock.json", out/"phase25a_verdict.json"
-    if receipt.exists() or (out/".oos_started").exists():
-        raise ValueError("OOS was already opened in this output directory")
     scratch = ROOT / "data/lake/phase25a_tmp"
     scratch.mkdir(parents=True, exist_ok=True)
     with connect(lake/DB_NAME, read_only=True) as db:
@@ -333,18 +370,23 @@ def run(out, lake, is_only, audit):
             raise ValueError("Lake manifests do not match the signed Phase 20 data")
         register_wilder(db)
         industries = dict(db.execute("SELECT ts_code, industry FROM v_cn_equity_instruments").fetchall())
-        lock = lock_is(db, paths, days, hashes, industries, signed_b4["selection"])
-        if lockfile.exists() and load(lockfile) != lock:
-            raise ValueError("Existing IS lock differs from this run")
-        if not lockfile.exists():
-            dump(lockfile, lock)
-        if is_only:
-            if audit["market_http_requests"] or before != protected_paths():
-                raise RuntimeError("IS network or protected-file check failed")
-            return
-        with (out/".oos_started").open("x", encoding="utf-8") as marker:
-            marker.write(digest(lockfile) + "\n")
-        result = evaluate(db, paths, days, load(lockfile), industries)
+        lock = lock_is(db, paths, days, hashes, industries, signed_b4["selection"], inference)
+        with writer_lock(out):
+            if receipt.exists() or marker.exists():
+                raise ValueError("OOS was already opened in this output directory")
+            if not lockfile.exists():
+                dump(lockfile, lock)
+            sealed_lock = load(lockfile)
+            if sealed_lock != lock:
+                raise ValueError("Existing IS lock differs from this run")
+            check_inference_lock(sealed_lock["protocol"], inference)
+            if is_only:
+                if audit["market_http_requests"] or before != protected_paths():
+                    raise RuntimeError("IS network or protected-file check failed")
+                return
+            with marker.open("x", encoding="utf-8") as stream:
+                stream.write(digest(lockfile) + "\n")
+        result = evaluate(db, paths, days, sealed_lock, industries)
     if audit["market_http_requests"] or before != protected_paths():
         raise RuntimeError("Offline or protected-file check failed")
     result.update(market_http_requests=0, calm_protocol_sha256=digest(CALM_LOCK), e4m_v3=lock["e4m_v3"], macro_v3=lock["macro_v3"],
@@ -358,12 +400,14 @@ def main():
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--lake", type=Path, default=ROOT.with_name("ashare-leader-rotation-phase20")/"data/lake")
     parser.add_argument("--is-only", action="store_true")
+    parser.add_argument("--n-perm", type=int, default=PHASE25A_DRAWS,
+                        help="Number of paired permutations per contrast, sealed before OOS")
     args = parser.parse_args()
     args.out = args.out.resolve()
     if "reports" in {part.casefold() for part in args.out.parts} and not args.out.is_relative_to(OUT):
         parser.error("Use the Phase 25A output directory or a path outside historical reports")
     with forbid_http() as audit:
-        run(args.out, args.lake, args.is_only, audit)
+        run(args.out, args.lake, args.is_only, audit, n_perm=args.n_perm)
     print(json.dumps(dict(status="ok", **audit)), flush=True)
 
 
