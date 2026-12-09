@@ -250,7 +250,7 @@ def macro_replay(market, span, capital, settings, model, schedule):
 
 
 def defense_replay(market, span, capital, settings, model, defense, attack, industries, scores=None, *,
-                   legacy_x3=False, attack_override=None):
+                   legacy_x3=False, attack_override=None, audit=None):
     """Signed E4M timing with the registered defense selection and sleeve budget."""
     first, end = bisect_left(market.days, span[0]), bisect_right(market.days, span[1])
     hybrid = model == HYBRID
@@ -300,6 +300,8 @@ def defense_replay(market, span, capital, settings, model, defense, attack, indu
             chosen = select(defense[prev], account.positions[STOCK], market.close_ticks[STOCK][prev],
                             caps[STOCK] // slots, industries, model, scores[prev] if scores is not None else None)
             held = account.positions[STOCK]
+            if audit is not None:
+                audit.selection(prev, i, held, caps[STOCK] // slots, chosen)
             band = settings.clock == CONT and abs(opening[STOCK] - caps[STOCK]) < .02 * nav
             pending[STOCK].update(set(chosen).symmetric_difference(held) if band else set(chosen) | held.keys())
         if cross and settings.clock != CONT:
@@ -320,6 +322,8 @@ def defense_replay(market, span, capital, settings, model, defense, attack, indu
         credit(account, interest.accrue(elapsed, cash, account.cash, month_end=i in market.month_end))
         account.terminal(market, i, pending[STOCK])
         close_nav = trace.close(account, i, gross)
+        if audit is not None:
+            audit.close(i, account, close_nav)
         trace.capacity(i, cap_hits)
         if i in defense:
             trace.forecasts[i] = select(defense[i], account.positions[STOCK], market.close_ticks[STOCK][i],

@@ -15,6 +15,7 @@
 | Phase 25 · 本土因子与月频擂台 | 全族 Holm 不显著，暂不上线 | [PR #33 复核报告](../reports/phase25_native_factors/pr33_revalidation_20261206/phase25_report.md) |
 | Phase 25 · 成本校准与低换手归因 | 预测量纲已修正，暂不上线。`FIXED + MAX_1_SWAP` 留作储备 | [尺度校准](../reports/phase25_native_factors/cost_calibration_v2/report.md) · [换手归因](../reports/phase25_native_factors/cost_calibration_v2/turnover_attribution/report.md) · [Ridge 带仓对照](../reports/phase25_native_factors/cost_calibration_v2/turnover_attribution/ridge_450k_carry_gate/report.md) |
 | `THREE_PILLAR_V3` · 执行压测 | 滑点压力下稳健，T+2 轻度衰减，OOS ADV 零命中。放行并行前瞻观察 | [压测报告](../reports/three_pillar_v3_stress/report.md) |
+| Phase 25 · N1 股东减持否决 | 49,999 次置换复核通过历史 0.05 门槛。前瞻平行观察候选（暂不直接推实盘） | [PR #33 高分辨率复核](../reports/phase25_native_factors/pr33_high_res_recheck/report.md) |
 
 ## 导入基线
 

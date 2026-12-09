@@ -1,0 +1,154 @@
+{
+  "protocol": {
+    "windows": {
+      "W1": [
+        "2016-01-04",
+        "2026-11-20"
+      ],
+      "IS": [
+        "2016-01-04",
+        "2023-01-20"
+      ],
+      "OOS": [
+        "2023-01-21",
+        "2026-11-20"
+      ],
+      "W_Bear": [
+        "2021-03-01",
+        "2023-11-19"
+      ],
+      "Y2026": [
+        "2026-01-05",
+        "2026-11-20"
+      ]
+    },
+    "labels": [
+      20,
+      60
+    ],
+    "alpha_grid": [
+      1.0,
+      10.0,
+      100.0,
+      1000.0,
+      10000.0,
+      100000.0
+    ],
+    "alpha_validation_years": [
+      "2019",
+      "2020",
+      "2021",
+      "2022"
+    ],
+    "purge": "entry+20 and actual availability both strictly before the signal",
+    "label_exit": "unlocked shares sold at the first admissible open from the horizon; locked shares settle separately",
+    "fit_model": "expanding Ridge with intercept, MSE on chronological IS-only split",
+    "native_alpha": "fixed to existing-feature winner",
+    "slots": 3,
+    "retain": 5,
+    "cost_rule": "expected advantage strictly above full two-sided fees and one tick each side",
+    "valuediv_cost_calibration": "expanding positive slope on ValueDiv cross-sectional rank using purged 20D labels",
+    "native_candidates": [
+      "N1_HOLDER_SELL_VETO",
+      "N2_CONSENSUS_OFFENSE",
+      "N3_NATIVE_THREE_LEG",
+      "N4_VALUEDIV_CONSENSUS_BLEND",
+      "N5_RIDGE_PLUS_NATIVE"
+    ],
+    "native_features": [
+      "de_ratio_90d",
+      "net_insider_90d",
+      "eps_rev_60d",
+      "upgrade_ratio_90d"
+    ],
+    "existing_features": [
+      "EP",
+      "dv_ttm",
+      "LOW_TURNOVER_20D",
+      "AB_TURN_20_240",
+      "ILLIQ_20D",
+      "IVOL_60D",
+      "NEG_MAX_20D",
+      "LOW_VOL_60D",
+      "MOM_240_EX20",
+      "IND_X_MOM240",
+      "log_float_mv"
+    ],
+    "capital": [
+      450000,
+      2000000
+    ],
+    "causal_date": "report_date and ann_date strictly earlier than signal session",
+    "significance": {
+      "draws": 49999,
+      "block_sessions": 20,
+      "alpha": 0.05,
+      "correction": "Holm by family and metric"
+    }
+  },
+  "ridge_alpha": 100000.0,
+  "compiled_manifests": {
+    "PIT300": "464e9172fce255ec3037193af2c77d0124d594770f789e0cb3b5d107c7d05a8e",
+    "ETF5": "33801184f8d9b5b44b8357804eb06c4ebd34c44709300a6df40eb63eba13de69",
+    "ETF9": "2d5d5e0655cb4c1f71ba9ff02a59c65b5b95ffb0021d134e63a8693aee48770f"
+  },
+  "native_receipts": {
+    "stk_holdertrade": "dd17393e85b21dbc97e867f4099289960c8792bf322bf241c63c4ea495e71627",
+    "report_rc": "1dedc8b8f82761a4afe34c5ee69b3d4a172f459008bda5f62f4889bd1b150483"
+  },
+  "signal_universe_sha256": "2dba6a07957de15cc55fed326a77089522f2f241ef6722b735031557832087a1",
+  "missing_primary_receipts": {
+    "cn_equity/native/stk_holdertrade/coverage.json": 125,
+    "cn_equity/native/report_rc/coverage.json": 362
+  },
+  "native_sample_counts": {
+    "de_ratio_90d": 191008,
+    "net_insider_90d": 191008,
+    "eps_rev_60d": 123893,
+    "upgrade_ratio_90d": 125158
+  },
+  "signed_archive_sha256": {
+    ".oos_started": "ba3c1696f0750aebe9fbd110173aa987b99f9d7e5c256faf58e1e4b0239ed43e",
+    "phase25_is_lock.json": "a89ca6ee08ce4b4525fc58c2810a053bb4bcb3550445ac3ab8cd6bf326920c73",
+    "phase25_publication_receipt.json": "84fbd4d41f63da9bc3d4941f43954a4f8c35a89473c39b784df0057e15d7682d",
+    "phase25_report.md": "b4c58567168c1899b94d7d4aebb4dabb5320588737acecc2de7724ea49dfdd09",
+    "phase25_verdict.json": "57a4b9aab0ada117f462c2984abaa4e1db18c7e1b55fd7430ed9f4faeb7cd1ad",
+    "report_rc_audit.json": "f78b8f05754b7ff32cc13a2ffb6f8ac8ed9f05de951248b4bf3abd1ef728bca7"
+  },
+  "multiple_testing": {
+    "COST_2X2": {
+      "contrasts": 16,
+      "tested": {
+        "net": 16,
+        "calmar": 16
+      }
+    },
+    "NATIVE": {
+      "contrasts": 34,
+      "tested": {
+        "net": 34,
+        "calmar": 34
+      }
+    }
+  },
+  "verdict": {
+    "COST_2X2": {
+      "status": "NO_FAMILY_SIGNIFICANCE",
+      "positive_significant": []
+    },
+    "NATIVE": {
+      "status": "POSITIVE_WITH_HOLM",
+      "positive_significant": [
+        {
+          "model": "N1_HOLDER_SELL_VETO vs E4M",
+          "capital": 450000
+        },
+        {
+          "model": "N1_HOLDER_SELL_VETO vs E4M",
+          "capital": 2000000
+        }
+      ]
+    }
+  },
+  "market_http_requests": 0
+}

@@ -23,7 +23,7 @@ from research.v2.phase20_extremes_resonance import (POOLS, candidate_orders, eve
                                                    prepare_signals, windows)
 from research.v2.phase20_satellite import (BOOKS, CAPITALS, baseline_context, baselines, blend_book,
                                           book_window, replay, stock_market, summary)
-from research.v2.phase25a_zero_http_audit import (CALM_LOCK, SPANS,
+from research.v2.phase25a_zero_http_audit import (CALM_LOCK, DRAWS, SIGNIFICANCE_ALPHA, SPANS,
                                                  U4_MACRO, UMBRELLAS, adjust_family, benchmark_books,
                                                  calm_diagnostics, calm_features, calm_replay, cash_book,
                                                  load_calm_rules, match_is_cash_weight, paired_effect, summarize_book,
@@ -127,10 +127,10 @@ def event_funnel(labels, picks, audit, days, span):
     return result
 
 
-def add_contrast(tests, family, candidate, benchmark, key, days):
+def add_contrast(tests, family, candidate, benchmark, key, days, *, n_perm=DRAWS, m=1, alpha=SIGNIFICANCE_ALPHA):
     reference = book_window(benchmark, days, SPANS["OOS"])
     compared = book_window(candidate, days, SPANS["OOS"])
-    test = paired_effect(reference, compared, days, 25001 + len(tests[family]))
+    test = paired_effect(reference, compared, days, 25001 + len(tests[family]), n_perm=n_perm, m=m, alpha=alpha)
     tests[family].append(dict(key=key, **test))
 
 

@@ -28,7 +28,7 @@ from research.v2.phase25_arena import (ALPHAS, EXISTING, HORIZON, MODEL_VERSION,
                                         lock_ridge_alpha, prediction_records, score_forecasts, style_returns)
 from research.v2.phase25_native_factors import (NATIVE_COLUMNS, NATIVE_MODELS, attach_native, factor_court,
                                                  native_books, tail_audit, training_samples)
-from research.v2.phase25a_zero_http_audit import SPANS, adjust_family, summarize_book
+from research.v2.phase25a_zero_http_audit import BLOCK, SIGNIFICANCE_ALPHA, SPANS, adjust_family, summarize_book
 from research.v2.portfolio_blend import returns
 from research.v2.signed_baselines import signed_inputs
 from scripts.run_phase25a_audit_study import add_contrast, protected_paths
@@ -38,6 +38,7 @@ LAKE = ROOT/"data/lake"
 NATIVE_OUT = ROOT/"reports/phase25_native_factors"
 EXISTING_OUT = NATIVE_OUT/"price_only"
 RIDGE, FIXED, MONTHLY, WEEKLY = ("RIDGE_EXISTING", "FIXED_EXISTING_EQ", "VALUEDIV_MONTHLY", "VALUEDIV_WEEKLY")
+PAIRED_DRAWS = 49_999
 PROTOCOL = dict(windows=SPANS, labels=(20,60), alpha_grid=ALPHAS, alpha_validation_years=VALIDATION_YEARS,
                 purge="entry+20 and actual availability both strictly before the signal",
                 label_exit="unlocked shares sold at the first admissible open from the horizon; locked shares settle separately",
@@ -47,14 +48,16 @@ PROTOCOL = dict(windows=SPANS, labels=(20,60), alpha_grid=ALPHAS, alpha_validati
                 valuediv_cost_calibration="expanding positive slope on ValueDiv cross-sectional rank using purged 20D labels",
                 native_candidates=NATIVE_MODELS, native_features=NATIVE_COLUMNS, existing_features=EXISTING,
                 capital=CAPITALS, causal_date="report_date and ann_date strictly earlier than signal session",
-                significance=dict(draws=200, block_sessions=20, correction="Holm by family and metric"))
+                significance=dict(draws=PAIRED_DRAWS, block_sessions=BLOCK, alpha=SIGNIFICANCE_ALPHA,
+                                  correction="Holm by family and metric"))
 
 
-def native_coverage():
+def native_coverage(lake=None):
+    lake = LAKE if lake is None else lake
     cases = load(HOLDER_RECONCILIATIONS)
     results = {}
     for name in SOURCES:
-        base = LAKE/NATIVE/name
+        base = lake/NATIVE/name
         receipt = base/"coverage.json"
         if not receipt.is_file():
             raise ValueError(f"{name} requires a completed native coverage receipt: {receipt}")
@@ -72,12 +75,12 @@ def native_coverage():
             if len(fields) != 2 or any(len(k) != 8 or not k.isascii() or not k.isdecimal() for k in fields):
                 raise ValueError("Invalid native partition identifier")
             if name == CONSENSUS:
-                if row.get("peak_mode") and not report_peak_current(LAKE, row):
+                if row.get("peak_mode") and not report_peak_current(lake, row):
                     raise ValueError(f"Report peak coverage requires resync: {stamp}")
                 if row.get("normalization_version") != REPORT_NORMALIZATION_VERSION:
                     raise ValueError(f"Report partition requires primary-key normalization: {stamp}")
             if name == HOLDERS:
-                verify_holder_reconciliation(LAKE, row, cases)
+                verify_holder_reconciliation(lake, row, cases)
             if digest(base/"slices"/f"{stamp}.parquet") != row["sha256"]:
                 raise ValueError("A native partition fails its coverage digest")
         results[name] = {k:v for k,v in metadata.items() if k != "partitions"} | {"coverage_sha256": digest(receipt)}
@@ -150,24 +153,27 @@ def ridge_weight_stability(weights, days):
     return result
 
 
-def contrasts_for(books, days, matched, native):
-    tests = {key: [] for key in ("SCORING", "COST_2X2", "NATIVE")}
-    put = lambda family, a, b: add_contrast(tests,family,books[a],books[b],f"{a} vs {b}",days)
-    put("SCORING", FIXED, MONTHLY)
-    put("SCORING", RIDGE, MONTHLY)
-    put("SCORING", RIDGE, FIXED)
-    put("COST_2X2", FIXED+"_COST", FIXED)
-    put("COST_2X2", RIDGE+"_COST", RIDGE)
-    put("COST_2X2", RIDGE+"_COST", FIXED+"_COST")
-    for reference in (MONTHLY, WEEKLY, FIXED+"_COST", RIDGE, RIDGE+"_COST"):
-        put("COST_2X2", MONTHLY+"_COST", reference)
+def contrast_pairs(native):
+    pairs = {"SCORING": [(FIXED, MONTHLY), (RIDGE, MONTHLY), (RIDGE, FIXED)],
+             "COST_2X2": [(FIXED+"_COST", FIXED), (RIDGE+"_COST", RIDGE), (RIDGE+"_COST", FIXED+"_COST"),
+                          *((MONTHLY+"_COST", ref) for ref in (MONTHLY, WEEKLY, FIXED+"_COST", RIDGE, RIDGE+"_COST"))],
+             "NATIVE": []}
     if native:
-        for label, reference in matched.items():
-            put("NATIVE", label, reference)
-        for label in (NATIVE_MODELS[1], NATIVE_MODELS[2], NATIVE_MODELS[3]):
-            for reference in (MONTHLY, WEEKLY, RIDGE, "E4M", "THREE_PILLAR_60_40"):
-                if reference != matched[label]:
-                    put("NATIVE", label, reference)
+        matched = dict(zip(NATIVE_MODELS, ("E4M", MONTHLY, "THREE_PILLAR_60_40", MONTHLY, RIDGE+"_COST"), strict=True))
+        pairs["NATIVE"].extend(matched.items())
+        for label in NATIVE_MODELS[1:4]:
+            pairs["NATIVE"].extend((label, ref) for ref in (MONTHLY, WEEKLY, RIDGE, "E4M", "THREE_PILLAR_60_40")
+                                   if ref != matched[label])
+    return pairs
+
+
+def contrasts_for(books, days, pairs):
+    tests = {family: [] for family in pairs}
+    for family, comparisons in pairs.items():
+        m = len(comparisons) * len(CAPITALS)
+        for candidate, reference in comparisons:
+            add_contrast(tests, family, books[candidate], books[reference], f"{candidate} vs {reference}", days,
+                         n_perm=PAIRED_DRAWS, m=m, alpha=SIGNIFICANCE_ALPHA)
     return tests
 
 
@@ -187,7 +193,7 @@ def forecast_manifest(market, forecasts, config_hash, analysis_dir):
     return result
 
 
-def evaluate(paths, days, lock, use_native):
+def evaluate(paths, days, lock, use_native, *, lake=LAKE, scratch=None, on_books=None, families=None):
     span = SPANS["W1"]
     ctx = baseline_context(ROOT, paths, days)
     market, settings, defense, _, industries, _ = ctx
@@ -218,21 +224,23 @@ def evaluate(paths, days, lock, use_native):
     all_forecasts = {RIDGE: expected[RIDGE], MONTHLY+"_COST": expected[MONTHLY]}
     if use_native:
         print("Reading locked PIT native observations and applying N1–N5", flush=True)
-        scratch = LAKE/"phase25_native_queries"
+        scratch = scratch if scratch is not None else lake/"phase25_native_queries"
         scratch.mkdir(parents=True,exist_ok=True)
         with connect() as db:
             db.execute("SET temp_directory="+literal(str(scratch)))
             db.execute("SET threads=2")
             db.execute("SET preserve_insertion_order=false")
-            register_native(db, LAKE, signal_days=[date.fromisoformat(days[i]) for i in frames])
+            register_native(db, lake, signal_days=[date.fromisoformat(days[i]) for i in frames])
             results["native_sample_counts"] = attach_native(db, market, frames)
         results["native_court"], results["rank_correlation"] = factor_court(market, frames, end)
         if not any(row["labels"] for row in results["native_court"] if row["factor"] != "ValueDiv_v2"):
             raise ValueError("The native factor court has no labelled native observations")
 
     trained = None
-    matched = dict(zip(NATIVE_MODELS, ("E4M", MONTHLY, "THREE_PILLAR_60_40", MONTHLY, RIDGE+"_COST"),strict=True))
-    tests = {key: [] for key in ("SCORING", "COST_2X2", "NATIVE")}
+    pairs = contrast_pairs(use_native)
+    if families is not None:
+        pairs = {family: pairs[family] for family in families}
+    tests = {key: [] for key in pairs}
     for capital in CAPITALS:
         books = {name: arena_replay(market,span,capital,rank,industries=industries) for name,rank in scores.items()}
         for model in (MONTHLY, FIXED, RIDGE):
@@ -243,6 +251,8 @@ def evaluate(paths, days, lock, use_native):
             native, trained = native_books(ctx, frames, alpha, labels, capital, trained=trained)
             books.update(native)
             all_forecasts[NATIVE_MODELS[-1]] = trained[1]
+        if on_books is not None:
+            on_books(capital, books, ctx, frames)
         attributed = {key: books[key] for key in (WEEKLY, MONTHLY, MONTHLY+"_COST", FIXED+"_COST", RIDGE, RIDGE+"_COST")}
         attributed.update({
                       "E4M_STOCK_DEFENSE": defense_replay(market,span,capital,settings,BASE,defense,{},industries)}
@@ -265,13 +275,13 @@ def evaluate(paths, days, lock, use_native):
                 stats["swap_diagnostics"] = {label:allocation_trace(book,SPANS[label]) for label in ("IS","OOS")}
             results["arena"][str(capital)][name] = stats
         results["cost_2x2"][str(capital)] = cost_effects(results["arena"][str(capital)])
-        for family, rows in contrasts_for(books,days,matched,use_native).items():
+        for family, rows in contrasts_for(books,days,pairs).items():
             tests[family] += [dict(item, capital=capital) for item in rows]
     results["paired_oos"] = tests
     results["multiple_testing"] = {family:adjust_family(rows) for family,rows in tests.items()}
     for family, rows in tests.items():
         approved = [dict(model=row["key"],capital=row["capital"]) for row in rows
-                    if any(row[m].get("holm_p",1.) <= .05 and row[m]["delta"] > 0 for m in ("net","calmar"))]
+                    if any(row[m].get("holm_p", 1.) < SIGNIFICANCE_ALPHA and row[m]["delta"] > 0 for m in ("net", "calmar"))]
         results["verdict"][family] = dict(status="POSITIVE_WITH_HOLM" if approved else
                                          "NO_FAMILY_SIGNIFICANCE" if rows else "NOT_EVALUATED",
                                          positive_significant=approved)

@@ -26,6 +26,7 @@ UMBRELLAS = ("U1_WEAK_BOND", "U2_ABSMOM_BOND", "U3_MULTIPERIOD_BOND",
              "U4_BOND_WEAK_TO_CASH_U1", "U4_BOND_WEAK_TO_CASH_U2")
 U4_MACRO = "U4_BOND_WEAK_TO_CASH_MACRO_GNB"
 CALM_LOCK = Path(__file__).resolve().parents[2] / "reports/phase25a_zero_http_audit/phase25a_is_lock.json"
+SIGNIFICANCE_ALPHA = .05
 
 
 def load_calm_rules():
@@ -289,41 +290,65 @@ def calm_diagnostics(book, days, span):
                 mean_entry_bias=float(np.mean(bias)) if bias else None, longest_underwater_sessions=int(longest))
 
 
-def paired_effect(core, candidate, days, seed):
-    a, b = returns(core), returns(candidate)
-    if (core["first"], core["end"]) != (candidate["first"], candidate["end"]) or len(a) < BLOCK * 5:
+def require_permutation_resolution(m, n_perm, alpha=SIGNIFICANCE_ALPHA):
+    if type(m) is not int or m < 1 or type(n_perm) is not int or n_perm < 1 or not 0 < alpha < 1:
+        raise ValueError("Permutation resolution requires positive integer m and n_perm and 0 < alpha < 1")
+    floor = m / (n_perm + 1)
+    if floor >= alpha:
+        raise ValueError(f"Insufficient Holm permutation resolution: m={m}, n_perm={n_perm}, "
+                         f"minimum Holm p={floor:.8g} >= alpha={alpha:g}; increase n_perm")
+
+
+def paired_effect(core, candidate, days, seed, *, n_perm=DRAWS, m=1, alpha=SIGNIFICANCE_ALPHA):
+    require_permutation_resolution(m, n_perm, alpha)
+    first, end = core["first"], core["end"]
+    if (first, end) != (candidate["first"], candidate["end"]) or not (
+            BLOCK * 5 <= end - first == len(core["nav"]) == len(candidate["nav"]) and 0 <= first < end <= len(days)):
         raise ValueError("The paired contrast requires a common session window")
-    sessions = days[core["first"]:core["end"]]
+    a, b = returns(core), returns(candidate)
+    sessions = days[first:end]
     years = max((np.datetime64(sessions[-1]) - np.datetime64(sessions[0])).astype(int), 1) / 365.25
 
     def metrics(values):
-        path = np.r_[1., np.cumprod(1. + values)]
-        dd = np.min(path / np.maximum.accumulate(path) - 1)
-        return np.array((path[-1] - 1, (path[-1] ** (1/years) - 1) / -dd if dd else np.nan))
+        path = np.cumprod(1. + values, axis=-1)
+        dd = np.min(path / np.maximum(1., np.maximum.accumulate(path, axis=-1)) - 1, axis=-1)
+        final = path[..., -1]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            calmar = np.where(dd < 0, (final ** (1 / years) - 1) / -dd, np.nan)
+        return np.stack((final - 1, calmar), axis=-1)
 
     measured = metrics(b) - metrics(a)
-    switches = np.random.default_rng(seed).integers(0, 2, size=(DRAWS, (len(a)+BLOCK-1)//BLOCK), dtype=bool)
-    null = np.stack([metrics(np.where(mask, a, b)) - metrics(np.where(mask, b, a))
-                     for row in switches for mask in (np.repeat(row, BLOCK)[:len(a)],)])
-    result = dict(draws=DRAWS, block_sessions=BLOCK, sessions=len(a))
+    blocks = (len(a) + BLOCK - 1) // BLOCK
+    switches = np.random.default_rng(seed).integers(0, 2, size=(n_perm, blocks), dtype=bool)
+    exceedances = np.zeros(2, dtype=int)
+    valid = np.isfinite(measured)
+    for start in range(0, n_perm, 512):
+        mask = np.repeat(switches[start:start + 512], BLOCK, axis=1)[:, :len(a)]
+        null = metrics(np.where(mask, a, b)) - metrics(np.where(mask, b, a))
+        valid &= np.isfinite(null).all(axis=0)
+        exceedances += np.count_nonzero(null >= measured - 1e-12, axis=0)
+    result = dict(draws=n_perm, block_sessions=BLOCK, sessions=len(a))
     for i, name in enumerate(("net", "calmar")):
-        valid = np.isfinite(null[:,i])
+        count = int(exceedances[i]) if valid[i] else None
+        p = (1 + count) / (n_perm + 1) if count is not None else None
         result[name] = dict(delta=float(measured[i]) if np.isfinite(measured[i]) else None,
-                            p_upper=float((1 + np.count_nonzero(null[:,i] >= measured[i] - 1e-12)) / (DRAWS+1))
-                            if np.isfinite(measured[i]) and valid.all() else None)
+                            p_upper=p, exceedances=count,
+                            mc_se=sqrt(n_perm * p * (1 - p)) / (n_perm + 1) if p is not None else None)
     return result
 
 
-def adjust_family(rows):
-    for metric in ("net", "calmar"):
-        ranked = sorted((row[metric] for row in rows if row[metric]["p_upper"] is not None),
-                        key=lambda test: test["p_upper"])
+def adjust_family(rows, *, alpha=SIGNIFICANCE_ALPHA):
+    eligible = {metric: [row for row in rows if row[metric]["p_upper"] is not None] for metric in ("net", "calmar")}
+    for valid in eligible.values():
+        for n_perm in {row["draws"] for row in valid}:
+            require_permutation_resolution(len(valid), n_perm, alpha)
+    for metric, valid in eligible.items():
+        ranked = sorted((row[metric] for row in valid), key=lambda test: test["p_upper"])
         largest = 0.
         for rank, test in enumerate(ranked):
             largest = max(largest, min(1., (len(ranked)-rank) * test["p_upper"]))
             test["holm_p"] = largest
-    return dict(contrasts=len(rows), tested={metric: sum(row[metric]["p_upper"] is not None for row in rows)
-                                             for metric in ("net", "calmar")})
+    return dict(contrasts=len(rows), tested={metric: len(valid) for metric, valid in eligible.items()})
 
 
 def summarize_book(book, days):
