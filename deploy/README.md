@@ -72,6 +72,10 @@ docker compose logs --tail 100 shadow-scheduler
 
 日更打印的 `queued` 表示共享运行目录已收到请求。一批连续请求可以合并，消费进程会补齐缺失交易日；重新启动后会续跑尚未确认完成的请求。通过 `docker compose logs paper-sync` 或运行目录的 `paper/sync_status.json` 查看对应 `request_id` 的完成状态，成功回执包含 `market_http_requests=0` 和写入笔数。
 
+模拟仓微调死区默认关闭。45 万元模拟仓可先用 `ASHARE_PAPER_MIN_REBALANCE_TRADE_RMB=5000` 或 `ASHARE_PAPER_MIN_REBALANCE_DRIFT_PCT=1.5` 做离线对照。两项同时启用时，已有标的仍在目标中，且预估差额金额或开盘前权重偏离低于任一启用阈值，即跳过该笔微调。等于阈值可成交。建仓、清仓、切债信号切换及手动覆写价保留原撮合规则。若跳过卖单会减少原本可成交的建仓数量，该次调仓按原计划执行。跳过明细记录为 `paper_rebalance_deadband_skip` 的 INFO 日志。Compose 的 cockpit 和 paper-sync 使用同一组环境变量。
+
+可运行 `python scripts/compare_paper_rebalance_deadband.py --shadow-dir <本地运行目录> --start 2026-12-01 --end 2026-12-08` 输出六模型对照 JSON。若侧车缺少 V3 且本地已保存完整签发行情，加 `--refresh-observer` 在临时副本中重建。
+
 升级已有模拟仓时，先使用下方命令热备，再让 cockpit 和 paper-sync 使用同一版本镜像与运行目录。旧库首次写入会在单个 SQLite 事务内建公司行为表、补调仓状态、自动调仓生效日和暂估标记，并重建成交原因约束以接收退市清算。旧调仓记录按已完成迁移，旧净值保留，暂估修复从新记账的暂估标记起生效。写入等待时间由 `PHASE7A_SQLITE_TIMEOUT_MS` 配置，默认 30,000 毫秒。
 
 损坏的同步请求会记录失败状态和错误摘要。连续失败使用 30 秒起、最高 300 秒的指数退避。修复请求后可由日更重新入队。带 `--include-runtime` 的部署包会对已有模拟库生成独立的 SQLite 一致性快照，部署包与热备应使用受限目录及传输渠道。

@@ -46,14 +46,14 @@ def test_sync_archived_cash_dividend(tmp_path, before, ex_day, buy_recorded, cas
                 code=code, name="牧原股份", asset_class="stock", side="BUY", shares=100, price_ticks=price,
                 reference_price_ticks=price, gross_cents=initial_cents, commission_cents=0, stamp_cents=0,
                 transfer_fee_cents=0, slippage_cents=0, standard_slippage_cents=0), "initial_build")
-        assert paper.sync_days(db, account, market, automatic=False,
+        assert paper.sync_days(db, account, market, settings=settings, automatic=False,
                                start=before, end=ex_day) == (0, 1, False)
         initial, = paper.curve_rows(db, account["id"])
         assert (initial["day"], initial["cash_cents"], initial["nav_cents"]) == (before, 0, initial_cents)
 
         # A second sync of the same date must not credit the dividend twice.
         for _ in range(2):
-            assert paper.sync_days(db, account, market, automatic=False,
+            assert paper.sync_days(db, account, market, settings=settings, automatic=False,
                                    start=ex_day) == (0, 1, False)
         assert paper.account_row(db, account["id"])["cash_cents"] == cash_cents
         current = paper.curve_rows(db, account["id"])[-1]

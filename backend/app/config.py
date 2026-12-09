@@ -1,11 +1,14 @@
 import os
 from dataclasses import dataclass
+from math import isfinite
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "[::1]")
 TEN_MINUTE_LIVE_QUOTES_SEC = 600
+PAPER_MIN_TRADE_ENV = "ASHARE_PAPER_MIN_REBALANCE_TRADE_RMB"
+PAPER_MIN_DRIFT_ENV = "ASHARE_PAPER_MIN_REBALANCE_DRIFT_PCT"
 
 
 def env_flag(name: str) -> bool:
@@ -31,11 +34,26 @@ class Settings:
     live_quotes_enabled: bool = False
     live_quotes_interval_sec: int = 20
     live_quotes_provider: str = "tencent_https"
+    paper_rebalance_min_trade_rmb: float = 0.0
+    paper_rebalance_min_drift_pct: float = 0.0
+
+    def __post_init__(self):
+        for name, value in ((PAPER_MIN_TRADE_ENV, self.paper_rebalance_min_trade_rmb),
+                            (PAPER_MIN_DRIFT_ENV, self.paper_rebalance_min_drift_pct)):
+            if not isfinite(value) or value < 0:
+                raise ValueError(f"{name} must be finite and non-negative")
 
     @classmethod
     def from_env(cls):
         def path(key, default):
             return Path(os.environ.get(key, default)).resolve()
+
+        def threshold(key):
+            raw = os.environ.get(key, "0")
+            try:
+                return float(raw)
+            except ValueError as exc:
+                raise ValueError(f"{key} must be numeric") from exc
 
         shadow = path("PHASE7A_DIR", ROOT/"reports/phase7a_service_shadow")
         readonly = env_flag("PHASE7A_API_READ_ONLY") or env_flag("API_READ_ONLY")
@@ -72,4 +90,6 @@ class Settings:
                                 and env_flag("PHASE12_LIVE_QUOTES") and provider != "disabled",
             live_quotes_interval_sec=max(10, min(TEN_MINUTE_LIVE_QUOTES_SEC, interval)),
             live_quotes_provider=provider,
+            paper_rebalance_min_trade_rmb=threshold(PAPER_MIN_TRADE_ENV),
+            paper_rebalance_min_drift_pct=threshold(PAPER_MIN_DRIFT_ENV),
         )

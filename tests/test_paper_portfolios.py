@@ -642,6 +642,132 @@ class PaperPortfolios(unittest.TestCase):
             result = self.call("POST", "/portfolios", {"name": "冲突", "model_key": "E4M", "initial_cash_cents": 100_000}, 409)
         self.assertNotIn("constraint details", result["message"])
 
+    def deadband_client(self, trade=5000, drift=1.5):
+        self.client.app.state.settings = replace(
+            self.settings, paper_rebalance_min_trade_rmb=trade, paper_rebalance_min_drift_pct=drift)
+        return self.client
+
+    def deadband_small_legs(self, *, automatic=False):
+        model = self.market.models["THREE_PILLAR_V3"]
+        model.signals[:] = [Signal(DAYS[0], (target(A, .0031), target(B, .005)))]
+        for day in (DAYS[1], DAYS[3]):
+            self.market.bars[day, A] = Bar(674, 674, 740, 607)
+            self.market.bars[day, B] = Bar(2021, 2021, 2223, 1819)
+        uid = self.create(cents=45_000_000, auto_rebalance=automatic)
+        path = f"/portfolios/{uid}"
+        initial = self.call("POST", path + "/rebalance", {}, client=self.deadband_client())
+        self.assertEqual(initial["estimated_cash_after_cents"], 44_661_797)
+        self.assertEqual({leg["code"]: leg["shares"] for leg in initial["diff_legs"]}, {A: 200, B: 100})
+        self.market.days.extend(DAYS[2:4])
+        model.signals.append(Signal(DAYS[2], (target(A, .0017), target(B, .0095))))
+        return path
+
+    def test_deadband_zero_exact_and_skipped_legs_match_execute(self):
+        path = self.deadband_small_legs()
+        baseline = self.call("POST", path + "/rebalance-preview", {}, client=self.deadband_client(0, 0))
+        self.assertEqual([(leg["code"], leg["side"], leg["shares"], leg["gross_cents"])
+                          for leg in baseline["diff_legs"]], [(A, "SELL", 100, 67_300), (B, "BUY", 100, 202_200)])
+        self.assertEqual((baseline["estimated_cash_after_cents"], baseline["total_fee_cents"],
+                          baseline["total_slippage_cents"]), (44_525_860, 1037, 200))
+        for trade, drift in ((5000, 0), (0, 1.5), (5000, 1.5)):
+            with self.subTest(trade=trade, drift=drift), self.assertLogs(paper.__name__, "INFO") as audit:
+                client = self.deadband_client(trade, drift)
+                preview = self.call("POST", path + "/rebalance-preview", {}, client=client)
+                self.assertEqual((preview["diff_legs"], preview["blockers"]), ([], []))
+                self.assertEqual((preview["total_fee_cents"], preview["total_slippage_cents"]), (0, 0))
+            self.assertTrue(any("estimated_gross_cents=67400" in row for row in audit.output))
+            self.assertTrue(any("estimated_gross_cents=202100" in row for row in audit.output))
+        self.call("POST", path + "/rebalance", {"preview_token": baseline["preview_token"]}, 409, client=client)
+        result = self.call("POST", path + "/rebalance", {"preview_token": preview["preview_token"]}, client=client)
+        self.assertEqual(result, preview)
+        self.assertEqual(len(self.call("GET", path + "/fills")["items"]), 2)
+
+    def test_deadband_threshold_equality_and_price_override(self):
+        path = self.deadband_small_legs()
+        boundary = self.call("POST", path + "/rebalance-preview", {}, client=self.deadband_client(674, 0))
+        self.assertEqual([leg["code"] for leg in boundary["diff_legs"]], [A, B])
+        client = self.deadband_client()
+        override = {"price_overrides": {B: 20.21}}
+        plan = self.call("POST", path + "/rebalance-preview", override, client=client)
+        self.assertEqual([(leg["code"], leg["price_ticks"]) for leg in plan["diff_legs"]], [(B, 2021)])
+        self.assertEqual(self.call("POST", path + "/rebalance",
+                                   override | {"preview_token": plan["preview_token"]}, client=client), plan)
+        self.assertTrue(any(fill["code"] == B and fill["reason"] == "manual_override"
+                            for fill in self.call("GET", path + "/fills")["items"]))
+
+    def test_deadband_automatic_sync_completes_skipped_signal(self):
+        path = self.deadband_small_legs(automatic=True)
+        client = self.deadband_client()
+        synced = self.call("POST", "/sync", client=client)
+        self.assertEqual((synced["fills_written"], synced["market_http_requests"]), (0, 0))
+        self.assertEqual(len(self.call("GET", path + "/fills", client=client)["items"]), 2)
+        self.call("POST", path + "/rebalance-preview", {}, 409, client=client)
+
+    def test_deadband_preserves_small_stock_exit_and_replacement(self):
+        path = self.deadband_small_legs()
+        model = self.market.models["THREE_PILLAR_V3"]
+        model.signals[-1] = Signal(DAYS[2], (target(B, .005), target(C, .003)))
+        result = self.call("POST", path + "/rebalance", {}, client=self.deadband_client())
+        self.assertFalse(result["weak_bond_active"])
+        self.assertEqual([(leg["code"], leg["side"], leg["shares"]) for leg in result["diff_legs"]],
+                         [(A, "SELL", 200), (C, "BUY", 100)])
+        self.assertTrue(all(leg["gross_cents"] < 500_000 for leg in result["diff_legs"]))
+
+    def test_deadband_leaves_weak_bond_switch_and_retry_exempt(self):
+        attack, bond = "510050.SH", "511010.SH"
+        model = self.market.models["THREE_PILLAR_V3"]
+        model.signals[:] = [Signal(DAYS[0], (target(A, .005), Target(attack, attack, "etf", .003)))]
+        for day in DAYS[1:5]:
+            for code in (attack, bond):
+                self.market.bars[day, code] = Bar(3000, 3000, 3300, 2700)
+        client = self.deadband_client()
+        path = f"/portfolios/{self.create(cents=45_000_000)}"
+        built = self.call("POST", path + "/rebalance", {}, client=client)
+        self.assertEqual({leg["code"] for leg in built["diff_legs"]}, {A, attack})
+        self.market.days.extend(DAYS[2:4])
+        self.market.bars[DAYS[3], A] = Bar(1000, 1000, 1100, 1000)
+        model.signals.append(Signal(DAYS[2], (target(A, .003), Target(bond, bond, "etf", .003)), weak_bond=True))
+        switched = self.call("POST", path + "/rebalance", {}, client=client)
+        self.assertTrue(switched["weak_bond_active"])
+        self.assertEqual([(leg["code"], leg["side"]) for leg in switched["diff_legs"]],
+                         [(attack, "SELL"), (bond, "BUY")])
+        self.assertIn((A, "limit_down"), {(block["code"], block["reason"]) for block in switched["blockers"]})
+        self.market.days.append(DAYS[4])
+        plan = self.call("POST", path + "/rebalance-preview", {}, client=client)
+        self.assertEqual([(leg["code"], leg["side"], leg["shares"]) for leg in plan["diff_legs"]],
+                         [(A, "SELL", 100)])
+        self.assertEqual(self.call("POST", path + "/rebalance", {"preview_token": plan["preview_token"]},
+                                   client=client), plan)
+
+    def test_deadband_trim_cannot_starve_new_position(self):
+        self.market.bars[DAYS[1], B] = Bar(500, 500, 550, 450)
+        held = {A: {"code": A, "name": A, "shares": 1000, "avg_cost_cents": 1000, "asset_class": "stock"}}
+        signal = Signal(DAYS[0], (target(A, .9), target(B, .07)))
+        args = (self.market, DAYS[1], signal, held, 0, "l3_2bp", {})
+        baseline = paper.plan_orders(*args)
+        self.assertEqual([(leg["code"], leg["side"]) for leg in baseline["diff_legs"]],
+                         [(A, "SELL"), (B, "BUY")])
+        with self.assertLogs(paper.__name__, "INFO") as audit:
+            enabled = paper.plan_orders(*args, min_trade_cents=500_000)
+        self.assertEqual(enabled, baseline)
+        self.assertIn("required_fill_funding", audit.output[0])
+
+    def test_deadband_environment_defaults_and_invalid_values(self):
+        vars_ = ("ASHARE_PAPER_MIN_REBALANCE_TRADE_RMB", "ASHARE_PAPER_MIN_REBALANCE_DRIFT_PCT")
+        with patch.dict(os.environ):
+            for name in vars_:
+                os.environ.pop(name, None)
+            settings = Settings.from_env()
+            self.assertEqual((settings.paper_rebalance_min_trade_rmb, settings.paper_rebalance_min_drift_pct), (0, 0))
+        with patch.dict(os.environ, dict(zip(vars_, ("5000", "1.5"), strict=True))):
+            settings = Settings.from_env()
+            self.assertEqual((settings.paper_rebalance_min_trade_rmb, settings.paper_rebalance_min_drift_pct), (5000, 1.5))
+        for name in vars_:
+            for value in ("-1", "inf", "nan", "invalid"):
+                with self.subTest(name=name, value=value), patch.dict(os.environ, {name: value}):
+                    with self.assertRaisesRegex(ValueError, name):
+                        Settings.from_env()
+
 
 if __name__ == "__main__":
     unittest.main()
