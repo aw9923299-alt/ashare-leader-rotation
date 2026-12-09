@@ -1,6 +1,6 @@
 # Phase 26 · ValueDiv / 11 因子 Ridge 风格与行业归因
 
-[共同 911 日 CH‑3 控制归因](ch3_controlled/report.md)
+**共同 911 日的更新裁决。** 200 万档 Ridge `ORIGINAL_COST` 原带仓的纯选股正截距在双基准下均通过 Holm 校正。带仓与集中度复核显示，剔除纯选股贡献前三后净余降至 +1.10 / −1.01 个百分点，固定同一组剔除股票后原带仓落后于 `NO_GATE` 带仓。当前暂不单列这条路径，通用行业中性化版本维持暂缓。下文 Brinson 表沿用原完整历史窗口。[共同窗口归因](ch3_controlled/report.md) · [200 万档专项复核](ch3_controlled/original_cost_carry_200w/report.md)
 
 **外部 CH‑3 状态 `AVAILABLE`。** 路径 `data\external\ch3_factors.csv`。预期列 `date, mkt_rf, smb, vmg, rf`，接受官方 MKT、SMB、VMG、RF 等列名映射。
 

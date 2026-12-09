@@ -12,7 +12,8 @@ from research.v2.external_style_attribution import (
     PENDING, Factors, active_link, ch3_attribution, compound, load_ch3,
 )
 from research.v2.phase26_attribution_ledger import CAPITALS, CASES
-from research.v2.sector_attribution import BENCHMARKS, decompose, summarize
+from research.v2.sector_attribution import BENCHMARKS, decompose, selection_by_security, summarize
+from scripts.run_phase26_original_cost_carry_check import exclude_ch3
 from scripts.run_phase26_style_and_sector_attribution import DAILY, build_results, forward_inputs
 
 
@@ -97,6 +98,9 @@ def test_brinson_net_identity_and_linking():
     assert day['active_return'] == pytest.approx(.02425 - (1.008 * 1.004 - 1))
     assert day['friction'] == pytest.approx(.00075)
     assert day['bank_weight'] == pytest.approx(30_300 / 102_425)
+    by_security = selection_by_security(ledger, benchmark_example(), industries)
+    assert set(by_security) == {'A', 'B'}
+    assert sum(by_security.values()) == pytest.approx(day['selection'], abs=1e-12)
     result = summarize([ledger], [day], industries)
     assert result['top3'][0]['code'] == 'A'
     assert result['bottom3'][0]['code'] == 'B'
@@ -133,6 +137,10 @@ def test_ch3_control_partitions_compounded_brinson_without_double_counting():
         assert actual['hac']['alpha']['estimate'] == pytest.approx(intercept[i] * 242, abs=1e-12)
     np.testing.assert_allclose(raw, ch3 + remaining, atol=1e-12, rtol=0)
     np.testing.assert_allclose(ch3[:, :-1].sum(axis=1), ch3[:, -1], atol=1e-12, rtol=0)
+    adjusted_names = exclude_ch3(components, factors)
+    survivors = [1, 3]
+    np.testing.assert_allclose(adjusted_names[:, survivors].sum(axis=1),
+                               exclude_ch3(components[:, survivors].sum(axis=1), factors), atol=1e-12, rtol=0)
     with pytest.raises(ValueError, match='daily axis'):
         control_brinson(portfolio, benchmark, components, factors[:-1])
     with pytest.raises(ValueError, match='signed active return'):

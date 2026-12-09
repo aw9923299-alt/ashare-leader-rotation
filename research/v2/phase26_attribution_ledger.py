@@ -55,10 +55,9 @@ def signed_archives():
     return receipts, load(sealed.OUT / 'is_lock.json')
 
 
-def locked_predictions(market, industries):
+def locked_predictions(market, industries, *, models=(sealed.MONTHLY, sealed.RIDGE)):
     frames, features = feature_frames(market, industries, len(market.days))
     frames = {i: frames[i] for i in sorted(market.month_end & frames.keys())}
-    models = (sealed.MONTHLY, sealed.RIDGE)
     designs = sealed.monthly_designs(frames, models)
     audit = load(sealed.OUT / 'forecast_audit.json')['20D']
     index = {day: i for i, day in enumerate(market.days)}
@@ -84,7 +83,7 @@ def locked_predictions(market, industries):
                 value_hashes += 1
             scores[model][i] = dict(zip(names, raw[valid], strict=True))
             expected[model][i] = dict(zip(names, row['gamma'] * score, strict=True))
-    if scores[sealed.MONTHLY].keys() != scores[sealed.RIDGE].keys():
+    if len(models) > 1 and any(scores[model].keys() != scores[models[0]].keys() for model in models[1:]):
         raise ValueError('The sealed paths do not have the same matched decision months')
     return scores, expected, features, value_hashes
 

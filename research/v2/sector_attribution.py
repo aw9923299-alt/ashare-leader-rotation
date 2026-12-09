@@ -100,6 +100,27 @@ def decompose(row, benchmark, industries):
                     value for phase in ('overnight_pnl', 'intraday_pnl') for c, value in row[phase].items() if industries[c] == BANK))
 
 
+def selection_by_security(row, benchmark, industries):
+    """Allocate pure selection to each security relative to its own benchmark industry."""
+    prior = row['prior_nav_cents']
+    open_nav = prior + sum(row['overnight_pnl'].values())
+    benchmark_intraday_growth = 1 + fsum(value for _, value in benchmark['intraday'].values())
+    by_security = Counter()
+    for phase, link in (('overnight', benchmark_intraday_growth), ('intraday', open_nav / prior)):
+        marks, pnl = row[f'{phase}_marks'], row[f'{phase}_pnl']
+        industry_marks = Counter()
+        for code, value in marks.items():
+            industry_marks[industries[code] or '未分类'] += value
+        for code in marks.keys() | pnl.keys():
+            sector = industries[code] or '未分类'
+            weight, contribution = benchmark[phase].get(sector, (0., 0.))
+            if not weight or not industry_marks[sector]:
+                continue
+            benchmark_return = contribution / weight
+            by_security[code] += link * weight * (pnl.get(code, 0) - marks.get(code, 0) * benchmark_return) / industry_marks[sector]
+    return dict(by_security)
+
+
 def summarize(rows, days, industries):
     """Link active effects to terminal wealth and rank actual security P&L."""
     p = np.asarray([row['portfolio_return'] for row in days])
