@@ -366,13 +366,14 @@ def report_text(result):
                   f"{100 * (oos_net - trend['OOS']['net']):+.2f} 个百分点。"
                   "两个对照同时改变持仓方向或目标品种，差值包含择时、品种选择和摩擦成本的共同影响。"]
     w1 = windows["W1"]
+    slip_note = f"两跳滑点报价越板 {w1['slippage_limit_orders']} 笔。" if "slippage_limit_orders" in w1 else ""
     failed = "、".join(name for name, passed in result["gates"].items() if not passed)
     lines += ["", "## 审计与裁决", "",
               (f"未通过的签发门槛为 {failed}。" if failed else "签发门槛全部通过。"),
               "OOS 独立策略对零收益的单侧块符号置换 "
               f"p={number(result['sign_permutation']['OOS']['p_upper'])}，200 次抽样，每块 20 个会话。",
               f"主账本 W1 缺板价拒单 {w1['missing_limit_orders']} 笔，方向封板拒单 "
-              f"{w1['official_lock_orders']} 笔，开盘价不可用 {w1['unavailable_open_orders']} 笔。"
+              f"{w1['official_lock_orders']} 笔，开盘价不可用 {w1['unavailable_open_orders']} 笔。{slip_note}"
               f"入场后开盘峰值保证金 {pct(w1['max_open_margin_ratio'])}、杠杆 {w1['max_open_leverage']:.3f}x。",
               "信号需累计 65 个连续结算会话。每周收盘生成目标，使用次日起可成交的真实合约。"
               "开盘风险缩减按名义从大到小。结算越线使该回放失败。盘前板价隔离键保留在覆盖审计中。",

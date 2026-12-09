@@ -271,7 +271,8 @@ def review(books, benchmarks, end, *, quarantined=()):
             friction_rmb=sum(fill.fee + fill.slippage for fill in book.fills),
             peak_margin=max((row["margin"] / row["equity"] for row in book.daily), default=0.),
             blocked_orders=book.blocked_orders, missing_limit_orders=book.missing_limit_orders,
-            official_lock_orders=book.official_lock_orders, unavailable_open_orders=book.unavailable_open_orders)
+            official_lock_orders=book.official_lock_orders, unavailable_open_orders=book.unavailable_open_orders,
+            slippage_limit_orders=book.slippage_limit_orders)
     mixes_by_capital = {}
     for capital, baselines in benchmarks.items():
         cta_nav = {row["day"]: row["equity"] for row in books[capital].daily}
@@ -296,6 +297,7 @@ def review(books, benchmarks, end, *, quarantined=()):
                 limit_guard_mode="official_prices_required",
                 missing_limit_orders=sum(b.missing_limit_orders for b in books.values()),
                 official_lock_orders=sum(b.official_lock_orders for b in books.values()),
+                slippage_limit_orders=sum(b.slippage_limit_orders for b in books.values()),
                 unavailable_open_orders=sum(b.unavailable_open_orders for b in books.values()),
                 macro17={name: list(products) for name, products in MACRO_CTA_BUCKETS.items()})
 
@@ -358,13 +360,15 @@ def score_distribution(panel, end):
 
 
 def report_text(result, lock):
+    slip_note = (f"两跳滑点报价越板 {result['slippage_limit_orders']} 笔。"
+                 if "slippage_limit_orders" in result else "")
     lines = ["# Phase 24 国内商品 CTA 离线研究", "",
              f"裁决 **{result['verdict']}**。全研究过程市场请求数为 0。",
              f"IS 锁定 **{lock['winner']['model']}**，年化目标波动率 **{lock['winner']['target_vol']:.0%}**。", "",
              "按真实合约开盘成交、结算价盯市。每侧扣除 2 ticks 滑点和万分之 1.5 手续费。",
              "组合年度首个共同交易日调回目标权重，两侧各扣 10 bp。OOS 使用 200 次 20 日配对块符号置换。",
              f"缺失或无效官方板价拒单 {result['missing_limit_orders']} 笔，"
-             f"官方板价拦截 {result['official_lock_orders']} 笔。开盘价为空时顺延。", "",
+             f"开盘方向封板 {result['official_lock_orders']} 笔。{slip_note}开盘价为空时顺延。", "",
              "## 挂牌首日与盘前快照", "",
              f"已核验缺口快照 {len(result['opening_evidence']['verified_snapshots'])} 条。"
              f"隔离未核验板价 {len(result['opening_evidence']['quarantined'])} 个合约日。"

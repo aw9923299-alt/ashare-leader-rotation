@@ -883,8 +883,8 @@ class Phase24Tests(TestCase):
         signals, quotes = tape_for(days)
         for day in days[67:]:
             signals[day]["CU"] = replace(signals[day]["CU"], contract="CUB", settle=10_000., roll=day == days[67])
-            quotes[day]["CUB"] = replace(quotes[day]["CUA"], open=120., settle=123., up_limit=130.)
-        quotes[days[68]]["CUB"] = replace(quotes[days[68]]["CUB"], open=130.)
+            quotes[day]["CUB"] = replace(quotes[day]["CUA"], open=120., settle=123., up_limit=140.)
+        quotes[days[68]]["CUB"] = replace(quotes[days[68]]["CUB"], open=130., up_limit=130.)
         quotes[days[69]]["CUA"] = replace(quotes[days[69]]["CUA"], open=101., settle=105.)
         book = cta.replay(days, signals, quotes, {days[64]}, start=days[0], campaign=cta.CAMPAIGNS[0],
                           target_vol=.10, capital=2_000_000, products=("CU",))
@@ -892,8 +892,12 @@ class Phase24Tests(TestCase):
         self.assertEqual((buy.day, close.day, roll.day), (days[65], days[69], days[69]))
         self.assertEqual((buy.contract, close.contract, roll.contract), ("CUA", "CUA", "CUB"))
         self.assertEqual((buy.price, close.price, roll.price), (120., 81., 140.))
+        self.assertEqual(book.official_lock_orders, 1)
         self.assertEqual(close.lots, -buy.lots)
         for fill in book.fills:
+            quote = quotes[fill.day][fill.contract]
+            self.assertLessEqual(quote.down_limit, fill.price)
+            self.assertLessEqual(fill.price, quote.up_limit)
             self.assertEqual(fill.fee, round(abs(fill.lots) * fill.price * 100 * .00015, 2))
             self.assertEqual(fill.slippage, abs(fill.lots) * 20 * 100)
         expected = round(book.daily[68]["equity"] + buy.lots * 100 + 300 * roll.lots

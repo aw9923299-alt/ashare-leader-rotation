@@ -125,9 +125,99 @@ def test_rejections_use_only_official_limits_and_open():
     h[2][locked]["RB"] = replace(original, up_limit=2500., high=2500., low=2000., close=2200.)
     h[2][unavailable]["RB"] = replace(original, open=None)
     book = play(h, MICRO_BUCKETS["micro4"])
-    assert [getattr(book, key) for key in LIMIT_COUNTERS] == [1, 1, 1]
+    assert [getattr(book, key) for key in LIMIT_COUNTERS] == [1, 1, 1, 0]
     assert [row["day"] for row in book.rejected_orders] == [day, locked, unavailable]
     assert [fill.day for fill in book.fills] == [clear]
+
+
+def band_history(frequency, side, open_price, sessions):
+    h = history(("RB",), sessions=35)
+    days, panel, tape, routes, contracts = h
+    if frequency == "weekly":
+        signal = WARMUP - 1
+    elif frequency == "biweekly":
+        signal = next(i for i in range(9, len(days), 10) if i >= WARMUP - 1)
+    else:
+        signal = next(i for i in range(WARMUP - 1, len(days) - 1) if days[i].month != days[i + 1].month)
+    days = days[:signal + 1 + sessions]
+    for day in days:
+        panel[day]["RB"] = indicator("RB", side * 1.8)
+        tape[day]["RB"] = replace(tape[day]["RB"], open=open_price, settle=open_price,
+                                  down_limit=90., up_limit=110.)
+    return days, panel, tape, routes, contracts
+
+
+@pytest.mark.parametrize("preset", ["micro4", "micro6"])
+@pytest.mark.parametrize("frequency", ["weekly", "biweekly", "monthly"])
+@pytest.mark.parametrize(("side", "opening", "gate"), [
+    (1, 109., "slippage_limit_orders"), (-1, 91., "slippage_limit_orders"),
+    (1, 110., "official_lock_orders"), (-1, 90., "official_lock_orders"),
+])
+def test_open_rejects_two_tick_crossing_and_sealed_limits(preset, frequency, side, opening, gate):
+    h = band_history(frequency, side, opening, sessions=1)
+    day = h[0][-1]
+    if gate == "official_lock_orders":
+        h[2][day]["RB"] = replace(h[2][day]["RB"], low=opening, high=opening, close=opening)
+    book = play(h, MICRO_BUCKETS[preset], frequency=frequency, model=MODELS[-1])
+    assert not book.fills and not book.positions and book.equity == 100_000.
+    assert book.blocked_orders == 1
+    assert {key: getattr(book, key) for key in LIMIT_COUNTERS} == {key: int(key == gate) for key in LIMIT_COUNTERS}
+    reject, = book.rejected_orders
+    assert (reject["day"], reject["contract"], reject["lots"], reject["reason"], reject["gates"]) == (
+        day, "RB", side, frequency, [gate])
+    assert (reject["filled_lots"], reject["fee"], reject["slippage"]) == (0, 0., 0.)
+    if gate == "slippage_limit_orders":
+        assert reject["rejection_reason"] == "slippage_out_of_limit_band"
+
+
+@pytest.mark.parametrize("preset", ["micro4", "micro6"])
+@pytest.mark.parametrize("frequency", ["weekly", "biweekly", "monthly"])
+@pytest.mark.parametrize(("side", "opening", "price", "fee"), [
+    (1, 105., 107., .16), (-1, 95., 93., .14),
+    (1, 108., 110., .16), (-1, 92., 90., .13),
+])
+def test_two_tick_fill_uses_legal_price_and_actual_cost(preset, frequency, side, opening, price, fee):
+    h = band_history(frequency, side, opening, sessions=1)
+    book = play(h, MICRO_BUCKETS[preset], frequency=frequency, model=MODELS[-1])
+    fill, = book.fills
+    assert (fill.day, fill.lots, fill.open, fill.price, fill.fee, fill.slippage) == (
+        h[0][-1], side, opening, price, fee, 20.)
+    assert book.daily[-1]["positions"] == {"RB": ("RB", side)}
+    assert book.equity == pytest.approx(100_000. - fee - 20., abs=1e-8)
+    assert not book.rejected_orders and book.blocked_orders == 0
+
+
+@pytest.mark.parametrize("frequency", ["weekly", "biweekly"])
+@pytest.mark.parametrize(("old_open", "new_open", "rejected_contract", "side"), [
+    (91., 105., "RB", -1), (95., 109., "RB_new", 1),
+])
+def test_roll_checks_each_contract_band_before_booking_either_leg(frequency, old_open, new_open,
+                                                                  rejected_contract, side):
+    h = band_history(frequency, 1, 100., sessions=3)
+    days, _, tape, routes, contracts = h
+    opening, blocked, retry = days[-3:]
+    old, new = Contract("RB", END - timedelta(days=90)), Contract("RB_new", END)
+    contracts.update(RB=old, RB_new=new)
+    for day in days:
+        routes[day]["RB"] = (old,) if day < blocked else (new, old)
+        tape[day]["RB"] = replace(tape[day]["RB"], expiry=old.expiry)
+    for day, exit_price, entry_price in ((blocked, old_open, new_open), (retry, 95., 105.)):
+        tape[day]["RB"] = replace(tape[day]["RB"], open=exit_price, settle=exit_price)
+        tape[day]["RB_new"] = replace(tape[day]["RB"], open=entry_price, settle=entry_price, expiry=new.expiry)
+    book = play(h, MICRO_BUCKETS["micro6"], frequency=frequency, model=MODELS[-1])
+    assert [(f.day, f.contract, f.lots, f.price, f.fee, f.slippage) for f in book.fills] == [
+        (opening, "RB", 1, 102., .15, 20.), (retry, "RB", -1, 93., .14, 20.),
+        (retry, "RB_new", 1, 107., .16, 20.)]
+    previous, rejected_day, rolled = book.daily[-3:]
+    assert rejected_day["positions"] == previous["positions"] == {"RB": ("RB", 1)}
+    assert (rejected_day["fills"], rejected_day["slippage_limit_orders"], book.blocked_orders) == ([], 1, 1)
+    assert rejected_day["equity"] == pytest.approx(previous["equity"] + (old_open - 100.) * 10., abs=1e-8)
+    assert rolled["positions"] == {"RB": ("RB_new", 1)}
+    rejected, = book.rejected_orders
+    assert (rejected["day"], rejected["contract"], rejected["lots"], rejected["reason"]) == (
+        blocked, rejected_contract, side, "roll")
+    assert (rejected["rejection_reason"], rejected["filled_lots"], rejected["fee"], rejected["slippage"]) == (
+        "slippage_out_of_limit_band", 0, 0., 0.)
 
 
 def test_expiry_exit_before_last_trading_date_even_when_new_leg_locked():

@@ -3,9 +3,10 @@
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date
+from decimal import Decimal
 from math import ceil, floor, isfinite, sqrt
 
-from research.cn_futures.products import MACRO_CTA_BUCKETS, PRODUCT_SPECS, VOL_SESSIONS
+from research.cn_futures.products import ALL_PRODUCT_SPECS, MACRO_CTA_BUCKETS, PRODUCT_SPECS, VOL_SESSIONS
 
 CAMPAIGNS = ("C1_TSMOM", "C2_TSMOM_CARRY", "C3_WSR_RESONANCE_HALF", "C4_WSR_RESONANCE_VETO")
 DECOMPOSITION = {
@@ -85,6 +86,16 @@ class Fill:
     reason: str
 
 
+@dataclass(frozen=True)
+class OrderQuote:
+    lots: int = 0
+    price: float | None = None
+    fee: float = 0.
+    slippage: float = 0.
+    gates: tuple[str, ...] = ()
+    rejection_reason: str | None = None
+
+
 @dataclass
 class Book:
     capital: int
@@ -96,6 +107,8 @@ class Book:
     missing_limit_orders: int = 0
     official_lock_orders: int = 0
     unavailable_open_orders: int = 0
+    slippage_limit_orders: int = 0
+    rejected_orders: list = field(default_factory=list)
 
     def __post_init__(self):
         self.equity = float(self.capital)
@@ -123,9 +136,11 @@ class Book:
         return margin, bucket_risk
 
     def fill(self, day, product, contract, quote, lots, volatility, reason, pnl):
-        fee, slippage, price = transaction(product, quote, lots)
-        self.fills.append(Fill(day, product, contract, lots, quote.open, price, fee, slippage, reason))
-        cost = fee + slippage
+        order = checked_order(self, day, product, contract, quote, lots, reason)
+        if not order.lots:
+            return
+        self.fills.append(Fill(day, product, contract, lots, quote.open, order.price, order.fee, order.slippage, reason))
+        cost = order.fee + order.slippage
         self.equity = round(self.equity - cost, 2)
         pnl[BUCKET[product]] = round(pnl[BUCKET[product]] - cost, 2)
         new_lots = lots + (self.positions[product].lots if product in self.positions else 0)
@@ -208,37 +223,70 @@ def allocate(signals, streak, campaign, target_vol, capital, equity, products):
     return targets
 
 
-def transaction(product, quote, lots, *, spec=None):
-    if spec is None:
-        spec = PRODUCT_SPECS[product]
-    offset = 2 * spec.tick_size
-    price = quote.open + (offset if lots > 0 else -offset)
-    if price <= 0:
-        raise ValueError("Invalid real fill price after slippage")
-    return (round(abs(lots) * price * quote.multiplier * spec.fee_rate, 2),
-            round(abs(lots) * quote.multiplier * offset, 2), price)
-
-
 def has_opening_limits(quote):
     return quote is not None and all(
         value is not None and isfinite(value) for value in (quote.up_limit, quote.down_limit)
     ) and 0 < quote.down_limit < quote.up_limit
 
 
-def executable(book, quote, side):
+def opening_rejections(quote, side):
     has_limits = has_opening_limits(quote)
-    if not has_limits:
-        book.missing_limit_orders += 1
     if not quote or quote.open is None or not isfinite(quote.open) or quote.open <= 0:
-        book.unavailable_open_orders += 1
-    elif has_limits and quote.down_limit <= quote.open <= quote.up_limit:
-        if quote.open < quote.up_limit if side > 0 else quote.open > quote.down_limit:
-            return True
-        book.official_lock_orders += 1
-    elif has_limits:
-        book.missing_limit_orders += 1
-    book.blocked_orders += 1
-    return False
+        return ("unavailable_open_orders",) if has_limits else ("missing_limit_orders", "unavailable_open_orders")
+    if not has_limits or not quote.down_limit <= quote.open <= quote.up_limit:
+        return ("missing_limit_orders",)
+    if (side > 0 and quote.open == quote.up_limit) or (side < 0 and quote.open == quote.down_limit):
+        return ("official_lock_orders",)
+    return ()
+
+
+def quote_order(product, quote, lots, *, spec=None):
+    """Quote a real contract at two adverse ticks. Only legal fills incur costs."""
+    if not lots:
+        raise ValueError("An order requires nonzero lots")
+    if gates := opening_rejections(quote, lots):
+        return OrderQuote(gates=gates)
+    spec = ALL_PRODUCT_SPECS[product] if spec is None else spec
+    # Decimal ticks preserve equality with an inclusive price limit for fractional ticks.
+    offset = 2 * Decimal(str(spec.tick_size))
+    price = float(Decimal(str(quote.open)) + (offset if lots > 0 else -offset))
+    if not quote.down_limit <= price <= quote.up_limit:
+        return OrderQuote(gates=("slippage_limit_orders",), rejection_reason="slippage_out_of_limit_band")
+    return OrderQuote(lots, price, round(abs(lots) * price * quote.multiplier * spec.fee_rate, 2),
+                      round(abs(lots) * quote.multiplier * float(offset), 2))
+
+
+def transaction(product, quote, lots, *, spec=None):
+    order = quote_order(product, quote, lots, spec=spec)
+    if not order.lots:
+        raise ValueError(f"Cannot price rejected order: {', '.join(order.gates)}")
+    return order.fee, order.slippage, order.price
+
+
+def record_gates(book, gates):
+    if gates:
+        book.blocked_orders += 1
+        for key in gates:
+            setattr(book, key, getattr(book, key) + 1)
+
+
+def executable(book, quote, side):
+    """Historical opening-evidence check. Order execution also needs the product tick size."""
+    gates = opening_rejections(quote, side)
+    record_gates(book, gates)
+    return not gates
+
+
+def checked_order(book, day, product, code, quote, lots, reason, *, size_known=True):
+    order = quote_order(product, quote, lots)
+    if order.gates:
+        record_gates(book, order.gates)
+        book.rejected_orders.append(dict(day=day, product=product, contract=code, lots=lots if size_known else None,
+                                         side="buy" if lots > 0 else "sell", reason=reason,
+                                         gates=list(order.gates), rejection_reason=order.rejection_reason,
+                                         filled_lots=order.lots,
+                                         fee=order.fee, slippage=order.slippage))
+    return order
 
 
 def max_addition(book, product, quote, direction, volatility, target_vol):
@@ -268,10 +316,12 @@ def execute_open(book, day, signals, quotes, pending, rolls, target_vol, pnl):
         if not contract:
             continue
         new_quote = quotes.get(contract)
+        reason = "roll" if product in rolls else "weekly"
         if holding and holding.contract != contract and product not in rolls:
             continue
         if target.risk and (not new_quote or new_quote.open is None or not isfinite(new_quote.open) or new_quote.open <= 0):
-            executable(book, new_quote, 1 if target.risk > 0 else -1)
+            checked_order(book, day, product, contract, new_quote, 1 if target.risk > 0 else -1, reason,
+                          size_known=False)
             continue
         desired = target.lots(book.equity, new_quote) if target.risk else 0
         if book.capital == CAPITALS[1] and desired and new_quote.open * new_quote.multiplier > book.equity * LIGHT_CAP:
@@ -280,11 +330,10 @@ def execute_open(book, day, signals, quotes, pending, rolls, target_vol, pnl):
         same_side = holding and holding.contract == contract and old_lots * desired > 0
         retained = (min(abs(old_lots), abs(desired)) * (1 if old_lots > 0 else -1)) if same_side else 0
         close_lots, open_lots = retained - old_lots, desired - retained
-        reason = "roll" if product in rolls else "weekly"
         old_quote = quotes.get(holding.contract) if holding else None
-        if close_lots and not executable(book, old_quote, close_lots):
+        if close_lots and not checked_order(book, day, product, holding.contract, old_quote, close_lots, reason).lots:
             continue
-        if open_lots and not executable(book, new_quote, open_lots):
+        if open_lots and not checked_order(book, day, product, contract, new_quote, open_lots, reason).lots:
             continue
         if close_lots:
             book.fill(day, product, holding.contract, old_quote, close_lots, holding.volatility, reason, pnl)
@@ -306,10 +355,11 @@ def enforce_open_margin(book, day, quotes, pnl):
     for product, position in sorted(book.positions.items(), key=lambda item: -abs(item[1].lots) * item[1].mark * item[1].multiplier):
         quote = quotes.get(position.contract)
         direction = -1 if position.lots > 0 else 1
-        if not executable(book, quote, direction):
+        order = checked_order(book, day, product, position.contract, quote, direction, "margin")
+        if not order.lots:
             continue
-        fee, slip, _ = transaction(product, quote, direction)
-        capacity = quote.open * position.multiplier * PRODUCT_SPECS[product].margin_rate - MARGIN_CAP * (fee + slip)
+        capacity = (quote.open * position.multiplier * PRODUCT_SPECS[product].margin_rate
+                    - MARGIN_CAP * (order.fee + order.slippage))
         if capacity > 0:
             trim = min(abs(position.lots), ceil((margin - MARGIN_CAP * book.equity) / capacity))
             book.fill(day, product, position.contract, quote, direction * trim, position.volatility, "margin", pnl)

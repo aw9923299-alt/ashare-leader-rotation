@@ -6,7 +6,7 @@ from datetime import date, timedelta
 from math import floor, isfinite
 
 from research.cn_futures.cta_backtest import (
-    CAMPAIGNS, WARMUP, Fill, Position, executable, score, transaction, trend_score,
+    CAMPAIGNS, WARMUP, Fill, Position, checked_order, score, transaction, trend_score,
 )
 from research.cn_futures.products import ALL_PRODUCT_SPECS
 
@@ -19,7 +19,7 @@ SCALED_LEVERAGE_CAP, SCALED_ENTRY_LEVERAGE, SCALED_ENTRY_MARGIN = 1.6, 1.45, .27
 SLOT_NOTIONAL_BUDGET, SLOT_VOL_BUDGET, SCALED_MAX_LOTS = .35, .075, 2
 ENTRY, RETAIN, ADD = .45, .20, 1.25
 SINGLE_LOT_CAP, BUCKET_CAP, MARGIN_CAP, LEVERAGE_CAP = .45, 2, .30, 2.
-LIMIT_COUNTERS = ("missing_limit_orders", "official_lock_orders", "unavailable_open_orders")
+LIMIT_COUNTERS = ("missing_limit_orders", "official_lock_orders", "unavailable_open_orders", "slippage_limit_orders")
 
 
 @dataclass(frozen=True)
@@ -49,6 +49,7 @@ class MicroBook:
     missing_limit_orders: int = 0
     official_lock_orders: int = 0
     unavailable_open_orders: int = 0
+    slippage_limit_orders: int = 0
     scaled: bool = False
     rebalance_freq: str = "weekly"
 
@@ -85,18 +86,14 @@ class MicroBook:
         return margin, gross
 
     def try_order(self, day, product, code, quote, lots, reason):
-        before = [getattr(self, key) for key in LIMIT_COUNTERS]
-        if executable(self, quote, lots):
-            return True
-        self.rejected_orders.append(dict(day=day, product=product, contract=code, lots=lots, reason=reason,
-                                         gates=[key for key, prior in zip(LIMIT_COUNTERS, before, strict=True)
-                                                if getattr(self, key) != prior]))
-        return False
+        return bool(checked_order(self, day, product, code, quote, lots, reason).lots)
 
     def fill(self, day, product, code, quote, lots, reason, pnl):
-        fee, slip, price = transaction(product, quote, lots, spec=ALL_PRODUCT_SPECS[product])
-        self.fills.append(Fill(day, product, code, lots, quote.open, price, fee, slip, reason))
-        self.post(product, -fee - slip, pnl)
+        order = checked_order(self, day, product, code, quote, lots, reason)
+        if not order.lots:
+            return
+        self.fills.append(Fill(day, product, code, lots, quote.open, order.price, order.fee, order.slippage, reason))
+        self.post(product, -order.fee - order.slippage, pnl)
         held = self.positions.get(product)
         new_lots = (held.lots if held else 0) + lots
         if new_lots:
@@ -179,7 +176,7 @@ def admit_addition(book, product, quote, lots):
     margin, gross = book.exposure()
     sign = 1 if lots > 0 else -1
     for amount in range(abs(lots), 0, -1):
-        fee, slip, _ = transaction(product, quote, sign * amount, spec=ALL_PRODUCT_SPECS[product])
+        fee, slip, _ = transaction(product, quote, sign * amount)
         added_gross = amount * per_lot
         added_margin = added_gross * ALL_PRODUCT_SPECS[product].margin_rate
         if within_caps(round(book.equity - fee - slip, 2), margin + added_margin, gross + added_gross,
@@ -205,7 +202,7 @@ def trim_open(book, day, quotes, pnl):
         per_lot = held.mark * held.multiplier
         per_margin = per_lot * ALL_PRODUCT_SPECS[product].margin_rate
         for amount in range(1, abs(held.lots) + 1):
-            fee, slip, _ = transaction(product, quote, side * amount, spec=ALL_PRODUCT_SPECS[product])
+            fee, slip, _ = transaction(product, quote, side * amount)
             if within_caps(round(book.equity - fee - slip, 2), margin - amount * per_margin, gross - amount * per_lot,
                            leverage_cap=book.leverage_cap):
                 break

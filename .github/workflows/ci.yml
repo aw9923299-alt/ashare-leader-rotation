@@ -63,7 +63,7 @@ jobs:
 
       - name: Install offline evaluation dependencies
         if: ${{ inputs.signed_replay || vars.STAGE2_FIXTURE_RUN_ID != '' || vars.STAGE2_FIXTURE_SHA256 != '' }}
-        run: python -m pip install -r backend/requirements-api.txt "numpy<3" "pandas<3"
+        run: python -m pip install -r backend/requirements-api.txt -r requirements-lake.txt "numpy<3" "pandas<3" "pytest>=9,<10"
 
       # The signed 50-stock tape is intentionally outside Git. Fetch only from
       # the repository's designated Actions run, then verify the payload digest.
@@ -121,11 +121,11 @@ jobs:
 
       - name: Run every regression including 36 BASE and 8 winner archives
         if: ${{ inputs.signed_replay || vars.STAGE2_FIXTURE_RUN_ID != '' || vars.STAGE2_FIXTURE_SHA256 != '' }}
-        run: python -B -X utf8 -m unittest discover -s tests -v
+        run: python -B -X utf8 -m pytest -v -o "python_functions=test_*" tests/
 
       - name: Run the signed ledger API suite
         if: ${{ inputs.signed_replay || vars.STAGE2_FIXTURE_RUN_ID != '' || vars.STAGE2_FIXTURE_SHA256 != '' }}
-        run: python -B -X utf8 -m unittest -v backend/tests/test_api.py
+        run: python -B -X utf8 -m pytest -v backend/tests/
 
       - name: Recheck frozen bytes
         run: python -B -X utf8 scripts/check_integrity.py
@@ -187,10 +187,25 @@ jobs:
           python-version: "3.11"
 
       - name: Install research lake dependencies
-        run: python -m pip install -r requirements-lake.txt "numpy<3" "pandas<3"
+        run: python -m pip install -r requirements-lake.txt "numpy<3" "pandas<3" "pytest>=9,<10"
 
       - name: Run Phase 20 and Phase 21 offline lake tests
         run: python -B -X utf8 -m unittest -v tests/test_phase20_lake_and_extremes.py tests/test_phase21_futures_and_us_lake.py
+
+      - name: Run Micro-CTA execution tests
+        run: python -B -X utf8 -m pytest -v tests/test_phase24_micro_cta.py --junitxml="$RUNNER_TEMP/micro-cta.xml"
+
+      - name: Verify Micro-CTA test count
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          from xml.etree import ElementTree
+          report = ElementTree.parse(Path(os.environ["RUNNER_TEMP"]) / "micro-cta.xml")
+          cases = report.findall(".//testcase")
+          executed = sum(case.find("skipped") is None for case in cases)
+          if executed != len(cases) or executed < 72:
+              raise SystemExit(f"Expected at least 72 executed Micro-CTA cases and no skips, ran {executed} of {len(cases)} collected")
 
       - name: Verify frozen engines and protocol
         run: python -B -X utf8 scripts/check_integrity.py
