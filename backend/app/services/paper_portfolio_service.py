@@ -434,8 +434,7 @@ def slipped(opening, limit, side, mode):
     return stress_price(opening, limit, sell=side == "SELL", bps=7)
 
 
-def order_capacity(market, day, code, shares, price, *, etf, fractional=False):
-    cap = market.adv_cap(day, code)
+def order_capacity(shares, price, cap, *, etf, fractional=False):
     if fractional:
         # Apply the same cents limit while retaining the fractional comparator's share precision.
         filled = shares if cap is None else min(shares, cap * (10 if etf else 1) / price)
@@ -469,12 +468,13 @@ def starting_signal(market, model, start):
 
 
 def plan_orders(market, day, signal, held, cash, mode, overrides, today_bought=None, only_codes=None, *,
-                min_trade_cents=0, min_drift_pct=0):
+                min_trade_cents=0, min_drift_pct=0, traded_cents=None):
     prior = max((d for d in market.days if d < day), default=signal.day)
     targets = {t.code: t for t in signal.targets if t.weight > 0 and market.delisted.get(t.code, "9999") > day}
     allowed = scoped_codes(signal, held) if only_codes is None else only_codes
     union = sorted((held.keys() | targets.keys()) & allowed)
     today_bought = today_bought or {}
+    traded_cents = traded_cents or {}
     assets = {code: p["asset_class"] for code, p in held.items()} | {code: t.asset_class for code, t in targets.items()}
     marks = {code: opening_mark(market, day, prior, code, etf=assets[code] == "etf") for code in assets}
     nav = cash + sum(notional(marks[code], p["shares"], p["asset_class"] == "etf") for code, p in held.items())
@@ -482,8 +482,8 @@ def plan_orders(market, day, signal, held, cash, mode, overrides, today_bought=N
     skipped, required = [], set()
     opening_cash = cash
 
-    def block(code, side, reason):
-        blockers.append(dict(code=code, side=side, reason=reason, detail=BLOCKERS[reason]))
+    def block(code, side, reason, detail=None):
+        blockers.append(dict(code=code, side=side, reason=reason, detail=detail or BLOCKERS[reason]))
 
     for code in union:
         current, target = held.get(code), targets.get(code)
@@ -560,9 +560,14 @@ def plan_orders(market, day, signal, held, cash, mode, overrides, today_bought=N
         if price <= 0:
             block(code, side, "limit_down")
             continue
-        quantity, clipped = order_capacity(market, day, code, quantity, price, etf=etf)
+        cap = market.adv_cap(day, code)
+        remaining = None if cap is None else max(0, cap - traded_cents.get(code, 0))
+        if remaining is not None and remaining < notional(price, 100, etf):
+            quantity, clipped = 0, True
+        else:
+            quantity, clipped = order_capacity(quantity, price, remaining, etf=etf)
         if clipped:
-            block(code, side, "liquidity_cap")
+            block(code, side, "liquidity_cap", f"{BLOCKERS['liquidity_cap']}，下单前当日剩余额度 {remaining} 分")
         if not sell:
             funded = affordable(price, cash, quantity, day, etf=etf, transfer=True)
             if funded < quantity:
@@ -586,7 +591,8 @@ def plan_orders(market, day, signal, held, cash, mode, overrides, today_bought=N
     if required and any(side == "SELL" for _, side, *_ in skipped):
         # A skipped sale can remove cash that would fund a new position. Preserve
         # the original executable legs if either mandatory side would fill less.
-        original = plan_orders(market, day, signal, held, opening_cash, mode, overrides, today_bought, only_codes)
+        original = plan_orders(market, day, signal, held, opening_cash, mode, overrides, today_bought, only_codes,
+                               traded_cents=traded_cents)
         filled = {leg["code"]: leg["shares"] for leg in legs}
         if any(leg["code"] in required and filled.get(leg["code"], 0) < leg["shares"]
                for leg in original["diff_legs"]):
@@ -627,20 +633,25 @@ def save_plan(db, account, plan, reason, overrides):
         save_fill(db, uid, day, plan["signal_day"], leg, "manual_override" if leg["code"] in overrides else reason)
     for code in {leg["code"] for leg in legs}:
         save_position(db, uid, code, held, day)
+    save_rebalance_status(db, uid, plan)
+    account["cash_cents"] = plan["estimated_cash_after_cents"]
+    account["updated_at"] = now()
+    db.execute("UPDATE paper_portfolios SET cash_cents=?,updated_at=? WHERE id=?",
+               (account["cash_cents"], account["updated_at"], uid))
+
+
+def save_rebalance_status(db, uid, plan):
     retry = sorted({b["code"] for b in plan["blockers"] if b["reason"] in RETRYABLE_BLOCKERS | {"missing_quote"}})
     prior = rebalance_row(db, uid, plan["signal_day"])
-    state = ("partial" if legs or (prior and prior["status"] == "partial") else "pending_retry") if retry else "completed"
+    partially_filled = plan["diff_legs"] or (prior and prior["status"] == "partial")
+    state = ("partial" if partially_filled else "pending_retry") if retry else "completed"
     db.execute("""UPDATE paper_rebalances SET status='completed',retry_codes='[]'
                   WHERE portfolio_id=? AND signal_day<? AND status!='completed'""", (uid, plan["signal_day"]))
     db.execute("""INSERT INTO paper_rebalances (portfolio_id,signal_day,trade_day,weak_bond_active,status,retry_codes)
                   VALUES(?,?,?,?,?,?) ON CONFLICT(portfolio_id,signal_day) DO UPDATE SET
                   trade_day=excluded.trade_day,weak_bond_active=excluded.weak_bond_active,
                   status=excluded.status,retry_codes=excluded.retry_codes""",
-               (uid, plan["signal_day"], day, plan["weak_bond_active"], state, json.dumps(retry)))
-    account["cash_cents"] = plan["estimated_cash_after_cents"]
-    account["updated_at"] = now()
-    db.execute("UPDATE paper_portfolios SET cash_cents=?,updated_at=? WHERE id=?",
-               (account["cash_cents"], account["updated_at"], uid))
+               (uid, plan["signal_day"], plan["trade_day"], plan["weak_bond_active"], state, json.dumps(retry)))
 
 
 def check_model(market, key):
@@ -713,9 +724,11 @@ def build_plan(db, account, market, payload, *, settings, signal=None, day=None,
         """, (uid, signal.day)).fetchone()
         if signal.weak_bond != bool(previous_regime and previous_regime[0]):
             min_trade_cents = min_drift_pct = 0
+    traded_cents = dict(db.execute("""SELECT code,SUM(gross_cents) FROM paper_fills
+                                      WHERE portfolio_id=? AND trade_day=? GROUP BY code""", (uid, day)))
     base = plan_orders(market, day, signal, held, account["cash_cents"], account["slippage_mode"], overrides,
                        sale_locks(db, uid, day, staged), retry_codes,
-                       min_trade_cents=min_trade_cents, min_drift_pct=min_drift_pct)
+                       min_trade_cents=min_trade_cents, min_drift_pct=min_drift_pct, traded_cents=traded_cents)
     token = sha256(json.dumps([uid, signal.day, day, account["updated_at"], sorted((p["code"], p["shares"]) for p in held.values()),
                                [(t.code, t.weight) for t in signal.targets], overrides, base], sort_keys=True).encode()).hexdigest()
     if payload and payload.preview_token and token != payload.preview_token:
@@ -994,7 +1007,9 @@ def rebalance(settings, uid, payload, *, execute):
                     or any(b["reason"] == "missing_quote" for b in plan["blockers"])):
                 conflict = {"message": "本次调仓受阻", "blockers": plan["blockers"]}
             started = db.execute("SELECT 1 FROM paper_fills WHERE portfolio_id=? LIMIT 1", (uid,)).fetchone()
-            if not conflict or (not plan["diff_legs"] and any(
+            if not plan["diff_legs"] and any(b["reason"] == "liquidity_cap" for b in plan["blockers"]):
+                save_rebalance_status(db, uid, plan)
+            elif not conflict or (not plan["diff_legs"] and any(
                     b["reason"] in RETRYABLE_BLOCKERS | {"missing_quote"} for b in plan["blockers"])):
                 previous = account["last_synced_day"] or account["start_day"]
                 gap = next((d for d in market.days if previous < d < day), None)

@@ -204,7 +204,7 @@ def fractional_orders(market, day, signal, held, cash, prior):
     for buy, _, code, delta, asset, opening, limit in sorted(orders):
         etf = asset == "etf"
         price = slipped(opening, limit, "BUY" if buy else "SELL", "l3_2bp")
-        quantity, _ = order_capacity(market, day, code, abs(delta), price, etf=etf, fractional=True)
+        quantity, _ = order_capacity(abs(delta), price, market.adv_cap(day, code), etf=etf, fractional=True)
         unit = price / (10 if etf else 1)
         if buy:
             low, high = 0, min(int(quantity * unit + .5), cash)
