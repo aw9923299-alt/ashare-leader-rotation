@@ -34,6 +34,7 @@ A 股跨行业龙头周频趋势轮动研究台 v4.0，包含独立的宽基 ETF
 | `THREE_PILLAR_V3` · 执行压测 | 滑点压力下稳健，T+2 轻度衰减，OOS ADV 零命中。放行并行前瞻观察 | [压测报告](reports/three_pillar_v3_stress/report.md) |
 | Phase 25 · N1 股东减持否决 | 49,999 次置换复核通过历史 0.05 门槛。前瞻平行观察候选（暂不直接推实盘） | [PR #33 高分辨率复核](reports/phase25_native_factors/pr33_high_res_recheck/report.md) |
 | Phase 26 · `TURNOVER_STD_20D` | 单列消融裁决 `INSUFFICIENT`，已归档结案 | [消融报告与诊断](reports/phase26_std_turn_ablation/report.md) |
+| Phase 26 · 200 万档 Ridge `ORIGINAL_COST` | 暂不单列前瞻验证，保留为带仓与个股集中度对照 | [911 日专项报告](reports/phase26_style_and_sector_attribution/ch3_controlled/original_cost_carry_200w/report.md) |
 
 ## THREE_PILLAR_V3 并行前瞻观察
 
