@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from research.v2.phase25_forward_ledger import canonical, digest
+from research.v2.phase25_forward_ledger import canonical, digest, validate_record_dates
 from research.v2.phase25_forward_registration import DIGEST, safe_bytes
 from research.v2.phase25_turnover_forward import (CN, apply_packet, asof_rows, canonical_code, check_day,
                                                   empty_state, month_number, utc_time, validate_session)
@@ -64,18 +64,15 @@ def finite_number(value):
 def validate_actions(day, axis):
     current = day["day"]
     index = day["index"]
-    seen = set()
+    # A record close may be in an earlier pack. The account validates its own signed closing inventory.
+    validate_record_dates(day)
     for event in day.get("actions", ()):
         required = {"code", "cash_per_share", "bonus", "record_date", "ex_date"}
         if not required <= event.keys():
             raise ValueError("Company action fields missing: " + ", ".join(sorted(required - event.keys())))
         code = event["code"]
-        if code not in day["quotes"] or not check_day(event["record_date"]) < check_day(event["ex_date"]) == current:
-            raise ValueError("Company action record and ex dates or reference quote are inconsistent")
-        tag = (code, event.get("event_id", ""), event["record_date"])
-        if tag in seen:
-            raise ValueError("Duplicate company action entitlement")
-        seen.add(tag)
+        if code not in day["quotes"]:
+            raise ValueError("Company action lacks a current reference quote")
         if not any(event[k] for k in ("cash_per_share", "bonus")):
             raise ValueError("Company action has no cash or share entitlement")
         for quantity, field in (("cash_per_share", "pay"), ("bonus", "share")):

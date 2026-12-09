@@ -26,6 +26,12 @@ class Lot:
     shares: int
     locked: int = 0
     dividends: dict = field(default_factory=dict)
+    record_id: int | None = None
+
+
+def dividend_tax_rate(held_days):
+    assert held_days >= 0
+    return .2 if held_days <= 30 else .1 if held_days <= 365 else 0
 
 
 class Position:
@@ -68,7 +74,7 @@ class Position:
         lot.locked -= shares
         self.locked -= shares
 
-    def sell(self, sold, shares):
+    def sell(self, sold, shares, *, allocations=None):
         assert 0 < shares <= self.shares - self.locked
         by_payment = {}
         todo = shares
@@ -76,9 +82,9 @@ class Position:
             n = min(todo, lot.shares - lot.locked)
             if not n:
                 continue
-            days = sold - lot.bought
-            assert days >= 0
-            rate = .2 if days <= 30 else .1 if days <= 365 else 0
+            rate = dividend_tax_rate(sold - lot.bought)
+            if allocations is not None and lot.record_id is not None:
+                allocations.append([lot.record_id, n, lot.shares])
             for payment, basis in lot.dividends.items():
                 part = basis * n / lot.shares
                 lot.dividends[payment] -= part

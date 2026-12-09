@@ -24,7 +24,7 @@ from research.pit.pit_dataset import writer_lock
 from research.v2.frictions import SLIP_TICK, affordable, execution_price
 from research.v2.phase25_arena import EXISTING, MIN_TRAIN_MONTHS, feature_matrix, fit_ridge
 from research.v2.phase25_cost_calibration import purged_sections, stacked_training, standardize
-from research.v2.phase25_forward_ledger import ARMS, CAPITAL, Branch, canonical, day_market, digest, plan_targets
+from research.v2.phase25_forward_ledger import ARMS, CAPITAL, Branch, canonical, day_market, digest, plan_targets, validate_record_dates
 from research.v2.phase25_forward_statistics import BLOCKS, DRAWS, SEED, adjudicate, path_metrics
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -292,6 +292,7 @@ def is_month_end(day):
 
 def validate_session(day, previous, config, synthetic):
     today,next_day = check_day(day["day"]),check_day(day["next_day"])
+    validate_record_dates(day)
     index = day["index"]
     if type(index) is not int or index<1 or today>=next_day:
         raise ValueError("Invalid exchange session identity")
@@ -466,6 +467,7 @@ def make_cohort(day,signal,config,*,fixed=None,start=1):
                   setup_day=day["day"],evidence=evidence,books={},state_hashes={},days=0)
     for name, item in meta.items():
         branch = Branch()
+        branch.record_close(day["day"])
         chosen = item["setup_targets"]
         if chosen:
             branch.schedule(chosen,prices,signal["signal_day"],0,cause={c:"setup" for c in chosen})
@@ -981,7 +983,8 @@ def synthetic_inputs(months):
     warmup = {"benchmark":[dict(index=i,available_at="2027-01-28T17:00:00+08:00",close=100+i)
                             for i in range(61,120)]}
     # Pre-branch cash receivable and locked bonus shares exercise real state carry.
-    days[2]["actions"] = [dict(code=codes[0],cash_per_share=.13,bonus=.1,pay_date=days[3]["day"],
+    days[2]["actions"] = [dict(code=codes[0],record_date=days[1]["day"],ex_date=days[2]["day"],
+                                cash_per_share=.13,bonus=.1,pay_date=days[3]["day"],
                                 pay_index=days[3]["index"],share_date=days[4]["day"],share_index=days[4]["index"])]
     return dict(prepare=dict(synthetic=True,days=days[:3],warmup=warmup),
                 append=[dict(synthetic=True,days=days[j:j+2]) for j in range(3,len(days),2)])

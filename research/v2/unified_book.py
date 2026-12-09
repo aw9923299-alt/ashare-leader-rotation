@@ -65,6 +65,7 @@ class Account:
         self.pending_cash = defaultdict(list)
         self.pending_shares = defaultdict(list)
         self.recorded = {}
+        self.record_dates = None
         self.stats = Counter()
         self.settled_positions = set()
         self.settings = settings
@@ -96,12 +97,19 @@ class Account:
 
     def claim(self, sleeve, code, pos, cash, pay):
         payment = pos.register(cash, pay)
+        self.add_receivable(sleeve, code, payment)
+
+    def add_receivable(self, sleeve, code, payment):
         self.receivable[sleeve] += payment.gross_cents
         self.flow(sleeve, code, payment.gross_cents)
-        self.pending_cash[pay].append((sleeve, payment))
+        self.pending_cash[payment.pay_session].append((sleeve, payment))
 
     def corporate_actions(self, market, i):
         stock, etf = market.stock, market.etf
+        if hasattr(stock, "record_date_actions") and stock.record_date_actions:
+            if self.record_dates is None:
+                raise ValueError("Missing record-date closing inventory for forward distribution")
+            self.record_dates.apply(self, stock, i)
         for code, events in stock.events.get(i, {}).items():
             pos = self.positions[STOCK].get(code)
             if pos is None:
@@ -168,7 +176,10 @@ class Account:
         pos = self.position(sleeve, code)
         tax = 0
         if sell:
-            tax = pos.sell(market.ordinals[i], shares)
+            allocations = [] if self.record_dates is not None and not etf else None
+            tax = pos.sell(market.ordinals[i], shares, allocations=allocations)
+            if allocations:
+                self.record_dates.sales.setdefault(code, []).append([market.ordinals[i], allocations])
             if not pos.shares:
                 del self.positions[sleeve][code]
         else:
