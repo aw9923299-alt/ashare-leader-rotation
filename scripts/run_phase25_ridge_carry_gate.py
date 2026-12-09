@@ -94,7 +94,7 @@ def select(ranks, held, prices, budget, day, gate, forecast):
     return tuple(chosen), decisions
 
 
-def advance(state, first, end, gate, scores, forecasts):
+def advance(state, first, end, gate, scores, forecasts, *, observe=None):
     book, account, market = state.book, state.book.account, state.book.market
     assert first == book.first + len(book.nav)
     for session in range(first, end):
@@ -117,6 +117,8 @@ def advance(state, first, end, gate, scores, forecasts):
             account.stats["rebalance_events"] += 1
             state.decisions.append(dict(signal=market.days[previous], execution_session=market.days[session],
                                         gate=gate, proposals=proposals))
+        if observe is not None:
+            observe(state, session)
         if state.pending:
             targets(account, market, session, (state.pending, set()), (state.chosen, ()),
                     (book.equity(session, close=False), 0), (SLOTS, 1), state.plan)

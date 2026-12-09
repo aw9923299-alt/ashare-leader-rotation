@@ -1,0 +1,315 @@
+{
+  "verdict": "INSUFFICIENT",
+  "reason": "主比较有正增量，但两项安慰剂未同时通过 0.05。",
+  "is_court": {
+    "ic": -0.08008155585529872,
+    "residual_ic": -0.03015233939263247,
+    "q1_pct": 0.6335784861292385,
+    "q2_pct": 0.8200707156462108,
+    "q3_pct": 0.9065316079767661,
+    "q4_pct": 0.515991888903937,
+    "q5_pct": -0.33236994802819797,
+    "pool_pct": 0.5047440828920079,
+    "q5_vs_pool_pp": -0.837114030920206,
+    "months": 83,
+    "labelled": 22951,
+    "residual_labelled": 22400
+  },
+  "oos_court": {
+    "ic": -0.10596919648092278,
+    "residual_ic": -0.0332578753046454,
+    "q1_pct": 0.814791099853115,
+    "q2_pct": 0.24662625502065635,
+    "q3_pct": -0.07767152308367767,
+    "q4_pct": -0.31022285447791187,
+    "q5_pct": -0.08512814873410118,
+    "pool_pct": 0.12835208909998644,
+    "q5_vs_pool_pp": -0.2134802378340876,
+    "months": 45,
+    "labelled": 11802,
+    "residual_labelled": 11796,
+    "is_oriented_residual_ic": 0.0332578753046454
+  },
+  "residual_direction": -1,
+  "is_coverage": {
+    "valid": 466095,
+    "suspended": 1805,
+    "missing_on_open": 0,
+    "outside_lifetime": 0,
+    "eligible": 23395,
+    "neutral_feature": 135
+  },
+  "oos_coverage": {
+    "valid": 244329,
+    "suspended": 111,
+    "missing_on_open": 0,
+    "outside_lifetime": 0,
+    "eligible": 12222,
+    "neutral_feature": 10
+  },
+  "arms": {
+    "450000": {
+      "NO_GATE": {
+        "delta_g": 0.0046805201446679535,
+        "arms": {
+          "A": {
+            "net_return_pct": 106.98784314967381,
+            "max_dd_pct": -13.016797674783398,
+            "calmar": 1.6183396329398456,
+            "period_oneway_turnover_pct": 1728.0398864480787,
+            "ann_oneway_turnover_pct_true": 451.6043763719601,
+            "bank_nav_weight_pct": 79.31711735534982,
+            "bank_peak_nav_weight_pct": 99.90613403913267,
+            "swaps_proposed": 51,
+            "swaps_allowed": 51
+          },
+          "B": {
+            "net_return_pct": 110.7283412425482,
+            "max_dd_pct": -14.528376852760495,
+            "calmar": 1.489271282377242,
+            "period_oneway_turnover_pct": 1857.4708363339491,
+            "ann_oneway_turnover_pct_true": 485.4297434047686,
+            "bank_nav_weight_pct": 81.54119318392074,
+            "bank_peak_nav_weight_pct": 99.96355635823133,
+            "swaps_proposed": 53,
+            "swaps_allowed": 53
+          }
+        },
+        "funnel": {
+          "months": 46,
+          "rank": 46,
+          "top5": 42,
+          "target": 25,
+          "order_months": 46,
+          "fill_months": 46,
+          "order_days": 46,
+          "fill_days": 46,
+          "nested_rank": 46,
+          "nested_target": 25,
+          "nested_order_days": 25,
+          "nested_fill_days": 25
+        }
+      },
+      "ORIGINAL_COST": {
+        "delta_g": -0.016312670245758873,
+        "arms": {
+          "A": {
+            "net_return_pct": 126.96691139098965,
+            "max_dd_pct": -17.41241922899156,
+            "calmar": 1.3802046034174464,
+            "period_oneway_turnover_pct": 127.89140038932233,
+            "ann_oneway_turnover_pct_true": 33.423022563948166,
+            "bank_nav_weight_pct": 57.28725172218006,
+            "bank_peak_nav_weight_pct": 70.44674589465961,
+            "swaps_proposed": 93,
+            "swaps_allowed": 2
+          },
+          "B": {
+            "net_return_pct": 113.23283391508872,
+            "max_dd_pct": -21.670750032327778,
+            "calmar": 1.0158814610131301,
+            "period_oneway_turnover_pct": 227.3949206286979,
+            "ann_oneway_turnover_pct_true": 59.42718228093401,
+            "bank_nav_weight_pct": 73.48451122477567,
+            "bank_peak_nav_weight_pct": 99.77912938926315,
+            "swaps_proposed": 97,
+            "swaps_allowed": 5
+          }
+        },
+        "funnel": {
+          "months": 46,
+          "rank": 46,
+          "top5": 42,
+          "target": 42,
+          "order_months": 42,
+          "fill_months": 43,
+          "order_days": 42,
+          "fill_days": 43,
+          "nested_rank": 46,
+          "nested_target": 42,
+          "nested_order_days": 42,
+          "nested_fill_days": 42
+        }
+      }
+    },
+    "2000000": {
+      "NO_GATE": {
+        "delta_g": 0.0046156145700815355,
+        "arms": {
+          "A": {
+            "net_return_pct": 107.17838154285064,
+            "max_dd_pct": -13.032930545592137,
+            "calmar": 1.6185825434994392,
+            "period_oneway_turnover_pct": 1735.069114448018,
+            "ann_oneway_turnover_pct_true": 453.4413884410587,
+            "bank_nav_weight_pct": 79.45352657866675,
+            "bank_peak_nav_weight_pct": 99.99534475197093,
+            "swaps_proposed": 51,
+            "swaps_allowed": 51
+          },
+          "B": {
+            "net_return_pct": 110.86994519679854,
+            "max_dd_pct": -14.571909474815026,
+            "calmar": 1.4862957444216525,
+            "period_oneway_turnover_pct": 1863.7979748301907,
+            "ann_oneway_turnover_pct_true": 487.08327203985544,
+            "bank_nav_weight_pct": 81.70129027603231,
+            "bank_peak_nav_weight_pct": 99.99783642101195,
+            "swaps_proposed": 53,
+            "swaps_allowed": 53
+          }
+        },
+        "funnel": {
+          "months": 46,
+          "rank": 46,
+          "top5": 42,
+          "target": 25,
+          "order_months": 46,
+          "fill_months": 46,
+          "order_days": 46,
+          "fill_days": 46,
+          "nested_rank": 46,
+          "nested_target": 25,
+          "nested_order_days": 25,
+          "nested_fill_days": 25
+        }
+      },
+      "ORIGINAL_COST": {
+        "delta_g": -0.015845433993007342,
+        "arms": {
+          "A": {
+            "net_return_pct": 127.14447867620025,
+            "max_dd_pct": -17.46944954691957,
+            "calmar": 1.3771579985516664,
+            "period_oneway_turnover_pct": 128.22599270757462,
+            "ann_oneway_turnover_pct_true": 33.51046461688235,
+            "bank_nav_weight_pct": 57.36466543025562,
+            "bank_peak_nav_weight_pct": 70.53638464210097,
+            "swaps_proposed": 93,
+            "swaps_allowed": 2
+          },
+          "B": {
+            "net_return_pct": 113.7815251419915,
+            "max_dd_pct": -21.715900762482676,
+            "calmar": 1.0175648198898686,
+            "period_oneway_turnover_pct": 227.3998415462891,
+            "ann_oneway_turnover_pct_true": 59.4284683090734,
+            "bank_nav_weight_pct": 73.60089679005662,
+            "bank_peak_nav_weight_pct": 99.8718447141699,
+            "swaps_proposed": 97,
+            "swaps_allowed": 5
+          }
+        },
+        "funnel": {
+          "months": 46,
+          "rank": 46,
+          "top5": 42,
+          "target": 42,
+          "order_months": 42,
+          "fill_months": 43,
+          "order_days": 42,
+          "fill_days": 43,
+          "nested_rank": 46,
+          "nested_target": 42,
+          "nested_order_days": 42,
+          "nested_fill_days": 42
+        }
+      }
+    }
+  },
+  "paired": {
+    "450000": {
+      "draws": 49999,
+      "exceedances": 22085,
+      "p_upper": 0.44172,
+      "mc_se": 0.002220803951415649,
+      "null_p05": -0.05345850061126438,
+      "null_median": -0.00025536326869489396,
+      "null_p95": 0.05349808799934506,
+      "blocks": 47
+    },
+    "2000000": {
+      "draws": 49999,
+      "exceedances": 22122,
+      "p_upper": 0.44246,
+      "mc_se": 0.002221189837078461,
+      "null_p05": -0.05380115029935604,
+      "null_median": -0.00026681514260788486,
+      "null_p95": 0.05385601936771925,
+      "blocks": 47
+    }
+  },
+  "mechanism": {
+    "450000": {
+      "draws": 199,
+      "exceedances": 178,
+      "p_upper": 0.895,
+      "mc_se": 0.02162234087697259,
+      "null_p05": -0.0028544252784519406,
+      "null_median": 0.03573816830046735,
+      "null_p95": 0.07213257984200999
+    },
+    "2000000": {
+      "draws": 199,
+      "exceedances": 180,
+      "p_upper": 0.905,
+      "mc_se": 0.020681528594376188,
+      "null_p05": -0.002457081565691813,
+      "null_median": 0.03613266158453757,
+      "null_p95": 0.0726288402697629
+    }
+  },
+  "mechanism_groups": 3525,
+  "shuffled_rows": 38290,
+  "market_coverage": {
+    "stock_issues": 0,
+    "etf_issues": 0,
+    "stock_coverage": {
+      "stocks": 667,
+      "membership_rows": 42600,
+      "sessions": 2887,
+      "first": "2015-01-05",
+      "last": "2026-11-20"
+    },
+    "etf_coverage": {
+      "510050.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "510300.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "510500.SH": {
+        "rows": 2885,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "159915.SZ": {
+        "rows": 2886,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "588000.SH": {
+        "rows": 1459,
+        "first": "2020-11-16",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      }
+    },
+    "production_replay": "not_executed_v2_research_only"
+  },
+  "is_sessions": 1717,
+  "oos_sessions": 926,
+  "matched_signals": 123,
+  "prefix_feature_months": 96,
+  "prefix_forecast_months": 82,
+  "is_lock_sha256": "fa79cca9b4f80914a0dd31791de523348e369a3d2f79217b6d1f162aef44f8d9",
+  "market_http_requests": 0
+}

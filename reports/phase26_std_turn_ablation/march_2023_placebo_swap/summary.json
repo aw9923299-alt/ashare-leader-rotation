@@ -1,0 +1,102 @@
+{
+  "observed_real_b_delta_g": 0.0046805201446679535,
+  "original": {
+    "draws": 199,
+    "exceedances": 178,
+    "p_upper": 0.895,
+    "mc_se": 0.02162234087697259,
+    "null_p05": -0.0028544252784519406,
+    "null_median": 0.03573816830046735,
+    "null_p95": 0.07213257984200999,
+    "mean": 0.033579235895737865
+  },
+  "swapped": {
+    "draws": 199,
+    "exceedances": 158,
+    "p_upper": 0.795,
+    "mc_se": 0.028474561015053416,
+    "null_p05": -0.01558999630735111,
+    "null_median": 0.021485047462089107,
+    "null_p95": 0.05453141261203833,
+    "mean": 0.02090691263154361
+  },
+  "change_in_medians": -0.014253120838378246,
+  "median_paired_change": -0.01449013674725241,
+  "fraction_of_original_median": 0.6011793128694887,
+  "original_median_draw": 124,
+  "original_median_draw_after": 0.012332673847355277,
+  "swapped_median_draw": 138,
+  "draws_with_lower_growth": 165,
+  "capital_rmb": 450000,
+  "signal": "2023-03-31",
+  "opening": "2023-04-03",
+  "holding_period_last": "2023-04-28",
+  "oos_first": "2023-01-30",
+  "oos_last": "2026-11-20",
+  "oos_sessions": 926,
+  "seed": 260121,
+  "p0_sha256": {
+    ".oos_started": "f8360a2d3ef612dad4044b0e4b3672ff6c681bc77358eb97bb5b35466b34d1c5",
+    "checkpoints.json": "4166c1d201c003c8cb24268aa5e7c66d27142d0c2c9b07930609c2e38d3fc5e7",
+    "funnel.csv": "98f76a5a39f668c33b810ce7c90707387c9d2e8c2a1c050b0bc3c282592bae02",
+    "is_court.json": "6aba0064f6d17aadc0e2260ae817acdbf597d952a8bf7ad9828d7db7efd597c4",
+    "is_lock.json": "fa79cca9b4f80914a0dd31791de523348e369a3d2f79217b6d1f162aef44f8d9",
+    "mechanism_draws.csv": "829fc3d48149840e2506837b8a3e4c09625e6ea332f8e96b53fef969f3f70396",
+    "oos_court.json": "baa66934490441896bbf831c1ecf9419347590ff778d1151542b4bf7eb76d07e",
+    "oos_daily_books.csv": "4d4bb6fbf49bb372bb05ee628506c444342efef9e172552e2c8f3202c78cf9a4",
+    "report.md": "3e02da774c440bb70c9580dd468da8eab190cdf412dec168d4c0532cce017ff0",
+    "verdict.json": "8b37e46a650e75ec56cc1bf53335cbc984c76e56528605ad49fef3c2abe40a30"
+  },
+  "frozen_sha256": {
+    "engine.py": "090dc7f92ca6f90f4e76ad07a5606dfbbac7a044e87ab572215dce54d38bda80",
+    "offline/engine.js": "26094e36ba5c79a243cce72fa5604e723fd485f851da237360b6228bc05ef945",
+    "policy.json": "3dc3639a1b498c2e1620a9d5eecb18da477357293005f75826dcdd8bd717f55a",
+    "inputs.py": "3d7368c679d4ed6935bbd0769cd0acf96f29b5a6bdbe9ba77d46de0878dc2c75",
+    "offline/input.js": "ee9336ef3e41da02d0dd1e9045eeb6e623465d6ec1727d52123b38ebd3b2ffca"
+  },
+  "market_coverage": {
+    "stock_issues": 0,
+    "etf_issues": 0,
+    "stock_coverage": {
+      "stocks": 667,
+      "membership_rows": 42600,
+      "sessions": 2887,
+      "first": "2015-01-05",
+      "last": "2026-11-20"
+    },
+    "etf_coverage": {
+      "510050.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "510300.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "510500.SH": {
+        "rows": 2885,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "159915.SZ": {
+        "rows": 2886,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "588000.SH": {
+        "rows": 1459,
+        "first": "2020-11-16",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      }
+    },
+    "production_replay": "not_executed_v2_research_only"
+  },
+  "market_http_requests": 0
+}

@@ -1,0 +1,513 @@
+{
+  "selected_draws": [
+    120,
+    124,
+    99
+  ],
+  "median_draw": 124,
+  "p0_sha256": {
+    ".oos_started": "f8360a2d3ef612dad4044b0e4b3672ff6c681bc77358eb97bb5b35466b34d1c5",
+    "checkpoints.json": "4166c1d201c003c8cb24268aa5e7c66d27142d0c2c9b07930609c2e38d3fc5e7",
+    "funnel.csv": "98f76a5a39f668c33b810ce7c90707387c9d2e8c2a1c050b0bc3c282592bae02",
+    "is_court.json": "6aba0064f6d17aadc0e2260ae817acdbf597d952a8bf7ad9828d7db7efd597c4",
+    "is_lock.json": "fa79cca9b4f80914a0dd31791de523348e369a3d2f79217b6d1f162aef44f8d9",
+    "mechanism_draws.csv": "829fc3d48149840e2506837b8a3e4c09625e6ea332f8e96b53fef969f3f70396",
+    "oos_court.json": "baa66934490441896bbf831c1ecf9419347590ff778d1151542b4bf7eb76d07e",
+    "oos_daily_books.csv": "4d4bb6fbf49bb372bb05ee628506c444342efef9e172552e2c8f3202c78cf9a4",
+    "report.md": "3e02da774c440bb70c9580dd468da8eab190cdf412dec168d4c0532cce017ff0",
+    "verdict.json": "8b37e46a650e75ec56cc1bf53335cbc984c76e56528605ad49fef3c2abe40a30"
+  },
+  "capital_rmb": 450000,
+  "sessions": 926,
+  "first": "2023-01-30",
+  "last": "2026-11-20",
+  "metrics": {
+    "A": {
+      "first": "2023-01-30",
+      "last": "2026-11-20",
+      "sessions": 926,
+      "net_return_pct": 106.98784314967381,
+      "cagr_pct": 21.0655995710612,
+      "max_dd_pct": -13.016797674783398,
+      "sharpe": 1.2328903066774286,
+      "calmar": 1.6183396329398456,
+      "period_oneway_turnover_pct": 1728.0398864480787,
+      "ann_oneway_turnover_pct_true": 451.6043763719601,
+      "lot_idle_mean_pct": null,
+      "cash_mean_pct": 0.8633042968716882,
+      "defense_net_rmb": 0.0,
+      "trend_net_rmb": 0.0,
+      "nav_end_rmb": 847085.66,
+      "bank_weight_pct": 79.31711735534982,
+      "fills": 182,
+      "gross_rmb": 21350249.0,
+      "trading_fees_rmb": 11958.36,
+      "slippage_rmb": 21925.0,
+      "delta_pp": 0.0,
+      "different_holding_days": 0
+    },
+    "B": {
+      "first": "2023-01-30",
+      "last": "2026-11-20",
+      "sessions": 926,
+      "net_return_pct": 110.7283412425482,
+      "cagr_pct": 21.63669442637046,
+      "max_dd_pct": -14.528376852760495,
+      "sharpe": 1.279041287932487,
+      "calmar": 1.489271282377242,
+      "period_oneway_turnover_pct": 1857.4708363339491,
+      "ann_oneway_turnover_pct_true": 485.4297434047686,
+      "lot_idle_mean_pct": null,
+      "cash_mean_pct": 0.8899518475333015,
+      "defense_net_rmb": 0.0,
+      "trend_net_rmb": 0.0,
+      "nav_end_rmb": 862393.43,
+      "bank_weight_pct": 81.54119318392074,
+      "fills": 181,
+      "gross_rmb": 23865771.0,
+      "trading_fees_rmb": 13224.6,
+      "slippage_rmb": 22063.0,
+      "delta_pp": 0.4680520144668492,
+      "different_holding_days": 507
+    },
+    "P099": {
+      "first": "2023-01-30",
+      "last": "2026-11-20",
+      "sessions": 926,
+      "net_return_pct": 137.57288802850601,
+      "cagr_pct": 25.530154777667114,
+      "max_dd_pct": -15.343903532797032,
+      "sharpe": 1.4419413246897814,
+      "calmar": 1.6638630921458377,
+      "period_oneway_turnover_pct": 1833.5557393214417,
+      "ann_oneway_turnover_pct_true": 479.1797936455603,
+      "lot_idle_mean_pct": null,
+      "cash_mean_pct": 0.8475135362225825,
+      "defense_net_rmb": 0.0,
+      "trend_net_rmb": 0.0,
+      "nav_end_rmb": 972253.17,
+      "bank_weight_pct": 82.95560091153389,
+      "fills": 180,
+      "gross_rmb": 25038665.0,
+      "trading_fees_rmb": 13892.04,
+      "slippage_rmb": 22815.0,
+      "delta_pp": 3.60162930400881,
+      "different_holding_days": 467
+    },
+    "P120": {
+      "first": "2023-01-30",
+      "last": "2026-11-20",
+      "sessions": 926,
+      "net_return_pct": 137.0441034515923,
+      "cagr_pct": 25.456675982958245,
+      "max_dd_pct": -15.372452723527951,
+      "sharpe": 1.4119595178930846,
+      "calmar": 1.6559931222944089,
+      "period_oneway_turnover_pct": 2015.709009374314,
+      "ann_oneway_turnover_pct_true": 526.7835640049503,
+      "lot_idle_mean_pct": null,
+      "cash_mean_pct": 0.7862805978566865,
+      "defense_net_rmb": 0.0,
+      "trend_net_rmb": 0.0,
+      "nav_end_rmb": 970089.15,
+      "bank_weight_pct": 80.84941423270425,
+      "fills": 189,
+      "gross_rmb": 26973566.0,
+      "trading_fees_rmb": 14959.21,
+      "slippage_rmb": 25709.0,
+      "delta_pp": 3.54339618496131,
+      "different_holding_days": 561
+    },
+    "P124": {
+      "first": "2023-01-30",
+      "last": "2026-11-20",
+      "sessions": 926,
+      "net_return_pct": 137.32019047015848,
+      "cagr_pct": 25.495055513822674,
+      "max_dd_pct": -13.755427819948107,
+      "sharpe": 1.4427266661934224,
+      "calmar": 1.8534542034999282,
+      "period_oneway_turnover_pct": 2008.5769855945412,
+      "ann_oneway_turnover_pct_true": 524.9196873799989,
+      "lot_idle_mean_pct": null,
+      "cash_mean_pct": 0.8435699066841422,
+      "defense_net_rmb": 0.0,
+      "trend_net_rmb": 0.0,
+      "nav_end_rmb": 971219.02,
+      "bank_weight_pct": 80.75423210177502,
+      "fills": 190,
+      "gross_rmb": 27990745.0,
+      "trading_fees_rmb": 15489.33,
+      "slippage_rmb": 28582.0,
+      "delta_pp": 3.573816830046738,
+      "different_holding_days": 671
+    }
+  },
+  "ranking": {
+    "B": {
+      "months": 46,
+      "rank": 46,
+      "top5": 42,
+      "target": 25,
+      "order_months": 46,
+      "fill_months": 46,
+      "order_days": 46,
+      "fill_days": 46,
+      "nested_rank": 46,
+      "nested_target": 25,
+      "nested_order_days": 25,
+      "nested_fill_days": 25,
+      "average_abs_rank_shift": 11.98216331206022,
+      "average_top5_overlap": 4.195652173913044
+    },
+    "P099": {
+      "months": 46,
+      "rank": 46,
+      "top5": 46,
+      "target": 23,
+      "order_months": 46,
+      "fill_months": 45,
+      "order_days": 46,
+      "fill_days": 45,
+      "nested_rank": 46,
+      "nested_target": 23,
+      "nested_order_days": 23,
+      "nested_fill_days": 23,
+      "average_abs_rank_shift": 10.267386679757815,
+      "average_top5_overlap": 4.108695652173913
+    },
+    "P120": {
+      "months": 46,
+      "rank": 46,
+      "top5": 44,
+      "target": 28,
+      "order_months": 46,
+      "fill_months": 45,
+      "order_days": 46,
+      "fill_days": 45,
+      "nested_rank": 46,
+      "nested_target": 28,
+      "nested_order_days": 28,
+      "nested_fill_days": 28,
+      "average_abs_rank_shift": 9.886925216822124,
+      "average_top5_overlap": 4.065217391304348
+    },
+    "P124": {
+      "months": 46,
+      "rank": 46,
+      "top5": 46,
+      "target": 33,
+      "order_months": 46,
+      "fill_months": 46,
+      "order_days": 46,
+      "fill_days": 46,
+      "nested_rank": 46,
+      "nested_target": 33,
+      "nested_order_days": 33,
+      "nested_fill_days": 33,
+      "average_abs_rank_shift": 10.326951399116348,
+      "average_top5_overlap": 3.782608695652174
+    }
+  },
+  "annual_attribution": {
+    "A": {
+      "bank": 17.482822787263093,
+      "other_stock": 3.366578206178203,
+      "commission_tax_transfer": -0.5188792891905679,
+      "slippage": -0.9830226513763684,
+      "dividend_tax_and_cash_interest": -0.33534460499877206
+    },
+    "B": {
+      "bank": 18.120952882958502,
+      "other_stock": 3.1623330036796373,
+      "commission_tax_transfer": -0.5344771310335268,
+      "slippage": -0.910247022310855,
+      "dividend_tax_and_cash_interest": -0.3583552709513216
+    },
+    "P099": {
+      "bank": 18.255314524617887,
+      "other_stock": 6.0880987912797,
+      "commission_tax_transfer": -0.5396915380576872,
+      "slippage": -0.9372337764255372,
+      "dividend_tax_and_cash_interest": -0.25270424952996295
+    },
+    "P120": {
+      "bank": 17.021896115394647,
+      "other_stock": 7.548758730962858,
+      "commission_tax_transfer": -0.5974244466081546,
+      "slippage": -1.0596345974564463,
+      "dividend_tax_and_cash_interest": -0.35804516945600634
+    },
+    "P124": {
+      "bank": 18.647590655678886,
+      "other_stock": 6.113049300812371,
+      "commission_tax_transfer": -0.6018489359591329,
+      "slippage": -1.1659166646798615,
+      "dividend_tax_and_cash_interest": -0.4069030779299355
+    }
+  },
+  "examples": {
+    "first": {
+      "opening": "2023-02-01",
+      "last": "2023-02-28",
+      "run": "P124",
+      "sessions": 20,
+      "contribution_vs_a_pp": -0.14038322915111331,
+      "contribution_vs_real_pp": 0.21170196129835966,
+      "bank_weight_pct": 66.45984736850411,
+      "gross_rmb": 272184.0,
+      "actual_fills": 4,
+      "snapshots": {
+        "A": {
+          "before": "601006.SH 19,900、601328.SH 28,000、601857.SH 26,700",
+          "targets": "601006.SH (1)、601328.SH (4)、601857.SH (5)",
+          "fills": "卖 601328.SH 100 @ 4.85、卖 601857.SH 500 @ 5.17、买 601006.SH 300 @ 6.71",
+          "held": "601006.SH 20,200、601328.SH 27,900、601857.SH 26,200"
+        },
+        "B": {
+          "before": "601006.SH 19,900、601328.SH 28,000、601857.SH 26,700",
+          "targets": "601328.SH (1)、601006.SH (3)、601998.SH (2)",
+          "fills": "卖 601328.SH 100 @ 4.85、卖 601857.SH 26,700 @ 5.17、买 601006.SH 300 @ 6.71、买 601998.SH 26,800 @ 5.06",
+          "held": "601006.SH 20,200、601328.SH 27,900、601998.SH 26,800"
+        },
+        "P124": {
+          "before": "601006.SH 19,900、601328.SH 28,000、601857.SH 26,700",
+          "targets": "601328.SH (3)、601857.SH (4)、601988.SH (1)",
+          "fills": "卖 601006.SH 19,900 @ 6.69、卖 601328.SH 100 @ 4.85、卖 601857.SH 500 @ 5.17、买 601988.SH 42,100 @ 3.23",
+          "held": "601328.SH 27,900、601857.SH 26,200、601988.SH 42,100"
+        }
+      },
+      "target_ranks": [
+        {
+          "code": "601006.SH",
+          "B": 3,
+          "P124": 9
+        },
+        {
+          "code": "601328.SH",
+          "B": 1,
+          "P124": 3
+        },
+        {
+          "code": "601857.SH",
+          "B": 8,
+          "P124": 4
+        },
+        {
+          "code": "601988.SH",
+          "B": 4,
+          "P124": 1
+        },
+        {
+          "code": "601998.SH",
+          "B": 2,
+          "P124": 2
+        }
+      ]
+    },
+    "strongest": {
+      "opening": "2023-04-03",
+      "last": "2023-04-28",
+      "run": "P124",
+      "sessions": 19,
+      "contribution_vs_a_pp": 1.69069505615702,
+      "contribution_vs_real_pp": 2.1810821188577343,
+      "bank_weight_pct": 0.0,
+      "gross_rmb": 866637.0,
+      "actual_fills": 6,
+      "snapshots": {
+        "A": {
+          "before": "601006.SH 20,100、601328.SH 28,000、601998.SH 27,800",
+          "targets": "002032.SZ (1)、002736.SZ (2)、000651.SZ (3)",
+          "fills": "卖 601006.SH 20,100 @ 7.19、卖 601328.SH 28,000 @ 5.10、卖 601998.SH 27,800 @ 5.43、买 002032.SZ 2,600 @ 54.73、买 002736.SZ 15,500 @ 9.40、买 000651.SZ 3,900 @ 36.86",
+          "held": "000651.SZ 3,900、002032.SZ 2,600、002736.SZ 15,500"
+        },
+        "B": {
+          "before": "601006.SH 19,900、601328.SH 27,600、601998.SH 27,500",
+          "targets": "002032.SZ (1)、002736.SZ (2)、600999.SH (3)",
+          "fills": "卖 601006.SH 19,900 @ 7.19、卖 601328.SH 27,600 @ 5.10、卖 601998.SH 27,500 @ 5.43、买 002032.SZ 2,600 @ 54.73、买 002736.SZ 15,400 @ 9.40、买 600999.SH 10,400 @ 13.82",
+          "held": "002032.SZ 2,600、002736.SZ 15,400、600999.SH 10,400"
+        },
+        "P124": {
+          "before": "601328.SH 27,900、601988.SH 42,200、601998.SH 27,600",
+          "targets": "002736.SZ (1)、601601.SH (2)、600999.SH (3)",
+          "fills": "卖 601328.SH 27,900 @ 5.10、卖 601988.SH 42,200 @ 3.37、卖 601998.SH 27,600 @ 5.43、买 002736.SZ 15,400 @ 9.40、买 601601.SH 5,500 @ 25.89、买 600999.SH 10,500 @ 13.82",
+          "held": "002736.SZ 15,400、600999.SH 10,500、601601.SH 5,500"
+        }
+      },
+      "target_ranks": [
+        {
+          "code": "002032.SZ",
+          "B": 1,
+          "P124": 4
+        },
+        {
+          "code": "002736.SZ",
+          "B": 2,
+          "P124": 1
+        },
+        {
+          "code": "600999.SH",
+          "B": 3,
+          "P124": 3
+        },
+        {
+          "code": "601601.SH",
+          "B": 6,
+          "P124": 2
+        }
+      ]
+    }
+  },
+  "single_signal_swap": [
+    {
+      "account": "B",
+      "source": "P124",
+      "interval_pp": 2.2063284526191773,
+      "full_pp": 2.278164086762596
+    },
+    {
+      "account": "P124",
+      "source": "B",
+      "interval_pp": -2.2056536347412656,
+      "full_pp": -2.3405494453112077
+    }
+  ],
+  "shared_positive_securities": [
+    {
+      "code": "601601.SH",
+      "industry": "保险",
+      "delta_pp": {
+        "P120": 1.8016186216961032,
+        "P124": 1.7706222272970806,
+        "P099": 1.8269175065837884
+      }
+    },
+    {
+      "code": "601318.SH",
+      "industry": "保险",
+      "delta_pp": {
+        "P120": 1.2027864743439156,
+        "P124": 1.3917574070911298,
+        "P099": 1.4906329721911857
+      }
+    },
+    {
+      "code": "601169.SH",
+      "industry": "银行",
+      "delta_pp": {
+        "P120": 1.3825524421459328,
+        "P124": 1.8807301380103758,
+        "P099": 0.736401264056028
+      }
+    },
+    {
+      "code": "601328.SH",
+      "industry": "银行",
+      "delta_pp": {
+        "P120": 1.1775037316828212,
+        "P124": 1.450587377425506,
+        "P099": 0.5622658006057146
+      }
+    },
+    {
+      "code": "600919.SH",
+      "industry": "银行",
+      "delta_pp": {
+        "P120": 1.0261284274504374,
+        "P124": 0.38864868939942965,
+        "P099": 1.765487064431978
+      }
+    },
+    {
+      "code": "600016.SH",
+      "industry": "银行",
+      "delta_pp": {
+        "P120": 0.3201029084165971,
+        "P124": 0.16946782959349038,
+        "P099": 0.3201029084165971
+      }
+    },
+    {
+      "code": "600036.SH",
+      "industry": "银行",
+      "delta_pp": {
+        "P120": 0.1531045801847858,
+        "P124": 0.5981036122827716,
+        "P099": 0.4855631189897518
+      }
+    },
+    {
+      "code": "601229.SH",
+      "industry": "银行",
+      "delta_pp": {
+        "P120": 0.3094970162629882,
+        "P124": 0.12170390970690992,
+        "P099": 1.1763632620768725
+      }
+    },
+    {
+      "code": "601857.SH",
+      "industry": "石油开采",
+      "delta_pp": {
+        "P120": 2.0960662945436694,
+        "P124": 0.06656338789956298,
+        "P099": 2.091565834414415
+      }
+    },
+    {
+      "code": "002736.SZ",
+      "industry": "证券",
+      "delta_pp": {
+        "P120": 0.25973316416846753,
+        "P124": 0.026189422344586932,
+        "P099": 0.25957393746689683
+      }
+    }
+  ],
+  "market_coverage": {
+    "stock_issues": 0,
+    "etf_issues": 0,
+    "stock_coverage": {
+      "stocks": 667,
+      "membership_rows": 42600,
+      "sessions": 2887,
+      "first": "2015-01-05",
+      "last": "2026-11-20"
+    },
+    "etf_coverage": {
+      "510050.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "510300.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "510500.SH": {
+        "rows": 2885,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "159915.SZ": {
+        "rows": 2886,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "588000.SH": {
+        "rows": 1459,
+        "first": "2020-11-16",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      }
+    },
+    "production_replay": "not_executed_v2_research_only"
+  },
+  "market_http_requests": 0
+}

@@ -1,0 +1,336 @@
+{
+  "450000": {
+    "full_state_sha256": "5be00dd0e96f9766e24b71864b0f018adc549294b8106bc604ebadd741bda1f7",
+    "as_of": "2023-01-20",
+    "next_session": "2023-01-30",
+    "nav_cents": 40924416,
+    "cash_cents": 98116,
+    "virtual_cents": [
+      98116,
+      0
+    ],
+    "receivable_cents": [
+      0,
+      0
+    ],
+    "positions": [
+      {
+        "code": "601006.SH",
+        "shares": 19900,
+        "locked": 0,
+        "close_ticks": 670,
+        "market_value_cents": 13333000,
+        "lots": [
+          {
+            "bought": "2022-12-01",
+            "shares": 19500,
+            "locked": 0,
+            "dividend_tax_bases": []
+          },
+          {
+            "bought": "2023-01-03",
+            "shares": 400,
+            "locked": 0,
+            "dividend_tax_bases": []
+          }
+        ]
+      },
+      {
+        "code": "601328.SH",
+        "shares": 28000,
+        "locked": 0,
+        "close_ticks": 487,
+        "market_value_cents": 13636000,
+        "lots": [
+          {
+            "bought": "2022-03-01",
+            "shares": 24600,
+            "locked": 0,
+            "dividend_tax_bases": [
+              {
+                "pay_session": 1829,
+                "paid": true,
+                "gross_cents": 919450,
+                "deferred_tax_cents": 0,
+                "lot_basis_cents": 873300.0
+              }
+            ]
+          },
+          {
+            "bought": "2022-06-01",
+            "shares": 200,
+            "locked": 0,
+            "dividend_tax_bases": [
+              {
+                "pay_session": 1829,
+                "paid": true,
+                "gross_cents": 919450,
+                "deferred_tax_cents": 0,
+                "lot_basis_cents": 7100.0
+              }
+            ]
+          },
+          {
+            "bought": "2022-07-01",
+            "shares": 200,
+            "locked": 0,
+            "dividend_tax_bases": [
+              {
+                "pay_session": 1829,
+                "paid": true,
+                "gross_cents": 919450,
+                "deferred_tax_cents": 0,
+                "lot_basis_cents": 7100.0
+              }
+            ]
+          },
+          {
+            "bought": "2022-08-01",
+            "shares": 1700,
+            "locked": 0,
+            "dividend_tax_bases": []
+          },
+          {
+            "bought": "2022-09-01",
+            "shares": 1000,
+            "locked": 0,
+            "dividend_tax_bases": []
+          },
+          {
+            "bought": "2022-10-10",
+            "shares": 300,
+            "locked": 0,
+            "dividend_tax_bases": []
+          }
+        ]
+      },
+      {
+        "code": "601857.SH",
+        "shares": 26700,
+        "locked": 0,
+        "close_ticks": 519,
+        "market_value_cents": 13857300,
+        "lots": [
+          {
+            "bought": "2023-01-03",
+            "shares": 26700,
+            "locked": 0,
+            "dividend_tax_bases": []
+          }
+        ]
+      }
+    ],
+    "pending_orders": [],
+    "targets": [
+      "601006.SH",
+      "601328.SH",
+      "601857.SH"
+    ],
+    "target_plan": {
+      "601006.SH": {
+        "budget_cents": 13335942,
+        "quantity": 19900
+      },
+      "601328.SH": {
+        "budget_cents": 13335942,
+        "quantity": 28000
+      },
+      "601857.SH": {
+        "budget_cents": 13335942,
+        "quantity": 26700
+      }
+    },
+    "pending_distributions": 0,
+    "pending_share_unlocks": 0,
+    "transfer_records": 0,
+    "settlement_records": 0,
+    "cash_interest_state": {
+      "rate": 0,
+      "unpaid": 0
+    },
+    "cumulative_costs_cents": {
+      "cash_interest_cents": 0,
+      "rebalance_events": 77,
+      "liquidity_cap_hits": 0,
+      "gross": 3197574780,
+      "commission_cents": 839021,
+      "stamp_cents": 1574100,
+      "transfer_fee_cents": 31979,
+      "dividend_tax_cents": 811138,
+      "trades": 315,
+      "slippage_cents": 3303120,
+      "extra_tick_cents": 3076420
+    },
+    "historical_fills": 315
+  },
+  "2000000": {
+    "full_state_sha256": "08fa9939452e4c93402dc5d7bef858b867e14f740df79d3e08089e70fc65629d",
+    "as_of": "2023-01-20",
+    "next_session": "2023-01-30",
+    "nav_cents": 180736339,
+    "cash_cents": 246939,
+    "virtual_cents": [
+      246939,
+      0
+    ],
+    "receivable_cents": [
+      0,
+      0
+    ],
+    "positions": [
+      {
+        "code": "601006.SH",
+        "shares": 88000,
+        "locked": 0,
+        "close_ticks": 670,
+        "market_value_cents": 58960000,
+        "lots": [
+          {
+            "bought": "2022-12-01",
+            "shares": 86100,
+            "locked": 0,
+            "dividend_tax_bases": []
+          },
+          {
+            "bought": "2023-01-03",
+            "shares": 1900,
+            "locked": 0,
+            "dividend_tax_bases": []
+          }
+        ]
+      },
+      {
+        "code": "601328.SH",
+        "shares": 123900,
+        "locked": 0,
+        "close_ticks": 487,
+        "market_value_cents": 60339300,
+        "lots": [
+          {
+            "bought": "2022-03-01",
+            "shares": 109200,
+            "locked": 0,
+            "dividend_tax_bases": [
+              {
+                "pay_session": 1829,
+                "paid": true,
+                "gross_cents": 4064750,
+                "deferred_tax_cents": 0,
+                "lot_basis_cents": 3876600.0
+              }
+            ]
+          },
+          {
+            "bought": "2022-06-01",
+            "shares": 900,
+            "locked": 0,
+            "dividend_tax_bases": [
+              {
+                "pay_session": 1829,
+                "paid": true,
+                "gross_cents": 4064750,
+                "deferred_tax_cents": 0,
+                "lot_basis_cents": 31950.0
+              }
+            ]
+          },
+          {
+            "bought": "2022-07-01",
+            "shares": 700,
+            "locked": 0,
+            "dividend_tax_bases": [
+              {
+                "pay_session": 1829,
+                "paid": true,
+                "gross_cents": 4064750,
+                "deferred_tax_cents": 0,
+                "lot_basis_cents": 24850.0
+              }
+            ]
+          },
+          {
+            "bought": "2022-08-01",
+            "shares": 7500,
+            "locked": 0,
+            "dividend_tax_bases": []
+          },
+          {
+            "bought": "2022-09-01",
+            "shares": 4300,
+            "locked": 0,
+            "dividend_tax_bases": []
+          },
+          {
+            "bought": "2022-10-10",
+            "shares": 1200,
+            "locked": 0,
+            "dividend_tax_bases": []
+          },
+          {
+            "bought": "2023-01-03",
+            "shares": 100,
+            "locked": 0,
+            "dividend_tax_bases": []
+          }
+        ]
+      },
+      {
+        "code": "601857.SH",
+        "shares": 117900,
+        "locked": 0,
+        "close_ticks": 519,
+        "market_value_cents": 61190100,
+        "lots": [
+          {
+            "bought": "2023-01-03",
+            "shares": 117900,
+            "locked": 0,
+            "dividend_tax_bases": []
+          }
+        ]
+      }
+    ],
+    "pending_orders": [],
+    "targets": [
+      "601006.SH",
+      "601328.SH",
+      "601857.SH"
+    ],
+    "target_plan": {
+      "601006.SH": {
+        "budget_cents": 58894788,
+        "quantity": 88000
+      },
+      "601328.SH": {
+        "budget_cents": 58894788,
+        "quantity": 123900
+      },
+      "601857.SH": {
+        "budget_cents": 58894788,
+        "quantity": 118200
+      }
+    },
+    "pending_distributions": 0,
+    "pending_share_unlocks": 0,
+    "transfer_records": 0,
+    "settlement_records": 0,
+    "cash_interest_state": {
+      "rate": 0,
+      "unpaid": 0
+    },
+    "cumulative_costs_cents": {
+      "cash_interest_cents": 0,
+      "rebalance_events": 77,
+      "liquidity_cap_hits": 37,
+      "gross": 14205833200,
+      "commission_cents": 3573616,
+      "stamp_cents": 6992723,
+      "transfer_fee_cents": 142054,
+      "dividend_tax_cents": 3664758,
+      "trades": 363,
+      "slippage_cents": 14581500,
+      "extra_tick_cents": 13566300
+    },
+    "historical_fills": 363
+  }
+}
