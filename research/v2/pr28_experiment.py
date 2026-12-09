@@ -12,7 +12,7 @@ from research.v2.factors import value_scores_v2
 from research.v2.frictions import CashInterest, notional
 from research.v2.phase14_books import BASE, BOND, Trace, credit, defense_replay, select
 from research.v2.phase25_arena import arena_replay, tail_preserving_horizon_returns
-from research.v2.phase25a_zero_http_audit import adjust_family, paired_effect
+from research.v2.phase25a_zero_http_audit import DRAWS, adjust_family, paired_effect
 from research.v2.phase10_factors import StockBook
 from research.v2.pr28_roe_erp_fractal import (CAPITAL, OOS, SEED, AdjustedTape, ExitRound, MacroLog,
                                               attack_budget, canonical, erp_at, open_ranks, quality_frame)
@@ -348,9 +348,10 @@ def paired_verdict(books, days):
     tests = []
     for seed, (name, reference, candidate) in enumerate(PRIMARY_PAIRS, SEED):
         try:
-            test = paired_effect(oos_window(books[reference],days),oos_window(books[candidate],days),days,seed)
+            test = paired_effect(oos_window(books[reference],days),oos_window(books[candidate],days),days,seed,
+                                 m=len(PRIMARY_PAIRS))
         except (KeyError,ValueError) as exc:
-            test = {m:dict(delta=None,p_upper=None) for m in ("net","calmar")} | {"unavailable":str(exc)}
+            test = {m:dict(delta=None,p_upper=None) for m in ("net","calmar")} | {"unavailable":str(exc), "draws":DRAWS}
         tests.append(dict(name=name, seed=seed, **test))
     invalid = [row[m] for row in tests for m in ("net","calmar") if row[m]["p_upper"] is None]
     for test in invalid:

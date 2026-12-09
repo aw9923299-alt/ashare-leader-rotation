@@ -130,10 +130,12 @@ def split_ratio(numerator, denominator):
 def record_event(day, e):
     top, bottom = split_ratio(e.get("ratio_numerator", e.get("numerator")),
                               e.get("ratio_denominator", e.get("denominator")))
+    cash = next((float(e[key]) for key in ("holder_cash", "cash", "div_cash", "cash_per_share")
+                 if e.get(key) not in (None, "")), None)
+    bonus = e.get("bonus", e.get("bonus_per_share"))
     return dict(day=iso(day), kind=e.get("type", "ex"),
                 announced=iso(e.get("announced") or e.get("imp_ann_date") or e.get("ann_date")),
-                cash_per_share=next((float(e[k]) for k in ("holder_cash", "cash", "div_cash") if e.get(k) is not None), None),
-                shares_per_share=float(e["bonus"]) if "bonus" in e else None,
+                cash_per_share=cash, shares_per_share=float(bonus) if bonus not in (None, "") else None,
                 pay_date=iso(e.get("pay_date")), div_listdate=iso(e.get("div_listdate") or e.get("share_date")),
                 ratio_numerator=top, ratio_denominator=bottom)
 

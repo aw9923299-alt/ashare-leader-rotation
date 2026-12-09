@@ -12,14 +12,57 @@ from research.v2.phase14_books import BOND
 from research.v2.unified_book import Settings
 from research.v2.phase20_satellite import blend_book
 from research.v2.phase25a_zero_http_audit import (U4_MACRO, UMBRELLAS, bond_or_cash, calm_features, calm_replay, cash_book,
-                                                 chandelier_hit, match_is_cash_weight, umbrella_rules,
-                                                 wilder_atr)
+                                                 adjust_family, chandelier_hit, match_is_cash_weight, paired_effect,
+                                                 require_permutation_resolution, umbrella_rules, wilder_atr)
 
 
 class AuditTests(TestCase):
     def setUp(self):
         self.audit = self.enterContext(forbid_http())
         self.addCleanup(lambda: self.assertEqual(self.audit["market_http_requests"], 0))
+
+    def test_holm_resolution_blocks_200_and_equality_but_accepts_680(self):
+        for draws in (200, 679):
+            with self.subTest(draws=draws):
+                with self.assertRaisesRegex(ValueError, rf"m=34, n_perm={draws}.*alpha=0.05"):
+                    paired_effect({}, {}, [], 25001, n_perm=draws, m=34, alpha=.05)
+                rows = [dict(draws=draws, net={"p_upper": 1 / (draws + 1)}, calmar={"p_upper": None})
+                        for _ in range(34)]
+                with self.assertRaisesRegex(ValueError, rf"m=34, n_perm={draws}"):
+                    adjust_family(rows, alpha=.05)
+                self.assertNotIn("holm_p", rows[0]["net"])
+        for draws in (680, 49_999):
+            require_permutation_resolution(34, draws, alpha=.05)
+        rows = [dict(draws=680, net={"p_upper": 1 / 681}, calmar={"p_upper": None}) for _ in range(34)]
+        self.assertEqual(adjust_family(rows, alpha=.05)["tested"], {"net": 34, "calmar": 0})
+        self.assertAlmostEqual(rows[0]["net"]["holm_p"], 34 / 681)
+
+    def test_batched_block_exchange_preserves_scalar_test(self):
+        # 107 sessions include a partial block, and 680 draws cross a batch boundary.
+        n, draws, seed = 107, 680, 25001
+        days = [(date(2023, 1, 30) + timedelta(days=i)).isoformat() for i in range(n)]
+        a = np.cos(np.arange(n)) / 100
+        b = np.sin(np.arange(n)) / 110 + .0005
+        books = [dict(first=0, end=n, initial=100_000, nav=100_000 * np.cumprod(1 + values)) for values in (a, b)]
+        a, b = [book["nav"] / np.r_[book["initial"], book["nav"][:-1]] - 1 for book in books]
+
+        def metrics(values):
+            path = np.r_[1., np.cumprod(1 + values)]
+            dd = min(path / np.maximum.accumulate(path) - 1)
+            return np.array([path[-1] - 1, (path[-1] ** (365.25 / (n - 1)) - 1) / -dd])
+
+        measured = metrics(b) - metrics(a)
+        switches = np.random.default_rng(seed).integers(0, 2, size=(draws, 6), dtype=bool)
+        null = [metrics(np.where(mask, a, b)) - metrics(np.where(mask, b, a))
+                for row in switches for mask in (np.repeat(row, 20)[:n],)]
+        expected = np.count_nonzero(null >= measured - 1e-12, axis=0)
+        test = paired_effect(*books, days, seed, n_perm=draws, m=34)
+        for j, metric in enumerate(("net", "calmar")):
+            p = (1 + expected[j]) / (draws + 1)
+            self.assertAlmostEqual(test[metric]["delta"], measured[j])
+            self.assertEqual(test[metric]["exceedances"], expected[j])
+            self.assertEqual(test[metric]["p_upper"], p)
+            self.assertAlmostEqual(test[metric]["mc_se"], np.sqrt(draws * p * (1 - p)) / (draws + 1))
 
     def test_cash_fit_stops_at_is_and_matches_executed_volatility(self):
         days = [(date(2020, 9, 1)+timedelta(days=i)).isoformat() for i in range(280)]

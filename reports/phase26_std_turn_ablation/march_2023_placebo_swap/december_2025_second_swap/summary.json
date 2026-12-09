@@ -1,0 +1,126 @@
+{
+  "march_only": {
+    "draws": 199,
+    "exceedances": 158,
+    "p_upper": 0.795,
+    "mc_se": 0.028474561015053416,
+    "null_p05": -0.01558999630735111,
+    "null_median": 0.021485047462089107,
+    "null_p95": 0.05453141261203833,
+    "mean": 0.02090691263154361
+  },
+  "subtracted": {
+    "draws": 199,
+    "exceedances": 149,
+    "p_upper": 0.75,
+    "mc_se": 0.030541979307176538,
+    "null_p05": -0.021811147267544368,
+    "null_median": 0.01663113222706756,
+    "null_p95": 0.04649006011356939,
+    "mean": 0.015808036685960963
+  },
+  "double_swap": {
+    "draws": 199,
+    "exceedances": 118,
+    "p_upper": 0.595,
+    "mc_se": 0.034624422377853466,
+    "null_p05": -0.02584801146411947,
+    "null_median": 0.010685656601803319,
+    "null_p95": 0.03990862048942932,
+    "mean": 0.009748251667788517
+  },
+  "observed_real_b_delta_g": 0.0046805201446679535,
+  "draw_count": 199,
+  "capital_rmb": 450000,
+  "gate": "NO_GATE",
+  "median_change_vs_march_only": -0.010799390860285788,
+  "median_change_vs_subtraction": -0.00594547562526424,
+  "paired_median_vs_subtraction": -0.005925355758557058,
+  "paired_median_vs_march_only": -0.01586426179569158,
+  "paired_median_after_december": -0.0011029336117297072,
+  "lower_than_march_only": 170,
+  "double_median_draw": 74,
+  "first_replacement_signal": "2023-03-31",
+  "oos": {
+    "signal": "2025-11-28",
+    "opening": "2025-12-01",
+    "last": "2025-12-31",
+    "sessions": 23,
+    "oos_first": "2023-01-30",
+    "oos_last": "2026-11-20",
+    "oos_sessions": 926
+  },
+  "p0_sha256": {
+    ".oos_started": "f8360a2d3ef612dad4044b0e4b3672ff6c681bc77358eb97bb5b35466b34d1c5",
+    "checkpoints.json": "4166c1d201c003c8cb24268aa5e7c66d27142d0c2c9b07930609c2e38d3fc5e7",
+    "funnel.csv": "98f76a5a39f668c33b810ce7c90707387c9d2e8c2a1c050b0bc3c282592bae02",
+    "is_court.json": "6aba0064f6d17aadc0e2260ae817acdbf597d952a8bf7ad9828d7db7efd597c4",
+    "is_lock.json": "fa79cca9b4f80914a0dd31791de523348e369a3d2f79217b6d1f162aef44f8d9",
+    "mechanism_draws.csv": "829fc3d48149840e2506837b8a3e4c09625e6ea332f8e96b53fef969f3f70396",
+    "oos_court.json": "baa66934490441896bbf831c1ecf9419347590ff778d1151542b4bf7eb76d07e",
+    "oos_daily_books.csv": "4d4bb6fbf49bb372bb05ee628506c444342efef9e172552e2c8f3202c78cf9a4",
+    "report.md": "3e02da774c440bb70c9580dd468da8eab190cdf412dec168d4c0532cce017ff0",
+    "verdict.json": "8b37e46a650e75ec56cc1bf53335cbc984c76e56528605ad49fef3c2abe40a30"
+  },
+  "frozen_sha256": {
+    "engine.py": "090dc7f92ca6f90f4e76ad07a5606dfbbac7a044e87ab572215dce54d38bda80",
+    "offline/engine.js": "26094e36ba5c79a243cce72fa5604e723fd485f851da237360b6228bc05ef945",
+    "policy.json": "3dc3639a1b498c2e1620a9d5eecb18da477357293005f75826dcdd8bd717f55a",
+    "inputs.py": "3d7368c679d4ed6935bbd0769cd0acf96f29b5a6bdbe9ba77d46de0878dc2c75",
+    "offline/input.js": "ee9336ef3e41da02d0dd1e9045eeb6e623465d6ec1727d52123b38ebd3b2ffca"
+  },
+  "market_coverage": {
+    "stock_issues": 0,
+    "etf_issues": 0,
+    "stock_coverage": {
+      "stocks": 667,
+      "membership_rows": 42600,
+      "sessions": 2887,
+      "first": "2015-01-05",
+      "last": "2026-11-20"
+    },
+    "etf_coverage": {
+      "510050.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "510300.SH": {
+        "rows": 2887,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "510500.SH": {
+        "rows": 2885,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "159915.SZ": {
+        "rows": 2886,
+        "first": "2015-01-05",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      },
+      "588000.SH": {
+        "rows": 1459,
+        "first": "2020-11-16",
+        "last": "2026-11-20",
+        "availability": "trade_date_close"
+      }
+    },
+    "production_replay": "not_executed_v2_research_only"
+  },
+  "market_http_requests": 0,
+  "prior_attribution_sha256": {
+    "march_2023_placebo_swap/paired_draws.csv": "f6fa14ed38ddd8b84e77b5eda7fee1e203068406fe74cf6d766514b7afcc1013",
+    "march_2023_placebo_swap/summary.json": "07539121df28697363e7c2fa9d1f30219a17a90306a7a4ced7a27cebded6c3b2",
+    "march_2023_placebo_swap/holding_month_attribution/draw_month_contributions.csv": "ac5d91bc7af6b52038fb7edf645de434ab2927ec2e57ce2606307298f47e9ca5",
+    "march_2023_placebo_swap/holding_month_attribution/summary.json": "aa78e8967a3a3e9ab3be51a7872d89a964a92d9706404627b0c6280d5c790789"
+  },
+  "lower_than_subtraction": 197,
+  "mean_december_after_swap": -0.004937054434176059,
+  "mean_after_december_change": -0.001122730583996388
+}

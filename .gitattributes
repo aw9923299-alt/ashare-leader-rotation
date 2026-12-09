@@ -28,3 +28,6 @@ tests/test_three_pillar_v3_stress.py -text whitespace=cr-at-eol
 # Preserve the original bytes referenced by the PR28 IS lock.
 docs/design_spec_roe_erp_fractal_addendum_v1_1.md -text whitespace=cr-at-eol
 reports/pr28_roe_erp_fractal/is_lock.json -text
+
+# Keep the Phase 26 attribution bytes bound by downstream receipts.
+reports/phase26_style_and_sector_attribution/**/attribution.json -text whitespace=cr-at-eol

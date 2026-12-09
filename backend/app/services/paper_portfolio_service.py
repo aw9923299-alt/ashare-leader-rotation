@@ -228,7 +228,10 @@ def rounded_cents(amount):
 
 
 def dividend_tax(lots, day, per_share):
-    """Apply the shared FIFO holding-period rates as withholding on the ex date."""
+    """Simulate ex-date withholding at the shared FIFO rates of 20%, 10%, or 0%.
+
+    Holding periods are measured in calendar days (up to 30, up to 365, or longer).
+    """
     position = Position(taxable=True)
     for lot in lots:
         position.buy(date.fromisoformat(lot.bought).toordinal(), lot.shares)
@@ -248,8 +251,18 @@ def corporate_changes(account, market, day, held, ledger):
         return [], []
     history, trades = ledger()
     applied = {(a["day"], a["code"], a["event_key"]) for a in history}
-    fills = [f for f in trades if f["trade_day"] < day]
-    past = [a for a in history if a["day"] <= day]
+    # Recover the previous close's position even when revisiting a session
+    # whose opening trades or share credits are already in the ledger.
+    position_changes = Counter()
+    for fill in trades:
+        if fill["trade_day"] >= day:
+            direction = 1 if fill["side"] == "BUY" else -1
+            position_changes[fill["code"]] += direction * fill["shares"]
+    for action in history:
+        if action["day"] >= day and action["action_type"] in {"bonus", "split"}:
+            position_changes[action["code"]] += action["shares_delta"]
+    overnight_lots = fifo_lots([f for f in trades if f["trade_day"] < day],
+                              [a for a in history if a["day"] < day])
     actions, settlements = [], []
 
     def record(code, key, kind, shares=0, cash=0, tax=0, unlock=None):
@@ -259,23 +272,31 @@ def corporate_changes(account, market, day, held, ledger):
         account["cash_cents"] += cash
 
     for code, events in relevant.items():
+        if not events:
+            continue
         position = held[code]
         etf = position["asset_class"] == "etf"
-        lots = None
+        overnight = position["shares"] - position_changes[code]
+        if overnight <= 0:
+            continue
+        lots = overnight_lots[code]
+        fifo_matches = sum(lot.shares for lot in lots) == overnight
+        cost = sum(lot.cost for lot in lots) if fifo_matches else position["avg_cost_cents"] * position["shares"]
+        # Every distribution on this ex date uses the same previous-close shares.
         for event in events:
             per_share, factor = distribution_terms(event, etf)
             identity = event.get("id") or sha256(json.dumps(event, sort_keys=True).encode()).hexdigest()
-            lots = fifo_lots(fills, past + actions)[code] if lots is None else lots
-            overnight = sum(lot.shares for lot in lots)
-            if not overnight:
-                continue
             if per_share > 0 and (day, code, f"{identity}:cash") not in applied:
                 gross = rounded_cents(overnight * per_share * 100)
-                tax = dividend_tax(lots, day, per_share) if not etf else 0
+                # Paper cash is available at the ex-date open, including when
+                # the announced pay date is later. The ledger records net cash
+                # and tax separately. ETFs and snapshots without matching FIFO
+                # history receive the gross amount under this simulation policy.
+                tax = dividend_tax(lots, day, per_share) if not etf and fifo_matches else 0
                 record(code, f"{identity}:cash", "dividend", cash=gross - tax, tax=tax)
             if factor == 1 or (day, code, f"{identity}:shares") in applied:
                 continue
-            delta = rounded_cents(overnight * factor) - overnight
+            delta = rounded_cents(overnight * factor) - overnight if etf else int(overnight * (factor - 1))
             adjusted = position["shares"] + delta
             unlock = event.get("div_listdate") or event.get("share_date")
             record(code, f"{identity}:shares", "split" if etf else "bonus", shares=delta,
@@ -284,9 +305,7 @@ def corporate_changes(account, market, day, held, ledger):
                 del held[code]
                 break
             # The FIFO lots retain the exact total cost. This column is the rounded per-share display.
-            cost = sum(lot.cost for lot in lots)
             position.update(shares=adjusted, avg_cost_cents=rounded_cents(Decimal(cost) / adjusted), updated_day=day)
-            lots = None
     for code, delist in delists.items():
         if code not in held:
             continue
