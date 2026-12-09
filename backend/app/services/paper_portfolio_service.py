@@ -7,6 +7,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from hashlib import sha256
 import json
+import logging
 import os
 import sqlite3
 from uuid import uuid4
@@ -25,6 +26,7 @@ from .wallet_service import isolated_sqlite_path
 
 
 DEFAULT_COMPARISON_MODELS = ("THREE_PILLAR_V3", "THREE_PILLAR_60_40", "E4M", "DEF50", "MACRO_GNB_SHARPE_INVVOL", "C3")
+logger = logging.getLogger(__name__)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS paper_portfolios (
@@ -466,7 +468,8 @@ def starting_signal(market, model, start):
     return replace(signal, rebalance_scope=None) if signal else None
 
 
-def plan_orders(market, day, signal, held, cash, mode, overrides, today_bought=None, only_codes=None):
+def plan_orders(market, day, signal, held, cash, mode, overrides, today_bought=None, only_codes=None, *,
+                min_trade_cents=0, min_drift_pct=0):
     prior = max((d for d in market.days if d < day), default=signal.day)
     targets = {t.code: t for t in signal.targets if t.weight > 0 and market.delisted.get(t.code, "9999") > day}
     allowed = scoped_codes(signal, held) if only_codes is None else only_codes
@@ -476,6 +479,8 @@ def plan_orders(market, day, signal, held, cash, mode, overrides, today_bought=N
     marks = {code: opening_mark(market, day, prior, code, etf=assets[code] == "etf") for code in assets}
     nav = cash + sum(notional(marks[code], p["shares"], p["asset_class"] == "etf") for code, p in held.items())
     orders, legs, blockers = [], [], []
+    skipped, required = [], set()
+    opening_cash = cash
 
     def block(code, side, reason):
         blockers.append(dict(code=code, side=side, reason=reason, detail=BLOCKERS[reason]))
@@ -500,13 +505,26 @@ def plan_orders(market, day, signal, held, cash, mode, overrides, today_bought=N
             side = "SELL" if delta < 0 else "BUY"
             # Only full exits can include an odd lot.
             quantity = abs(delta) if not want else abs(delta) // 100 * 100
+            t1_locked = False
             if side == "SELL" and not etf:
                 unlocked = max(0, n - today_bought.get(code, 0))
-                if abs(delta) > unlocked:
-                    block(code, side, "t1_locked")
+                t1_locked = abs(delta) > unlocked
+                if t1_locked:
                     quantity = min(quantity, unlocked if not want else unlocked // 100 * 100)
                     if not quantity:
+                        block(code, side, "t1_locked")
                         continue
+            if not n or not want:
+                required.add(code)
+            elif quantity and code not in overrides and (min_trade_cents or min_drift_pct):
+                est_gross = notional(mark, quantity, etf)
+                drift = abs(Decimal(notional(mark, n, etf)) / nav - Decimal(str(target.weight))) * 100
+                if ((min_trade_cents and est_gross < min_trade_cents)
+                        or (min_drift_pct and drift < min_drift_pct)):
+                    skipped.append((code, side, quantity, est_gross, drift))
+                    continue
+            if t1_locked:
+                block(code, side, "t1_locked")
             name = target.name if target else current["name"]
             if quantity:
                 orders.append((side, code, name, etf, quantity, bar, amount))
@@ -565,6 +583,19 @@ def plan_orders(market, day, signal, held, cash, mode, overrides, today_bought=N
                          stamp_cents=stamp, transfer_fee_cents=transfer, slippage_cents=direction * (gross - opening_value),
                          standard_slippage_cents=direction * (notional(standard, quantity, etf) - opening_value)))
     assert cash >= 0
+    if required and any(side == "SELL" for _, side, *_ in skipped):
+        # A skipped sale can remove cash that would fund a new position. Preserve
+        # the original executable legs if either mandatory side would fill less.
+        original = plan_orders(market, day, signal, held, opening_cash, mode, overrides, today_bought, only_codes)
+        filled = {leg["code"]: leg["shares"] for leg in legs}
+        if any(leg["code"] in required and filled.get(leg["code"], 0) < leg["shares"]
+               for leg in original["diff_legs"]):
+            logger.info("paper_rebalance_deadband_bypassed day=%s signal_day=%s reason=required_fill_funding",
+                        day, signal.day)
+            return original
+    for code, side, quantity, gross, drift in skipped:
+        logger.info("paper_rebalance_deadband_skip day=%s signal_day=%s code=%s side=%s shares=%d "
+                    "estimated_gross_cents=%d drift_pct=%s", day, signal.day, code, side, quantity, gross, drift)
     post_nav = nav - sum(fee_total(leg) + leg["slippage_cents"] for leg in legs)
     return dict(diff_legs=legs, blockers=blockers, estimated_cash_after_cents=cash,
                 estimated_idle_cash_pct=100 * cash / post_nav if post_nav > 0 else 0,
@@ -621,7 +652,7 @@ def check_model(market, key):
     return model
 
 
-def build_plan(db, account, market, payload, *, signal=None, day=None, prepared=False):
+def build_plan(db, account, market, payload, *, settings, signal=None, day=None, prepared=False):
     if account["status"] != "active":
         raise HTTPException(409, "请先恢复此模拟仓位")
     model = check_model(market, account["model_key"])
@@ -671,8 +702,20 @@ def build_plan(db, account, market, payload, *, signal=None, day=None, prepared=
         signal = replace(signal, rebalance_scope=None)
     overrides = payload.price_overrides if payload else {}
     retry_codes = set(json.loads(prior["retry_codes"])) if prior else None
+    min_trade_cents = Decimal(str(settings.paper_rebalance_min_trade_rmb)) * 100
+    min_drift_pct = Decimal(str(settings.paper_rebalance_min_drift_pct))
+    if min_trade_cents or min_drift_pct:
+        # Compare signal regimes, since the macro sleeve can also own the bond
+        # ETF. Exclude this signal's row so retries retain the same exemption.
+        previous_regime = db.execute("""
+            SELECT weak_bond_active FROM paper_rebalances
+            WHERE portfolio_id=? AND signal_day<? ORDER BY signal_day DESC LIMIT 1
+        """, (uid, signal.day)).fetchone()
+        if signal.weak_bond != bool(previous_regime and previous_regime[0]):
+            min_trade_cents = min_drift_pct = 0
     base = plan_orders(market, day, signal, held, account["cash_cents"], account["slippage_mode"], overrides,
-                       sale_locks(db, uid, day, staged), retry_codes)
+                       sale_locks(db, uid, day, staged), retry_codes,
+                       min_trade_cents=min_trade_cents, min_drift_pct=min_drift_pct)
     token = sha256(json.dumps([uid, signal.day, day, account["updated_at"], sorted((p["code"], p["shares"]) for p in held.values()),
                                [(t.code, t.weight) for t in signal.targets], overrides, base], sort_keys=True).encode()).hexdigest()
     if payload and payload.preview_token and token != payload.preview_token:
@@ -707,7 +750,7 @@ def mark_day(db, account, market, model, day, held):
         db.execute("UPDATE paper_portfolios SET last_synced_day=? WHERE id=?", (day, uid))
 
 
-def sync_days(db, account, market, *, automatic, start, replay=False, end=None):
+def sync_days(db, account, market, *, settings, automatic, start, replay=False, end=None):
     model = market.model(account["model_key"])
     schedule = {}
     uid = account["id"]
@@ -735,7 +778,7 @@ def sync_days(db, account, market, *, automatic, start, replay=False, end=None):
         if active:
             previous = rebalance_row(db, uid, active.day)
             if not previous or previous["status"] != "completed":
-                plan = build_plan(db, account, market, None, signal=active, day=day, prepared=True)
+                plan = build_plan(db, account, market, None, settings=settings, signal=active, day=day, prepared=True)
                 waiting = any(b["reason"] == "missing_quote" for b in plan["blockers"])
                 if waiting and replay:
                     raise HTTPException(409, f"{day} 缺少模型所需开盘行情，回溯未落账")
@@ -830,7 +873,7 @@ def portfolio_start(market, payload):
     return start
 
 
-def insert_portfolio(db, market, payload, start, *, is_default_suite=False):
+def insert_portfolio(db, market, payload, start, *, settings, is_default_suite=False):
     ts = now()
     account = dict(id=str(uuid4()), name=payload.name, model_key=payload.model_key, benchmark_key=payload.benchmark_key,
                    initial_cash_cents=payload.initial_cash_cents, cash_cents=payload.initial_cash_cents,
@@ -844,10 +887,11 @@ def insert_portfolio(db, market, payload, start, *, is_default_suite=False):
                tuple(account.values()))
     execution = None
     if payload.execute_immediately:
-        execution = build_plan(db, account, market, None, signal=starting_signal(market, market.model(account["model_key"]), start))
+        execution = build_plan(db, account, market, None, settings=settings,
+                               signal=starting_signal(market, market.model(account["model_key"]), start))
         if execution["trade_day"]:
             save_plan(db, account, execution, "initial_build", {})
-    sync_days(db, account, market, automatic=replay, start=start, replay=replay)
+    sync_days(db, account, market, settings=settings, automatic=replay, start=start, replay=replay)
     return account, execution
 
 
@@ -855,7 +899,7 @@ def create(settings, payload):
     market = load_market(settings)
     start = portfolio_start(market, payload)
     with connection(settings, write=True) as db:
-        account, execution = insert_portfolio(db, market, payload, start)
+        account, execution = insert_portfolio(db, market, payload, start, settings=settings)
         return dict(portfolio=portfolio_view(db, account, market), execution=execution)
 
 
@@ -891,7 +935,7 @@ def bootstrap_default(settings, payload):
             db.execute("SAVEPOINT bootstrap_item")
             try:
                 day = portfolio_start(market, params)
-                account, _ = insert_portfolio(db, market, params, day, is_default_suite=True)
+                account, _ = insert_portfolio(db, market, params, day, settings=settings, is_default_suite=True)
             except HTTPException as exc:
                 db.execute("ROLLBACK TO bootstrap_item")
                 items.append(dict(model_key=key, status="skipped_unavailable", portfolio_id=None, reason=exc.detail))
@@ -939,7 +983,7 @@ def rebalance(settings, uid, payload, *, execute):
     conflict = None
     with connection(settings, write=execute) as db:
         account = account_row(db, uid)
-        plan = build_plan(db, account, market, payload)
+        plan = build_plan(db, account, market, payload, settings=settings)
         if execute:
             day = plan["trade_day"]
             if not day:
@@ -955,10 +999,10 @@ def rebalance(settings, uid, payload, *, execute):
                 previous = account["last_synced_day"] or account["start_day"]
                 gap = next((d for d in market.days if previous < d < day), None)
                 if gap:
-                    sync_days(db, account, market, automatic=False, start=gap, end=day)
+                    sync_days(db, account, market, settings=settings, automatic=False, start=gap, end=day)
                 apply_corporate_actions(db, account, market, day, positions(db, uid))
                 save_plan(db, account, plan, "model_signal" if started else "initial_build", payload.price_overrides)
-                sync_days(db, account, market, automatic=False, start=day)
+                sync_days(db, account, market, settings=settings, automatic=False, start=day)
     if conflict:
         raise HTTPException(409, conflict)
     return plan
@@ -988,7 +1032,7 @@ def sync(settings, *, default_suite_only=False):
             if not start:
                 result["portfolios_synced"] += bool(repaired)
                 continue
-            fills, marked, waiting = sync_days(db, account, market, automatic=automatic,
+            fills, marked, waiting = sync_days(db, account, market, settings=settings, automatic=automatic,
                                                start=max(start, account["start_day"]))
             result["fills_written"] += fills
             result["nav_days_written"] += marked
