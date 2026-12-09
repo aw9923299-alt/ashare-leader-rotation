@@ -4,6 +4,7 @@ import argparse
 from contextlib import closing, contextmanager
 from datetime import date, datetime, timedelta
 import json
+import os
 from pathlib import Path
 import sqlite3
 import stat
@@ -39,7 +40,7 @@ class StorageError(ValueError):
 
 
 def is_link(path, info):
-    return path.is_symlink() or getattr(info, "st_reparse_tag", None) == stat.IO_REPARSE_TAG_MOUNT_POINT
+    return path.is_symlink() or (os.name == "nt" and info.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT)
 
 
 def checked_path(base, relative, *, directory=False):
@@ -101,9 +102,9 @@ def require_core_tables(db, relative, *, check_paper_version=True):
     if relative != PAPER or not check_paper_version:
         return names
     version = db.execute("PRAGMA user_version").fetchone()[0]
-    if version not in (0, 1):
+    if version not in (0, 1, 2):
         raise StorageError(f"Unsupported {relative} user_version: {version}")
-    if CORPORATE_ACTIONS in names or version == 1:
+    if CORPORATE_ACTIONS in names or version >= 1:
         required = {
             CORPORATE_ACTIONS: {*PAPER_KEYS[CORPORATE_ACTIONS], "action_type", "shares_delta", "cash_delta_cents",
                                 "tax_cents", "created_at", "unlock_day"},
@@ -111,6 +112,8 @@ def require_core_tables(db, relative, *, check_paper_version=True):
             "paper_rebalances": {"status", "retry_codes"},
             "paper_nav_daily": {"is_provisional"},
         }
+        if version == 2:
+            required["paper_nav_daily"].update(("valuation_status", "valuation_reason"))
         for table, fields in required.items():
             if missing := fields - columns(db, table):
                 raise StorageError(f"{table} is missing columns: {', '.join(sorted(missing))}")

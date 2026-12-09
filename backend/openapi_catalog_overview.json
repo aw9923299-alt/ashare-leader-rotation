@@ -1,0 +1,972 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Data Center Overview",
+    "version": "26.0"
+  },
+  "paths": {
+    "/api/v1/data-center/overview": {
+      "get": {
+        "tags": [
+          "Data Center"
+        ],
+        "summary": "数据中心环境、A 股简报与本地研究湖概览",
+        "operationId": "getDataCenterOverview",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataCenterOverview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DataCenterAllocation": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "weight_pct": {
+            "type": "number",
+            "title": "Weight Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "weight_pct"
+        ],
+        "title": "DataCenterAllocation"
+      },
+      "DataCenterAshareStatus": {
+        "properties": {
+          "latest_session": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Session"
+          },
+          "sidecar_state": {
+            "type": "string",
+            "title": "Sidecar State"
+          },
+          "sidecar_as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sidecar As Of"
+          },
+          "auto_refresh_last_checked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Refresh Last Checked"
+          },
+          "auto_refresh_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Refresh State"
+          },
+          "phase19_last_status": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phase19 Last Status"
+          },
+          "brief_summary": {
+            "$ref": "#/components/schemas/DataCenterBrief"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sidecar_state",
+          "brief_summary"
+        ],
+        "title": "DataCenterAshareStatus"
+      },
+      "DataCenterBrief": {
+        "properties": {
+          "e4m_ticket_count": {
+            "type": "integer",
+            "title": "E4M Ticket Count",
+            "default": 0
+          },
+          "e4m_orders_preview": {
+            "items": {
+              "$ref": "#/components/schemas/DataCenterOrder"
+            },
+            "type": "array",
+            "title": "E4M Orders Preview"
+          },
+          "macro_allocations": {
+            "items": {
+              "$ref": "#/components/schemas/DataCenterAllocation"
+            },
+            "type": "array",
+            "title": "Macro Allocations"
+          },
+          "extremes_summary": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Extremes Summary"
+          },
+          "hard_data_items": {
+            "items": {
+              "$ref": "#/components/schemas/DataCenterHardData"
+            },
+            "type": "array",
+            "title": "Hard Data Items"
+          }
+        },
+        "type": "object",
+        "title": "DataCenterBrief"
+      },
+      "DataCenterCredentials": {
+        "properties": {
+          "tushare_ready": {
+            "type": "boolean",
+            "title": "Tushare Ready"
+          },
+          "alpaca_ready": {
+            "type": "boolean",
+            "title": "Alpaca Ready"
+          },
+          "massive_rest_ready": {
+            "type": "boolean",
+            "title": "Massive Rest Ready"
+          },
+          "massive_s3_ready": {
+            "type": "boolean",
+            "title": "Massive S3 Ready"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tushare_ready",
+          "alpaca_ready",
+          "massive_rest_ready",
+          "massive_s3_ready"
+        ],
+        "title": "DataCenterCredentials"
+      },
+      "DataCenterEnvironment": {
+        "properties": {
+          "api_read_only": {
+            "type": "boolean",
+            "title": "Api Read Only"
+          },
+          "auto_refresh_enabled": {
+            "type": "boolean",
+            "title": "Auto Refresh Enabled"
+          },
+          "lake_deps_ready": {
+            "type": "boolean",
+            "title": "Lake Deps Ready"
+          },
+          "credentials": {
+            "$ref": "#/components/schemas/DataCenterCredentials"
+          },
+          "lake_dir": {
+            "type": "string",
+            "title": "Lake Dir"
+          },
+          "runtime_dir": {
+            "type": "string",
+            "title": "Runtime Dir"
+          }
+        },
+        "type": "object",
+        "required": [
+          "api_read_only",
+          "auto_refresh_enabled",
+          "lake_deps_ready",
+          "credentials",
+          "lake_dir",
+          "runtime_dir"
+        ],
+        "title": "DataCenterEnvironment"
+      },
+      "DataCenterEquityPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "binance_dual_momentum": {
+            "type": "number",
+            "title": "Binance Dual Momentum"
+          },
+          "zero_cost_dual_momentum": {
+            "type": "number",
+            "title": "Zero Cost Dual Momentum"
+          },
+          "spy_buy_hold": {
+            "type": "number",
+            "title": "Spy Buy Hold"
+          },
+          "eight_etf_equal_weight": {
+            "type": "number",
+            "title": "Eight Etf Equal Weight"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "binance_dual_momentum",
+          "zero_cost_dual_momentum",
+          "spy_buy_hold",
+          "eight_etf_equal_weight"
+        ],
+        "title": "DataCenterEquityPoint"
+      },
+      "DataCenterFuturesSnapshot": {
+        "properties": {
+          "underlying": {
+            "type": "string",
+            "title": "Underlying"
+          },
+          "trade_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Trade Date"
+          },
+          "dominant_contract": {
+            "type": "string",
+            "title": "Dominant Contract"
+          },
+          "cont_close": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cont Close"
+          },
+          "momentum_20d_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Momentum 20D Pct"
+          },
+          "momentum_60d_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Momentum 60D Pct"
+          },
+          "total_vol": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Vol"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "destock_5d_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destock 5D Pct"
+          },
+          "destock_20d_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destock 20D Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "underlying",
+          "trade_date",
+          "dominant_contract",
+          "cont_close",
+          "momentum_20d_pct",
+          "momentum_60d_pct",
+          "total_vol",
+          "unit",
+          "destock_5d_pct",
+          "destock_20d_pct"
+        ],
+        "title": "DataCenterFuturesSnapshot"
+      },
+      "DataCenterHardData": {
+        "properties": {
+          "feed_key": {
+            "type": "string",
+            "title": "Feed Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "latest_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Date"
+          },
+          "latest_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Value"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "trend_tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trend Tag"
+          },
+          "chg_1d_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chg 1D Pct"
+          },
+          "chg_5d_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chg 5D Pct"
+          },
+          "chg_20d_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chg 20D Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feed_key",
+          "label"
+        ],
+        "title": "DataCenterHardData"
+      },
+      "DataCenterLakeWatermark": {
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "title": "Dataset"
+          },
+          "last_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Date"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "rows": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rows"
+          },
+          "requested_through": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested Through"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset",
+          "last_date",
+          "updated_at"
+        ],
+        "title": "DataCenterLakeWatermark"
+      },
+      "DataCenterLocks": {
+        "properties": {
+          "ashare_busy": {
+            "type": "boolean",
+            "title": "Ashare Busy"
+          },
+          "lake_busy": {
+            "type": "boolean",
+            "title": "Lake Busy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ashare_busy",
+          "lake_busy"
+        ],
+        "title": "DataCenterLocks"
+      },
+      "DataCenterOrder": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "opening_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opening Day"
+          },
+          "shares": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shares"
+          },
+          "side": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Side"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "title": "DataCenterOrder"
+      },
+      "DataCenterOverview": {
+        "properties": {
+          "environment": {
+            "$ref": "#/components/schemas/DataCenterEnvironment"
+          },
+          "ashare_status": {
+            "$ref": "#/components/schemas/DataCenterAshareStatus"
+          },
+          "lake_status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "uninitialized",
+              "deps_missing",
+              "busy",
+              "degraded"
+            ],
+            "title": "Lake Status"
+          },
+          "lake_coverage": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "failed",
+                    "not_read"
+                  ]
+                },
+                "propertyNames": {
+                  "enum": [
+                    "catalog",
+                    "sync_watermarks",
+                    "v_cn_futures_inventory_signals"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lake Coverage"
+          },
+          "lake_last_success_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lake Last Success At"
+          },
+          "lake_diagnostic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lake Diagnostic"
+          },
+          "lake_watermarks": {
+            "items": {
+              "$ref": "#/components/schemas/DataCenterLakeWatermark"
+            },
+            "type": "array",
+            "title": "Lake Watermarks"
+          },
+          "us_etf_study": {
+            "$ref": "#/components/schemas/DataCenterStudy"
+          },
+          "cn_futures_snapshot": {
+            "items": {
+              "$ref": "#/components/schemas/DataCenterFuturesSnapshot"
+            },
+            "type": "array",
+            "title": "Cn Futures Snapshot"
+          },
+          "active_locks": {
+            "$ref": "#/components/schemas/DataCenterLocks"
+          },
+          "market_http_requests": {
+            "type": "integer",
+            "const": 0,
+            "title": "Market Http Requests",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "environment",
+          "ashare_status",
+          "lake_status",
+          "lake_watermarks",
+          "us_etf_study",
+          "cn_futures_snapshot",
+          "active_locks"
+        ],
+        "title": "DataCenterOverview"
+      },
+      "DataCenterStudy": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_run",
+              "ready"
+            ],
+            "title": "Status",
+            "default": "not_run"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          },
+          "execution_granularity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "minute",
+                  "daily_proxy"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution Granularity"
+          },
+          "observations": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observations"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/DataCenterStudyMetric"
+            },
+            "type": "array",
+            "title": "Metrics"
+          },
+          "comparisons": {
+            "items": {
+              "$ref": "#/components/schemas/DataCenterStudyComparison"
+            },
+            "type": "array",
+            "title": "Comparisons"
+          },
+          "equity": {
+            "items": {
+              "$ref": "#/components/schemas/DataCenterEquityPoint"
+            },
+            "type": "array",
+            "title": "Equity"
+          },
+          "report_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Summary"
+          }
+        },
+        "type": "object",
+        "title": "DataCenterStudy"
+      },
+      "DataCenterStudyComparison": {
+        "properties": {
+          "baseline": {
+            "type": "string",
+            "title": "Baseline"
+          },
+          "observed_calmar_lift": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Calmar Lift"
+          },
+          "p_upper": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Upper"
+          }
+        },
+        "type": "object",
+        "required": [
+          "baseline"
+        ],
+        "title": "DataCenterStudyComparison"
+      },
+      "DataCenterStudyMetric": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "window": {
+            "type": "string",
+            "enum": [
+              "IS",
+              "OOS"
+            ],
+            "title": "Window"
+          },
+          "first": {
+            "type": "string",
+            "format": "date",
+            "title": "First"
+          },
+          "last": {
+            "type": "string",
+            "format": "date",
+            "title": "Last"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          },
+          "cagr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cagr"
+          },
+          "max_drawdown": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Drawdown"
+          },
+          "sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sharpe"
+          },
+          "calmar": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calmar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "window",
+          "first",
+          "last",
+          "sessions"
+        ],
+        "title": "DataCenterStudyMetric"
+      },
+      "Error": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "Error"
+      }
+    }
+  }
+}

@@ -16,6 +16,7 @@ PHASE23 = ROOT / "backend/openapi_phase23.json"
 PHASE24 = ROOT / "backend/openapi_phase24.json"
 PHASE25 = ROOT / "backend/openapi_phase25.json"
 PHASE26 = ROOT / "backend/openapi_phase26.json"
+CATALOG_OVERVIEW = ROOT / "backend/openapi_catalog_overview.json"
 PHASE26_DOC = ROOT / "docs/api_contract_phase26.md"
 SIGNED_PHASES = {
     PHASE24: "fd0583207928a9ead1359ca85c1d84317a04d998b066c55b3b9ddfbd6e4ff2ad",
@@ -97,7 +98,7 @@ PHASE26_DOCUMENT = """# Phase 26 模拟持仓 API
 
 送转、拆并调整数量并保留持仓成本。股票当日买入和未上市的送转股受限。退市按最后有效收盘价清算，成交原因为 `delist_settlement`。
 
-权重取自本地模型目标。三柱普通周信号只调股票防御袖，进攻与宏观 ETF 按对应节拍调整。受限价、停牌、成交额、可用资金或交收锁影响的未成交差额顺延至后续交易日，直到完成或被更新信号取代。开盘行情迟到时，待补单按后续交易日开盘处理。收盘行情迟到时，`is_provisional` 标记使用旧价的净值，补齐后同步会重估相关持仓及日收益。仓位的 `weak_bond_active` 反映实际持债，模型项和预览中的字段反映信号。
+权重取自本地模型目标。三柱普通周信号只调股票防御袖，进攻与宏观 ETF 按对应节拍调整。受限价、停牌、成交额、可用资金或交收锁影响的未成交差额顺延至后续交易日，直到完成或被更新信号取代。开盘行情迟到时，待补单按后续交易日开盘处理。全现金仓位按现金估值；收盘行情迟到但有旧价时，净值标记为暂估。只要持仓完全缺价，当日净值、该区间的累计收益与最大回撤返回 null。补价后同步重算受影响的市值与相邻日收益。仓位的 `weak_bond_active` 反映实际持债，模型项和预览中的字段反映信号。
 
 成分池策略的股票腿在执行日开盘核对当日成员资格。已调出的买入差额记录 `not_constituent`，资格证据缺失时记录 `membership_unknown` 并等待重试。已有持仓可以卖出，ETF 与全市场策略按各自的成交条件执行。
 
@@ -119,7 +120,13 @@ def contents():
     for name, expected in HISTORICAL_CONTRACTS.items():
         if sha256((ROOT / "backend" / name).read_bytes()).hexdigest() != expected:
             raise RuntimeError(f"Signed OpenAPI bytes changed: {name}")
-    spec = app.openapi()
+    spec = deepcopy(app.openapi())
+    # Verify the earlier signed contract after removing only the catalog health additions.
+    overview = spec["components"]["schemas"]["DataCenterOverview"]["properties"]
+    for field in ("lake_coverage", "lake_last_success_at", "lake_diagnostic"):
+        del overview[field]
+    for status in ("busy", "degraded"):
+        overview["lake_status"]["enum"].remove(status)
     if not spec["openapi"].startswith("3.1."):
         raise RuntimeError("Phase 23 requires OpenAPI 3.1")
     previous = deepcopy(spec)
@@ -164,10 +171,11 @@ def main():
     for path, expected in SIGNED_PHASES.items():
         if sha256(path.read_bytes()).hexdigest() != expected:
             parser.exit(1, f"Signed OpenAPI bytes changed: {path.relative_to(ROOT)}\n")
-    for path, data in (contents() | phase24_contents() | phase26_contents()).items():
+    catalog = {CATALOG_OVERVIEW: serialize(app.state.catalog_overview_openapi())}
+    for path, data in (contents() | phase24_contents() | phase26_contents() | catalog).items():
         if path.is_file() and path.read_bytes() == data.encode("utf-8"):
             continue
-        if args.check or path not in (PHASE26, PHASE26_DOC):
+        if args.check or path not in (PHASE26, PHASE26_DOC, CATALOG_OVERVIEW):
             parser.exit(1, f"Stale API contract: {path.relative_to(ROOT)}\n")
         path.write_text(data, encoding="utf-8", newline="\n")
 

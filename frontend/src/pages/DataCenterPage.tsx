@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, errorMessage } from "../api/client";
-import type { DataCenterRun as Run, DataCenterRunRequest, Schema } from "../api/client";
+import type { DataCenterOverview as Overview, DataCenterRun as Run, DataCenterRunRequest, Schema } from "../api/client";
 import {
   dataCenterLogQuery, dataCenterOverviewQuery, dataCenterRunQuery, dataCenterRunsQuery, isActiveDataRun,
 } from "../api/queries";
@@ -11,7 +11,12 @@ import { DataTable, Empty, PageHeading, Panel, QueryNotice, Select } from "../co
 import { integer, text, timestamp } from "../utils/format";
 import DataCenterResults, {sidecarLabel} from "./DataCenterResults";
 
-type Overview = Schema["DataCenterOverview"];
+const lakeLabels: Record<Overview["lake_status"], string> = {
+  ready: "就绪", busy: "目录被占用", degraded: "目录读取异常", uninitialized: "待建库", deps_missing: "缺少依赖",
+};
+const sectionLabels: Record<string, string> = {
+  catalog: "目录连接", sync_watermarks: "同步水位", v_cn_futures_inventory_signals: "期货信号视图",
+};
 type Provider = NonNullable<Schema["DataCenterUsSyncRequest"]["provider"]>;
 type Frequency = NonNullable<Schema["DataCenterUsSyncRequest"]["frequency"]>;
 
@@ -84,7 +89,7 @@ function TaskCards({overview, ashareBusy, lakeBusy, submit}: {
   const [fEnd, setFEnd] = useState("");
   const [fProducts, setFProducts] = useState(classicFutures);
   const usCredential = provider === "alpaca" ? env.credentials.alpaca_ready : env.credentials.massive_rest_ready;
-  const canLake = !env.api_read_only && env.lake_deps_ready && !lakeBusy;
+  const canLake = !env.api_read_only && env.lake_deps_ready && !lakeBusy && lake_status !== "busy";
   const validStudy = !!usStart && usStart < isEnd && (!usEnd || isEnd < usEnd)
     && tax !== "" && Number(tax) >= 0 && Number(tax) <= 100;
   const studyParams = {start_date: usStart, end_date: usEnd || null, is_end: isEnd, frequency, dividend_tax: Number(tax) / 100};
@@ -97,9 +102,15 @@ function TaskCards({overview, ashareBusy, lakeBusy, submit}: {
     <div className="data-center-env" aria-label="数据源与运行环境">
       {(Object.keys(sourceLabels) as (keyof typeof sourceLabels)[]).map((key) =>
         <Ready key={key} label={sourceLabels[key]} ready={env.credentials[key]} />)}
-      <Ready label="DuckDB 研究湖" ready={env.lake_deps_ready} on={lake_status === "ready" ? "就绪" : "待建库"} off="缺少依赖" />
+      <Ready label="DuckDB 研究湖" ready={lake_status === "ready"} off={lakeLabels[lake_status]} />
       <Ready label="自动刷新" ready={env.auto_refresh_enabled} on="开启" off="关闭" />
     </div>
+    {(lake_status === "busy" || lake_status === "degraded") && <div className="notice" role="status">
+      <p>{overview.lake_diagnostic ?? lakeLabels[lake_status]}</p>
+      {Object.entries(overview.lake_coverage ?? {}).map(([key, state]) =>
+        <span className="badge" key={key}>{sectionLabels[key] ?? key} · {state === "ok" ? "已读取" : state === "failed" ? "读取失败" : "未读取"}</span>)}
+      <p>上次成功读取：{overview.lake_last_success_at ? timestamp(overview.lake_last_success_at) : "暂无记录"}</p>
+    </div>}
     {env.api_read_only && <ReadOnlyNotice />}
     <div className="data-center-cards">
       <Panel title="A 股日更追平" description="主账本、三柱 60/40 侧车与 Phase 19">

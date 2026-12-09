@@ -23,7 +23,8 @@ const leg = {code: "600001.SH", name: "样本", asset_class: "stock", side: "BUY
 const plan = {preview_token: "plan", trade_day: day, signal_day: "2026-12-03", diff_legs: [leg], blockers: [],
   estimated_cash_after_cents: 44899499, estimated_idle_cash_pct: 99, total_fee_cents: 501, total_slippage_cents: 100};
 
-function mount(writable: boolean, suite?: "empty" | "ready" | "duplicate", previewPlan: typeof plan = plan) {
+function mount(writable: boolean, suite?: "empty" | "ready" | "duplicate", previewPlan: typeof plan = plan,
+               valuation?: "stale" | "unpriceable") {
   const writes: {method: string; path: string; body: unknown}[] = [];
   const defaults = suiteKeys.map((key, index) => ({...one, id: "default-" + index, name: "默认对比 · " + key,
     model_key: key, is_default_suite: true}));
@@ -50,7 +51,10 @@ function mount(writable: boolean, suite?: "empty" | "ready" | "duplicate", previ
       items: suite && suite !== "duplicate" ? suiteKeys.map(key => ({...model, key, name: key, in_default_comparison: true}))
         : [{...model, in_default_comparison: true}, {...model, key: "E4M", name: "E4M 主力", in_default_comparison: true}],
     });
-    if (path.endsWith("/portfolios") && request.method === "GET") return Response.json(portfolios);
+    if (path.endsWith("/portfolios") && request.method === "GET") return Response.json(portfolios.map((p, i) =>
+      i || !valuation ? p : {...p, valuation_status: valuation, ...(valuation === "unpriceable" && {
+        nav_cents: null, total_return_pct: null, max_drawdown_pct: null,
+      })}));
     if (path.endsWith("/analytics")) return Response.json({portfolio: one, positions: [], curve: [],
       metrics: {}, fifo: {}, tracking: {}, assets: {}, industries: {}, monthly: [], top: [], bottom: []});
     if (path.endsWith("/compare")) {
@@ -195,4 +199,15 @@ it("automatically compares an existing default suite in read-only mode", async (
   expect(screen.getAllByRole("checkbox")).toHaveLength(6);
   for (const box of screen.getAllByRole("checkbox")) expect(box).toBeChecked();
   expect(writes).toEqual([]);
+});
+
+it.each([
+  ["unpriceable", "持仓缺价，净值待补", "—"],
+  ["stale", "沿用旧价暂估", "¥450,000.00"],
+] as const)("distinguishes %s holdings from cash on the portfolio card", async (state, status, nav) => {
+  mount(true, undefined, plan, state);
+  const badge = await screen.findByText(status);
+  const card = within(badge.closest("article")!);
+  expect(card.getByText("最新净值").nextElementSibling).toHaveTextContent(nav);
+  expect(card.getByText("最大回撤").nextElementSibling).toHaveTextContent(state === "unpriceable" ? "—" : "0.00%");
 });

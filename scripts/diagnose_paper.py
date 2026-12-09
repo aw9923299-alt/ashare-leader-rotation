@@ -121,7 +121,8 @@ def inspect_portfolios(db, sessions, features):
             if fill["reason"] != SETTLEMENT and fill["signal_day"] not in rebalances:
                 mismatch("fills_without_rebalance", portfolio_id=uid, fill_id=fill["id"], signal_day=fill["signal_day"])
         for day, entry in nav.items():
-            total = entry["cash_cents"] + entry["holdings_value_cents"]
+            value = entry["holdings_value_cents"]
+            total = entry["cash_cents"] + value if value is not None else None
             if entry["nav_cents"] != total:
                 mismatch("nav_equation", portfolio_id=uid, day=day, actual_cents=entry["nav_cents"], expected_cents=total)
         if account["last_synced_day"] != max_nav_day:

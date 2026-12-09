@@ -1339,14 +1339,28 @@
           },
           "assets": {
             "additionalProperties": {
-              "type": "number"
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "type": "object",
             "title": "Assets"
           },
           "industries": {
             "additionalProperties": {
-              "type": "number"
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "type": "object",
             "title": "Industries"
@@ -1606,7 +1620,14 @@
             "title": "Day"
           },
           "nav_norm": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Nav Norm"
           },
           "benchmark_nav_norm": {
@@ -1621,8 +1642,43 @@
             "title": "Benchmark Nav Norm"
           },
           "drawdown_pct": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Drawdown Pct"
+          },
+          "valuation_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cash",
+                  "priced",
+                  "stale",
+                  "unpriceable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuation Status"
+          },
+          "valuation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuation Reason"
           }
         },
         "type": "object",
@@ -1693,11 +1749,25 @@
             "title": "Realized Pnl Cents"
           },
           "unrealized_pnl_cents": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Unrealized Pnl Cents"
           },
           "total_pnl_cents": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Total Pnl Cents"
           }
         },
@@ -2104,6 +2174,34 @@
       },
       "PaperMetrics": {
         "properties": {
+          "valuation_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cash",
+                  "priced",
+                  "stale",
+                  "unpriceable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuation Status"
+          },
+          "valuation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuation Reason"
+          },
           "sessions": {
             "type": "integer",
             "title": "Sessions"
@@ -2124,7 +2222,14 @@
             "title": "Sample Note"
           },
           "total_return_pct": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Total Return Pct"
           },
           "cagr_pct": {
@@ -2139,7 +2244,14 @@
             "title": "Cagr Pct"
           },
           "max_drawdown_pct": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Max Drawdown Pct"
           },
           "max_drawdown_start_day": {
@@ -2211,7 +2323,14 @@
             "title": "Annual Volatility Pct"
           },
           "annual_oneway_turnover_pct": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Annual Oneway Turnover Pct"
           },
           "fee_cents": {
@@ -2223,19 +2342,47 @@
             "title": "Slippage Cents"
           },
           "fee_initial_pct": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Fee Initial Pct"
           },
           "fee_average_nav_pct": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Fee Average Nav Pct"
           },
           "slippage_initial_pct": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Slippage Initial Pct"
           },
           "slippage_average_nav_pct": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Slippage Average Nav Pct"
           },
           "cumulative_excess_pct": {
@@ -2519,7 +2666,14 @@
             "title": "Month"
           },
           "return_pct": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Return Pct"
           }
         },
@@ -2566,7 +2720,14 @@
             "title": "Day"
           },
           "nav_cents": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Nav Cents"
           },
           "cash_cents": {
@@ -2574,12 +2735,54 @@
             "title": "Cash Cents"
           },
           "holdings_value_cents": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Holdings Value Cents"
           },
           "daily_return": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Daily Return"
+          },
+          "valuation_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cash",
+                  "priced",
+                  "stale",
+                  "unpriceable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuation Status"
+          },
+          "valuation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuation Reason"
           },
           "benchmark_nav_norm": {
             "anyOf": [
@@ -2832,15 +3035,64 @@
             "title": "Updated At"
           },
           "nav_cents": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Nav Cents"
           },
+          "valuation_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cash",
+                  "priced",
+                  "stale",
+                  "unpriceable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuation Status"
+          },
+          "valuation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuation Reason"
+          },
           "total_return_pct": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Total Return Pct"
           },
           "max_drawdown_pct": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Max Drawdown Pct"
           },
           "pending_rebalance": {
@@ -2951,16 +3203,65 @@
             "title": "Mark Day"
           },
           "market_value_cents": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Market Value Cents"
           },
           "unrealized_pnl_cents": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Unrealized Pnl Cents"
           },
           "weight_pct": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Weight Pct"
+          },
+          "valuation_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cash",
+                  "priced",
+                  "stale",
+                  "unpriceable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuation Status"
+          },
+          "valuation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuation Reason"
           },
           "in_model_target": {
             "type": "boolean",

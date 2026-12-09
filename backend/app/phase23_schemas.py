@@ -274,7 +274,11 @@ class DataCenterLocks(BaseModel):
 class DataCenterOverview(BaseModel):
     environment: DataCenterEnvironment
     ashare_status: DataCenterAshareStatus
-    lake_status: Literal["ready", "uninitialized", "deps_missing"]
+    lake_status: Literal["ready", "uninitialized", "deps_missing", "busy", "degraded"]
+    lake_coverage: dict[Literal["catalog", "sync_watermarks", "v_cn_futures_inventory_signals"],
+                        Literal["ok", "failed", "not_read"]] | None = None
+    lake_last_success_at: datetime | None = None
+    lake_diagnostic: str | None = None
     lake_watermarks: list[DataCenterLakeWatermark]
     us_etf_study: DataCenterStudy
     cn_futures_snapshot: list[DataCenterFuturesSnapshot]

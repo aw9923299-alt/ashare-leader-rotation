@@ -2,13 +2,16 @@ import createClient from "openapi-fetch";
 import type { components, operations, paths } from "./schema";
 import type { components as Phase24Components, paths as Phase24Paths } from "./phase24-schema";
 import type { components as Phase26Components, operations as Phase26Operations, paths as Phase26Paths } from "./phase26-schema";
+import type { components as CatalogComponents, paths as CatalogPaths } from "./catalog-overview-schema";
 
 export type Schema = components["schemas"];
+export type DataCenterOverview = CatalogComponents["schemas"]["DataCenterOverview"];
 export type PaperSchema = Phase26Components["schemas"];
 export type PaperQueryOf<Id extends keyof Phase26Operations> = NonNullable<Phase26Operations[Id]["parameters"]["query"]>;
 export type QueryOf<Id extends keyof operations> = NonNullable<operations[Id]["parameters"]["query"]>;
 
-const http = createClient<paths>({
+type LivePaths = Omit<paths, keyof CatalogPaths> & CatalogPaths;
+const http = createClient<LivePaths>({
   baseUrl: window.location.origin,
   fetch: (request) => globalThis.fetch(request),
 });

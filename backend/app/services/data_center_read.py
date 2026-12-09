@@ -1,13 +1,17 @@
 """Read dashboard summaries from local signed views and research artifacts."""
 import csv
-from datetime import date, datetime
+from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
 from decimal import Decimal
+import errno
 from importlib import import_module
 from math import isfinite
 import json
 import os
 import re
 import sqlite3
+import stat
+from threading import Lock
 
 from starlette.exceptions import HTTPException
 
@@ -154,60 +158,125 @@ def ashare_status(settings):
                 brief_summary=brief)
 
 
-def lake_snapshot(root):
+@dataclass
+class LakeSnapshot:
+    status: str = "ready"
+    watermarks: list = field(default_factory=list)
+    futures: list = field(default_factory=list)
+    coverage: dict = field(default_factory=lambda: dict.fromkeys(
+        ("catalog", "sync_watermarks", "v_cn_futures_inventory_signals"), "not_read"))
+    last_success_at: datetime | None = None
+    diagnostic: str | None = None
+
+    def __iter__(self):
+        # Other offline study callers unpack the original three values.
+        return iter((self.status, self.watermarks, self.futures))
+
+
+_last_success_by_catalog = {}
+_last_success_lock = Lock()
+
+
+def read_watermarks(conn):
+    rows = conn.execute("SELECT dataset,last_date,updated_at::VARCHAR,details_json FROM sync_watermarks "
+                        "ORDER BY dataset").fetchall()
+    watermarks = []
+    for dataset, day, updated, encoded in rows:
+        if not dataset or not WATERMARK.fullmatch(dataset) or not timestamp(updated):
+            continue
+        try:
+            detail = json.loads(encoded)
+        except (ValueError, TypeError):
+            detail = {}
+        if not isinstance(detail, dict):
+            detail = {}
+        watermarks.append(dict(dataset=dataset, last_date=day, updated_at=timestamp(updated),
+                               status=one_of(detail.get("status"), ("ok", "empty", "failed", "audit_findings")),
+                               rows=detail.get("rows") if type(detail.get("rows")) is int else None,
+                               requested_through=date_value(detail.get("requested_through"))))
+    return watermarks
+
+
+def read_futures(conn):
+    rows = conn.execute("""
+        SELECT underlying,trade_date,dominant_contract,cont_close,
+               100*momentum_20d AS momentum_20d_pct,100*momentum_60d AS momentum_60d_pct,
+               total_vol,unit,100*destock_5d AS destock_5d_pct,100*destock_20d AS destock_20d_pct
+        FROM v_cn_futures_inventory_signals
+        WHERE underlying IN (SELECT unnest(?)) AND dominant_contract IS NOT NULL
+        QUALIFY row_number() OVER (PARTITION BY underlying ORDER BY trade_date DESC)=1
+        ORDER BY underlying
+    """, [list(ALL_PRODUCTS)]).fetchall()
+    futures = []
+    for product, day, contract, close, mom20, mom60, total, unit, d5, d20 in rows:
+        if re.fullmatch(r"[A-Z]{1,3}[0-9]{3,4}\.[A-Z]{2,5}", contract):
+            futures.append(dict(underlying=product, trade_date=day, dominant_contract=contract,
+                                cont_close=number(close), momentum_20d_pct=number(mom20),
+                                momentum_60d_pct=number(mom60), total_vol=number(total),
+                                unit=unit if UNITS.fullmatch(unit or "") else None,
+                                destock_5d_pct=number(d5), destock_20d_pct=number(d20)))
+    return futures
+
+
+def catalog_busy(exc):
+    if isinstance(exc, OSError) and (exc.errno in (errno.EBUSY, errno.EAGAIN)
+                                      or getattr(exc, "winerror", None) in (32, 33)):
+        return True
+    message = str(exc).casefold()
+    return any(marker in message for marker in (
+        "could not set lock on file", "conflicting lock is held", "database is locked",
+        "same database file with a different configuration than existing connections",
+        "the process cannot access the file because it is being used by another process",
+    ))
+
+
+def read_catalog(root, path, snapshot):
     try:
         import duckdb
         import_module("pyarrow")
-    except ImportError:
-        return "deps_missing", [], []
-    path = root / "meta/catalog.duckdb"
-    if not path.is_file():
-        return "uninitialized", [], []
-    watermarks, futures = [], []
+    except (ImportError, OSError):
+        return "deps_missing", "缺少可用的数据湖依赖。"
+    errors = (duckdb.Error, OSError, RuntimeError, ValueError, TypeError)
     try:
+        runner.checked_path(path)
+        try:
+            mode = path.stat().st_mode
+        except FileNotFoundError:
+            return "uninitialized", "尚未建立数据湖目录文件。"
+        if not stat.S_ISREG(mode):
+            raise ValueError("Invalid catalog file")
         with runner.local_catalog(root) as conn:
-            try:
-                rows = conn.execute("SELECT dataset,last_date,updated_at::VARCHAR,details_json FROM sync_watermarks "
-                                    "ORDER BY dataset").fetchall()
-            except duckdb.Error:
-                rows = []
-            for dataset, day, updated, encoded in rows:
-                if not dataset or not WATERMARK.fullmatch(dataset) or not timestamp(updated):
-                    continue
+            snapshot.coverage["catalog"] = "ok"
+            busy = False
+            for name, output, read in (("sync_watermarks", "watermarks", read_watermarks),
+                                       ("v_cn_futures_inventory_signals", "futures", read_futures)):
                 try:
-                    detail = json.loads(encoded)
-                except (ValueError, TypeError):
-                    detail = {}
-                if not isinstance(detail, dict):
-                    detail = {}
-                watermarks.append(dict(dataset=dataset, last_date=day, updated_at=timestamp(updated),
-                                       status=one_of(detail.get("status"), ("ok", "empty", "failed", "audit_findings")),
-                                       rows=detail.get("rows") if type(detail.get("rows")) is int else None,
-                                       requested_through=date_value(detail.get("requested_through"))))
-            try:
-                cursor = conn.execute("""
-                    SELECT underlying,trade_date,dominant_contract,cont_close,
-                           100*momentum_20d AS momentum_20d_pct,100*momentum_60d AS momentum_60d_pct,
-                           total_vol,unit,100*destock_5d AS destock_5d_pct,100*destock_20d AS destock_20d_pct
-                    FROM v_cn_futures_inventory_signals
-                    WHERE underlying IN (SELECT unnest(?)) AND dominant_contract IS NOT NULL
-                    QUALIFY row_number() OVER (PARTITION BY underlying ORDER BY trade_date DESC)=1
-                    ORDER BY underlying
-                """, [list(ALL_PRODUCTS)])
-                for row in cursor.fetchall():
-                    product, day, contract, close, mom20, mom60, total, unit, d5, d20 = row
-                    if re.fullmatch(r"[A-Z]{1,3}[0-9]{3,4}\.[A-Z]{2,5}", contract):
-                        futures.append(dict(underlying=product, trade_date=day, dominant_contract=contract,
-                                            cont_close=number(close), momentum_20d_pct=number(mom20),
-                                            momentum_60d_pct=number(mom60), total_vol=number(total),
-                                            unit=unit if UNITS.fullmatch(unit or "") else None,
-                                            destock_5d_pct=number(d5), destock_20d_pct=number(d20)))
-            except duckdb.Error:
-                pass
-    except (duckdb.Error, OSError, RuntimeError, ValueError):
-        # A writer may hold the catalog. The UI can refresh after the run releases it.
-        pass
-    return "ready", watermarks, futures
+                    setattr(snapshot, output, read(conn))
+                    snapshot.coverage[name] = "ok"
+                except errors as exc:
+                    snapshot.coverage[name] = "failed"
+                    busy |= catalog_busy(exc)
+    except errors as exc:
+        snapshot.coverage["catalog"] = "failed"
+        if catalog_busy(exc):
+            return "busy", "目录文件正被占用，请稍后重试。"
+        return "degraded", "无法读取本地数据湖目录文件。"
+    if busy:
+        return "busy", "读取必需数据时遇到锁竞争，请稍后重试。"
+    if "failed" in snapshot.coverage.values():
+        return "degraded", "未能读取全部必需表或视图。"
+    return "ready", None
+
+
+def lake_snapshot(root):
+    path = root / "meta/catalog.duckdb"
+    snapshot = LakeSnapshot()
+    snapshot.status, snapshot.diagnostic = read_catalog(root, path, snapshot)
+    with _last_success_lock:
+        if snapshot.status == "ready":
+            _last_success_by_catalog[path.absolute()] = datetime.now(timezone.utc)
+        snapshot.last_success_at = _last_success_by_catalog.get(path.absolute())
+    return snapshot
 
 
 def read_equity(path):
@@ -276,13 +345,14 @@ def read_study(folder):
 
 def overview(settings):
     root = runner.lake_root()
-    state, watermarks, futures = lake_snapshot(root)
+    lake = lake_snapshot(root)
     return DataCenterOverview(
         environment=dict(api_read_only=settings.api_read_only,
                          auto_refresh_enabled=not settings.api_read_only and os.getenv("PHASE11_AUTO_REFRESH") == "1",
-                         lake_deps_ready=state != "deps_missing", credentials=credentials(),
+                         lake_deps_ready=lake.status != "deps_missing", credentials=credentials(),
                          lake_dir=str(root), runtime_dir=str(settings.shadow_dir)),
-        ashare_status=ashare_status(settings), lake_status=state, lake_watermarks=watermarks,
-        cn_futures_snapshot=futures, us_etf_study=study_snapshot(root, settings.reports_dir, runner.reconcile_runs(settings)),
+        ashare_status=ashare_status(settings), lake_status=lake.status, lake_watermarks=lake.watermarks,
+        lake_coverage=lake.coverage, lake_last_success_at=lake.last_success_at, lake_diagnostic=lake.diagnostic,
+        cn_futures_snapshot=lake.futures, us_etf_study=study_snapshot(root, settings.reports_dir, runner.reconcile_runs(settings)),
         active_locks=runner.active_locks(settings),
     )

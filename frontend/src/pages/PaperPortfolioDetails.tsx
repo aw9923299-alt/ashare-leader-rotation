@@ -58,7 +58,7 @@ function SignalTab({portfolio, model, positions, syncing}: {
     const target = tByCode.get(code);
     const current = pByCode.get(code);
     return {code, name: target?.name ?? current?.name, target: target?.target_weight_pct ?? 0,
-      current: current?.weight_pct ?? 0, shares: current?.shares ?? 0};
+      current: current ? current.weight_pct : 0, shares: current?.shares ?? 0};
   });
   const options = (): Rebalance => ({
     trade_day: tradeDay || undefined,
@@ -84,7 +84,7 @@ function SignalTab({portfolio, model, positions, syncing}: {
         {title: "证券", render: r => <SecurityCode code={r.code} name={r.name} />},
         {title: "目标权重", numeric: true, render: r => pct(r.target)},
         {title: "当前权重", numeric: true, render: r => pct(r.current)},
-        {title: "权重差", numeric: true, render: r => pct(r.target - r.current)},
+        {title: "权重差", numeric: true, render: r => pct(r.current == null ? null : r.target - r.current)},
         {title: "当前股数", numeric: true, render: r => r.shares.toLocaleString("zh-CN")},
       ]} />
     <div className="paper-control-row paper-rebalance-actions">
@@ -140,9 +140,10 @@ function SignalTab({portfolio, model, positions, syncing}: {
   </>;
 }
 
-function exposure(title: string, values: Record<string, number>): ChartOption {
-  const items = Object.entries(values).sort((a, b) => a[1] - b[1]);
-  return {grid: {left: 6, right: 30, top: 8, bottom: 12, containLabel: true}, tooltip: {trigger: "axis", valueFormatter: value => pct(Number(value))},
+function exposure(title: string, values: Record<string, number | null>): ChartOption {
+  const items = Object.entries(values).filter((entry): entry is [string, number] => entry[1] !== null)
+    .sort((a, b) => a[1] - b[1]);
+  return {grid: {left: 6, right: 30, top: 8, bottom: 12, containLabel: true}, tooltip: {trigger: "axis", valueFormatter: value => pct(typeof value === "number" ? value : null)},
     yAxis: {type: "category", data: items.map(([name]) => name), axisLabel: {color: "#b4c2d3"}},
     xAxis: {type: "value", axisLabel: {formatter: "{value}%"}}, series: [{name: title, type: "bar",
       data: items.map(([, value]) => value), itemStyle: {color: "#67cbb5"}, barMaxWidth: 16}]};
@@ -161,11 +162,11 @@ function PositionsTab({data}: {data: Analytics}) {
         {title: "仓位占比", numeric: true, render: p => pct(p.weight_pct)},
         {title: "模型目标", render: p => p.in_model_target ? "在目标内" : "已移出"},
       ]} />
-    <div className="paper-charts">
+    {data.portfolio.valuation_status === "unpriceable" ? <Empty label="持仓缺价，暂无法计算暴露占比" /> : <div className="paper-charts">
       <div><h3>资产类别占比</h3><EChartBox option={exposure("资产", data.assets)} label="资产类别占比" /></div>
       <div><h3>行业占比</h3>{Object.keys(data.industries).length
         ? <EChartBox option={exposure("行业", data.industries)} label="行业占比" /> : <Empty label="暂无股票行业暴露" />}</div>
-    </div>
+    </div>}
   </>;
 }
 
@@ -192,6 +193,7 @@ function AnalyticsTab({data}: {data: Analytics}) {
   const months = new Map(data.monthly.map(m => [m.month, m.return_pct]));
   return <>
     {m.sample_note && <p className="notice">{m.sessions} 日 · {m.sample_note}</p>}
+    {m.valuation_reason && <p className="notice">{m.valuation_reason}</p>}
     {m.max_drawdown_start_day && <p className="muted">最大回撤区间 {m.max_drawdown_start_day} 至 {m.max_drawdown_end_day}</p>}
     <dl className="paper-metric-grid">{summary.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     <h3>实盘执行偏差拆解</h3>

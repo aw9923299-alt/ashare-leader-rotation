@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import type { Schema } from "../api/client";
+import type { DataCenterOverview as Overview, Schema } from "../api/client";
 import EChartBox from "../components/EChartBox";
 import type { ChartOption } from "../components/EChartBox";
 import { DataTable, Empty, Panel, Segmented } from "../components/ui";
 import { changeClass, decimal, integer, pct, pp, text } from "../utils/format";
 
-type Overview = Schema["DataCenterOverview"];
 const tabs = [["ashare", "A 股最新简报"], ["us", "美股回测与湖仓"], ["futures", "国内期货湖仓与景气信号"]] as const;
 const models = {
   binance_dual_momentum: "Binance 双动量", zero_cost_dual_momentum: "零成本双动量",

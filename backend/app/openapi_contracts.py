@@ -4,6 +4,7 @@ from functools import cache
 
 PHASE24_PREFIX = "/api/v1/data-center/phase24/"
 PHASE26_PREFIX = "/api/v1/paper/"
+CATALOG_OVERVIEW = "/api/v1/data-center/overview"
 
 
 def phase23_contract(spec):
@@ -64,3 +65,10 @@ def install_openapi_contracts(app):
     app.add_api_route(PHASE24_PREFIX + "openapi.json", phase24, include_in_schema=False)
     app.state.phase26_openapi = phase26
     app.add_api_route(PHASE26_PREFIX + "openapi.json", phase26, include_in_schema=False)
+
+    @cache
+    def catalog_overview():
+        return incremental_contract(full(), CATALOG_OVERVIEW, "Data Center Overview", "26.0")
+
+    app.state.catalog_overview_openapi = catalog_overview
+    app.add_api_route("/api/v1/data-center/openapi.json", catalog_overview, include_in_schema=False)

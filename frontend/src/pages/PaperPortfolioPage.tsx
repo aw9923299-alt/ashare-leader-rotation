@@ -361,6 +361,9 @@ export default function PaperPortfolioPage() {
           <span className="badge">{p.model_key}</span><span className="badge">{p.auto_rebalance ? "自动跟随" : "手动调仓"}</span>
           {p.is_default_suite && <span className="badge paper-bond">默认对比</span>}
           {p.weak_bond_active && <span className="badge paper-bond">弱市切债</span>}
+          {p.valuation_status === "cash" && <span className="badge">全现金</span>}
+          {p.valuation_status === "stale" && <span className="badge paper-pending">沿用旧价暂估</span>}
+          {p.valuation_status === "unpriceable" && <span className="badge paper-pending">持仓缺价，净值待补</span>}
           {p.pending_rebalance && <span className="badge paper-pending">有新信号待调仓</span>}
           {p.qdii_premium_notice && <span className="badge paper-pending" title={p.qdii_premium_notice}>纳指溢价核对</span>}
         </div>

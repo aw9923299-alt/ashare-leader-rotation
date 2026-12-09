@@ -205,11 +205,11 @@ export interface components {
             tracking: components["schemas"]["PaperTracking"];
             /** Assets */
             assets: {
-                [key: string]: number;
+                [key: string]: number | null;
             };
             /** Industries */
             industries: {
-                [key: string]: number;
+                [key: string]: number | null;
             };
             /** Monthly */
             monthly: components["schemas"]["PaperMonth"][];
@@ -287,11 +287,15 @@ export interface components {
              */
             day: string;
             /** Nav Norm */
-            nav_norm: number;
+            nav_norm: number | null;
             /** Benchmark Nav Norm */
             benchmark_nav_norm: number | null;
             /** Drawdown Pct */
-            drawdown_pct: number;
+            drawdown_pct: number | null;
+            /** Valuation Status */
+            valuation_status?: ("cash" | "priced" | "stale" | "unpriceable") | null;
+            /** Valuation Reason */
+            valuation_reason?: string | null;
         };
         /** PaperConflict */
         PaperConflict: {
@@ -320,9 +324,9 @@ export interface components {
             /** Realized Pnl Cents */
             realized_pnl_cents: number;
             /** Unrealized Pnl Cents */
-            unrealized_pnl_cents: number;
+            unrealized_pnl_cents: number | null;
             /** Total Pnl Cents */
-            total_pnl_cents: number;
+            total_pnl_cents: number | null;
         };
         /** PaperCreate */
         PaperCreate: {
@@ -501,6 +505,10 @@ export interface components {
         };
         /** PaperMetrics */
         PaperMetrics: {
+            /** Valuation Status */
+            valuation_status?: ("cash" | "priced" | "stale" | "unpriceable") | null;
+            /** Valuation Reason */
+            valuation_reason?: string | null;
             /** Sessions */
             sessions: number;
             /** Short Sample */
@@ -508,11 +516,11 @@ export interface components {
             /** Sample Note */
             sample_note: string | null;
             /** Total Return Pct */
-            total_return_pct: number;
+            total_return_pct: number | null;
             /** Cagr Pct */
             cagr_pct: number | null;
             /** Max Drawdown Pct */
-            max_drawdown_pct: number;
+            max_drawdown_pct: number | null;
             /** Max Drawdown Start Day */
             max_drawdown_start_day: string | null;
             /** Max Drawdown End Day */
@@ -526,19 +534,19 @@ export interface components {
             /** Annual Volatility Pct */
             annual_volatility_pct: number | null;
             /** Annual Oneway Turnover Pct */
-            annual_oneway_turnover_pct: number;
+            annual_oneway_turnover_pct: number | null;
             /** Fee Cents */
             fee_cents: number;
             /** Slippage Cents */
             slippage_cents: number;
             /** Fee Initial Pct */
-            fee_initial_pct: number;
+            fee_initial_pct: number | null;
             /** Fee Average Nav Pct */
-            fee_average_nav_pct: number;
+            fee_average_nav_pct: number | null;
             /** Slippage Initial Pct */
-            slippage_initial_pct: number;
+            slippage_initial_pct: number | null;
             /** Slippage Average Nav Pct */
-            slippage_average_nav_pct: number;
+            slippage_average_nav_pct: number | null;
             /** Cumulative Excess Pct */
             cumulative_excess_pct: number | null;
             /** Annual Excess Pct */
@@ -614,7 +622,7 @@ export interface components {
             /** Month */
             month: string;
             /** Return Pct */
-            return_pct: number;
+            return_pct: number | null;
         };
         /** PaperMutation */
         PaperMutation: {
@@ -635,13 +643,17 @@ export interface components {
              */
             day: string;
             /** Nav Cents */
-            nav_cents: number;
+            nav_cents: number | null;
             /** Cash Cents */
             cash_cents: number;
             /** Holdings Value Cents */
-            holdings_value_cents: number;
+            holdings_value_cents: number | null;
             /** Daily Return */
-            daily_return: number;
+            daily_return: number | null;
+            /** Valuation Status */
+            valuation_status?: ("cash" | "priced" | "stale" | "unpriceable") | null;
+            /** Valuation Reason */
+            valuation_reason?: string | null;
             /** Benchmark Nav Norm */
             benchmark_nav_norm: number | null;
             /** Official Model Nav Norm */
@@ -725,11 +737,15 @@ export interface components {
             /** Updated At */
             updated_at: string;
             /** Nav Cents */
-            nav_cents: number;
+            nav_cents: number | null;
+            /** Valuation Status */
+            valuation_status?: ("cash" | "priced" | "stale" | "unpriceable") | null;
+            /** Valuation Reason */
+            valuation_reason?: string | null;
             /** Total Return Pct */
-            total_return_pct: number;
+            total_return_pct: number | null;
             /** Max Drawdown Pct */
-            max_drawdown_pct: number;
+            max_drawdown_pct: number | null;
             /** Pending Rebalance */
             pending_rebalance: boolean;
             /** Qdii Premium Notice */
@@ -764,11 +780,15 @@ export interface components {
             /** Mark Day */
             mark_day: string | null;
             /** Market Value Cents */
-            market_value_cents: number;
+            market_value_cents: number | null;
             /** Unrealized Pnl Cents */
-            unrealized_pnl_cents: number;
+            unrealized_pnl_cents: number | null;
             /** Weight Pct */
-            weight_pct: number;
+            weight_pct: number | null;
+            /** Valuation Status */
+            valuation_status?: ("cash" | "priced" | "stale" | "unpriceable") | null;
+            /** Valuation Reason */
+            valuation_reason?: string | null;
             /** In Model Target */
             in_model_target: boolean;
             /** Industry */

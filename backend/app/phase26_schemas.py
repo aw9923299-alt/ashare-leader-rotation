@@ -11,6 +11,7 @@ from typing_extensions import Annotated
 PaperModelKey = Literal["THREE_PILLAR_V3", "THREE_PILLAR_60_40", "THREE_PILLAR_50_50",
                         "MACRO_GNB_SHARPE_INVVOL", "E4M", "DEF50", "V5", "C3"]
 PaperStatus = Literal["active", "archived"]
+PaperValuationStatus = Literal["cash", "priced", "stale", "unpriceable"]
 PaperSlippage = Literal["l3_2bp", "stress_7bp"]
 PaperAsset = Literal["stock", "etf"]
 PaperSide = Literal["BUY", "SELL"]
@@ -144,9 +145,11 @@ class PaperPortfolio(PaperResponse):
     notes: str
     created_at: str
     updated_at: str
-    nav_cents: int
-    total_return_pct: float
-    max_drawdown_pct: float
+    nav_cents: int | None
+    valuation_status: PaperValuationStatus | None = None
+    valuation_reason: str | None = None
+    total_return_pct: float | None
+    max_drawdown_pct: float | None
     pending_rebalance: bool
     qdii_premium_notice: str | None
     weak_bond_active: bool
@@ -238,10 +241,12 @@ class PaperFills(PaperResponse):
 
 class PaperNav(BaseModel):
     day: date
-    nav_cents: int
+    nav_cents: int | None
     cash_cents: int
-    holdings_value_cents: int
-    daily_return: float
+    holdings_value_cents: int | None
+    daily_return: float | None
+    valuation_status: PaperValuationStatus | None = None
+    valuation_reason: str | None = None
     benchmark_nav_norm: float | None
     official_model_nav_norm: float | None
     turnover_cents: int
@@ -260,33 +265,37 @@ class PaperPosition(BaseModel):
     updated_day: date
     last_price_rmb: float | None
     mark_day: date | None
-    market_value_cents: int
-    unrealized_pnl_cents: int
-    weight_pct: float
+    market_value_cents: int | None
+    unrealized_pnl_cents: int | None
+    weight_pct: float | None
+    valuation_status: PaperValuationStatus | None = None
+    valuation_reason: str | None = None
     in_model_target: bool
     industry: str
 
 
 class PaperMetrics(BaseModel):
+    valuation_status: PaperValuationStatus | None = None
+    valuation_reason: str | None = None
     sessions: int
     short_sample: bool
     sample_note: str | None
-    total_return_pct: float
+    total_return_pct: float | None
     cagr_pct: float | None
-    max_drawdown_pct: float
+    max_drawdown_pct: float | None
     max_drawdown_start_day: date | None
     max_drawdown_end_day: date | None
     calmar: float | None
     sharpe: float | None
     sortino: float | None
     annual_volatility_pct: float | None
-    annual_oneway_turnover_pct: float
+    annual_oneway_turnover_pct: float | None
     fee_cents: int
     slippage_cents: int
-    fee_initial_pct: float
-    fee_average_nav_pct: float
-    slippage_initial_pct: float
-    slippage_average_nav_pct: float
+    fee_initial_pct: float | None
+    fee_average_nav_pct: float | None
+    slippage_initial_pct: float | None
+    slippage_average_nav_pct: float | None
     cumulative_excess_pct: float | None
     annual_excess_pct: float | None
     information_ratio: float | None
@@ -305,13 +314,13 @@ class PaperContribution(BaseModel):
     code: str
     name: str
     realized_pnl_cents: int
-    unrealized_pnl_cents: int
-    total_pnl_cents: int
+    unrealized_pnl_cents: int | None
+    total_pnl_cents: int | None
 
 
 class PaperMonth(BaseModel):
     month: str
-    return_pct: float
+    return_pct: float | None
 
 
 class PaperTracking(BaseModel):
@@ -333,8 +342,8 @@ class PaperAnalytics(PaperResponse):
     metrics: PaperMetrics
     fifo: PaperFIFO
     tracking: PaperTracking
-    assets: dict[str, float]
-    industries: dict[str, float]
+    assets: dict[str, float | None]
+    industries: dict[str, float | None]
     monthly: list[PaperMonth]
     top: list[PaperContribution]
     bottom: list[PaperContribution]
@@ -342,9 +351,11 @@ class PaperAnalytics(PaperResponse):
 
 class PaperComparePoint(BaseModel):
     day: date
-    nav_norm: float
+    nav_norm: float | None
     benchmark_nav_norm: float | None
-    drawdown_pct: float
+    drawdown_pct: float | None
+    valuation_status: PaperValuationStatus | None = None
+    valuation_reason: str | None = None
 
 
 class PaperCompareItem(BaseModel):

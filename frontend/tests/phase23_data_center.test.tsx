@@ -54,6 +54,22 @@ function mount(transport: (request: Request) => Promise<Response>) {
   return client;
 }
 
+it.each([
+  ["busy", "目录被占用", "目录连接 · 读取失败"],
+  ["degraded", "目录读取异常", "期货信号视图 · 读取失败"],
+] as const)("shows catalog %s, coverage and last success, and blocks an offline study", async (state, label, coverage) => {
+  mount(async request => Response.json(new URL(request.url).pathname.endsWith("/overview") ? {
+    ...summary, lake_status: state, lake_coverage: state === "busy"
+      ? {catalog: "failed", sync_watermarks: "not_read", v_cn_futures_inventory_signals: "not_read"}
+      : {catalog: "ok", sync_watermarks: "ok", v_cn_futures_inventory_signals: "failed"},
+    lake_last_success_at: stamp, lake_diagnostic: "目录检查未完成",
+  } : []));
+  expect(await screen.findByText("DuckDB 研究湖 " + label)).toBeVisible();
+  expect(screen.getByText(coverage)).toBeVisible();
+  expect(screen.getByText(/上次成功读取.*2026-11-24 10:00:00/)).toBeVisible();
+  expect(screen.getByRole("button", {name: "仅离线重跑回测"})).toBeDisabled();
+});
+
 it("shows all trigger cards, credentials and a read-only guard", async () => {
   mount(async (request) => {
     if (new URL(request.url).pathname.endsWith("/overview")) {
