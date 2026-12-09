@@ -1,0 +1,364 @@
+{
+  "preset": "micro4",
+  "capital": 100000,
+  "winner": "V2_BIWEEKLY_1LOT_K4",
+  "candidates": [
+    {
+      "candidate": "V1_WEEKLY_1LOT_K4",
+      "model": "M3_TSMOM_CARRY_WSR_HALF",
+      "tier": "TIER_1LOT_K4",
+      "rebalance_freq": "weekly",
+      "IS": {
+        "sessions": 1717,
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "net": 0.3845613999999957,
+        "annual_return": 0.0472543453618981,
+        "max_drawdown": -0.26079158998851804,
+        "calmar": 0.18119581756443365,
+        "annual_volatility": 0.10093927793046736,
+        "sharpe": 0.5048700671637211,
+        "active_session_ratio": 0.9487478159580663,
+        "avg_margin_ratio": 0.0843181774257884,
+        "max_margin_ratio": 0.17595070056220233,
+        "avg_leverage": 0.5936615646210818,
+        "max_leverage": 1.2375333333179994,
+        "max_open_margin_ratio": 0.17576202642481506,
+        "max_open_leverage": 1.2382090840289866,
+        "fills": 310,
+        "traded_lots": 310,
+        "friction_rmb": 9193.86,
+        "fee_rmb": 1433.86,
+        "slippage_rmb": 7760.0,
+        "friction_over_initial_capital": 0.09193860000000001,
+        "blocked_orders": 1,
+        "bucket_pnl": {
+          "agri": 12245.19,
+          "black_building": 32294.79,
+          "energy_chem": -6083.84
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 1,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 47650.0,
+        "friction_over_gross_profit": 0.19294564533053515,
+        "roll_fills": 86,
+        "roll_fill_share": 0.27741935483870966,
+        "roll_friction_rmb": 2612.17,
+        "roll_friction_share": 0.2841211417184947,
+        "longest_underwater_sessions": 615,
+        "cash_diagnostic_interest_rmb": 14517.78,
+        "cash_diagnostic_cagr": 0.06217766408614911
+      },
+      "status": "ok",
+      "pressure": {
+        "status": "within_caps",
+        "equity": 159352.95,
+        "open_equity": 163232.95,
+        "daily_return": -0.020409047724283647,
+        "margin_ratio": 0.12720002987079937,
+        "leverage": 0.8481173395283864,
+        "open_margin_ratio": 0.12776832128562277,
+        "open_leverage": 0.8517275464298109,
+        "hard_margin_cap": 0.3,
+        "hard_leverage_cap": 2.0,
+        "positions": {
+          "RB": [
+            "RB2110.SHF",
+            1
+          ],
+          "FG": [
+            "FG2109.ZCE",
+            1
+          ],
+          "MA": [
+            "MA2109.ZCE",
+            1
+          ]
+        },
+        "risk_trim_fills": 0
+      }
+    },
+    {
+      "candidate": "V2_BIWEEKLY_1LOT_K4",
+      "model": "M3_TSMOM_CARRY_WSR_HALF",
+      "tier": "TIER_1LOT_K4",
+      "rebalance_freq": "biweekly",
+      "IS": {
+        "sessions": 1717,
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "net": 0.35439840000000444,
+        "annual_return": 0.043986272222096945,
+        "max_drawdown": -0.2041774461446525,
+        "calmar": 0.215431591748553,
+        "annual_volatility": 0.10589071030464037,
+        "sharpe": 0.456783198894028,
+        "active_session_ratio": 0.930110658124636,
+        "avg_margin_ratio": 0.0897498650972329,
+        "max_margin_ratio": 0.18897495590877597,
+        "avg_leverage": 0.6288316059467552,
+        "max_leverage": 1.3271536411599185,
+        "max_open_margin_ratio": 0.18922326083928326,
+        "max_open_leverage": 1.3306920689060544,
+        "fills": 248,
+        "traded_lots": 248,
+        "friction_rmb": 7510.16,
+        "fee_rmb": 1150.16,
+        "slippage_rmb": 6360.0,
+        "friction_over_initial_capital": 0.0751016,
+        "blocked_orders": 0,
+        "bucket_pnl": {
+          "agri": 4947.31,
+          "black_building": 36780.03,
+          "energy_chem": -6287.5
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 0,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 42950.0,
+        "friction_over_gross_profit": 0.174858207217695,
+        "roll_fills": 85,
+        "roll_fill_share": 0.34274193548387094,
+        "roll_friction_rmb": 2611.96,
+        "roll_friction_share": 0.34779019355113594,
+        "longest_underwater_sessions": 974,
+        "cash_diagnostic_interest_rmb": 13234.97,
+        "cash_diagnostic_cagr": 0.05788983669557202
+      },
+      "status": "ok",
+      "pressure": {
+        "status": "within_caps",
+        "equity": 130772.89,
+        "open_equity": 134302.89,
+        "daily_return": -0.022499140211427737,
+        "margin_ratio": 0.12454569138909449,
+        "leverage": 0.8304473503644372,
+        "open_margin_ratio": 0.12524674636562175,
+        "open_leverage": 0.8349038505426055,
+        "hard_margin_cap": 0.3,
+        "hard_leverage_cap": 2.0,
+        "positions": {
+          "RB": [
+            "RB2110.SHF",
+            1
+          ],
+          "FG": [
+            "FG2109.ZCE",
+            1
+          ]
+        },
+        "risk_trim_fills": 0
+      }
+    },
+    {
+      "candidate": "V2_MONTHLY_1LOT_K4",
+      "model": "M3_TSMOM_CARRY_WSR_HALF",
+      "tier": "TIER_1LOT_K4",
+      "rebalance_freq": "monthly",
+      "IS": {
+        "sessions": 1717,
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "net": 0.004170099999996291,
+        "annual_return": 0.0005906802205952744,
+        "max_drawdown": -0.3832177748928599,
+        "calmar": 0.0015413695796350178,
+        "annual_volatility": 0.11505128350600753,
+        "sharpe": 0.06264682607076907,
+        "active_session_ratio": 0.9295282469423413,
+        "avg_margin_ratio": 0.10005704751902546,
+        "max_margin_ratio": 0.20120043406253119,
+        "avg_leverage": 0.7022527924620113,
+        "max_leverage": 1.439039652749975,
+        "max_open_margin_ratio": 0.20107294430807165,
+        "max_open_leverage": 1.4368194894362238,
+        "fills": 218,
+        "traded_lots": 218,
+        "friction_rmb": 6412.99,
+        "fee_rmb": 1012.99,
+        "slippage_rmb": 5400.0,
+        "friction_over_initial_capital": 0.0641299,
+        "blocked_orders": 0,
+        "bucket_pnl": {
+          "agri": 7524.29,
+          "black_building": 17200.34,
+          "energy_chem": -24307.62
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 0,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 6830.0,
+        "friction_over_gross_profit": 0.9389443631039531,
+        "roll_fills": 88,
+        "roll_fill_share": 0.4036697247706422,
+        "roll_friction_rmb": 2594.26,
+        "roll_friction_share": 0.40453205135202147,
+        "longest_underwater_sessions": 558,
+        "cash_diagnostic_interest_rmb": 12316.36,
+        "cash_diagnostic_cagr": 0.01715288281654015
+      },
+      "status": "ok",
+      "pressure": {
+        "status": "within_caps",
+        "equity": 136537.43,
+        "open_equity": 140067.43,
+        "daily_return": -0.02156972722464323,
+        "margin_ratio": 0.11928743641944924,
+        "leverage": 0.7953862907775546,
+        "open_margin_ratio": 0.12009215846967422,
+        "open_leverage": 0.8005429956128988,
+        "hard_margin_cap": 0.3,
+        "hard_leverage_cap": 2.0,
+        "positions": {
+          "RB": [
+            "RB2110.SHF",
+            1
+          ],
+          "FG": [
+            "FG2109.ZCE",
+            1
+          ]
+        },
+        "risk_trim_fills": 0
+      }
+    },
+    {
+      "candidate": "V2_BIWEEKLY_SCALED_K4",
+      "model": "M3_TSMOM_CARRY_WSR_HALF",
+      "tier": "TIER_VOL_SCALED_K4",
+      "rebalance_freq": "biweekly",
+      "IS": {
+        "sessions": 1717,
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "net": 0.15065510000000937,
+        "annual_return": 0.02011258386197956,
+        "max_drawdown": -0.13970682627065512,
+        "calmar": 0.14396278549063377,
+        "annual_volatility": 0.06811936724798288,
+        "sharpe": 0.3244400984346804,
+        "active_session_ratio": 0.685497961560862,
+        "avg_margin_ratio": 0.050088641116611016,
+        "max_margin_ratio": 0.1768739700124261,
+        "avg_leverage": 0.3488134966694557,
+        "max_leverage": 1.2469562405314436,
+        "max_open_margin_ratio": 0.17658696733311452,
+        "max_open_leverage": 1.2446978409248723,
+        "fills": 200,
+        "traded_lots": 203,
+        "friction_rmb": 6104.49,
+        "fee_rmb": 884.49,
+        "slippage_rmb": 5220.0,
+        "friction_over_initial_capital": 0.0610449,
+        "blocked_orders": 0,
+        "bucket_pnl": {
+          "agri": 5791.88,
+          "black_building": 3804.58,
+          "energy_chem": 5469.05
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 0,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 21170.0,
+        "friction_over_gross_profit": 0.28835569201700517,
+        "roll_fills": 54,
+        "roll_fill_share": 0.27,
+        "roll_friction_rmb": 1756.72,
+        "roll_friction_share": 0.28777506392835445,
+        "longest_underwater_sessions": 836,
+        "cash_diagnostic_interest_rmb": 13585.5,
+        "cash_diagnostic_cagr": 0.03639594814127611
+      },
+      "status": "ok",
+      "pressure": {
+        "status": "within_caps",
+        "equity": 103410.96,
+        "open_equity": 103410.96,
+        "daily_return": 0.0,
+        "margin_ratio": 0.0,
+        "leverage": 0.0,
+        "open_margin_ratio": 0.0,
+        "open_leverage": 0.0,
+        "hard_margin_cap": 0.3,
+        "hard_leverage_cap": 1.6,
+        "positions": {},
+        "risk_trim_fills": 0
+      }
+    }
+  ],
+  "start": "2016-01-04",
+  "is_end": "2023-01-20",
+  "oos_start": "2023-01-21",
+  "warmup_sessions": 65,
+  "buckets": {
+    "black_building": [
+      "RB",
+      "FG"
+    ],
+    "energy_chem": [
+      "MA"
+    ],
+    "agri": [
+      "M"
+    ]
+  },
+  "candidate_order": [
+    "V1_WEEKLY_1LOT_K4",
+    "V2_BIWEEKLY_1LOT_K4",
+    "V2_MONTHLY_1LOT_K4",
+    "V2_BIWEEKLY_SCALED_K4"
+  ],
+  "selection_order": [
+    "calmar_desc",
+    "net_desc",
+    "candidate_order"
+  ],
+  "gates": {
+    "min_active_session_ratio": 0.3,
+    "min_fills": 20,
+    "max_missing_limit_orders": 0
+  },
+  "rules": {
+    "entry": 0.45,
+    "retain": 0.2,
+    "add": 1.25,
+    "single_lot_cap": 0.45,
+    "bucket_cap": 2,
+    "margin_cap": 0.3,
+    "leverage_cap": 2.0,
+    "tiers": {
+      "TIER_1LOT_K4": [
+        4,
+        1
+      ],
+      "TIER_2LOT_K3": [
+        3,
+        2
+      ]
+    },
+    "scaled": {
+      "slots": 4,
+      "max_lots": 2,
+      "notional_budget": 0.35,
+      "volatility_budget": 0.075,
+      "leverage_cap": 1.6,
+      "entry_leverage_cap": 1.45,
+      "entry_margin_cap": 0.27
+    }
+  },
+  "study_mode": "v2",
+  "biweekly_sessions": 10,
+  "biweekly_anchor": "2016-01-04",
+  "formal_cash_yield": 0,
+  "cash_diagnostic_rate": 0.018,
+  "go_thresholds": {
+    "oos_cagr": 0.06,
+    "oos_sharpe": 0.6,
+    "stock_corr_max": 0.1
+  },
+  "code_sha256": {
+    "research/cn_futures/micro_cta.py": "3d966a459e53e83961f739a1eb16554da3720a87bca3406fd9efccf26c32b25c",
+    "scripts/run_phase24_micro_cta_study.py": "19fbc7c411640d8648403497df4a3cb8304419ff12a06c3de3d25009f7c833ad"
+  }
+}

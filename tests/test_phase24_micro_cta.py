@@ -14,7 +14,7 @@ import pytest
 
 from backend.app.services.phase19_offline import forbid_http
 from research.cn_futures.cta_backtest import Quote, Signal, WARMUP
-from research.cn_futures.micro_cta import Contract, LIMIT_COUNTERS, MODELS, TIERS, replay
+from research.cn_futures.micro_cta import Contract, LIMIT_COUNTERS, MODELS, SCALED_TIER, TIERS, Target, replay, scaled_lots
 from research.cn_futures.products import ALL_PRODUCT_SPECS, MICRO_BUCKETS, MICRO_PRESETS, VOL_SESSIONS
 from research.lake.cn_futures import CONTRACT
 from research.lake.phase21_storage import atomic_parquet
@@ -53,12 +53,13 @@ def indicator(code, strength):
                   strength * .25 * sqrt(60 / VOL_SESSIONS), .25, .25)
 
 
-def play(h, buckets, tier=K4, *, weekly=None, model=MODELS[0]):
+def play(h, buckets, tier=K4, *, weekly=None, model=MODELS[0], frequency="weekly"):
     days, panel, tape, routes, contracts = h
     if weekly is None:
         weekly = {days[WARMUP - 1]}
     return replay(days, panel, tape, weekly, start=days[0], model=model, tier=tier, capital=100_000,
-                  buckets=buckets, routes=routes, contracts=contracts, following=dict(zip(days, days[1:])))
+                  buckets=buckets, routes=routes, contracts=contracts, following=dict(zip(days, days[1:])),
+                  rebalance_freq=frequency)
 
 
 def test_physical_lot_limit_and_costs():
@@ -171,6 +172,88 @@ def test_open_trim_and_settlement_hard_fail():
         play(h, MICRO_BUCKETS["micro4"])
 
 
+@pytest.mark.parametrize("frequency", ["biweekly", "monthly"])
+def test_v2_only_evaluates_targets_on_the_schedule(frequency):
+    h = history(("RB",), sessions=65)
+    days, panel = h[:2]
+    if frequency == "biweekly":
+        evaluations = days[9::10]
+    else:
+        evaluations = [day for day, following in zip(days, days[1:]) if day.month != following.month]
+    first, second = [day for day in evaluations if days.index(day) >= WARMUP - 1][:2]
+    opening = days[days.index(first) + 1]
+    reversal = days[days.index(second) + 1]
+    for day in days[days.index(opening):]:
+        panel[day]["RB"] = indicator("RB", -1.8)
+    book = play(h, MICRO_BUCKETS["micro4"], frequency=frequency)
+    assert [(fill.day, fill.lots, fill.reason) for fill in book.fills] == [
+        (opening, 1, frequency), (reversal, -1, frequency), (reversal, -1, frequency)]
+
+
+@pytest.mark.parametrize("frequency", ["biweekly", "monthly"])
+def test_v2_roll_and_open_risk_trim_execute_off_schedule(frequency):
+    h = history(("RB", "FG", "MA", "M"), sessions=65)
+    days, panel, tape, routes, contracts = h
+    evaluations = (days[9::10] if frequency == "biweekly" else
+                   [day for day, following in zip(days, days[1:]) if day.month != following.month])
+    idx = next(days.index(day) for day in evaluations if days.index(day) >= WARMUP - 1)
+    opening, stress, expiry = days[idx + 1:idx + 4]
+    assert stress not in evaluations and stress != opening
+    old, new = Contract("RB", expiry), Contract("RB_new", END)
+    contracts.update(RB=old, RB_new=new)
+    for day in days:
+        panel[day] = {product: indicator(product, -1.8) for product in panel[day]}
+        tape[day]["RB"] = replace(tape[day]["RB"], expiry=expiry)
+        tape[day]["RB_new"] = replace(tape[day]["RB"], open=1600., settle=1600., expiry=END)
+        routes[day]["RB"] = (old, new) if day < expiry else (new,)
+    for product, price in (("MA", 6000.), ("FG", 4000.), ("M", 3500.)):
+        tape[stress][product] = replace(tape[stress][product], open=price, settle=price, up_limit=7000.)
+    book = play(h, MICRO_BUCKETS["micro4"], frequency=frequency)
+    orders = [fill for fill in book.fills if fill.day == stress]
+    assert orders[0].product == "MA" and orders[0].reason == "risk_trim"
+    assert [(fill.contract, fill.lots) for fill in orders if fill.reason == "expiry_roll"] == [
+        ("RB", 1), ("RB_new", -1)]
+    assert not any(fill.reason == frequency for fill in orders)
+
+
+def test_v2_scaled_lot_budgets_and_strong_signal_minimum():
+    quote = Quote(2400., 2400., 10., END, 2900., 1900.)
+    assert scaled_lots(100_000, quote, Target(1.3, 2, .1)) == 1
+    assert scaled_lots(150_000, quote, Target(1.3, 2, .1)) == 2
+    assert scaled_lots(100_000, quote, Target(1.3, -2, .5)) == -1
+    assert scaled_lots(100_000, quote, Target(.9, 2, .5)) == 0
+    assert scaled_lots(100_000, replace(quote, open=4501.), Target(1.3, 2, .5)) == 0
+
+
+def test_v2_entry_buffer_absorbs_the_fixture_settlement_shock():
+    h = history(("NI", "LC", "PS", "EC"))
+    days, panel, tape = h[:3]
+    stress = days[WARMUP]
+    for day in days:
+        for product, signal in panel[day].items():
+            panel[day][product] = replace(signal, ret20=-signal.ret20 * .4, ret60=-signal.ret60 * .4,
+                                          vol20=.10, vol60=.10)
+            tape[day][product] = replace(tape[day][product], open=1690., settle=1800. if day == stress else 1690.)
+    book = play(h, {"metals": ("NI", "LC"), "other": ("PS", "EC")}, SCALED_TIER)
+    row = next(row for row in book.daily if row["day"] == stress)
+    assert sum(abs(fill.lots) for fill in row["fills"]) == 7
+    assert row["open_margin"] / row["open_equity"] <= .27
+    assert row["open_gross_notional"] / row["open_equity"] <= 1.45
+    assert row["margin_ratio"] <= .30 and row["leverage"] <= 1.6
+    # The eighth short alone would push this exact settlement above the hard cap,
+    # even without counting that extra lot's entry friction.
+    assert (row["margin"] + 18000 * .20) / (row["equity"] - (1800 - 1690) * 10) > .30
+
+
+def test_v2_idle_cash_interest_never_enters_the_formal_ledger():
+    h = history(("RB",))
+    book = play(h, MICRO_BUCKETS["micro4"], weekly=set())
+    rows = study.v2_metrics(book, h[0][0], h[0][-1])
+    assert rows["net"] == rows["annual_return"] == 0
+    assert rows["cash_diagnostic_interest_rmb"] > 0 and rows["cash_diagnostic_cagr"] > 0
+    assert rows["longest_underwater_sessions"] == 0
+
+
 def test_flat_is_candidate_is_rejected(monkeypatch):
     h = history(("RB",))
     monkeypatch.setattr(study, "START", h[0][0])
@@ -222,8 +305,8 @@ def local_fixture(root, products):
     return calendar, days
 
 
-@pytest.mark.parametrize("preset", ["micro4", "micro6"])
-def test_is_lock_and_oos_end_to_end(preset, tmp_path, monkeypatch):
+@pytest.mark.parametrize(("preset", "mode"), [("micro4", "v1"), ("micro6", "v1"), ("micro6", "v2")])
+def test_is_lock_and_oos_end_to_end(preset, mode, tmp_path, monkeypatch):
     calendar, days = local_fixture(tmp_path, MICRO_PRESETS[preset])
     monkeypatch.setenv("ASHARE_LAKE_DIR", str(tmp_path / "lake"))
     nav = {name: {d: 100 + i / 50 + sin(i / 27 + n) for i, d in enumerate(days)}
@@ -231,15 +314,31 @@ def test_is_lock_and_oos_end_to_end(preset, tmp_path, monkeypatch):
     monkeypatch.setattr(study, "read_benchmarks", lambda end: {study.BASELINE_CAPITAL: nav})
     out = tmp_path / "output"
     original = study.load_segment
+    stem = "micro_cta_v2" if mode == "v2" else "micro_cta"
 
     def check_sequence(db, products, cal, begin, end, limits):
-        assert (out / "micro_cta_is_lock.json").is_file() == (begin == study.OOS_START)
+        assert (out / f"{stem}_is_lock.json").is_file() == (begin == study.OOS_START)
+        if begin == study.OOS_START and mode == "v2":
+            saved = json.loads((out / f"{stem}_is_lock.json").read_bytes())
+            assert len(saved["candidates"]) == 4
+            assert all("OOS" not in candidate for candidate in saved["candidates"])
         return original(db, products, cal, begin, end, limits)
 
     monkeypatch.setattr(study, "load_segment", check_sequence)
-    assert study.main(["--preset", preset, "--calendar", str(calendar), "--out", str(out)]) == 0
-    verdict = json.loads((out / "micro_cta_verdict.json").read_bytes())
-    lock = json.loads((out / "micro_cta_is_lock.json").read_bytes())
+    mode_args = ["--study-mode", "v2"] if mode == "v2" else []
+    assert study.main(["--preset", preset, "--calendar", str(calendar), "--out", str(out), *mode_args]) == 0
+    verdict = json.loads((out / f"{stem}_verdict.json").read_bytes())
+    lock = json.loads((out / f"{stem}_is_lock.json").read_bytes())
+    if mode == "v2":
+        assert lock["winner"] == verdict["winner"] in study.V2_CANDIDATES
+        assert set(verdict["candidates"]) == set(study.V2_CANDIDATES)
+        champion = verdict["candidates"][verdict["winner"]]
+        assert champion["OOS"]["last"] == study.END.isoformat()
+        assert champion["OOS"]["cash_diagnostic_cagr"] > champion["OOS"]["annual_return"]
+        assert champion["mixes"]["THREE_PILLAR_60_40"]["OOS"]["sign_permutation"]["draws"] == 200
+        assert verdict["market_http_requests"] == 0
+        assert (out / f"{stem}_daily.csv.gz").is_file() and (out / f"{stem}_report.md").is_file()
+        return
     assert lock["winner"] == verdict["winner"]
     assert verdict["market_http_requests"] == 0
     assert verdict["windows"]["IS"]["active_session_ratio"] >= .3

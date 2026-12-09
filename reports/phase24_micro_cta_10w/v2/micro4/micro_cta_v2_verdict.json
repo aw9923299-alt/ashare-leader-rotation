@@ -1,0 +1,1224 @@
+{
+  "verdict": "ARCHIVE_ONLY",
+  "winner": "V2_BIWEEKLY_1LOT_K4",
+  "preset": "micro4",
+  "capital": 100000,
+  "gates": {
+    "complete_legal_replay": true,
+    "oos_cagr_at_least_6pct": false,
+    "oos_sharpe_at_least_06": false,
+    "oos_stock_corr_at_most_01": true,
+    "opening_limit_evidence": false
+  },
+  "candidates": {
+    "V1_WEEKLY_1LOT_K4": {
+      "status": "ok",
+      "IS": {
+        "sessions": 1717,
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "net": 0.3845613999999957,
+        "annual_return": 0.0472543453618981,
+        "max_drawdown": -0.26079158998851804,
+        "calmar": 0.18119581756443365,
+        "annual_volatility": 0.10093927793046736,
+        "sharpe": 0.5048700671637211,
+        "active_session_ratio": 0.9487478159580663,
+        "avg_margin_ratio": 0.0843181774257884,
+        "max_margin_ratio": 0.17595070056220233,
+        "avg_leverage": 0.5936615646210818,
+        "max_leverage": 1.2375333333179994,
+        "max_open_margin_ratio": 0.17576202642481506,
+        "max_open_leverage": 1.2382090840289866,
+        "fills": 310,
+        "traded_lots": 310,
+        "friction_rmb": 9193.86,
+        "fee_rmb": 1433.86,
+        "slippage_rmb": 7760.0,
+        "friction_over_initial_capital": 0.09193860000000001,
+        "blocked_orders": 1,
+        "bucket_pnl": {
+          "agri": 12245.19,
+          "black_building": 32294.79,
+          "energy_chem": -6083.84
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 1,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 47650.0,
+        "friction_over_gross_profit": 0.19294564533053515,
+        "roll_fills": 86,
+        "roll_fill_share": 0.27741935483870966,
+        "roll_friction_rmb": 2612.17,
+        "roll_friction_share": 0.2841211417184947,
+        "longest_underwater_sessions": 615,
+        "cash_diagnostic_interest_rmb": 14517.78,
+        "cash_diagnostic_cagr": 0.06217766408614911
+      },
+      "OOS": {
+        "sessions": 935,
+        "first": "2023-01-30",
+        "last": "2026-12-03",
+        "net": 0.08191958839817515,
+        "annual_return": 0.020694584261504945,
+        "max_drawdown": -0.10966222295301986,
+        "calmar": 0.18871206240612745,
+        "annual_volatility": 0.0712800783674055,
+        "sharpe": 0.3215103527013052,
+        "active_session_ratio": 0.9743315508021391,
+        "avg_margin_ratio": 0.06616300435589594,
+        "max_margin_ratio": 0.1353274617923027,
+        "avg_leverage": 0.4631532743347729,
+        "max_leverage": 0.9556570843574399,
+        "max_open_margin_ratio": 0.13656507690445116,
+        "max_open_leverage": 0.964261317915776,
+        "fills": 170,
+        "traded_lots": 170,
+        "friction_rmb": 5077.73,
+        "fee_rmb": 757.73,
+        "slippage_rmb": 4320.0,
+        "friction_over_initial_capital": 0.0507773,
+        "blocked_orders": 0,
+        "bucket_pnl": {
+          "agri": -2029.05,
+          "black_building": 5341.69,
+          "energy_chem": 8029.63
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 0,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 16420.0,
+        "friction_over_gross_profit": 0.3092405602923264,
+        "roll_fills": 58,
+        "roll_fill_share": 0.3411764705882353,
+        "roll_friction_rmb": 1859.95,
+        "roll_friction_share": 0.36629556908303507,
+        "longest_underwater_sessions": 534,
+        "cash_diagnostic_interest_rmb": 9546.29,
+        "cash_diagnostic_cagr": 0.03723158721595743
+      },
+      "W1": {
+        "sessions": 2652,
+        "first": "2016-01-04",
+        "last": "2026-12-03",
+        "net": 0.49798409999999316,
+        "annual_return": 0.03771538572994482,
+        "max_drawdown": -0.26079158998851804,
+        "calmar": 0.14461887260860415,
+        "annual_volatility": 0.09157524772857518,
+        "sharpe": 0.44852660084913143,
+        "active_session_ratio": 0.9577677224736049,
+        "avg_margin_ratio": 0.07791731512550586,
+        "max_margin_ratio": 0.17595070056220233,
+        "avg_leverage": 0.5476490263791126,
+        "max_leverage": 1.2375333333179994,
+        "max_open_margin_ratio": 0.17576202642481506,
+        "max_open_leverage": 1.2382090840289866,
+        "fills": 480,
+        "traded_lots": 480,
+        "friction_rmb": 14271.59,
+        "fee_rmb": 2191.59,
+        "slippage_rmb": 12080.0,
+        "friction_over_initial_capital": 0.1427159,
+        "blocked_orders": 1,
+        "bucket_pnl": {
+          "agri": 10216.14,
+          "black_building": 37636.48,
+          "energy_chem": 1945.79
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 1,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 64070.0,
+        "friction_over_gross_profit": 0.22274996098017794,
+        "roll_fills": 144,
+        "roll_fill_share": 0.3,
+        "roll_friction_rmb": 4472.12,
+        "roll_friction_share": 0.3133582172694142,
+        "longest_underwater_sessions": 1350,
+        "cash_diagnostic_interest_rmb": 25100.03,
+        "cash_diagnostic_cagr": 0.052547432031595065
+      },
+      "pressure": {
+        "status": "within_caps",
+        "equity": 159352.95,
+        "open_equity": 163232.95,
+        "daily_return": -0.020409047724283647,
+        "margin_ratio": 0.12720002987079937,
+        "leverage": 0.8481173395283864,
+        "open_margin_ratio": 0.12776832128562277,
+        "open_leverage": 0.8517275464298109,
+        "hard_margin_cap": 0.3,
+        "hard_leverage_cap": 2.0,
+        "positions": {
+          "RB": [
+            "RB2110.SHF",
+            1
+          ],
+          "FG": [
+            "FG2109.ZCE",
+            1
+          ],
+          "MA": [
+            "MA2109.ZCE",
+            1
+          ]
+        },
+        "risk_trim_fills": 0
+      },
+      "mixes": {
+        "E4M": {
+          "IS": {
+            "correlation": 0.09052646001236304,
+            "core": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 1.2968426331310252,
+              "annual_return": 0.12528972954608375,
+              "max_drawdown": -0.26569355224651825,
+              "calmar": 0.47155728276701375,
+              "annual_volatility": 0.16049682798530296
+            },
+            "blended": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 1.1031752075068502,
+              "annual_return": 0.11130625308521003,
+              "max_drawdown": -0.20032611497129083,
+              "calmar": 0.555625276820057,
+              "annual_volatility": 0.1326461811320028
+            },
+            "delta": {
+              "max_drawdown": 0.06536743727522742,
+              "calmar": 0.08406799405304327
+            },
+            "cta_sessions": 1717,
+            "sign_permutation": {
+              "p_upper": 0.7611940298507462,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 86,
+              "paired_log_return": -0.08808720524414607
+            }
+          },
+          "OOS": {
+            "correlation": -0.15442000399387437,
+            "core": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.5313084989884591,
+              "annual_return": 0.11839167133307327,
+              "max_drawdown": -0.17075002014899054,
+              "calmar": 0.6933625614203079,
+              "annual_volatility": 0.15351223214209747
+            },
+            "blended": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.43431706360323097,
+              "annual_return": 0.09933998627287033,
+              "max_drawdown": -0.13060701759139526,
+              "calmar": 0.7606022103931352,
+              "annual_volatility": 0.12401540600245267
+            },
+            "delta": {
+              "max_drawdown": 0.040143002557595286,
+              "calmar": 0.0672396489728273
+            },
+            "cta_sessions": 935,
+            "sign_permutation": {
+              "p_upper": 0.8606965174129353,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 47,
+              "paired_log_return": -0.06543377593890326
+            }
+          }
+        },
+        "THREE_PILLAR_60_40": {
+          "IS": {
+            "correlation": 0.09926665238506817,
+            "core": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 1.2848686931560231,
+              "annual_return": 0.12445509948357869,
+              "max_drawdown": -0.1415158796559861,
+              "calmar": 0.879442644783887,
+              "annual_volatility": 0.11617438225955462
+            },
+            "blended": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 1.0826136332171665,
+              "annual_return": 0.10975745813109983,
+              "max_drawdown": -0.11433098643779815,
+              "calmar": 0.9599974735704169,
+              "annual_volatility": 0.09775113488913098
+            },
+            "delta": {
+              "max_drawdown": 0.027184893218187955,
+              "calmar": 0.08055482878652986
+            },
+            "cta_sessions": 1717,
+            "sign_permutation": {
+              "p_upper": 0.8159203980099502,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 86,
+              "paired_log_return": -0.09268489865231219
+            }
+          },
+          "OOS": {
+            "correlation": -0.15761150359503073,
+            "core": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.8231958126837551,
+              "annual_return": 0.17081921303087944,
+              "max_drawdown": -0.12222922866370889,
+              "calmar": 1.3975316288778759,
+              "annual_volatility": 0.12436189950906575
+            },
+            "blended": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.652719757376311,
+              "annual_return": 0.14102442803643433,
+              "max_drawdown": -0.09195895433499368,
+              "calmar": 1.5335584126228965,
+              "annual_volatility": 0.10029845260789355
+            },
+            "delta": {
+              "max_drawdown": 0.030270274328715208,
+              "calmar": 0.13602678374502064
+            },
+            "cta_sessions": 935,
+            "sign_permutation": {
+              "p_upper": 0.9651741293532339,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 47,
+              "paired_log_return": -0.09816863356304442
+            }
+          }
+        }
+      }
+    },
+    "V2_BIWEEKLY_1LOT_K4": {
+      "status": "ok",
+      "IS": {
+        "sessions": 1717,
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "net": 0.35439840000000444,
+        "annual_return": 0.043986272222096945,
+        "max_drawdown": -0.2041774461446525,
+        "calmar": 0.215431591748553,
+        "annual_volatility": 0.10589071030464037,
+        "sharpe": 0.456783198894028,
+        "active_session_ratio": 0.930110658124636,
+        "avg_margin_ratio": 0.0897498650972329,
+        "max_margin_ratio": 0.18897495590877597,
+        "avg_leverage": 0.6288316059467552,
+        "max_leverage": 1.3271536411599185,
+        "max_open_margin_ratio": 0.18922326083928326,
+        "max_open_leverage": 1.3306920689060544,
+        "fills": 248,
+        "traded_lots": 248,
+        "friction_rmb": 7510.16,
+        "fee_rmb": 1150.16,
+        "slippage_rmb": 6360.0,
+        "friction_over_initial_capital": 0.0751016,
+        "blocked_orders": 0,
+        "bucket_pnl": {
+          "agri": 4947.31,
+          "black_building": 36780.03,
+          "energy_chem": -6287.5
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 0,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 42950.0,
+        "friction_over_gross_profit": 0.174858207217695,
+        "roll_fills": 85,
+        "roll_fill_share": 0.34274193548387094,
+        "roll_friction_rmb": 2611.96,
+        "roll_friction_share": 0.34779019355113594,
+        "longest_underwater_sessions": 974,
+        "cash_diagnostic_interest_rmb": 13234.97,
+        "cash_diagnostic_cagr": 0.05788983669557202
+      },
+      "OOS": {
+        "sessions": 935,
+        "first": "2023-01-30",
+        "last": "2026-12-03",
+        "net": 0.04763524528676344,
+        "annual_return": 0.012179760896282144,
+        "max_drawdown": -0.1256263400129426,
+        "calmar": 0.09695228639970987,
+        "annual_volatility": 0.06887968242561623,
+        "sharpe": 0.2092428248292976,
+        "active_session_ratio": 0.893048128342246,
+        "avg_margin_ratio": 0.05807520838173978,
+        "max_margin_ratio": 0.13707176629386122,
+        "avg_leverage": 0.4061685145574903,
+        "max_leverage": 0.9679750346988818,
+        "max_open_margin_ratio": 0.13832941151150363,
+        "max_open_leverage": 0.9767189655955789,
+        "fills": 142,
+        "traded_lots": 142,
+        "friction_rmb": 4278.29,
+        "fee_rmb": 638.29,
+        "slippage_rmb": 3640.0,
+        "friction_over_initial_capital": 0.0427829,
+        "blocked_orders": 0,
+        "bucket_pnl": {
+          "agri": -622.98,
+          "black_building": 3166.93,
+          "energy_chem": 3907.76
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 0,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 10730.0,
+        "friction_over_gross_profit": 0.3987222739981361,
+        "roll_fills": 50,
+        "roll_fill_share": 0.352112676056338,
+        "roll_friction_rmb": 1622.35,
+        "roll_friction_share": 0.37920524321633176,
+        "longest_underwater_sessions": 531,
+        "cash_diagnostic_interest_rmb": 9385.57,
+        "cash_diagnostic_cagr": 0.02918666930697289
+      },
+      "W1": {
+        "sessions": 2652,
+        "first": "2016-01-04",
+        "last": "2026-12-03",
+        "net": 0.418915500000002,
+        "annual_return": 0.03257302048123578,
+        "max_drawdown": -0.2041774461446525,
+        "calmar": 0.15953290187672808,
+        "annual_volatility": 0.09450261227587602,
+        "sharpe": 0.3851454176009384,
+        "active_session_ratio": 0.9170437405731523,
+        "avg_margin_ratio": 0.07858251817830905,
+        "max_margin_ratio": 0.18897495590877597,
+        "avg_leverage": 0.5503285929569515,
+        "max_leverage": 1.3271536411599185,
+        "max_open_margin_ratio": 0.18922326083928326,
+        "max_open_leverage": 1.3306920689060544,
+        "fills": 390,
+        "traded_lots": 390,
+        "friction_rmb": 11788.45,
+        "fee_rmb": 1788.45,
+        "slippage_rmb": 10000.0,
+        "friction_over_initial_capital": 0.1178845,
+        "blocked_orders": 0,
+        "bucket_pnl": {
+          "agri": 4324.33,
+          "black_building": 39946.96,
+          "energy_chem": -2379.74
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 0,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 53680.0,
+        "friction_over_gross_profit": 0.21960599850968704,
+        "roll_fills": 135,
+        "roll_fill_share": 0.34615384615384615,
+        "roll_friction_rmb": 4234.31,
+        "roll_friction_share": 0.3591914119328663,
+        "longest_underwater_sessions": 974,
+        "cash_diagnostic_interest_rmb": 23564.95,
+        "cash_diagnostic_cagr": 0.04720975179156173
+      },
+      "pressure": {
+        "status": "within_caps",
+        "equity": 130772.89,
+        "open_equity": 134302.89,
+        "daily_return": -0.022499140211427737,
+        "margin_ratio": 0.12454569138909449,
+        "leverage": 0.8304473503644372,
+        "open_margin_ratio": 0.12524674636562175,
+        "open_leverage": 0.8349038505426055,
+        "hard_margin_cap": 0.3,
+        "hard_leverage_cap": 2.0,
+        "positions": {
+          "RB": [
+            "RB2110.SHF",
+            1
+          ],
+          "FG": [
+            "FG2109.ZCE",
+            1
+          ]
+        },
+        "risk_trim_fills": 0
+      },
+      "mixes": {
+        "E4M": {
+          "IS": {
+            "correlation": 0.09149717104043514,
+            "core": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 1.2968426331310252,
+              "annual_return": 0.12528972954608375,
+              "max_drawdown": -0.26569355224651825,
+              "calmar": 0.47155728276701375,
+              "annual_volatility": 0.16049682798530296
+            },
+            "blended": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 1.1016353495867213,
+              "annual_return": 0.11119071481750731,
+              "max_drawdown": -0.20160539958364665,
+              "calmar": 0.5515264722429916,
+              "annual_volatility": 0.13314695383840766
+            },
+            "delta": {
+              "max_drawdown": 0.0640881526628716,
+              "calmar": 0.07996918947597781
+            },
+            "cta_sessions": 1717,
+            "sign_permutation": {
+              "p_upper": 0.746268656716418,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 86,
+              "paired_log_return": -0.08881963205294242
+            }
+          },
+          "OOS": {
+            "correlation": -0.14735958567436372,
+            "core": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.5313084989884591,
+              "annual_return": 0.11839167133307327,
+              "max_drawdown": -0.17075002014899054,
+              "calmar": 0.6933625614203079,
+              "annual_volatility": 0.15351223214209747
+            },
+            "blended": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.425411329940935,
+              "annual_return": 0.09754353125289894,
+              "max_drawdown": -0.13445131708489322,
+              "calmar": 0.725493311391732,
+              "annual_volatility": 0.1240414970107922
+            },
+            "delta": {
+              "max_drawdown": 0.036298703064097326,
+              "calmar": 0.032130749971424066
+            },
+            "cta_sessions": 935,
+            "sign_permutation": {
+              "p_upper": 0.8805970149253731,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 47,
+              "paired_log_return": -0.07166217334359562
+            }
+          }
+        },
+        "THREE_PILLAR_60_40": {
+          "IS": {
+            "correlation": 0.10422693052655704,
+            "core": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 1.2848686931560231,
+              "annual_return": 0.12445509948357869,
+              "max_drawdown": -0.1415158796559861,
+              "calmar": 0.879442644783887,
+              "annual_volatility": 0.11617438225955462
+            },
+            "blended": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 1.0815257404410885,
+              "annual_return": 0.10967514800895795,
+              "max_drawdown": -0.11333403487446558,
+              "calmar": 0.9677159039686498,
+              "annual_volatility": 0.09831987186906702
+            },
+            "delta": {
+              "max_drawdown": 0.028181844781520526,
+              "calmar": 0.08827325918476281
+            },
+            "cta_sessions": 1717,
+            "sign_permutation": {
+              "p_upper": 0.8159203980099502,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 86,
+              "paired_log_return": -0.09320740412256298
+            }
+          },
+          "OOS": {
+            "correlation": -0.1480674326524823,
+            "core": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.8231958126837551,
+              "annual_return": 0.17081921303087944,
+              "max_drawdown": -0.12222922866370889,
+              "calmar": 1.3975316288778759,
+              "annual_volatility": 0.12436189950906575
+            },
+            "blended": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.6428298250365603,
+              "annual_return": 0.13922757472359026,
+              "max_drawdown": -0.09801782911210866,
+              "calmar": 1.4204311193665353,
+              "annual_volatility": 0.10037962284106473
+            },
+            "delta": {
+              "max_drawdown": 0.024211399551600232,
+              "calmar": 0.02289949048865947
+            },
+            "cta_sessions": 935,
+            "sign_permutation": {
+              "p_upper": 0.9601990049751243,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 47,
+              "paired_log_return": -0.10417064432459439
+            }
+          }
+        }
+      }
+    },
+    "V2_MONTHLY_1LOT_K4": {
+      "status": "ok",
+      "IS": {
+        "sessions": 1717,
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "net": 0.004170099999996291,
+        "annual_return": 0.0005906802205952744,
+        "max_drawdown": -0.3832177748928599,
+        "calmar": 0.0015413695796350178,
+        "annual_volatility": 0.11505128350600753,
+        "sharpe": 0.06264682607076907,
+        "active_session_ratio": 0.9295282469423413,
+        "avg_margin_ratio": 0.10005704751902546,
+        "max_margin_ratio": 0.20120043406253119,
+        "avg_leverage": 0.7022527924620113,
+        "max_leverage": 1.439039652749975,
+        "max_open_margin_ratio": 0.20107294430807165,
+        "max_open_leverage": 1.4368194894362238,
+        "fills": 218,
+        "traded_lots": 218,
+        "friction_rmb": 6412.99,
+        "fee_rmb": 1012.99,
+        "slippage_rmb": 5400.0,
+        "friction_over_initial_capital": 0.0641299,
+        "blocked_orders": 0,
+        "bucket_pnl": {
+          "agri": 7524.29,
+          "black_building": 17200.34,
+          "energy_chem": -24307.62
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 0,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 6830.0,
+        "friction_over_gross_profit": 0.9389443631039531,
+        "roll_fills": 88,
+        "roll_fill_share": 0.4036697247706422,
+        "roll_friction_rmb": 2594.26,
+        "roll_friction_share": 0.40453205135202147,
+        "longest_underwater_sessions": 558,
+        "cash_diagnostic_interest_rmb": 12316.36,
+        "cash_diagnostic_cagr": 0.01715288281654015
+      },
+      "OOS": {
+        "sessions": 935,
+        "first": "2023-01-30",
+        "last": "2026-12-03",
+        "net": 0.027439076307888666,
+        "annual_return": 0.007066939479601686,
+        "max_drawdown": -0.1649824929915228,
+        "calmar": 0.042834481110458206,
+        "annual_volatility": 0.10038443410672972,
+        "sharpe": 0.11995181223211446,
+        "active_session_ratio": 0.9754010695187165,
+        "avg_margin_ratio": 0.08634486133243689,
+        "max_margin_ratio": 0.19699815900887155,
+        "avg_leverage": 0.5978226910139832,
+        "max_leverage": 1.391163949791229,
+        "max_open_margin_ratio": 0.19900718950643628,
+        "max_open_leverage": 1.4051537858573584,
+        "fills": 106,
+        "traded_lots": 106,
+        "friction_rmb": 3154.65,
+        "fee_rmb": 474.65,
+        "slippage_rmb": 2680.0,
+        "friction_over_initial_capital": 0.0315465,
+        "blocked_orders": 0,
+        "bucket_pnl": {
+          "agri": -5310.83,
+          "black_building": 11439.05,
+          "energy_chem": -3372.87
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 0,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 5910.0,
+        "friction_over_gross_profit": 0.5337817258883248,
+        "roll_fills": 44,
+        "roll_fill_share": 0.41509433962264153,
+        "roll_friction_rmb": 1435.55,
+        "roll_friction_share": 0.4550584058453394,
+        "longest_underwater_sessions": 786,
+        "cash_diagnostic_interest_rmb": 6244.11,
+        "cash_diagnostic_cagr": 0.02257974879810365
+      },
+      "W1": {
+        "sessions": 2652,
+        "first": "2016-01-04",
+        "last": "2026-12-03",
+        "net": 0.03172359999999652,
+        "annual_return": 0.0028651577724467803,
+        "max_drawdown": -0.4045004443337832,
+        "calmar": 0.007083200556592039,
+        "annual_volatility": 0.11008441920170942,
+        "sharpe": 0.0809541066031081,
+        "active_session_ratio": 0.9457013574660633,
+        "avg_margin_ratio": 0.09522262290195899,
+        "max_margin_ratio": 0.20120043406253119,
+        "avg_leverage": 0.6654344874643093,
+        "max_leverage": 1.439039652749975,
+        "max_open_margin_ratio": 0.20107294430807165,
+        "max_open_leverage": 1.4368194894362238,
+        "fills": 324,
+        "traded_lots": 324,
+        "friction_rmb": 9567.64,
+        "fee_rmb": 1487.64,
+        "slippage_rmb": 8080.0,
+        "friction_over_initial_capital": 0.0956764,
+        "blocked_orders": 0,
+        "bucket_pnl": {
+          "agri": 2213.46,
+          "black_building": 28639.39,
+          "energy_chem": -27680.49
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 0,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 12740.0,
+        "friction_over_gross_profit": 0.7509921507064363,
+        "roll_fills": 132,
+        "roll_fill_share": 0.4074074074074074,
+        "roll_friction_rmb": 4029.81,
+        "roll_friction_share": 0.4211916418259884,
+        "longest_underwater_sessions": 1350,
+        "cash_diagnostic_interest_rmb": 19439.34,
+        "cash_diagnostic_cagr": 0.01885042198949405
+      },
+      "pressure": {
+        "status": "within_caps",
+        "equity": 136537.43,
+        "open_equity": 140067.43,
+        "daily_return": -0.02156972722464323,
+        "margin_ratio": 0.11928743641944924,
+        "leverage": 0.7953862907775546,
+        "open_margin_ratio": 0.12009215846967422,
+        "open_leverage": 0.8005429956128988,
+        "hard_margin_cap": 0.3,
+        "hard_leverage_cap": 2.0,
+        "positions": {
+          "RB": [
+            "RB2110.SHF",
+            1
+          ],
+          "FG": [
+            "FG2109.ZCE",
+            1
+          ]
+        },
+        "risk_trim_fills": 0
+      },
+      "mixes": {
+        "E4M": {
+          "IS": {
+            "correlation": 0.10993333392566348,
+            "core": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 1.2968426331310252,
+              "annual_return": 0.12528972954608375,
+              "max_drawdown": -0.26569355224651825,
+              "calmar": 0.47155728276701375,
+              "annual_volatility": 0.16049682798530296
+            },
+            "blended": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 0.9778727673936289,
+              "annual_return": 0.10165804970674386,
+              "max_drawdown": -0.20649773830131035,
+              "calmar": 0.49229618950310206,
+              "annual_volatility": 0.1340149854744723
+            },
+            "delta": {
+              "max_drawdown": 0.0591958139452079,
+              "calmar": 0.020738906736088303
+            },
+            "cta_sessions": 1717,
+            "sign_permutation": {
+              "p_upper": 0.835820895522388,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 86,
+              "paired_log_return": -0.1495135043557721
+            }
+          },
+          "OOS": {
+            "correlation": -0.18379554772497866,
+            "core": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.5313084989884591,
+              "annual_return": 0.11839167133307327,
+              "max_drawdown": -0.17075002014899054,
+              "calmar": 0.6933625614203079,
+              "annual_volatility": 0.15351223214209747
+            },
+            "blended": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.4157665742141352,
+              "annual_return": 0.09558864155476332,
+              "max_drawdown": -0.13257429532020126,
+              "calmar": 0.7210194202721726,
+              "annual_volatility": 0.12372272718728165
+            },
+            "delta": {
+              "max_drawdown": 0.03817572482878928,
+              "calmar": 0.02765685885186464
+            },
+            "cta_sessions": 935,
+            "sign_permutation": {
+              "p_upper": 0.8905472636815921,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 47,
+              "paired_log_return": -0.07845146503854393
+            }
+          }
+        },
+        "THREE_PILLAR_60_40": {
+          "IS": {
+            "correlation": 0.12034896669736062,
+            "core": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 1.2848686931560231,
+              "annual_return": 0.12445509948357869,
+              "max_drawdown": -0.1415158796559861,
+              "calmar": 0.879442644783887,
+              "annual_volatility": 0.11617438225955462
+            },
+            "blended": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 0.9598380310135031,
+              "annual_return": 0.10022647526916217,
+              "max_drawdown": -0.11722805802799108,
+              "calmar": 0.8549700213001109,
+              "annual_volatility": 0.0992523263812986
+            },
+            "delta": {
+              "max_drawdown": 0.024287821627995032,
+              "calmar": -0.0244726234837761
+            },
+            "cta_sessions": 1717,
+            "sign_permutation": {
+              "p_upper": 0.9054726368159204,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 86,
+              "paired_log_return": -0.15344672540328258
+            }
+          },
+          "OOS": {
+            "correlation": -0.16439089496529855,
+            "core": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.8231958126837551,
+              "annual_return": 0.17081921303087944,
+              "max_drawdown": -0.12222922866370889,
+              "calmar": 1.3975316288778759,
+              "annual_volatility": 0.12436189950906575
+            },
+            "blended": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.6320898795974177,
+              "annual_return": 0.13726722919543133,
+              "max_drawdown": -0.09626551978185038,
+              "calmar": 1.4259231083621209,
+              "annual_volatility": 0.10034136737342092
+            },
+            "delta": {
+              "max_drawdown": 0.025963708881858505,
+              "calmar": 0.02839147948424503
+            },
+            "cta_sessions": 935,
+            "sign_permutation": {
+              "p_upper": 0.945273631840796,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 47,
+              "paired_log_return": -0.11072957395344304
+            }
+          }
+        }
+      }
+    },
+    "V2_BIWEEKLY_SCALED_K4": {
+      "status": "ok",
+      "IS": {
+        "sessions": 1717,
+        "first": "2016-01-04",
+        "last": "2023-01-20",
+        "net": 0.15065510000000937,
+        "annual_return": 0.02011258386197956,
+        "max_drawdown": -0.13970682627065512,
+        "calmar": 0.14396278549063377,
+        "annual_volatility": 0.06811936724798288,
+        "sharpe": 0.3244400984346804,
+        "active_session_ratio": 0.685497961560862,
+        "avg_margin_ratio": 0.050088641116611016,
+        "max_margin_ratio": 0.1768739700124261,
+        "avg_leverage": 0.3488134966694557,
+        "max_leverage": 1.2469562405314436,
+        "max_open_margin_ratio": 0.17658696733311452,
+        "max_open_leverage": 1.2446978409248723,
+        "fills": 200,
+        "traded_lots": 203,
+        "friction_rmb": 6104.49,
+        "fee_rmb": 884.49,
+        "slippage_rmb": 5220.0,
+        "friction_over_initial_capital": 0.0610449,
+        "blocked_orders": 0,
+        "bucket_pnl": {
+          "agri": 5791.88,
+          "black_building": 3804.58,
+          "energy_chem": 5469.05
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 0,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 21170.0,
+        "friction_over_gross_profit": 0.28835569201700517,
+        "roll_fills": 54,
+        "roll_fill_share": 0.27,
+        "roll_friction_rmb": 1756.72,
+        "roll_friction_share": 0.28777506392835445,
+        "longest_underwater_sessions": 836,
+        "cash_diagnostic_interest_rmb": 13585.5,
+        "cash_diagnostic_cagr": 0.03639594814127611
+      },
+      "OOS": {
+        "sessions": 935,
+        "first": "2023-01-30",
+        "last": "2026-12-03",
+        "net": 0.00793495809474365,
+        "annual_return": 0.002058244337103554,
+        "max_drawdown": -0.15179477062963675,
+        "calmar": 0.013559388960278832,
+        "annual_volatility": 0.06735622576467415,
+        "sharpe": 0.06399482395826948,
+        "active_session_ratio": 0.839572192513369,
+        "avg_margin_ratio": 0.0549822489247998,
+        "max_margin_ratio": 0.15810827348273102,
+        "avg_leverage": 0.3900229558028304,
+        "max_leverage": 1.1165308921643404,
+        "max_open_margin_ratio": 0.15961567928756634,
+        "max_open_leverage": 1.1270174539390898,
+        "fills": 131,
+        "traded_lots": 134,
+        "friction_rmb": 3916.96,
+        "fee_rmb": 596.96,
+        "slippage_rmb": 3320.0,
+        "friction_over_initial_capital": 0.0391696,
+        "blocked_orders": 0,
+        "bucket_pnl": {
+          "agri": -1574.75,
+          "black_building": 2953.88,
+          "energy_chem": -466.09
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 0,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 4830.0,
+        "friction_over_gross_profit": 0.8109648033126294,
+        "roll_fills": 38,
+        "roll_fill_share": 0.2900763358778626,
+        "roll_friction_rmb": 1250.65,
+        "roll_friction_share": 0.31929098076058987,
+        "longest_underwater_sessions": 531,
+        "cash_diagnostic_interest_rmb": 7813.19,
+        "cash_diagnostic_cagr": 0.01919865329649406
+      },
+      "W1": {
+        "sessions": 2652,
+        "first": "2016-01-04",
+        "last": "2026-12-03",
+        "net": 0.1597855000000128,
+        "annual_return": 0.013672474689006453,
+        "max_drawdown": -0.1517947706296361,
+        "calmar": 0.09007210612258779,
+        "annual_volatility": 0.06784077788899188,
+        "sharpe": 0.23331788427727493,
+        "active_session_ratio": 0.7398190045248869,
+        "avg_margin_ratio": 0.05181395156180573,
+        "max_margin_ratio": 0.1768739700124261,
+        "avg_leverage": 0.3633424726459662,
+        "max_leverage": 1.2469562405314436,
+        "max_open_margin_ratio": 0.17658696733311452,
+        "max_open_leverage": 1.2446978409248723,
+        "fills": 331,
+        "traded_lots": 337,
+        "friction_rmb": 10021.45,
+        "fee_rmb": 1481.45,
+        "slippage_rmb": 8540.0,
+        "friction_over_initial_capital": 0.10021450000000001,
+        "blocked_orders": 0,
+        "bucket_pnl": {
+          "agri": 4217.13,
+          "black_building": 6758.46,
+          "energy_chem": 5002.96
+        },
+        "missing_limit_orders": 0,
+        "official_lock_orders": 0,
+        "unavailable_open_orders": 0,
+        "gross_pnl_rmb": 26000.0,
+        "friction_over_gross_profit": 0.38544038461538466,
+        "roll_fills": 92,
+        "roll_fill_share": 0.27794561933534745,
+        "roll_friction_rmb": 3007.37,
+        "roll_friction_share": 0.30009329987177497,
+        "longest_underwater_sessions": 836,
+        "cash_diagnostic_interest_rmb": 22368.12,
+        "cash_diagnostic_cagr": 0.030182522146602997
+      },
+      "pressure": {
+        "status": "within_caps",
+        "equity": 103410.96,
+        "open_equity": 103410.96,
+        "daily_return": 0.0,
+        "margin_ratio": 0.0,
+        "leverage": 0.0,
+        "open_margin_ratio": 0.0,
+        "open_leverage": 0.0,
+        "hard_margin_cap": 0.3,
+        "hard_leverage_cap": 1.6,
+        "positions": {},
+        "risk_trim_fills": 0
+      },
+      "mixes": {
+        "E4M": {
+          "IS": {
+            "correlation": 0.06130231137478986,
+            "core": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 1.2968426331310252,
+              "annual_return": 0.12528972954608375,
+              "max_drawdown": -0.26569355224651825,
+              "calmar": 0.47155728276701375,
+              "annual_volatility": 0.16049682798530296
+            },
+            "blended": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 1.0342941850029428,
+              "annual_return": 0.10606550769379774,
+              "max_drawdown": -0.213584745042514,
+              "calmar": 0.49659683172918284,
+              "annual_volatility": 0.13153082816915046
+            },
+            "delta": {
+              "max_drawdown": 0.05210880720400424,
+              "calmar": 0.02503954896216909
+            },
+            "cta_sessions": 1717,
+            "sign_permutation": {
+              "p_upper": 0.8855721393034826,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 86,
+              "paired_log_return": -0.12138649072570268
+            }
+          },
+          "OOS": {
+            "correlation": -0.14697828921555262,
+            "core": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.5313084989884591,
+              "annual_return": 0.11839167133307327,
+              "max_drawdown": -0.17075002014899054,
+              "calmar": 0.6933625614203079,
+              "annual_volatility": 0.15351223214209747
+            },
+            "blended": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.4189011653520536,
+              "annual_return": 0.09622506422000954,
+              "max_drawdown": -0.1307686531966663,
+              "calmar": 0.7358419764046527,
+              "annual_volatility": 0.12385367456662984
+            },
+            "delta": {
+              "max_drawdown": 0.03998136695232424,
+              "calmar": 0.04247941498434471
+            },
+            "cta_sessions": 935,
+            "sign_permutation": {
+              "p_upper": 0.8805970149253731,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 47,
+              "paired_log_return": -0.07623985316473064
+            }
+          }
+        },
+        "THREE_PILLAR_60_40": {
+          "IS": {
+            "correlation": 0.07725809711173581,
+            "core": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 1.2848686931560231,
+              "annual_return": 0.12445509948357869,
+              "max_drawdown": -0.1415158796559861,
+              "calmar": 0.879442644783887,
+              "annual_volatility": 0.11617438225955462
+            },
+            "blended": {
+              "sessions": 1716,
+              "first": "2016-01-05",
+              "last": "2023-01-20",
+              "net": 1.0164744501600236,
+              "annual_return": 0.10468494318462751,
+              "max_drawdown": -0.11504166094610413,
+              "calmar": 0.9099741982486793,
+              "annual_volatility": 0.09611347458316123
+            },
+            "delta": {
+              "max_drawdown": 0.02647421870988198,
+              "calmar": 0.030531553464792305
+            },
+            "cta_sessions": 1717,
+            "sign_permutation": {
+              "p_upper": 0.9353233830845771,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 86,
+              "paired_log_return": -0.12495789313132247
+            }
+          },
+          "OOS": {
+            "correlation": -0.1286255773913357,
+            "core": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.8231958126837551,
+              "annual_return": 0.17081921303087944,
+              "max_drawdown": -0.12222922866370889,
+              "calmar": 1.3975316288778759,
+              "annual_volatility": 0.12436189950906575
+            },
+            "blended": {
+              "sessions": 926,
+              "first": "2023-01-30",
+              "last": "2026-11-20",
+              "net": 0.6364274866972901,
+              "annual_return": 0.13806010767615895,
+              "max_drawdown": -0.08992146683615287,
+              "calmar": 1.5353409206248843,
+              "annual_volatility": 0.10055489217570868
+            },
+            "delta": {
+              "max_drawdown": 0.032307761827556014,
+              "calmar": 0.1378092917470084
+            },
+            "cta_sessions": 935,
+            "sign_permutation": {
+              "p_upper": 0.9651741293532339,
+              "draws": 200,
+              "block_sessions": 20,
+              "blocks": 47,
+              "paired_log_return": -0.1080753982767181
+            }
+          }
+        }
+      }
+    }
+  },
+  "pressure_date": "2021-05-19",
+  "cash_diagnostic_rate": 0.018,
+  "benchmark_capital": 450000,
+  "quarantined_opening_limits": [
+    {
+      "trade_date": "2026-01-30",
+      "contract": "FG2605.ZCE"
+    },
+    {
+      "trade_date": "2026-01-30",
+      "contract": "M2605.DCE"
+    },
+    {
+      "trade_date": "2026-01-30",
+      "contract": "MA2605.ZCE"
+    },
+    {
+      "trade_date": "2026-01-30",
+      "contract": "RB2605.SHF"
+    }
+  ],
+  "market_http_requests": 0
+}
