@@ -120,13 +120,7 @@ def contents():
     for name, expected in HISTORICAL_CONTRACTS.items():
         if sha256((ROOT / "backend" / name).read_bytes()).hexdigest() != expected:
             raise RuntimeError(f"Signed OpenAPI bytes changed: {name}")
-    spec = deepcopy(app.openapi())
-    # Verify the earlier signed contract after removing only the catalog health additions.
-    overview = spec["components"]["schemas"]["DataCenterOverview"]["properties"]
-    for field in ("lake_coverage", "lake_last_success_at", "lake_diagnostic"):
-        del overview[field]
-    for status in ("busy", "degraded"):
-        overview["lake_status"]["enum"].remove(status)
+    spec = app.openapi()
     if not spec["openapi"].startswith("3.1."):
         raise RuntimeError("Phase 23 requires OpenAPI 3.1")
     previous = deepcopy(spec)

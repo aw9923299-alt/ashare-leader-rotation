@@ -40,7 +40,9 @@ class StorageError(ValueError):
 
 
 def is_link(path, info):
-    return path.is_symlink() or (os.name == "nt" and info.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT)
+    return path.is_symlink() or (
+        os.name == "nt" and info is not None and info.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+    )
 
 
 def checked_path(base, relative, *, directory=False):
